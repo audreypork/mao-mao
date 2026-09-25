@@ -13,13 +13,13 @@ export function initialLayout(){return[
  {id:'counter-4',kind:'counter',column:4,row:0,rotation:0},
  {id:'order-counter',kind:'order-counter',column:0,row:2,rotation:1,fixed:true},
  {id:'counter-6',kind:'counter',column:2,row:2,rotation:0},
- {id:'counter-7',kind:'counter',column:5,row:3,rotation:3}
+ {id:'counter-7',kind:'counter',column:5,row:3,rotation:0}
 ]}
 export function occupied(layout,column,row,exceptId){return layout.find(p=>p.id!==exceptId&&p.column===column&&p.row===row)}
 export function fridgeFront(piece){const [dx,dy]=[[0,1],[1,0],[0,-1],[-1,0]][piece.rotation];return{column:piece.column+dx,row:piece.row+dy}}
 export function fridgeBlockers(layout){return [...new Set(layout.filter(p=>p.kind==='fridge').map(fridge=>{const front=fridgeFront(fridge);return occupied(layout,front.column,front.row)?.id}).filter(Boolean))]}
 export function validateFridgeClearance(layout){for(const fridge of layout.filter(p=>p.kind==='fridge')){const front=fridgeFront(fridge);if(front.column<0||front.column>=GRID.columns||front.row<0||front.row>=GRID.rows)return 'The fridge door needs a clear square inside the kitchen.';if(occupied(layout,front.column,front.row))return 'Keep the square in front of the fridge clear.'}return null}
-export function rotatePiece(layout,id){const piece=layout.find(p=>p.id===id);if(!piece)return{ok:false,reason:'Choose a piece first.'};if(piece.fixed)return{ok:false,reason:'The order counter stays at C1.'};const rotation=(piece.rotation+1)%4;const reason=validateFridgeClearance(layout.map(p=>p.id===id?{...p,rotation}:p));if(reason)return{ok:false,reason};piece.rotation=rotation;return{ok:true}}
+export function rotatePiece(layout,id){const piece=layout.find(p=>p.id===id);if(!piece)return{ok:false,reason:'Choose a piece first.'};if(piece.fixed)return{ok:false,reason:'The order counter stays at C1.'};if(piece.kind!=='fridge')return{ok:false,reason:'Counters have drawers on every side and do not rotate.'};const rotation=(piece.rotation+1)%4;const reason=validateFridgeClearance(layout.map(p=>p.id===id?{...p,rotation}:p));if(reason)return{ok:false,reason};piece.rotation=rotation;return{ok:true}}
 export function validatePlacement(layout,id,column,row){
  const piece=layout.find(p=>p.id===id);if(!piece)return 'Choose a piece first.';
  if(piece.fixed)return 'The order counter stays at C1.';
@@ -30,4 +30,4 @@ export function validatePlacement(layout,id,column,row){
  return null;
 }
 export function movePiece(layout,id,column,row){const reason=validatePlacement(layout,id,column,row);if(reason)return{ok:false,reason};const piece=layout.find(p=>p.id===id);piece.column=column;piece.row=row;return{ok:true}}
-export function collisionBounds(layout){return layout.map(p=>{const c=centerOf(p.column,p.row);return{minX:c.x-FOOTPRINT/2,maxX:c.x+FOOTPRINT/2,minZ:c.z-FOOTPRINT/2,maxZ:c.z+FOOTPRINT/2}})}
+export function collisionBounds(layout){return layout.map(p=>{const c=centerOf(p.column,p.row);if(p.kind==='order-counter')return{minX:c.x-FOOTPRINT/2,maxX:c.x,minZ:c.z-FOOTPRINT/2,maxZ:c.z+FOOTPRINT/2};return{minX:c.x-FOOTPRINT/2,maxX:c.x+FOOTPRINT/2,minZ:c.z-FOOTPRINT/2,maxZ:c.z+FOOTPRINT/2}})}
