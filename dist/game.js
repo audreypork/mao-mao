@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {GRID,FOOTPRINT,centerOf,tileAt,clampedTileAt,initialLayout,validatePlacement,movePiece,rotatePiece,fridgeFront,collisionBounds} from './layout.js';
+import {GRID,FOOTPRINT,centerOf,tileAt,clampedTileAt,initialLayout,validatePlacement,movePiece,rotatePiece,fridgeBlockers,collisionBounds} from './layout.js';
 const $=id=>document.getElementById(id), canvas=$('world');
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})}catch(e){$('loading').hidden=true;$('webglError').hidden=false;throw e}
@@ -33,10 +33,6 @@ const gridLines=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('
 const tileHighlight=new THREE.Mesh(new THREE.PlaneGeometry(GRID.size-.04,GRID.size-.04),new THREE.MeshBasicMaterial({color:'#718f67',transparent:true,opacity:.45,side:THREE.DoubleSide,depthTest:false,depthWrite:false}));tileHighlight.rotation.x=-Math.PI/2;tileHighlight.renderOrder=3;tileHighlight.visible=false;scene.add(tileHighlight);
 const selectionOutline=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(FOOTPRINT,1.15,FOOTPRINT)),new THREE.LineBasicMaterial({color:'#936346',transparent:true,opacity:.85,depthTest:false}));selectionOutline.renderOrder=4;selectionOutline.visible=false;scene.add(selectionOutline);
 
-const fridgeAccess=group(0,0,0,gridOverlay);
-const accessTile=new THREE.Mesh(new THREE.PlaneGeometry(GRID.size-.08,GRID.size-.08),new THREE.MeshBasicMaterial({color:'#ba995d',transparent:true,opacity:.18,depthWrite:false}));accessTile.rotation.x=-Math.PI/2;accessTile.position.y=.114;fridgeAccess.add(accessTile);
-const accessLabel=label('KEEP CLEAR',1.10,'#876b42');accessLabel.rotation.x=-Math.PI/2;accessLabel.position.y=.12;fridgeAccess.add(accessLabel);
-
 // Back wall is built around a real opening, not behind a painted-on window.
 // Centered above columns 3 and 4, with clear plaster above and below.
 box(3.68,2.85,.18,M.wall,-3.14,1.47,-4);
@@ -52,7 +48,12 @@ function buildCounter(){const g=group();box(1.40,.91,1.40,M.olive,0,.56,0,g);box
 }
 function buildFridge(){const g=group();box(1.41,2.16,1.34,M.cream,0,1.17,-.025,g);box(1.29,1.39,.05,M.white,0,.92,.657,g);box(1.29,.55,.05,M.white,0,1.96,.657,g);box(.07,.47,.09,M.brass,.49,1.1,.717,g);box(.07,.25,.09,M.brass,.49,1.97,.717,g);return g}
 for(const piece of layout){const model=piece.kind==='counter'?buildCounter():buildFridge();model.userData.pieceId=piece.id;model.traverse(child=>child.userData.pieceId=piece.id);furniture.set(piece.id,model)}
-function syncFurniture(){for(const piece of layout){const p=centerOf(piece.column,piece.row),model=furniture.get(piece.id);model.position.set(p.x,0,p.z);model.rotation.y=piece.rotation*Math.PI/2}colliders.splice(0,colliders.length,...collisionBounds(layout));const front=fridgeFront(layout.find(p=>p.kind==='fridge')),access=centerOf(front.column,front.row);fridgeAccess.position.set(access.x,0,access.z);updateSelection()}
+// Temporary per-mesh material overrides never modify shared kitchen materials.
+const conflictMaterials=new Map();
+const conflictMaterial=new THREE.MeshStandardMaterial({color:'#c54d45',roughness:.65,emissive:'#631911',emissiveIntensity:.16});
+function clearPlacementConflicts(){for(const [mesh,material] of conflictMaterials)mesh.material=material;conflictMaterials.clear()}
+function highlightPlacementConflicts(column,row,reason){clearPlacementConflicts();const candidate=layout.map(p=>p.id===edit.selected?{...p,column,row}:p);const ids=fridgeBlockers(candidate);if(reason&&!ids.length)ids.push(edit.selected);for(const id of ids){furniture.get(id)?.traverse(mesh=>{if(mesh.isMesh){conflictMaterials.set(mesh,mesh.material);mesh.material=conflictMaterial}})}}
+function syncFurniture(){clearPlacementConflicts();for(const piece of layout){const p=centerOf(piece.column,piece.row),model=furniture.get(piece.id);model.position.set(p.x,0,p.z);model.rotation.y=piece.rotation*Math.PI/2}colliders.splice(0,colliders.length,...collisionBounds(layout));updateSelection()}
 function updateSelection(){const p=layout.find(p=>p.id===edit.selected);selectionOutline.visible=edit.active&&!!p;if(p){const c=centerOf(p.column,p.row);selectionOutline.position.set(c.x,p.kind==='fridge'?1.15:.62,c.z);selectionOutline.scale.y=p.kind==='fridge'?1.94:1;$('pieceSelect').value=p.id;$('pieceInfo').textContent=`${p.kind==='fridge'?'Fridge':'Counter '+p.id.split('-')[1]} · 1 square · ${String.fromCharCode(65+p.row)}${p.column+1}`}if(!p){$('pieceSelect').value='';$('pieceInfo').textContent='6 × 5 grid · 30 squares'}$('rotatePiece').disabled=!p}
 syncFurniture();
 // Shorter recessed window centered on the two middle grid columns.
@@ -102,7 +103,7 @@ canvas.addEventListener('pointerdown',e=>{if(paused)return;canvas.focus();drag={
  if(edit.active){const id=pickPiece(e.clientX,e.clientY);if(id){edit.selected=id;edit.dragging=true;edit.candidate=null;const p=layout.find(p=>p.id===id),c=centerOf(p.column,p.row),hit=floorPoint(e.clientX,e.clientY);edit.offset={x:c.x-hit.x,z:c.z-hit.z};updateSelection()}else if(edit.selected){const hit=floorPoint(e.clientX,e.clientY);if(hit){const t=tileAt(hit.x,hit.z);placeSelected(t.column,t.row)}}}
 });
 canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7)drag.moved=true;
- if(edit.active&&edit.dragging&&drag.moved){const hit=floorPoint(e.clientX,e.clientY);if(!hit)return;const t=clampedTileAt(hit.x+edit.offset.x,hit.z+edit.offset.z);edit.candidate=t;const reason=validatePlacement(layout,edit.selected,t.column,t.row),c=centerOf(t.column,t.row);tileHighlight.visible=t.column>=0&&t.column<GRID.columns&&t.row>=0&&t.row<GRID.rows;tileHighlight.position.set(c.x,.116,c.z);tileHighlight.material.color.set(reason?'#b7614a':'#718f67');const model=furniture.get(edit.selected);model.position.set(c.x,.13,c.z);selectionOutline.position.x=c.x;selectionOutline.position.z=c.z;editMessage(reason||'Release to place in '+String.fromCharCode(65+t.row)+(t.column+1)+'.')}
+ if(edit.active&&edit.dragging&&drag.moved){const hit=floorPoint(e.clientX,e.clientY);if(!hit)return;const t=clampedTileAt(hit.x+edit.offset.x,hit.z+edit.offset.z);edit.candidate=t;const reason=validatePlacement(layout,edit.selected,t.column,t.row),c=centerOf(t.column,t.row);tileHighlight.visible=t.column>=0&&t.column<GRID.columns&&t.row>=0&&t.row<GRID.rows;tileHighlight.position.set(c.x,.116,c.z);tileHighlight.material.color.set(reason?'#b7614a':'#718f67');highlightPlacementConflicts(t.column,t.row,reason);const model=furniture.get(edit.selected);model.position.set(c.x,.13,c.z);selectionOutline.position.x=c.x;selectionOutline.position.z=c.z;editMessage(reason||'Release to place in '+String.fromCharCode(65+t.row)+(t.column+1)+'.')}
 });
 canvas.addEventListener('pointerup',e=>{if(!drag||drag.id!==e.pointerId)return;if(edit.active){if(edit.dragging&&drag.moved&&edit.candidate)placeSelected(edit.candidate.column,edit.candidate.row);cancelPieceDrag();return}
  drag=null});

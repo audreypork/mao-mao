@@ -16,6 +16,7 @@ export function initialLayout(){return[
 ]}
 export function occupied(layout,column,row,exceptId){return layout.find(p=>p.id!==exceptId&&p.column===column&&p.row===row)}
 export function fridgeFront(piece){const [dx,dy]=[[0,1],[1,0],[0,-1],[-1,0]][piece.rotation];return{column:piece.column+dx,row:piece.row+dy}}
+export function fridgeBlockers(layout){return [...new Set(layout.filter(p=>p.kind==='fridge').map(fridge=>{const front=fridgeFront(fridge);return occupied(layout,front.column,front.row)?.id}).filter(Boolean))]}
 export function validateFridgeClearance(layout){for(const fridge of layout.filter(p=>p.kind==='fridge')){const front=fridgeFront(fridge);if(front.column<0||front.column>=GRID.columns||front.row<0||front.row>=GRID.rows)return 'The fridge door needs a clear square inside the kitchen.';if(occupied(layout,front.column,front.row))return 'Keep the square in front of the fridge clear.'}return null}
 export function rotatePiece(layout,id){const piece=layout.find(p=>p.id===id);if(!piece)return{ok:false,reason:'Choose a piece first.'};const rotation=(piece.rotation+1)%4;const reason=validateFridgeClearance(layout.map(p=>p.id===id?{...p,rotation}:p));if(reason)return{ok:false,reason};piece.rotation=rotation;return{ok:true}}
 export function validatePlacement(layout,id,column,row){
