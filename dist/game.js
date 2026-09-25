@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {GRID,FOOTPRINT,centerOf,tileAt,initialLayout,validatePlacement,movePiece,rotatePiece,fridgeFront,collisionBounds} from './layout.js';
+import {GRID,FOOTPRINT,centerOf,tileAt,clampedTileAt,initialLayout,validatePlacement,movePiece,rotatePiece,fridgeFront,collisionBounds} from './layout.js';
 const $=id=>document.getElementById(id), canvas=$('world');
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})}catch(e){$('loading').hidden=true;$('webglError').hidden=false;throw e}
@@ -38,11 +38,11 @@ const accessTile=new THREE.Mesh(new THREE.PlaneGeometry(GRID.size-.08,GRID.size-
 const accessLabel=label('KEEP CLEAR',1.10,'#876b42');accessLabel.rotation.x=-Math.PI/2;accessLabel.position.y=.12;fridgeAccess.add(accessLabel);
 
 // Back wall is built around a real opening, not behind a painted-on window.
-const windowOpening={left:0,right:2.6,bottom:1.28,top:2.70};
-box(4.98,2.85,.18,M.wall,-2.49,1.47,-4);
-box(2.38,2.85,.18,M.wall,3.79,1.47,-4);
-box(2.6,1.235,.18,M.wall,1.3,.6625,-4);
-box(2.6,.195,.18,M.wall,1.3,2.7975,-4);
+// Centered above columns 3 and 4, with clear plaster above and below.
+box(3.68,2.85,.18,M.wall,-3.14,1.47,-4);
+box(3.68,2.85,.18,M.wall,3.14,1.47,-4);
+box(2.6,1.505,.18,M.wall,0,.7975,-4);
+box(2.6,.345,.18,M.wall,0,2.7225,-4);
 box(.18,2.85,8.08,M.wall,-4.93,1.47,0);box(10.05,.16,.25,M.trim,0,2.91,-4);box(.25,.16,8.15,M.trim,-4.93,2.91,0);
 box(9.83,.13,.13,M.wood,0,.2,-3.86);box(.13,.13,7.82,M.wood,-4.8,.2,0);
 // Every furniture piece occupies one square. Two drawers identify a counter module.
@@ -55,21 +55,21 @@ for(const piece of layout){const model=piece.kind==='counter'?buildCounter():bui
 function syncFurniture(){for(const piece of layout){const p=centerOf(piece.column,piece.row),model=furniture.get(piece.id);model.position.set(p.x,0,p.z);model.rotation.y=piece.rotation*Math.PI/2}colliders.splice(0,colliders.length,...collisionBounds(layout));const front=fridgeFront(layout.find(p=>p.kind==='fridge')),access=centerOf(front.column,front.row);fridgeAccess.position.set(access.x,0,access.z);updateSelection()}
 function updateSelection(){const p=layout.find(p=>p.id===edit.selected);selectionOutline.visible=edit.active&&!!p;if(p){const c=centerOf(p.column,p.row);selectionOutline.position.set(c.x,p.kind==='fridge'?1.15:.62,c.z);selectionOutline.scale.y=p.kind==='fridge'?1.94:1;$('pieceSelect').value=p.id;$('pieceInfo').textContent=`${p.kind==='fridge'?'Fridge':'Counter '+p.id.split('-')[1]} · 1 square · ${String.fromCharCode(65+p.row)}${p.column+1}`}if(!p){$('pieceSelect').value='';$('pieceInfo').textContent='6 × 5 grid · 30 squares'}$('rotatePiece').disabled=!p}
 syncFurniture();
-// Recessed two-pane glass window, offset from the fridge at the left end.
-const windowFrame=group(1.3,1.99,-4);
+// Shorter recessed window centered on the two middle grid columns.
+const windowFrame=group(0,2.05,-4);
 const recess=mat('windowRecess','#99704e');
-for(const x of [-1.30,1.30]){box(.10,1.52,.28,recess,x,0,0,windowFrame);box(.065,1.48,.06,M.cream,x,0,.155,windowFrame)}
-for(const y of [-.71,.71]){box(2.70,.10,.28,recess,0,y,0,windowFrame);box(2.66,.065,.06,M.cream,0,y,.155,windowFrame)}
-box(.055,1.38,.075,M.cream,0,0,.13,windowFrame);
-box(2.81,.08,.37,M.cream,0,-.77,.085,windowFrame);
+for(const x of [-1.30,1.30]){box(.10,1.10,.28,recess,x,0,0,windowFrame);box(.065,1.065,.06,M.cream,x,0,.155,windowFrame)}
+for(const y of [-.50,.50]){box(2.70,.10,.28,recess,0,y,0,windowFrame);box(2.66,.065,.06,M.cream,0,y,.155,windowFrame)}
+box(.055,.96,.075,M.cream,0,0,.13,windowFrame);
+box(2.81,.08,.37,M.cream,0,-.56,.085,windowFrame);
 // A daylight gradient sits outside the opening and is visible through the glass.
 const daylightCanvas=document.createElement('canvas');daylightCanvas.width=4;daylightCanvas.height=256;
 const daylightContext=daylightCanvas.getContext('2d'),daylightGradient=daylightContext.createLinearGradient(0,0,0,256);
 daylightGradient.addColorStop(0,'#a6cede');daylightGradient.addColorStop(.65,'#e6eee1');daylightGradient.addColorStop(1,'#bdcdb1');daylightContext.fillStyle=daylightGradient;daylightContext.fillRect(0,0,4,256);
 const daylightTexture=new THREE.CanvasTexture(daylightCanvas);daylightTexture.colorSpace=THREE.SRGBColorSpace;
-const daylight=new THREE.Mesh(new THREE.PlaneGeometry(2.62,1.44),new THREE.MeshBasicMaterial({map:daylightTexture}));daylight.position.set(0,0,-.18);windowFrame.add(daylight);
+const daylight=new THREE.Mesh(new THREE.PlaneGeometry(2.62,1.02),new THREE.MeshBasicMaterial({map:daylightTexture}));daylight.position.set(0,0,-.18);windowFrame.add(daylight);
 const windowGlass=new THREE.MeshPhysicalMaterial({color:'#e1f4f3',roughness:.07,metalness:0,transmission:.88,thickness:.035,ior:1.5,clearcoat:1,clearcoatRoughness:.06,side:THREE.DoubleSide});
-for(const x of [-.646,.646]){const pane=new THREE.Mesh(new THREE.BoxGeometry(1.235,1.32,.025),windowGlass);pane.position.set(x,0,.03);pane.castShadow=false;windowFrame.add(pane)}
+for(const x of [-.646,.646]){const pane=new THREE.Mesh(new THREE.BoxGeometry(1.235,.90,.025),windowGlass);pane.position.set(x,0,.03);pane.castShadow=false;windowFrame.add(pane)}
 // Small, solid latch on the frame instead of artificial diagonal shine strips.
 box(.055,.15,.05,M.brass,.07,-.08,.19,windowFrame);
 // A soft, rounded barista; limbs animate from their own pivots.
@@ -109,7 +109,7 @@ canvas.addEventListener('pointerdown',e=>{if(paused)return;canvas.focus();drag={
  if(edit.active){const id=pickPiece(e.clientX,e.clientY);if(id){edit.selected=id;edit.dragging=true;edit.candidate=null;const p=layout.find(p=>p.id===id),c=centerOf(p.column,p.row),hit=floorPoint(e.clientX,e.clientY);edit.offset={x:c.x-hit.x,z:c.z-hit.z};updateSelection()}else if(edit.selected){const hit=floorPoint(e.clientX,e.clientY);if(hit){const t=tileAt(hit.x,hit.z);placeSelected(t.column,t.row)}}}
 });
 canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7)drag.moved=true;
- if(edit.active&&edit.dragging&&drag.moved){const hit=floorPoint(e.clientX,e.clientY);if(!hit)return;const t=tileAt(hit.x+edit.offset.x,hit.z+edit.offset.z);edit.candidate=t;const reason=validatePlacement(layout,edit.selected,t.column,t.row),c=centerOf(t.column,t.row);tileHighlight.visible=t.column>=0&&t.column<GRID.columns&&t.row>=0&&t.row<GRID.rows;tileHighlight.position.set(c.x,.116,c.z);tileHighlight.material.color.set(reason?'#b7614a':'#718f67');const model=furniture.get(edit.selected);model.position.set(c.x,.13,c.z);selectionOutline.position.x=c.x;selectionOutline.position.z=c.z;editMessage(reason||'Release to place in '+String.fromCharCode(65+t.row)+(t.column+1)+'.')}
+ if(edit.active&&edit.dragging&&drag.moved){const hit=floorPoint(e.clientX,e.clientY);if(!hit)return;const t=clampedTileAt(hit.x+edit.offset.x,hit.z+edit.offset.z);edit.candidate=t;const reason=validatePlacement(layout,edit.selected,t.column,t.row),c=centerOf(t.column,t.row);tileHighlight.visible=t.column>=0&&t.column<GRID.columns&&t.row>=0&&t.row<GRID.rows;tileHighlight.position.set(c.x,.116,c.z);tileHighlight.material.color.set(reason?'#b7614a':'#718f67');const model=furniture.get(edit.selected);model.position.set(c.x,.13,c.z);selectionOutline.position.x=c.x;selectionOutline.position.z=c.z;editMessage(reason||'Release to place in '+String.fromCharCode(65+t.row)+(t.column+1)+'.')}
 });
 canvas.addEventListener('pointerup',e=>{if(!drag||drag.id!==e.pointerId)return;if(edit.active){if(edit.dragging&&drag.moved&&edit.candidate)placeSelected(edit.candidate.column,edit.candidate.row);cancelPieceDrag();return}
  if(!drag.moved&&!paused){const p=floorPoint(e.clientX,e.clientY);if(p&&free(p.x,p.z)){player.path=pathTo(p.x,p.z);if(player.path.length){targetMarker.position.set(p.x,.112,p.z);targetMarker.visible=true}}}drag=null});
@@ -126,5 +126,5 @@ function updatePlayer(dt){let ix=(keys.has('d')||keys.has('arrowright')?1:0)-(ke
 function frame(now){const dt=Math.min(.04,(now-last)/1000);last=now;time+=dt;if(!paused&&!edit.active&&!document.hidden)updatePlayer(dt);if(targetMarker.visible){targetMarker.scale.setScalar(1+Math.sin(time*5)*.1);targetMarker.material.opacity=.6+Math.sin(time*4)*.2}renderer.render(scene,camera);if(!ready){ready=true;$('loading').classList.add('ready');setTimeout(()=>$('loading').hidden=true,600)}requestAnimationFrame(frame)}requestAnimationFrame(frame);
 // Optional agent controls share the same collision-aware movement as player input.
 if(document.modelContext?.registerTool){const lifecycle=new AbortController();const register=tool=>{try{Promise.resolve(document.modelContext.registerTool(tool,{signal:lifecycle.signal})).catch(()=>{})}catch{}};register({name:'read_kitchen_state',description:'Read the barista position and current camera angle in the 3D kitchen.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true},execute:()=>({position:{x:+player.x.toFixed(2),z:+player.z.toFixed(2)},walking:player.path.length>0,camera:{yaw:view.yaw,pitch:view.pitch,zoom:view.zoom},paused,arranging:edit.active,grid:{columns:GRID.columns,rows:GRID.rows},pieces:layout.map(p=>({...p}))})});register({name:'walk_to_kitchen_position',description:'Ask the barista to walk to a free kitchen-floor coordinate, navigating around counters. Does not teleport or prepare drinks.',inputSchema:{type:'object',properties:{x:{type:'number',minimum:-4.3,maximum:4.3},z:{type:'number',minimum:-3.4,maximum:3.4}},required:['x','z'],additionalProperties:false},execute:input=>{if(!input||typeof input.x!=='number'||typeof input.z!=='number'||!Number.isFinite(input.x)||!Number.isFinite(input.z)||!free(input.x,input.z)||paused||edit.active)throw Error('Choose an unoccupied floor position while the kitchen is in walk mode.');const path=pathTo(input.x,input.z);if(!path.length)throw Error('There is no walkable route to that position.');player.path=path;targetMarker.position.set(input.x,.112,input.z);targetMarker.visible=true;return{walking:true,destination:{x:input.x,z:input.z}}}});register({name:'set_kitchen_arrange_mode',description:'Enter or leave kitchen arrangement mode. Movement pauses while arranging.',inputSchema:{type:'object',properties:{active:{type:'boolean'}},required:['active'],additionalProperties:false},execute:input=>{if(typeof input?.active!=='boolean'||paused)throw Error('Provide a boolean active value while the help dialog is closed.');setArrange(input.active);return{arranging:edit.active}}});
-register({name:'place_kitchen_piece',description:'Move a selected fridge or counter to a tile during arrangement. Rejects overlap and disconnected floor layouts.',inputSchema:{type:'object',properties:{id:{type:'string'},column:{type:'integer',minimum:0,maximum:5},row:{type:'integer',minimum:0,maximum:4}},required:['id','column','row'],additionalProperties:false},execute:input=>{if(!edit.active||!input||!layout.some(p=>p.id===input.id))throw Error('Enter arrangement mode and select an existing piece.');const reason=validatePlacement(layout,input.id,input.column,input.row);if(reason)throw Error(reason);edit.selected=input.id;placeSelected(input.column,input.row);return{piece:{...layout.find(p=>p.id===input.id)}}}});
+register({name:'place_kitchen_piece',description:'Move a selected fridge or counter to a tile during arrangement. Rejects overlap, out-of-grid positions, and blocked fridge access.',inputSchema:{type:'object',properties:{id:{type:'string'},column:{type:'integer',minimum:0,maximum:5},row:{type:'integer',minimum:0,maximum:4}},required:['id','column','row'],additionalProperties:false},execute:input=>{if(!edit.active||!input||!layout.some(p=>p.id===input.id))throw Error('Enter arrangement mode and select an existing piece.');const reason=validatePlacement(layout,input.id,input.column,input.row);if(reason)throw Error(reason);edit.selected=input.id;placeSelected(input.column,input.row);return{piece:{...layout.find(p=>p.id===input.id)}}}});
 window.addEventListener('pagehide',()=>lifecycle.abort())}
