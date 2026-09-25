@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {GRID,FOOTPRINT,centerOf,clampedTileAt,initialLayout,validatePlacement,movePiece,rotatePiece,fridgeBlockers,collisionBounds} from './layout.js';
+import {GRID,FOOTPRINT,CUSTOMER_ENTRY,centerOf,clampedTileAt,initialLayout,validatePlacement,movePiece,rotatePiece,fridgeBlockers,collisionBounds} from './layout.js';
 const $=id=>document.getElementById(id), canvas=$('world');
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})}catch(e){$('loading').hidden=true;$('webglError').hidden=false;throw e}
@@ -42,12 +42,14 @@ for(let i=0;i<edgePositions.count;i+=2){const a=new THREE.Vector3().fromBufferAt
 selectionEdges.dispose();
 
 
-// Back wall is built around a real opening, not behind a painted-on window.
-// Centered above columns 3 and 4, with clear plaster above and below.
-box(3.68,2.85,.18,M.wall,-3.14,1.47,-4);
-box(3.68,2.85,.18,M.wall,3.14,1.47,-4);
-box(2.6,1.505,.18,M.wall,0,.7975,-4);
-box(2.6,.345,.18,M.wall,0,2.7225,-4);
+// A3 opens onto the customer side; A4 keeps its glass window.
+box(3.405,2.85,.18,M.wall,-3.2775,1.47,-4);
+box(3.405,2.85,.18,M.wall,3.2775,1.47,-4);
+box(.12,2.85,.18,M.wall,0,1.47,-4);
+box(1.515,1.035,.18,M.wall,-.8175,.5625,-4);
+box(1.515,.345,.18,M.wall,-.8175,2.7225,-4);
+box(1.515,1.505,.18,M.wall,.8175,.7975,-4);
+box(1.515,.345,.18,M.wall,.8175,2.7225,-4);
 box(.18,2.85,8.08,M.wall,-4.93,1.47,0);box(10.05,.16,.25,M.trim,0,2.91,-4);box(.25,.16,8.15,M.trim,-4.93,2.91,0);
 box(9.83,.13,.13,M.wood,0,.2,-3.86);box(.13,.13,7.82,M.wood,-4.8,.2,0);
 // Every furniture piece occupies one square. Two drawers identify a counter module.
@@ -56,7 +58,7 @@ function buildCounter(){const g=group();box(1.40,.91,1.40,M.olive,0,.56,0,g);box
  return g;
 }
 function buildFridge(){const g=group();box(1.41,2.16,1.34,M.cream,0,1.17,-.025,g);box(1.29,1.39,.05,M.white,0,.92,.657,g);box(1.29,.55,.05,M.white,0,1.96,.657,g);box(.07,.47,.09,M.brass,.49,1.1,.717,g);box(.07,.25,.09,M.brass,.49,1.97,.717,g);return g}
-for(const piece of layout){const model=piece.kind==='counter'?buildCounter():buildFridge();model.userData.pieceId=piece.id;model.traverse(child=>child.userData.pieceId=piece.id);furniture.set(piece.id,model)}
+for(const piece of layout){const model=piece.kind==='fridge'?buildFridge():buildCounter();if(piece.kind==='order-counter'){box(1.49,.055,.18,M.wood,0,1.167,-.655,model);const sign=label('ORDERS',.94,'#f5e9cb');sign.position.set(0,.79,.75);model.add(sign)}model.userData.pieceId=piece.id;model.traverse(child=>child.userData.pieceId=piece.id);furniture.set(piece.id,model)}
 // Temporary per-mesh material overrides never modify shared kitchen materials.
 const conflictMaterials=new Map();
 const conflictMaterial=new THREE.MeshStandardMaterial({color:'#c54d45',roughness:.65,emissive:'#631911',emissiveIntensity:.16});
@@ -67,23 +69,30 @@ function updateSelection(){const p=layout.find(p=>p.id===edit.selected);selectio
 function positionRotateControl(){const button=$('rotatePiece'),piece=layout.find(p=>p.id===edit.selected);button.hidden=!edit.active||!piece;if(button.hidden)return;const model=furniture.get(piece.id),height=piece.kind==='fridge'?2.3:1.24;const anchor=new THREE.Vector3(model.position.x,model.position.y+height,model.position.z).project(camera);const rect=canvas.getBoundingClientRect(),width=button.offsetWidth,heightPx=button.offsetHeight;const x=rect.left+(anchor.x+1)*rect.width/2,y=rect.top+(1-anchor.y)*rect.height/2;button.style.left=Math.max(12,Math.min(innerWidth-width-12,x-width/2))+'px';button.style.top=Math.max(72,Math.min(innerHeight-heightPx-12,y-heightPx-14))+'px'}
 
 syncFurniture();
-// Shorter recessed window centered on the two middle grid columns.
-const windowFrame=group(0,2.05,-4);
+// An open, timber-framed service hatch aligned precisely to A3.
+const orderX=centerOf(CUSTOMER_ENTRY.column,CUSTOMER_ENTRY.row).x;
+const hatch=group(orderX,0,-4);
+for(const x of [-.715,.715])box(.085,1.46,.27,M.wood,x,1.82,0,hatch);
+box(1.515,.09,.27,M.wood,0,2.55,0,hatch);
+box(1.60,.12,.62,M.cream,0,1.10,0,hatch);
+const orderSign=label('ORDER HERE',1.25);orderSign.position.set(0,2.75,.12);hatch.add(orderSign);
+// Customer-side alcove extends behind the hatch, outside the kitchen grid.
+box(1.55,.12,1.55,M.cream,orderX,.02,-4.70);
+box(1.60,.24,1.60,M.trim,orderX,-.16,-4.70);
+// A smaller glass window stays over A4.
+const windowFrame=group(centerOf(3,0).x,2.05,-4);
 const recess=mat('windowRecess','#99704e');
-for(const x of [-1.30,1.30]){box(.10,1.10,.28,recess,x,0,0,windowFrame);box(.065,1.065,.06,M.cream,x,0,.155,windowFrame)}
-for(const y of [-.50,.50]){box(2.70,.10,.28,recess,0,y,0,windowFrame);box(2.66,.065,.06,M.cream,0,y,.155,windowFrame)}
-box(.055,.96,.075,M.cream,0,0,.13,windowFrame);
-box(2.81,.08,.37,M.cream,0,-.56,.085,windowFrame);
-// A daylight gradient sits outside the opening and is visible through the glass.
+for(const x of [-.715,.715]){box(.085,1.10,.28,recess,x,0,0,windowFrame);box(.05,1.065,.06,M.cream,x,0,.155,windowFrame)}
+for(const y of [-.50,.50]){box(1.515,.10,.28,recess,0,y,0,windowFrame);box(1.48,.065,.06,M.cream,0,y,.155,windowFrame)}
+box(1.61,.08,.37,M.cream,0,-.56,.085,windowFrame);
 const daylightCanvas=document.createElement('canvas');daylightCanvas.width=4;daylightCanvas.height=256;
 const daylightContext=daylightCanvas.getContext('2d'),daylightGradient=daylightContext.createLinearGradient(0,0,0,256);
 daylightGradient.addColorStop(0,'#a6cede');daylightGradient.addColorStop(.65,'#e6eee1');daylightGradient.addColorStop(1,'#bdcdb1');daylightContext.fillStyle=daylightGradient;daylightContext.fillRect(0,0,4,256);
 const daylightTexture=new THREE.CanvasTexture(daylightCanvas);daylightTexture.colorSpace=THREE.SRGBColorSpace;
-const daylight=new THREE.Mesh(new THREE.PlaneGeometry(2.62,1.02),new THREE.MeshBasicMaterial({map:daylightTexture}));daylight.position.set(0,0,-.18);windowFrame.add(daylight);
+const daylight=new THREE.Mesh(new THREE.PlaneGeometry(1.43,1.02),new THREE.MeshBasicMaterial({map:daylightTexture}));daylight.position.set(0,0,-.18);windowFrame.add(daylight);
 const windowGlass=new THREE.MeshPhysicalMaterial({color:'#e1f4f3',roughness:.07,metalness:0,transmission:.88,thickness:.035,ior:1.5,clearcoat:1,clearcoatRoughness:.06,side:THREE.DoubleSide});
-for(const x of [-.646,.646]){const pane=new THREE.Mesh(new THREE.BoxGeometry(1.235,.90,.025),windowGlass);pane.position.set(x,0,.03);pane.castShadow=false;windowFrame.add(pane)}
-// Small, solid latch on the frame instead of artificial diagonal shine strips.
-box(.055,.15,.05,M.brass,.07,-.08,.19,windowFrame);
+const pane=new THREE.Mesh(new THREE.BoxGeometry(1.34,.90,.025),windowGlass);pane.position.set(0,0,.03);pane.castShadow=false;windowFrame.add(pane);
+box(.055,.15,.05,M.brass,.61,-.08,.19,windowFrame);
 // A soft, rounded barista; limbs animate from their own pivots.
 const actor=group(-.9,.10,2.53), body=group(0,0,0,actor);const limbs={};
 for(const side of [-1,1]){const leg=group(side*.16,.42,0,body);cylinder(.092,.095,.29,M.oliveDark,0,-.13,0,leg);sphere(.12,M.shoe,0,-.30,.065,leg,1,.62,1.43);limbs[side<0?'leftLeg':'rightLeg']=leg}
@@ -110,7 +119,7 @@ function setArrange(active){clearInput();edit.active=active;edit.dragging=false;
  if(active){editMessage('Drag a piece onto an empty square.')}else{edit.selected=null;let closest=null;for(let r=0;r<GRID.rows;r++)for(let c=0;c<GRID.columns;c++){const p=centerOf(c,r);if(free(p.x,p.z)){const d=Math.hypot(p.x-player.x,p.z-player.z);if(!closest||d<closest.d)closest={...p,d}}}if(!free(player.x,player.z)&&closest){player.x=closest.x;player.z=closest.z;actor.position.set(player.x,.10,player.z)}}updateSelection();canvas.focus()}
 $('arrangeBtn').onclick=()=>setArrange(!edit.active);$('rotatePiece').onclick=rotateSelected;
 canvas.addEventListener('pointerdown',e=>{canvas.focus();drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);
- if(edit.active){const id=pickPiece(e.clientX,e.clientY);if(id){edit.selected=id;edit.dragging=true;edit.candidate=null;const p=layout.find(p=>p.id===id),c=centerOf(p.column,p.row),hit=floorPoint(e.clientX,e.clientY);edit.offset={x:c.x-hit.x,z:c.z-hit.z};updateSelection()}else{edit.selected=null;updateSelection()}}
+ if(edit.active){const id=pickPiece(e.clientX,e.clientY);if(id&&!layout.find(p=>p.id===id).fixed){edit.selected=id;edit.dragging=true;edit.candidate=null;const p=layout.find(p=>p.id===id),c=centerOf(p.column,p.row),hit=floorPoint(e.clientX,e.clientY);edit.offset={x:c.x-hit.x,z:c.z-hit.z};updateSelection()}else{edit.selected=null;updateSelection()}}
 });
 canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7)drag.moved=true;
  if(edit.active&&edit.dragging&&drag.moved){const hit=floorPoint(e.clientX,e.clientY);if(!hit)return;const t=clampedTileAt(hit.x+edit.offset.x,hit.z+edit.offset.z);edit.candidate={...t,rotation:edit.candidate?.rotation??layout.find(p=>p.id===edit.selected).rotation};previewHeldPiece()}
@@ -125,5 +134,5 @@ function updatePlayer(dt){let ix=(keys.has('d')||keys.has('arrowright')?1:0)-(ke
  const smooth=1-Math.exp(-dt*(len>0?12:14));player.vx=THREE.MathUtils.lerp(player.vx,dx*speed,smooth);player.vz=THREE.MathUtils.lerp(player.vz,dz*speed,smooth);const ox=player.x,oz=player.z;move(player.vx*dt,player.vz*dt);const moved=Math.hypot(player.x-ox,player.z-oz)/Math.max(dt,.001);if(moved>.03){const targetAngle=Math.atan2(player.vx,player.vz);const difference=Math.atan2(Math.sin(targetAngle-player.angle),Math.cos(targetAngle-player.angle));player.angle+=difference*(1-Math.exp(-dt*15));walkTime+=dt*13.5}actor.position.set(player.x,.10,player.z);actor.rotation.y=player.angle;const intensity=Math.min(1,moved/2);body.position.y=Math.abs(Math.sin(walkTime))*intensity*.055+Math.sin(time*2.4)*.007*(1-intensity);body.rotation.z=Math.sin(walkTime)*intensity*.025;limbs.leftLeg.rotation.x=Math.sin(walkTime)*.55*intensity;limbs.rightLeg.rotation.x=-Math.sin(walkTime)*.55*intensity;limbs.leftArm.rotation.x=-Math.sin(walkTime)*.46*intensity;limbs.rightArm.rotation.x=Math.sin(walkTime)*.46*intensity;shadow.position.set(player.x,.11,player.z);shadow.scale.setScalar(1+Math.abs(Math.sin(walkTime))*.06*intensity)}
 function frame(now){const dt=Math.min(.04,(now-last)/1000);last=now;time+=dt;if(!edit.active&&!document.hidden)updatePlayer(dt);renderer.render(scene,camera);positionRotateControl();if(!ready){ready=true;$('loading').classList.add('ready');setTimeout(()=>$('loading').hidden=true,600)}requestAnimationFrame(frame)}requestAnimationFrame(frame);
 // Agent tools can inspect state and arrange furniture; character movement requires keyboard input.
-if(document.modelContext?.registerTool){const lifecycle=new AbortController();const register=tool=>{try{Promise.resolve(document.modelContext.registerTool(tool,{signal:lifecycle.signal})).catch(()=>{})}catch{}};register({name:'read_kitchen_state',description:'Read the barista position and current camera angle in the 3D kitchen.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true},execute:()=>({position:{x:+player.x.toFixed(2),z:+player.z.toFixed(2)},walking:Math.hypot(player.vx,player.vz)>.03,camera:{yaw:view.yaw,pitch:view.pitch,zoom:view.zoom},arranging:edit.active,grid:{columns:GRID.columns,rows:GRID.rows},pieces:layout.map(p=>({...p}))})});register({name:'set_kitchen_arrange_mode',description:'Enter or leave kitchen arrangement mode. Movement pauses while arranging.',inputSchema:{type:'object',properties:{active:{type:'boolean'}},required:['active'],additionalProperties:false},execute:input=>{if(typeof input?.active!=='boolean')throw Error('Provide a boolean active value.');setArrange(input.active);return{arranging:edit.active}}});
+if(document.modelContext?.registerTool){const lifecycle=new AbortController();const register=tool=>{try{Promise.resolve(document.modelContext.registerTool(tool,{signal:lifecycle.signal})).catch(()=>{})}catch{}};register({name:'read_kitchen_state',description:'Read the barista position and current camera angle in the 3D kitchen.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true},execute:()=>({position:{x:+player.x.toFixed(2),z:+player.z.toFixed(2)},walking:Math.hypot(player.vx,player.vz)>.03,camera:{yaw:view.yaw,pitch:view.pitch,zoom:view.zoom},arranging:edit.active,customerEntry:CUSTOMER_ENTRY,grid:{columns:GRID.columns,rows:GRID.rows},pieces:layout.map(p=>({...p}))})});register({name:'set_kitchen_arrange_mode',description:'Enter or leave kitchen arrangement mode. Movement pauses while arranging.',inputSchema:{type:'object',properties:{active:{type:'boolean'}},required:['active'],additionalProperties:false},execute:input=>{if(typeof input?.active!=='boolean')throw Error('Provide a boolean active value.');setArrange(input.active);return{arranging:edit.active}}});
 window.addEventListener('pagehide',()=>lifecycle.abort())}
