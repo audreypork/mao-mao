@@ -1,13 +1,20 @@
 export function stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label}){
  const steel=mat('stationSteel','#aab8b5',.27,.65),dark=mat('basin','#536b69',.35,.3);
- const cupBlue=mat('cupBlue','#376c9d',.3);
+ const cupBlue=mat('cupBlue','#376c9d',.3),cupStain=mat('cupStain','#95532d',.88);
  function cup(dirty=false,filled=false){const g=group();g.scale.setScalar(1.25);
  const profile=[[0,.01],[.082,.01],[.105,.19],[.094,.20],[.082,.185],[.064,.045],[0,.045]].map(([x,y])=>new THREE.Vector2(x,y));
  const shell=new THREE.Mesh(new THREE.LatheGeometry(profile,32),cupBlue);shell.castShadow=true;shell.receiveShadow=true;g.add(shell);
  torus(.094,.010,cupBlue,0,.195,0,g).rotation.x=Math.PI/2;
  torus(.056,.015,cupBlue,.118,.11,0,g);
  if(filled)cylinder(.083,.083,.006,M.coffee,0,.168,0,g);
- else if(dirty){torus(.045,.008,M.coffee,0,.049,0,g).rotation.x=Math.PI/2;cylinder(.022,.022,.003,M.coffee,.018,.05,-.015,g)}
+ else if(dirty){
+ // Broad residue stays legible from the isometric gameplay camera.
+ torus(.094,.016,cupStain,0,.197,0,g).rotation.x=Math.PI/2;
+ const stainedInside=new THREE.Mesh(new THREE.LatheGeometry([[.080,.18],[.065,.05]].map(([x,y])=>new THREE.Vector2(x,y)),32),cupStain);g.add(stainedInside);
+ torus(.045,.011,M.coffee,0,.052,0,g).rotation.x=Math.PI/2;
+ cylinder(.035,.035,.003,M.coffee,.012,.052,-.01,g);
+ for(const [angle,end] of [[.5,.09],[2.4,.12],[4.5,.075]]){const points=[[.108,.192],[.105,.16],[.095,end]].map(([r,y])=>[Math.cos(angle)*r,y,Math.sin(angle)*r]);pipe(points,.013,cupStain,g)}
+ }
  return g}
 
  function tray(g){box(1.12,.04,.94,steel,0,.025,0,g);for(const x of [-.55,.55])box(.025,.045,.94,steel,x,.065,0,g);for(const z of [-.46,.46])box(1.12,.045,.025,steel,0,.065,z,g)}
