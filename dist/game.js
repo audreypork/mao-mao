@@ -42,15 +42,17 @@ for(let i=0;i<edgePositions.count;i+=2){const a=new THREE.Vector3().fromBufferAt
 selectionEdges.dispose();
 
 
-// A3 opens onto the customer side; A4 keeps its glass window.
-box(3.405,2.85,.18,M.wall,-3.2775,1.47,-4);
-box(3.405,2.85,.18,M.wall,3.2775,1.47,-4);
-box(.12,2.85,.18,M.wall,0,1.47,-4);
-box(1.515,1.035,.18,M.wall,-.8175,.5625,-4);
-box(1.515,.345,.18,M.wall,-.8175,2.7225,-4);
-box(1.515,1.505,.18,M.wall,.8175,.7975,-4);
-box(1.515,.345,.18,M.wall,.8175,2.7225,-4);
-box(.18,2.85,8.08,M.wall,-4.93,1.47,0);box(10.05,.16,.25,M.trim,0,2.91,-4);box(.25,.16,8.15,M.trim,-4.93,2.91,0);
+// Back wall is built around a real opening, not behind a painted-on window.
+// Centered above columns 3 and 4, with clear plaster above and below.
+box(3.68,2.85,.18,M.wall,-3.14,1.47,-4);
+box(3.68,2.85,.18,M.wall,3.14,1.47,-4);
+box(2.6,1.505,.18,M.wall,0,.7975,-4);
+box(2.6,.345,.18,M.wall,0,2.7225,-4);
+// C1 has a serving opening in the left wall.
+for(const z of [-2.38,2.38])box(.18,2.85,3.32,M.wall,-4.93,1.47,z);
+box(.18,1.035,1.44,M.wall,-4.93,.5625,0);
+box(.18,.345,1.44,M.wall,-4.93,2.7225,0);
+box(10.05,.16,.25,M.trim,0,2.91,-4);box(.25,.16,8.15,M.trim,-4.93,2.91,0);
 box(9.83,.13,.13,M.wood,0,.2,-3.86);box(.13,.13,7.82,M.wood,-4.8,.2,0);
 // Every furniture piece occupies one square. Two drawers identify a counter module.
 function buildCounter(){const g=group();box(1.40,.91,1.40,M.olive,0,.56,0,g);box(1.49,.13,1.49,M.cream,0,1.075,0,g);box(1.37,.12,1.32,M.oliveDark,0,.16,0,g);
@@ -69,30 +71,32 @@ function updateSelection(){const p=layout.find(p=>p.id===edit.selected);selectio
 function positionRotateControl(){const button=$('rotatePiece'),piece=layout.find(p=>p.id===edit.selected);button.hidden=!edit.active||!piece;if(button.hidden)return;const model=furniture.get(piece.id),height=piece.kind==='fridge'?2.3:1.24;const anchor=new THREE.Vector3(model.position.x,model.position.y+height,model.position.z).project(camera);const rect=canvas.getBoundingClientRect(),width=button.offsetWidth,heightPx=button.offsetHeight;const x=rect.left+(anchor.x+1)*rect.width/2,y=rect.top+(1-anchor.y)*rect.height/2;button.style.left=Math.max(12,Math.min(innerWidth-width-12,x-width/2))+'px';button.style.top=Math.max(72,Math.min(innerHeight-heightPx-12,y-heightPx-14))+'px'}
 
 syncFurniture();
-// An open, timber-framed service hatch aligned precisely to A3.
-const orderX=centerOf(CUSTOMER_ENTRY.column,CUSTOMER_ENTRY.row).x;
-const hatch=group(orderX,0,-4);
+// The C1 service hatch faces the customer side of the left wall.
+const orderZ=centerOf(CUSTOMER_ENTRY.column,CUSTOMER_ENTRY.row).z;
+const hatch=group(-4.93,0,orderZ);hatch.rotation.y=Math.PI/2;
 for(const x of [-.715,.715])box(.085,1.46,.27,M.wood,x,1.82,0,hatch);
 box(1.515,.09,.27,M.wood,0,2.55,0,hatch);
 box(1.60,.12,.62,M.cream,0,1.10,0,hatch);
 const orderSign=label('ORDER HERE',1.25);orderSign.position.set(0,2.75,.12);hatch.add(orderSign);
-// Customer-side alcove extends behind the hatch, outside the kitchen grid.
-box(1.55,.12,1.55,M.cream,orderX,.02,-4.70);
-box(1.60,.24,1.60,M.trim,orderX,-.16,-4.70);
-// A smaller glass window stays over A4.
-const windowFrame=group(centerOf(3,0).x,2.05,-4);
+box(1.55,.12,1.55,M.cream,-5.63,.02,orderZ);
+box(1.60,.24,1.60,M.trim,-5.63,-.16,orderZ);
+// Shorter recessed window centered on the two middle grid columns.
+const windowFrame=group(0,2.05,-4);
 const recess=mat('windowRecess','#99704e');
-for(const x of [-.715,.715]){box(.085,1.10,.28,recess,x,0,0,windowFrame);box(.05,1.065,.06,M.cream,x,0,.155,windowFrame)}
-for(const y of [-.50,.50]){box(1.515,.10,.28,recess,0,y,0,windowFrame);box(1.48,.065,.06,M.cream,0,y,.155,windowFrame)}
-box(1.61,.08,.37,M.cream,0,-.56,.085,windowFrame);
+for(const x of [-1.30,1.30]){box(.10,1.10,.28,recess,x,0,0,windowFrame);box(.065,1.065,.06,M.cream,x,0,.155,windowFrame)}
+for(const y of [-.50,.50]){box(2.70,.10,.28,recess,0,y,0,windowFrame);box(2.66,.065,.06,M.cream,0,y,.155,windowFrame)}
+box(.055,.96,.075,M.cream,0,0,.13,windowFrame);
+box(2.81,.08,.37,M.cream,0,-.56,.085,windowFrame);
+// A daylight gradient sits outside the opening and is visible through the glass.
 const daylightCanvas=document.createElement('canvas');daylightCanvas.width=4;daylightCanvas.height=256;
 const daylightContext=daylightCanvas.getContext('2d'),daylightGradient=daylightContext.createLinearGradient(0,0,0,256);
 daylightGradient.addColorStop(0,'#a6cede');daylightGradient.addColorStop(.65,'#e6eee1');daylightGradient.addColorStop(1,'#bdcdb1');daylightContext.fillStyle=daylightGradient;daylightContext.fillRect(0,0,4,256);
 const daylightTexture=new THREE.CanvasTexture(daylightCanvas);daylightTexture.colorSpace=THREE.SRGBColorSpace;
-const daylight=new THREE.Mesh(new THREE.PlaneGeometry(1.43,1.02),new THREE.MeshBasicMaterial({map:daylightTexture}));daylight.position.set(0,0,-.18);windowFrame.add(daylight);
+const daylight=new THREE.Mesh(new THREE.PlaneGeometry(2.62,1.02),new THREE.MeshBasicMaterial({map:daylightTexture}));daylight.position.set(0,0,-.18);windowFrame.add(daylight);
 const windowGlass=new THREE.MeshPhysicalMaterial({color:'#e1f4f3',roughness:.07,metalness:0,transmission:.88,thickness:.035,ior:1.5,clearcoat:1,clearcoatRoughness:.06,side:THREE.DoubleSide});
-const pane=new THREE.Mesh(new THREE.BoxGeometry(1.34,.90,.025),windowGlass);pane.position.set(0,0,.03);pane.castShadow=false;windowFrame.add(pane);
-box(.055,.15,.05,M.brass,.61,-.08,.19,windowFrame);
+for(const x of [-.646,.646]){const pane=new THREE.Mesh(new THREE.BoxGeometry(1.235,.90,.025),windowGlass);pane.position.set(x,0,.03);pane.castShadow=false;windowFrame.add(pane)}
+// Small, solid latch on the frame instead of artificial diagonal shine strips.
+box(.055,.15,.05,M.brass,.07,-.08,.19,windowFrame);
 // A soft, rounded barista; limbs animate from their own pivots.
 const actor=group(-.9,.10,2.53), body=group(0,0,0,actor);const limbs={};
 for(const side of [-1,1]){const leg=group(side*.16,.42,0,body);cylinder(.092,.095,.29,M.oliveDark,0,-.13,0,leg);sphere(.12,M.shoe,0,-.30,.065,leg,1,.62,1.43);limbs[side<0?'leftLeg':'rightLeg']=leg}
