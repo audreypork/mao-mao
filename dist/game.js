@@ -111,19 +111,24 @@ cylinder(.085,.095,.12,M.skin,0,1.00,0,body);sphere(.29,M.skin,0,1.25,0,body,1,1
 // Preserve the existing human customer, then give the player a cat silhouette.
 const customerTemplate=actor.clone(true),customerLimbIndices=Object.fromEntries(Object.entries(limbs).map(([name,limb])=>[name,body.children.indexOf(limb)]));
 body.clear();
-const fur=mat('catFur','#e99435'),furLight=mat('catCream','#ffdc9d'),stripe=mat('catStripe','#b95e21'),pink=mat('catPink','#d98e86');
-for(const side of [-1,1]){const leg=group(side*.15,.40,0,body);cylinder(.09,.10,.27,fur,0,-.12,0,leg);sphere(.13,furLight,0,-.28,.07,leg,1,.65,1.35);limbs[side<0?'leftLeg':'rightLeg']=leg}
-sphere(.29,fur,0,.64,0,body,1,1.15,.85);
-box(.38,.42,.055,M.apron,0,.62,.235,body);box(.26,.22,.045,M.apron,0,.88,.17,body);box(.15,.10,.015,mat('catPocket','#819bb3'),0,.60,.271,body);
-for(const side of [-1,1]){const strap=box(.045,.28,.04,M.apron,side*.105,.90,.17,body);strap.rotation.x=-.25;const arm=group(side*.29,.82,0,body);cylinder(.09,.07,.25,fur,0,-.10,0,arm);sphere(.095,furLight,0,-.25,.015,arm,1,1.05,1);arm.rotation.z=-side*.16;limbs[side<0?'leftArm':'rightArm']=arm}
-sphere(.355,fur,0,1.26,0,body,1,1,.92);
-for(const side of [-1,1]){const ear=group(side*.245,1.48,-.035,body);const triangle=new THREE.Shape();triangle.moveTo(-.145,0);triangle.lineTo(.145,0);triangle.lineTo(side*.045,.36);triangle.closePath();const outer=new THREE.Mesh(new THREE.ExtrudeGeometry(triangle,{depth:.13,bevelEnabled:true,bevelSize:.018,bevelThickness:.015,bevelSegments:1,steps:1}),fur);outer.castShadow=true;ear.add(outer);const inner=new THREE.Mesh(new THREE.ShapeGeometry(triangle),pink);inner.scale.set(.58,.66,1);inner.position.set(0,.05,.149);ear.add(inner);
-sphere(.115,furLight,side*.093,1.16,.287,body,1.13,.80,.66);sphere(.044,M.black,side*.135,1.32,.292,body,.62,1.18,.50);sphere(.013,M.white,side*.135-.008,1.335,.315,body);
-for(const y of [1.17,1.22])pipe([[side*.16,y,.30],[side*.31,y+.012,.33],[side*.43,y+.035,.30]],.008,M.cream,body);
-pipe([[side*.29,1.28,.12],[side*.32,1.24,.13],[side*.31,1.20,.15]],.022,stripe,body)}
-sphere(.040,pink,0,1.205,.37,body,1,.65,.60);pipe([[0,1.185,.37],[0,1.145,.364],[-.033,1.13,.346]],.008,M.woodDark,body);pipe([[0,1.145,.364],[.033,1.13,.346]],.008,M.woodDark,body);
-for(const x of [-.09,0,.09])pipe([[x,1.54,.17],[x*.85,1.48,.247],[x*.7,1.43,.285]],.022,stripe,body);
-const catTail=group(0,.43,-.14,body);pipe([[0,0,0],[.15,.03,-.26],[.42,.13,-.38],[.51,.40,-.32],[.44,.55,-.24]],.075,fur,catTail);sphere(.076,furLight,.44,.55,-.24,catTail);
+const fur=mat('catFur','#eda044'),furLight=mat('catCream','#ffe1ad'),stripe=mat('catStripe','#c5772d'),pink=mat('catPink','#e5a09a');
+sphere(.32,fur,0,.62,0,body,1,1.10,.86);
+sphere(.18,fur,0,.96,0,body,1,.85,1);
+// Rounded joints overlap the torso and rotate at their centers.
+for(const side of [-1,1]){const leg=group(side*.145,.38,0,body);sphere(.115,fur,0,0,0,leg);cylinder(.10,.11,.21,fur,0,-.10,0,leg);sphere(.14,furLight,0,-.245,.065,leg,1,.65,1.22);limbs[side<0?'leftLeg':'rightLeg']=leg}
+box(.39,.39,.055,M.apron,0,.61,.265,body);box(.27,.20,.045,M.apron,0,.87,.195,body);box(.17,.105,.018,mat('catPocket','#90adc2'),0,.60,.301,body);
+for(const side of [-1,1]){const strap=box(.05,.27,.04,M.apron,side*.108,.89,.20,body);strap.rotation.x=-.28;const arm=group(side*.25,.79,0,body);sphere(.12,fur,0,0,0,arm);cylinder(.10,.09,.20,fur,0,-.10,0,arm);sphere(.115,furLight,0,-.215,.025,arm,1,1,1);arm.rotation.z=-side*.12;limbs[side<0?'leftArm':'rightArm']=arm}
+sphere(.405,fur,0,1.28,0,body,1.06,.95,.92);
+for(const side of [-1,1]){const ear=group(side*.265,1.51,-.02,body);const triangle=new THREE.Shape();triangle.moveTo(-.14,0);triangle.lineTo(.14,0);triangle.lineTo(side*.035,.27);triangle.closePath();const outer=new THREE.Mesh(new THREE.ExtrudeGeometry(triangle,{depth:.14,bevelEnabled:true,bevelSize:.028,bevelThickness:.018,bevelSegments:3,steps:1}),fur);outer.castShadow=true;ear.add(outer);const inner=new THREE.Mesh(new THREE.ShapeGeometry(triangle),pink);inner.scale.set(.56,.61,1);inner.position.set(0,.045,.163);ear.add(inner);
+sphere(.13,furLight,side*.098,1.155,.329,body,1.1,.80,.67);
+sphere(.055,M.black,side*.148,1.30,.350,body,.80,1.10,.45);sphere(.018,M.white,side*.148-.012,1.319,.373,body);sphere(.007,M.white,side*.148+.010,1.283,.376,body);
+sphere(.058,pink,side*.245,1.19,.287,body,1,.5,.24);
+for(const y of [1.16,1.21])pipe([[side*.18,y,.34],[side*.33,y+.006,.355],[side*.44,y+.022,.31]],.006,M.cream,body);
+pipe([[side*.366,1.30,.17],[side*.383,1.26,.17],[side*.373,1.22,.185]],.019,stripe,body)}
+sphere(.032,pink,0,1.207,.417,body,1,.65,.6);
+pipe([[0,1.189,.411],[0,1.157,.410],[-.027,1.141,.401]],.007,M.woodDark,body);pipe([[0,1.157,.410],[.027,1.141,.401]],.007,M.woodDark,body);
+for(const x of [-.095,0,.095])pipe([[x,1.575,.228],[x*.9,1.535,.275],[x*.8,1.49,.310]],.018,stripe,body);
+const catTail=group(0,.46,-.18,body);sphere(.10,fur,0,0,0,catTail);pipe([[0,0,0],[.13,.03,-.22],[.37,.14,-.32],[.44,.34,-.26],[.37,.43,-.19]],.09,fur,catTail);sphere(.091,furLight,.37,.43,-.19,catTail);
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.29,32),new THREE.MeshBasicMaterial({color:'#443724',transparent:true,opacity:.11,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.105;scene.add(shadow);
 const player={x:actor.position.x,z:actor.position.z,radius:.25,vx:0,vz:0,angle:0};const keys=new Set();
 function free(x,z,pad=player.radius){if(x< -4.58+pad||x>4.58-pad||z< -3.70+pad||z>3.72-pad)return false;return !colliders.some(c=>x+pad>c.minX&&x-pad<c.maxX&&z+pad>c.minZ&&z-pad<c.maxZ)}
