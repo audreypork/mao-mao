@@ -12,7 +12,7 @@ export function initialLayout(){return[
  {id:'counter-3',kind:'counter',column:4,row:0,rotation:0},
  {id:'counter-6',kind:'counter',column:5,row:0,rotation:0},
  {id:'counter-4',kind:'counter',column:0,row:0,rotation:0},
- {id:'bin',kind:'bin',column:5,row:4,rotation:0,fixed:true},
+ {id:'bin',kind:'bin',column:5,row:4,rotation:0},
  {id:'order-counter',kind:'order-counter',column:0,row:2,rotation:1,fixed:true}
 ]}
 export function occupied(layout,column,row,exceptId){return layout.find(p=>p.id!==exceptId&&p.column===column&&p.row===row)}
