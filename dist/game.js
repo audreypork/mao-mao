@@ -31,7 +31,16 @@ const gridMaterial=new THREE.LineBasicMaterial({color:'#897851',transparent:true
 const vertices=[];for(let c=0;c<=GRID.columns;c++){const x=GRID.minX+c*GRID.size;vertices.push(x,.111,GRID.minZ,x,.111,GRID.minZ+GRID.rows*GRID.size)}for(let r=0;r<=GRID.rows;r++){const z=GRID.minZ+r*GRID.size;vertices.push(GRID.minX,.111,z,GRID.minX+GRID.columns*GRID.size,.111,z)}
 const gridLines=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(vertices,3)),gridMaterial);gridLines.renderOrder=2;gridOverlay.add(gridLines);
 const tileHighlight=new THREE.Mesh(new THREE.PlaneGeometry(GRID.size-.04,GRID.size-.04),new THREE.MeshBasicMaterial({color:'#718f67',transparent:true,opacity:.45,side:THREE.DoubleSide,depthTest:false,depthWrite:false}));tileHighlight.rotation.x=-Math.PI/2;tileHighlight.renderOrder=3;tileHighlight.visible=false;scene.add(tileHighlight);
-const selectionOutline=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(FOOTPRINT,1.15,FOOTPRINT)),new THREE.LineBasicMaterial({color:'#936346',transparent:true,opacity:.85,depthTest:false}));selectionOutline.renderOrder=4;selectionOutline.visible=false;scene.add(selectionOutline);
+// Real geometry gives the selection a reliable thickness on every browser.
+const selectionOutline=new THREE.Group();selectionOutline.visible=false;scene.add(selectionOutline);
+const selectionEdges=new THREE.EdgesGeometry(new THREE.BoxGeometry(FOOTPRINT,1.15,FOOTPRINT));
+const edgePositions=selectionEdges.attributes.position;
+const selectionHalo=new THREE.MeshBasicMaterial({color:'#ffffff',depthTest:false,depthWrite:false,toneMapped:false});
+const selectionBlue=new THREE.MeshBasicMaterial({color:'#168be0',depthTest:false,depthWrite:false,toneMapped:false});
+for(let i=0;i<edgePositions.count;i+=2){const a=new THREE.Vector3().fromBufferAttribute(edgePositions,i),b=new THREE.Vector3().fromBufferAttribute(edgePositions,i+1),direction=new THREE.Vector3().subVectors(b,a),middle=new THREE.Vector3().addVectors(a,b).multiplyScalar(.5);
+ for(const [radius,material,order] of [[.032,selectionHalo,4],[.019,selectionBlue,5]]){const edge=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,direction.length(),8),material);edge.position.copy(middle);edge.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.clone().normalize());edge.renderOrder=order;selectionOutline.add(edge)}}
+selectionEdges.dispose();
+
 
 // Back wall is built around a real opening, not behind a painted-on window.
 // Centered above columns 3 and 4, with clear plaster above and below.
@@ -103,7 +112,7 @@ canvas.addEventListener('pointerdown',e=>{if(paused)return;canvas.focus();drag={
  if(edit.active){const id=pickPiece(e.clientX,e.clientY);if(id){edit.selected=id;edit.dragging=true;edit.candidate=null;const p=layout.find(p=>p.id===id),c=centerOf(p.column,p.row),hit=floorPoint(e.clientX,e.clientY);edit.offset={x:c.x-hit.x,z:c.z-hit.z};updateSelection()}else if(edit.selected){const hit=floorPoint(e.clientX,e.clientY);if(hit){const t=tileAt(hit.x,hit.z);placeSelected(t.column,t.row)}}}
 });
 canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7)drag.moved=true;
- if(edit.active&&edit.dragging&&drag.moved){const hit=floorPoint(e.clientX,e.clientY);if(!hit)return;const t=clampedTileAt(hit.x+edit.offset.x,hit.z+edit.offset.z);edit.candidate=t;const reason=validatePlacement(layout,edit.selected,t.column,t.row),c=centerOf(t.column,t.row);tileHighlight.visible=t.column>=0&&t.column<GRID.columns&&t.row>=0&&t.row<GRID.rows;tileHighlight.position.set(c.x,.116,c.z);tileHighlight.material.color.set(reason?'#b7614a':'#718f67');highlightPlacementConflicts(t.column,t.row,reason);const model=furniture.get(edit.selected);model.position.set(c.x,.13,c.z);selectionOutline.position.x=c.x;selectionOutline.position.z=c.z;editMessage(reason||'Release to place in '+String.fromCharCode(65+t.row)+(t.column+1)+'.')}
+ if(edit.active&&edit.dragging&&drag.moved){const hit=floorPoint(e.clientX,e.clientY);if(!hit)return;const t=clampedTileAt(hit.x+edit.offset.x,hit.z+edit.offset.z);edit.candidate=t;const reason=validatePlacement(layout,edit.selected,t.column,t.row),c=centerOf(t.column,t.row);tileHighlight.visible=t.column>=0&&t.column<GRID.columns&&t.row>=0&&t.row<GRID.rows;tileHighlight.position.set(c.x,.116,c.z);tileHighlight.material.color.set(reason?'#b7614a':'#718f67');highlightPlacementConflicts(t.column,t.row,reason);const model=furniture.get(edit.selected);model.position.set(c.x,.13,c.z);selectionOutline.position.x=c.x;selectionOutline.position.z=c.z;selectionOutline.position.y=(layout.find(p=>p.id===edit.selected).kind==='fridge'?1.15:.62)+.13;editMessage(reason||'Release to place in '+String.fromCharCode(65+t.row)+(t.column+1)+'.')}
 });
 canvas.addEventListener('pointerup',e=>{if(!drag||drag.id!==e.pointerId)return;if(edit.active){if(edit.dragging&&drag.moved&&edit.candidate)placeSelected(edit.candidate.column,edit.candidate.row);cancelPieceDrag();return}
  drag=null});
