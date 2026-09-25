@@ -57,15 +57,15 @@ box(.18,.345,1.44,M.wall,-4.93,2.7225,0);
 box(10.05,.16,.25,M.trim,0,2.91,-4);box(.25,.16,8.15,M.trim,-4.93,2.91,0);
 box(9.83,.13,.13,M.wood,0,.2,-3.86);box(.13,.13,7.82,M.wood,-4.8,.2,0);
 // Every furniture piece occupies one square. Two drawers identify a counter module.
-function buildCounter(){const g=group();box(1.40,.91,1.40,M.olive,0,.56,0,g);g.userData.top=box(1.49,.13,1.49,M.cream,0,1.075,0,g);box(1.32,.12,1.32,M.oliveDark,0,.16,0,g);
- for(const y of [.43,.79]){box(1.29,.33,.025,M.oliveDark,0,y,.709,g);box(1.23,.275,.025,M.olive,0,y,.728,g);box(.34,.04,.058,M.brass,0,y+.058,.751,g)}
+function buildCounter(){const g=group();g.userData.cabinet=box(1.46,.91,1.40,M.olive,0,.56,0,g);g.userData.top=box(1.49,.13,1.49,M.cream,0,1.075,0,g);box(1.32,.12,1.32,M.oliveDark,0,.16,0,g);
+ for(const y of [.43,.79]){box(1.37,.33,.025,M.oliveDark,0,y,.709,g);box(1.31,.275,.025,M.olive,0,y,.728,g);box(.34,.04,.058,M.brass,0,y+.058,.751,g)}
  return g;
 }
 function buildOrderCounter(){const g=group();box(1.40,.91,.65,M.olive,0,.56,-.375,g);box(1.49,.13,.745,M.cream,0,1.075,-.375,g);box(1.32,.12,.59,M.oliveDark,0,.16,-.375,g);return g}
 function buildFridge(){const g=group();box(1.41,2.16,1.34,M.cream,0,1.17,-.025,g);box(1.29,1.39,.05,M.white,0,.92,.657,g);box(1.29,.55,.05,M.white,0,1.96,.657,g);box(.07,.47,.09,M.brass,.49,1.1,.717,g);box(.07,.25,.09,M.brass,.49,1.97,.717,g);return g}
 for(const piece of layout){const model=piece.kind==='fridge'?buildFridge():piece.kind==='order-counter'?buildOrderCounter():buildCounter();model.userData.pieceId=piece.id;model.traverse(child=>child.userData.pieceId=piece.id);furniture.set(piece.id,model)}
 // Extend only joined edges to the grid midpoint. Outer edges keep their overhang.
-function syncCountertops(){const counters=layout.filter(p=>p.kind==='counter').map(p=>furniture.get(p.id));for(const model of counters){let left=.745,right=.745,back=.745,front=.745;for(const other of counters){if(other===model||Math.abs(other.position.y-model.position.y)>.001)continue;const dx=other.position.x-model.position.x,dz=other.position.z-model.position.z;if(Math.abs(dz)<.001&&Math.abs(Math.abs(dx)-GRID.size)<.001){if(dx<0)left=GRID.size/2;else right=GRID.size/2}if(Math.abs(dx)<.001&&Math.abs(Math.abs(dz)-GRID.size)<.001){if(dz<0)back=GRID.size/2;else front=GRID.size/2}}const top=model.userData.top;top.scale.set((left+right)/1.49,1,(back+front)/1.49);top.position.set((right-left)/2,1.075,(front-back)/2)}}
+function syncCountertops(){const counters=layout.filter(p=>p.kind==='counter').map(p=>furniture.get(p.id));for(const model of counters){let left=.745,right=.745,back=.745,front=.745;for(const other of counters){if(other===model||Math.abs(other.position.y-model.position.y)>.001)continue;const dx=other.position.x-model.position.x,dz=other.position.z-model.position.z;if(Math.abs(dz)<.001&&Math.abs(Math.abs(dx)-GRID.size)<.001){if(dx<0)left=GRID.size/2;else right=GRID.size/2}if(Math.abs(dx)<.001&&Math.abs(Math.abs(dz)-GRID.size)<.001){if(dz<0)back=GRID.size/2;else front=GRID.size/2}}const top=model.userData.top;top.scale.set((left+right)/1.49,1,(back+front)/1.49);top.position.set((right-left)/2,1.075,(front-back)/2);const l=left>.745?left:.73,r=right>.745?right:.73,b=back>.745?back:.70,f=front>.745?front:.70,cabinet=model.userData.cabinet;cabinet.scale.set((l+r)/1.46,1,(b+f)/1.40);cabinet.position.set((r-l)/2,.56,(f-b)/2)}}
 // Temporary per-mesh material overrides never modify shared kitchen materials.
 const conflictMaterials=new Map();
 const conflictMaterial=new THREE.MeshStandardMaterial({color:'#c54d45',roughness:.65,emissive:'#631911',emissiveIntensity:.16});
