@@ -8,4 +8,4 @@ export function interactCup(state,counter){if(counter==='order-counter'&&state.s
 
 export function tickCoffee(state,dt){if(!state.brew||state.brew.remaining<=0)return false;state.brew.remaining=Math.max(0,state.brew.remaining-Math.max(0,dt));if(state.brew.remaining<1e-9)state.brew.remaining=0;return state.brew.remaining===0}
 
-export function tickWash(state,dt,active){if(!active||state.sinkCup!=='dirty'||state.held){state.washRemaining=2;return false}state.washRemaining=Math.max(0,state.washRemaining-Math.max(0,dt));if(state.washRemaining<1e-9){state.sinkCup='clean';state.washRemaining=2;return true}return false}
+export function tickWash(state,dt,active){if(!active||state.sinkCup!=='dirty'||state.held)return false;state.washRemaining=Math.max(0,state.washRemaining-Math.max(0,dt));if(state.washRemaining<1e-9){state.sinkCup='clean';state.washRemaining=2;return true}return false}
