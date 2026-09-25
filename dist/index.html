@@ -3,10 +3,9 @@
 <body>
 <canvas id="world" tabindex="0" aria-label="3D café kitchen. Move with WASD or arrow keys, or click the floor to walk. Hold Shift to run. The camera uses a fixed isometric angle."></canvas>
 <div class="vignette"></div>
-<header class="hud"><div class="brand"><span class="brand-mark">p.</span><div><h1>purr & pour</h1><p>YOUR LITTLE CORNER OF THE WORLD</p></div></div><div class="actions"><button id="viewBtn" title="Reset zoom" aria-label="Reset zoom">↺</button><button id="fullscreenBtn" title="Full screen" aria-label="Enter full screen">⛶</button><button id="helpBtn" title="Controls" aria-label="Show controls">?</button></div></header>
-<div class="location"><span class="line"></span><span>THE KITCHEN</span><span class="location-sub">a quiet morning</span></div>
+<header class="hud"><div class="actions"><button id="viewBtn" title="Reset zoom" aria-label="Reset zoom">↺</button><button id="fullscreenBtn" title="Full screen" aria-label="Enter full screen">⛶</button><button id="helpBtn" title="Controls" aria-label="Show controls">?</button></div></header>
 <div class="hint" id="hint"><span class="keys"><kbd>W</kbd><span><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span></span><div><b>Make yourself at home.</b><span>Move around your little kitchen.</span></div><span class="hint-divider"></span><p><kbd>SHIFT</kbd> run<br><span>Click to walk · Scroll to zoom</span></p><button id="dismissHint" aria-label="Dismiss movement hint">×</button></div>
-<div class="footnote"><span class="dot"></span> A LITTLE SPACE TO PLAY</div><div id="joystick" aria-label="Touch movement joystick"><div id="stick"></div></div>
+<div id="joystick" aria-label="Touch movement joystick"><div id="stick"></div></div>
 <div id="loading"><div class="loading-mark">p.</div><p>Opening the kitchen…</p></div>
 <div class="help-backdrop" id="help" hidden><section class="help-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><span class="eyebrow">TAKE A LOOK AROUND</span><h2 id="helpTitle">This little place is yours.</h2><p>For now, just a kitchen and you.<br>Find your way between the counters.</p><dl><div><dt>WASD / arrows</dt><dd>Move</dd></div><div><dt>Shift</dt><dd>Run</dd></div><div><dt>Click / tap the floor</dt><dd>Walk there</dd></div><div><dt>Scroll</dt><dd>Zoom in or out</dd></div><div><dt>R</dt><dd>Reset zoom</dd></div></dl><button id="closeHelp">Back to the kitchen →</button></section></div>
 <div id="webglError" hidden><h2>Your kitchen needs 3D graphics.</h2><p>Try opening this page in a browser with WebGL enabled.</p></div>
