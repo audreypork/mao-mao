@@ -12,16 +12,17 @@ export function initialLayout(){return[
  {id:'counter-3',kind:'counter',column:4,row:0,rotation:0},
  {id:'counter-6',kind:'counter',column:5,row:0,rotation:0},
  {id:'counter-4',kind:'counter',column:0,row:0,rotation:0},
+ {id:'bin',kind:'bin',column:5,row:4,rotation:0,fixed:true},
  {id:'order-counter',kind:'order-counter',column:0,row:2,rotation:1,fixed:true}
 ]}
 export function occupied(layout,column,row,exceptId){return layout.find(p=>p.id!==exceptId&&p.column===column&&p.row===row)}
 export function fridgeFront(piece){const [dx,dy]=[[0,1],[1,0],[0,-1],[-1,0]][piece.rotation];return{column:piece.column+dx,row:piece.row+dy}}
 export function fridgeBlockers(layout){return [...new Set(layout.filter(p=>p.kind==='fridge').map(fridge=>{const front=fridgeFront(fridge);return occupied(layout,front.column,front.row)?.id}).filter(Boolean))]}
 export function validateFridgeClearance(layout){for(const fridge of layout.filter(p=>p.kind==='fridge')){const front=fridgeFront(fridge);if(front.column<0||front.column>=GRID.columns||front.row<0||front.row>=GRID.rows)return 'The fridge door needs a clear square inside the kitchen.';if(occupied(layout,front.column,front.row))return 'Keep the square in front of the fridge clear.'}return null}
-export function rotatePiece(layout,id){const piece=layout.find(p=>p.id===id);if(!piece)return{ok:false,reason:'Choose a piece first.'};if(piece.fixed)return{ok:false,reason:'The order counter stays at C1.'};if(piece.kind!=='fridge')return{ok:false,reason:'Counters do not rotate.'};const rotation=(piece.rotation+1)%4;const reason=validateFridgeClearance(layout.map(p=>p.id===id?{...p,rotation}:p));if(reason)return{ok:false,reason};piece.rotation=rotation;return{ok:true}}
+export function rotatePiece(layout,id){const piece=layout.find(p=>p.id===id);if(!piece)return{ok:false,reason:'Choose a piece first.'};if(piece.fixed)return{ok:false,reason:'This fixture stays in place.'};if(piece.kind!=='fridge')return{ok:false,reason:'Counters do not rotate.'};const rotation=(piece.rotation+1)%4;const reason=validateFridgeClearance(layout.map(p=>p.id===id?{...p,rotation}:p));if(reason)return{ok:false,reason};piece.rotation=rotation;return{ok:true}}
 export function validatePlacement(layout,id,column,row){
  const piece=layout.find(p=>p.id===id);if(!piece)return 'Choose a piece first.';
- if(piece.fixed)return 'The order counter stays at C1.';
+ if(piece.fixed)return 'This fixture stays in place.';
  if(!Number.isInteger(column)||!Number.isInteger(row)||column<0||column>=GRID.columns||row<0||row>=GRID.rows)return 'Keep the piece inside the 6 × 5 kitchen.';
  if(occupied(layout,column,row,id))return 'That square is already taken.';
  const candidate=layout.map(p=>p.id===id?{...p,column,row}:p);

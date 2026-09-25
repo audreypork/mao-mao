@@ -12,3 +12,5 @@
 .cup-action{position:fixed;transform:translate(-50%,-100%);pointer-events:none;z-index:3;padding:7px 11px;border-radius:8px;background:#fffaf0ee;color:#496556;font-size:12px;box-shadow:0 2px 10px #453d351a;white-space:nowrap}
 
 .brew-timer{position:fixed;transform:translate(-50%,-100%);z-index:3;pointer-events:none;background:#fffaf0;color:#654a36;border-radius:9px;padding:10px 15px 13px;box-shadow:0 3px 12px #453d3526;font-size:13px;white-space:nowrap;overflow:hidden}.brew-timer:after{content:'';position:absolute;bottom:0;left:0;height:4px;width:var(--progress);background:#668571}
+
+.wash-timer:after{background:#368cbd}
