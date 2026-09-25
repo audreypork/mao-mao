@@ -37,11 +37,14 @@ const fridgeAccess=group(0,0,0,gridOverlay);
 const accessTile=new THREE.Mesh(new THREE.PlaneGeometry(GRID.size-.08,GRID.size-.08),new THREE.MeshBasicMaterial({color:'#ba995d',transparent:true,opacity:.18,depthWrite:false}));accessTile.rotation.x=-Math.PI/2;accessTile.position.y=.114;fridgeAccess.add(accessTile);
 const accessLabel=label('KEEP CLEAR',1.10,'#876b42');accessLabel.rotation.x=-Math.PI/2;accessLabel.position.y=.12;fridgeAccess.add(accessLabel);
 
-box(9.96,2.85,.18,M.wall,0,1.47,-4);box(.18,2.85,8.08,M.wall,-4.93,1.47,0);box(10.05,.16,.25,M.trim,0,2.91,-4);box(.25,.16,8.15,M.trim,-4.93,2.91,0);
+// Back wall is built around a real opening, not behind a painted-on window.
+const windowOpening={left:0,right:2.6,bottom:1.28,top:2.70};
+box(4.98,2.85,.18,M.wall,-2.49,1.47,-4);
+box(2.38,2.85,.18,M.wall,3.79,1.47,-4);
+box(2.6,1.235,.18,M.wall,1.3,.6625,-4);
+box(2.6,.195,.18,M.wall,1.3,2.7975,-4);
+box(.18,2.85,8.08,M.wall,-4.93,1.47,0);box(10.05,.16,.25,M.trim,0,2.91,-4);box(.25,.16,8.15,M.trim,-4.93,2.91,0);
 box(9.83,.13,.13,M.wood,0,.2,-3.86);box(.13,.13,7.82,M.wood,-4.8,.2,0);
-// Mint tile backsplash; seams remain geometric rather than a flat background image.
-for(let x=0;x<20;x++)for(let y=0;y<3;y++)box(.475,.235,.024,(x+y)%4===0?M.oliveLight:mat('backsplash','#b9c4a5'),-4.51+x*.477,1.31+y*.241,-3.895);
-for(let z=0;z<11;z++)for(let y=0;y<3;y++)box(.024,.235,.48,mat('backsplash','#b9c4a5'),-4.825,1.31+y*.241,-3.63+z*.482);
 // Every furniture piece occupies one square. Two drawers identify a counter module.
 function buildCounter(){const g=group();box(1.40,.91,1.40,M.olive,0,.56,0,g);box(1.49,.13,1.49,M.cream,0,1.075,0,g);box(1.37,.12,1.32,M.oliveDark,0,.16,0,g);
  for(const y of [.43,.79]){box(1.29,.33,.025,M.oliveDark,0,y,.709,g);box(1.23,.275,.025,M.olive,0,y,.728,g);box(.34,.04,.058,M.brass,0,y+.058,.751,g)}
@@ -52,10 +55,23 @@ for(const piece of layout){const model=piece.kind==='counter'?buildCounter():bui
 function syncFurniture(){for(const piece of layout){const p=centerOf(piece.column,piece.row),model=furniture.get(piece.id);model.position.set(p.x,0,p.z);model.rotation.y=piece.rotation*Math.PI/2}colliders.splice(0,colliders.length,...collisionBounds(layout));const front=fridgeFront(layout.find(p=>p.kind==='fridge')),access=centerOf(front.column,front.row);fridgeAccess.position.set(access.x,0,access.z);updateSelection()}
 function updateSelection(){const p=layout.find(p=>p.id===edit.selected);selectionOutline.visible=edit.active&&!!p;if(p){const c=centerOf(p.column,p.row);selectionOutline.position.set(c.x,p.kind==='fridge'?1.15:.62,c.z);selectionOutline.scale.y=p.kind==='fridge'?1.94:1;$('pieceSelect').value=p.id;$('pieceInfo').textContent=`${p.kind==='fridge'?'Fridge':'Counter '+p.id.split('-')[1]} · 1 square · ${String.fromCharCode(65+p.row)}${p.column+1}`}if(!p){$('pieceSelect').value='';$('pieceInfo').textContent='6 × 5 grid · 30 squares'}$('rotatePiece').disabled=!p}
 syncFurniture();
-// Keep the room's existing window and small framed cat print.
-box(2.17,1.2,.1,M.wood,-1.91,2.12,-3.87);box(1.98,1.01,.12,M.glass,-1.91,2.12,-3.8);box(.06,1.1,.16,M.cream,-1.91,2.12,-3.71);box(2.08,.06,.16,M.cream,-1.91,2.12,-3.71);box(2.37,.12,.38,M.cream,-1.91,1.50,-3.70);
-const glint=mat('glint','#d2e9d7');for(let i=0;i<3;i++){const g=box(.13,.8,.006,glint,-2.58+i*.60,2.12,-3.72);g.rotation.z=-.45}
-const loader=new THREE.TextureLoader();loader.load('atlas.png',texture=>{texture.colorSpace=THREE.SRGBColorSpace;texture.repeat.set(1/3,1/2);texture.offset.set(1/3,0);texture.needsUpdate=true;const art=new THREE.Mesh(new THREE.PlaneGeometry(.73,.73),new THREE.MeshBasicMaterial({map:texture}));art.position.set(-4.815,2.13,.12);art.rotation.y=Math.PI/2;scene.add(art);box(.075,.89,.89,M.woodDark,-4.855,2.13,.12)});
+// Recessed two-pane glass window, offset from the fridge at the left end.
+const windowFrame=group(1.3,1.99,-4);
+const recess=mat('windowRecess','#99704e');
+for(const x of [-1.30,1.30]){box(.10,1.52,.28,recess,x,0,0,windowFrame);box(.065,1.48,.06,M.cream,x,0,.155,windowFrame)}
+for(const y of [-.71,.71]){box(2.70,.10,.28,recess,0,y,0,windowFrame);box(2.66,.065,.06,M.cream,0,y,.155,windowFrame)}
+box(.055,1.38,.075,M.cream,0,0,.13,windowFrame);
+box(2.81,.08,.37,M.cream,0,-.77,.085,windowFrame);
+// A daylight gradient sits outside the opening and is visible through the glass.
+const daylightCanvas=document.createElement('canvas');daylightCanvas.width=4;daylightCanvas.height=256;
+const daylightContext=daylightCanvas.getContext('2d'),daylightGradient=daylightContext.createLinearGradient(0,0,0,256);
+daylightGradient.addColorStop(0,'#a6cede');daylightGradient.addColorStop(.65,'#e6eee1');daylightGradient.addColorStop(1,'#bdcdb1');daylightContext.fillStyle=daylightGradient;daylightContext.fillRect(0,0,4,256);
+const daylightTexture=new THREE.CanvasTexture(daylightCanvas);daylightTexture.colorSpace=THREE.SRGBColorSpace;
+const daylight=new THREE.Mesh(new THREE.PlaneGeometry(2.62,1.44),new THREE.MeshBasicMaterial({map:daylightTexture}));daylight.position.set(0,0,-.18);windowFrame.add(daylight);
+const windowGlass=new THREE.MeshPhysicalMaterial({color:'#e1f4f3',roughness:.07,metalness:0,transmission:.88,thickness:.035,ior:1.5,clearcoat:1,clearcoatRoughness:.06,side:THREE.DoubleSide});
+for(const x of [-.646,.646]){const pane=new THREE.Mesh(new THREE.BoxGeometry(1.235,1.32,.025),windowGlass);pane.position.set(x,0,.03);pane.castShadow=false;windowFrame.add(pane)}
+// Small, solid latch on the frame instead of artificial diagonal shine strips.
+box(.055,.15,.05,M.brass,.07,-.08,.19,windowFrame);
 // A soft, rounded barista; limbs animate from their own pivots.
 const actor=group(-.9,.10,2.53), body=group(0,0,0,actor);const limbs={};
 for(const side of [-1,1]){const leg=group(side*.16,.42,0,body);cylinder(.092,.095,.29,M.oliveDark,0,-.13,0,leg);sphere(.12,M.shoe,0,-.30,.065,leg,1,.62,1.43);limbs[side<0?'leftLeg':'rightLeg']=leg}
