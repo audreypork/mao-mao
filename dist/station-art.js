@@ -5,6 +5,17 @@ export function stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label}){
  function station(id){const g=group();if(id==='coffee'){box(.98,.10,.90,steel,0,.07,0,g);box(.84,.62,.34,M.red,0,.43,-.23,g);cylinder(.26,.26,.47,M.red,0,.58,-.22,g);box(.82,.08,.78,M.redDark,0,.14,.02,g);box(.63,.025,.38,steel,0,.20,.22,g);for(let x=-.24;x<.3;x+=.08)box(.015,.007,.30,dark,x,.217,.22,g);cylinder(.12,.12,.13,steel,-.12,.44,.06,g);box(.08,.065,.35,M.black,-.12,.40,.24,g);pipe([[.30,.56,-.02],[.40,.44,.13],[.40,.25,.23]],.022,steel,g);const gauge=cylinder(.077,.077,.025,M.cream,.23,.66,-.04,g);gauge.rotation.x=Math.PI/2;box(.012,.06,.012,M.black,.23,.68,-.02,g)}
  if(id==='cups'){box(1.05,.07,.70,M.wood,0,.04,0,g)}
  if(id==='matcha'){tray(g);box(.39,.065,.39,M.cream,-.27,.095,.12,g);box(.17,.01,.075,dark,-.27,.131,.25,g);cylinder(.18,.115,.14,M.oliveLight,-.27,.205,.10,g);cylinder(.16,.16,.008,M.green,-.27,.279,.10,g);cylinder(.14,.14,.29,M.olive,.28,.205,-.22,g);cylinder(.15,.15,.04,M.brass,.28,.37,-.22,g);const sign=label('MATCHA',.26);sign.position.set(.28,.22,-.071);g.add(sign);cylinder(.04,.045,.18,M.wood,.29,.15,.21,g);for(let i=0;i<10;i++){const a=i*Math.PI/5;pipe([[.29,.22,.21],[.29+Math.cos(a)*.11,.33,.21+Math.sin(a)*.11],[.29+Math.cos(a)*.065,.40,.21+Math.sin(a)*.065]],.008,M.cream,g)}}
- if(id==='sink'){box(1.13,.07,1.03,steel,0,.055,0,g);box(.86,.015,.69,dark,0,.097,.04,g);for(const x of [-.49,.49])box(.12,.17,.91,steel,x,.15,0,g);for(const z of [-.43,.43])box(.93,.17,.10,steel,0,.15,z,g);cylinder(.07,.07,.008,steel,0,.11,.04,g);pipe([[.30,.21,-.38],[.30,.62,-.38],[0,.64,-.32],[0,.43,-.19]],.031,steel,g);cylinder(.065,.065,.09,M.brass,-.28,.23,-.36,g)}return g}
+ if(id==='sink'){
+ // Thin flush rim with a real basin below countertop height.
+ for(const x of [-.505,.505])box(.12,.025,1.13,steel,x,.005,0,g);
+ for(const z of [-.505,.505])box(.89,.025,.12,steel,0,.005,z,g);
+ for(const x of [-.455,.455])box(.035,.29,.94,steel,x,-.15,0,g);
+ for(const z of [-.455,.455])box(.88,.29,.035,steel,0,-.15,z,g);
+ box(.89,.025,.89,dark,0,-.295,0,g);
+ const water=mat('sinkWater','#268fba',.18,.12);
+ box(.875,.012,.875,water,0,-.225,0,g);
+ cylinder(.06,.06,.035,steel,0,.033,-.51,g);
+ pipe([[0,.045,-.51],[0,.43,-.51],[0,.54,-.43],[0,.54,-.13],[0,.43,.01]],.026,steel,g);
+ }return g}
  return{cup,station};
 }
