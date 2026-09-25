@@ -6,14 +6,13 @@ export function centerOf(column,row){return{x:GRID.minX+(column+.5)*GRID.size,z:
 export function tileAt(x,z){return{column:Math.floor((x-GRID.minX)/GRID.size),row:Math.floor((z-GRID.minZ)/GRID.size)}}
 export function clampedTileAt(x,z){const tile=tileAt(x,z);return{column:Math.max(0,Math.min(GRID.columns-1,tile.column)),row:Math.max(0,Math.min(GRID.rows-1,tile.row))}}
 export function initialLayout(){return[
- {id:'fridge',kind:'fridge',column:0,row:0,rotation:0},
- {id:'counter-1',kind:'counter',column:1,row:0,rotation:0},
- {id:'counter-2',kind:'counter',column:2,row:0,rotation:0},
- {id:'counter-3',kind:'counter',column:3,row:0,rotation:0},
- {id:'counter-4',kind:'counter',column:4,row:0,rotation:0},
- {id:'order-counter',kind:'order-counter',column:0,row:2,rotation:1,fixed:true},
- {id:'counter-6',kind:'counter',column:2,row:2,rotation:0},
- {id:'counter-7',kind:'counter',column:5,row:3,rotation:0}
+ {id:'fridge',kind:'fridge',column:1,row:0,rotation:0},
+ {id:'counter-1',kind:'counter',column:2,row:0,rotation:0},
+ {id:'counter-2',kind:'counter',column:3,row:0,rotation:0},
+ {id:'counter-3',kind:'counter',column:4,row:0,rotation:0},
+ {id:'counter-4',kind:'counter',column:2,row:2,rotation:0},
+ {id:'counter-5',kind:'counter',column:3,row:2,rotation:0},
+ {id:'order-counter',kind:'order-counter',column:0,row:2,rotation:1,fixed:true}
 ]}
 export function occupied(layout,column,row,exceptId){return layout.find(p=>p.id!==exceptId&&p.column===column&&p.row===row)}
 export function fridgeFront(piece){const [dx,dy]=[[0,1],[1,0],[0,-1],[-1,0]][piece.rotation];return{column:piece.column+dx,row:piece.row+dy}}
