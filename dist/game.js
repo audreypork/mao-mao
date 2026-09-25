@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {GRID,FOOTPRINT,centerOf,tileAt,initialLayout,validatePlacement,movePiece,collisionBounds} from './layout.js';
+import {GRID,FOOTPRINT,centerOf,tileAt,initialLayout,validatePlacement,movePiece,rotatePiece,fridgeFront,collisionBounds} from './layout.js';
 const $=id=>document.getElementById(id), canvas=$('world');
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})}catch(e){$('loading').hidden=true;$('webglError').hidden=false;throw e}
@@ -33,6 +33,10 @@ const gridLines=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('
 const tileHighlight=new THREE.Mesh(new THREE.PlaneGeometry(GRID.size-.04,GRID.size-.04),new THREE.MeshBasicMaterial({color:'#718f67',transparent:true,opacity:.45,side:THREE.DoubleSide,depthTest:false,depthWrite:false}));tileHighlight.rotation.x=-Math.PI/2;tileHighlight.renderOrder=3;tileHighlight.visible=false;scene.add(tileHighlight);
 const selectionOutline=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(FOOTPRINT,1.15,FOOTPRINT)),new THREE.LineBasicMaterial({color:'#936346',transparent:true,opacity:.85,depthTest:false}));selectionOutline.renderOrder=4;selectionOutline.visible=false;scene.add(selectionOutline);
 
+const fridgeAccess=group(0,0,0,gridOverlay);
+const accessTile=new THREE.Mesh(new THREE.PlaneGeometry(GRID.size-.08,GRID.size-.08),new THREE.MeshBasicMaterial({color:'#ba995d',transparent:true,opacity:.18,depthWrite:false}));accessTile.rotation.x=-Math.PI/2;accessTile.position.y=.114;fridgeAccess.add(accessTile);
+const accessLabel=label('KEEP CLEAR',1.10,'#876b42');accessLabel.rotation.x=-Math.PI/2;accessLabel.position.y=.12;fridgeAccess.add(accessLabel);
+
 box(9.96,2.85,.18,M.wall,0,1.47,-4);box(.18,2.85,8.08,M.wall,-4.93,1.47,0);box(10.05,.16,.25,M.trim,0,2.91,-4);box(.25,.16,8.15,M.trim,-4.93,2.91,0);
 box(9.83,.13,.13,M.wood,0,.2,-3.86);box(.13,.13,7.82,M.wood,-4.8,.2,0);
 // Mint tile backsplash; seams remain geometric rather than a flat background image.
@@ -45,7 +49,7 @@ function buildCounter(){const g=group();box(1.40,.91,1.40,M.olive,0,.56,0,g);box
 }
 function buildFridge(){const g=group();box(1.41,2.16,1.34,M.cream,0,1.17,-.025,g);box(1.29,1.39,.05,M.white,0,.92,.657,g);box(1.29,.55,.05,M.white,0,1.96,.657,g);box(.07,.47,.09,M.brass,.49,1.1,.717,g);box(.07,.25,.09,M.brass,.49,1.97,.717,g);return g}
 for(const piece of layout){const model=piece.kind==='counter'?buildCounter():buildFridge();model.userData.pieceId=piece.id;model.traverse(child=>child.userData.pieceId=piece.id);furniture.set(piece.id,model)}
-function syncFurniture(){for(const piece of layout){const p=centerOf(piece.column,piece.row),model=furniture.get(piece.id);model.position.set(p.x,0,p.z);model.rotation.y=piece.rotation*Math.PI/2}colliders.splice(0,colliders.length,...collisionBounds(layout));updateSelection()}
+function syncFurniture(){for(const piece of layout){const p=centerOf(piece.column,piece.row),model=furniture.get(piece.id);model.position.set(p.x,0,p.z);model.rotation.y=piece.rotation*Math.PI/2}colliders.splice(0,colliders.length,...collisionBounds(layout));const front=fridgeFront(layout.find(p=>p.kind==='fridge')),access=centerOf(front.column,front.row);fridgeAccess.position.set(access.x,0,access.z);updateSelection()}
 function updateSelection(){const p=layout.find(p=>p.id===edit.selected);selectionOutline.visible=edit.active&&!!p;if(p){const c=centerOf(p.column,p.row);selectionOutline.position.set(c.x,p.kind==='fridge'?1.15:.62,c.z);selectionOutline.scale.y=p.kind==='fridge'?1.94:1;$('pieceSelect').value=p.id;$('pieceInfo').textContent=`${p.kind==='fridge'?'Fridge':'Counter '+p.id.split('-')[1]} · 1 square · ${String.fromCharCode(65+p.row)}${p.column+1}`}if(!p){$('pieceSelect').value='';$('pieceInfo').textContent='6 × 5 grid · 30 squares'}$('rotatePiece').disabled=!p}
 syncFurniture();
 // Keep the room's existing window and small framed cat print.
@@ -78,7 +82,7 @@ function pickPiece(clientX,clientY){floorPoint(clientX,clientY);return raycaster
 function editMessage(message){$('arrangeMessage').textContent=message}
 function placeSelected(column,row){if(!edit.active||!edit.selected)return false;const result=movePiece(layout,edit.selected,column,row);if(!result.ok){editMessage(result.reason);syncFurniture();return false}syncFurniture();editMessage('Drag a piece, or select one and click an empty square.');return true}
 function cancelPieceDrag(){edit.dragging=false;edit.candidate=null;tileHighlight.visible=false;syncFurniture();drag=null}
-function rotateSelected(){const p=layout.find(p=>p.id===edit.selected);if(!edit.active||!p)return;cancelPieceDrag();p.rotation=(p.rotation+1)%4;syncFurniture();canvas.focus()}
+function rotateSelected(){const p=layout.find(p=>p.id===edit.selected);if(!edit.active||!p)return;cancelPieceDrag();const result=rotatePiece(layout,p.id);if(!result.ok){editMessage(result.reason);canvas.focus();return}syncFurniture();editMessage('Piece rotated. The fridge entrance stays clear.');canvas.focus()}
 function setArrange(active){if(paused)return;clearInput();edit.active=active;edit.dragging=false;edit.candidate=null;gridOverlay.visible=active;tileHighlight.visible=false;actor.visible=shadow.visible=!active;$('arrangePanel').hidden=!active;$('hint').hidden=active;$('joystick').hidden=active;$('arrangeBtn').setAttribute('aria-pressed',String(active));$('arrangeBtn').textContent=active?'✓ Finish arranging':'▦ Arrange kitchen';
  if(active){editMessage('Drag a piece, or select one and click an empty square.')}else{edit.selected=null;let closest=null;for(let r=0;r<GRID.rows;r++)for(let c=0;c<GRID.columns;c++){const p=centerOf(c,r);if(free(p.x,p.z)){const d=Math.hypot(p.x-player.x,p.z-player.z);if(!closest||d<closest.d)closest={...p,d}}}if(!free(player.x,player.z)&&closest){player.x=closest.x;player.z=closest.z;actor.position.set(player.x,.10,player.z)}}updateSelection();canvas.focus()}
 $('arrangeBtn').onclick=()=>setArrange(!edit.active);$('doneArrange').onclick=()=>setArrange(false);$('rotatePiece').onclick=rotateSelected;
