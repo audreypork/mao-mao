@@ -9,16 +9,19 @@ function curve(parent,color,points,radius){const path=new THREE.CatmullRomCurve3
 function roundedPanel(parent,color,x,y,z,width,height,depth,r=.035){const shape=new THREE.Shape(),w=width/2,h=height/2;shape.moveTo(-w+r,-h);shape.lineTo(w-r,-h);shape.quadraticCurveTo(w,-h,w,-h+r);shape.lineTo(w,h-r);shape.quadraticCurveTo(w,h,w-r,h);shape.lineTo(-w+r,h);shape.quadraticCurveTo(-w,h,-w,h-r);shape.lineTo(-w,-h+r);shape.quadraticCurveTo(-w,-h,-w+r,-h);const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.009,bevelThickness:.009,curveSegments:5}),material(color));mesh.position.set(x,y,z);mesh.castShadow=true;parent.add(mesh);return mesh}
 function capsule(parent,color,x,y,z,r,length){const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(r,length,6,16),material(color));mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
 function rig(skin,shirt,trousers,shoes){
- const model=new THREE.Group(),body=group(model),limbs={};oval(body,shirt,0,.64,0,.30,.33,.235);
+ const model=new THREE.Group(),body=group(model),limbs={};
+ const torso=capsule(body,shirt,0,.64,0,.24,.18);torso.scale.set(1.18,1,.94);
  for(const side of [-1,1]){
-  const leg=group(body,side*.13,.34,0);capsule(leg,trousers,0,-.10,0,.082,.17);
-  // Small flat-soled shoes, rather than oversized spherical feet.
-  const foot=roundedPanel(leg,shoes,0,-.31,.035,.185,.25,.055,.075);foot.rotation.x=-Math.PI/2;
+  const leg=group(body,side*.135,.34,0);capsule(leg,trousers,0,-.09,0,.099,.145);
+  const foot=roundedPanel(leg,shoes,0,-.31,.035,.19,.255,.04,.08);foot.rotation.x=-Math.PI/2;
+  oval(leg,shoes,0,-.255,.04,.099,.058,.133);
   limbs[side<0?'leftLeg':'rightLeg']=leg;
-  const arm=group(body,side*.275,.81,0);
-  capsule(arm,skin,side*.01,-.215,.01,.078,.17);
-  capsule(arm,shirt,0,-.055,0,.093,.115);
-  arm.rotation.z=-side*.08;limbs[side<0?'leftArm':'rightArm']=arm;
+  // Broad short sleeves and one continuous softly bent forearm, without bead-like joints.
+  const arm=group(body,side*.25,.83,0);
+  curve(arm,skin,[[side*.055,-.12,0],[side*.11,-.215,.014],[side*.09,-.31,.033]],.085);
+  oval(arm,skin,side*.086,-.33,.037,.09,.11,.082);
+  const sleeve=capsule(arm,shirt,side*.035,-.055,0,.12,.12);sleeve.rotation.z=side*.45;
+  limbs[side<0?'leftArm':'rightArm']=arm;
  }
  return{model,body,limbs};
 }
