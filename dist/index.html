@@ -2,8 +2,14 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Purr & Pour — your little kitchen</title><meta name="description" content="Step into a tiny 3D café kitchen. A movement playground for Purr & Pour."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%2383453b'/%3E%3Ctext x='6' y='29' font-size='26'%3E☕%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="style.css"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
 <body>
 <link rel="stylesheet" href="closeups.css">
+<link rel="stylesheet" href="mobile.css">
+<link rel="stylesheet" href="shop.css">
+<div class="landscape-hint">Turn sideways for more kitchen space</div>
 <canvas id="world" tabindex="0" aria-label="3D café kitchen. Move using arrow keys. Press F to interact with stations. The camera uses a fixed isometric angle."></canvas>
 <div class="vignette"></div>
+<div id="roundClock" class="round-clock" hidden><span id="roundNumber">Round 1</span><strong id="roundTime" role="timer">2:00</strong></div>
+<section id="roundPanel" class="round-panel" aria-label="Round controls"><div><h2 id="roundHeading">Ready for round 1?</h2><p id="roundDescription">Arrange your kitchen, then open for two minutes.</p></div><button id="startRound">Start round 1</button></section>
+<button id="openShop" class="shop-reopen" hidden>Upgrades</button>
 <header class="hud"><div class="actions"><button id="soundBtn" class="arrange-btn" aria-label="Mute music and sound effects" aria-pressed="true">♫ On</button><button id="arrangeBtn" class="arrange-btn" aria-pressed="false">▦ Arrange kitchen</button></div></header>
 <button id="rotatePiece" class="piece-rotate" aria-label="Rotate selected furniture (R)" hidden>↻ Rotate <kbd>R</kbd></button>
 <div class="money-counter" aria-label="Money earned"><span class="coin-icon" aria-hidden="true">$</span><span id="moneyAmount" role="status" aria-live="polite">$0</span></div>
