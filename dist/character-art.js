@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {createCatAccessories} from './cat-accessories.js';
 
 // Shared rounded silhouettes and tiny facial features, sized for the existing kitchen.
 const geometry=new THREE.SphereGeometry(1,24,16),materials=new Map();
@@ -54,7 +55,12 @@ export function createCatBarista(){const fur='#eea34b',stripe='#cd8038',apron='#
  for(const x of [-.105,0,.105])furPatch(head,stripe,x,.277,.019,.061);
  const tail=group(body,0,.45,-.20);curve(tail,fur,[[0,0,0],[.12,.015,-.20],[.34,.13,-.30],[.43,.33,-.26],[.38,.46,-.19]],.105);oval(tail,fur,.38,.46,-.19,.105,.105,.105);
  for(const [x,y,z] of [[.25,.074,-.275],[.414,.26,-.282],[.411,.40,-.226]])oval(tail,stripe,x,y,z,.108,.038,.107);
- r.tail=tail;r.head=head;return r}
+ // Clone recolourable materials per cat, keeping customers and the preview independent.
+ const palette=new Map();body.traverse(mesh=>{const key=mesh.material?.color?.getHexString();if(['eea34b','cd8038','f8cf8c'].includes(key)){if(!palette.has(mesh.material))palette.set(mesh.material,{material:mesh.material.clone(),key});mesh.material=palette.get(mesh.material).material}});
+ r.setFurColors=colors=>{for(const entry of palette.values())entry.material.color.set(colors[entry.key==='eea34b'?0:entry.key==='cd8038'?1:2])};
+ const shirts=new Set();for(const part of[body.children[0],r.limbs.leftArm,r.limbs.rightArm])part.traverse(mesh=>{if(mesh.material?.color?.getHexString()==='414242'){mesh.material=mesh.material.clone();shirts.add(mesh.material)}});
+ r.setShirtColor=color=>shirts.forEach(m=>m.color.set(color));
+ r.accessory=createCatAccessories(head);r.tail=tail;r.head=head;return r}
 const people=[{skin:'#ebbd99',hair:'#624032',shirt:'#7b936c',pants:'#454843',style:0},{skin:'#a56f50',hair:'#352b29',shirt:'#d8ae63',pants:'#56506b',style:1},{skin:'#f0ceae',hair:'#ae7350',shirt:'#879cba',pants:'#4c565e',style:2},{skin:'#cd987a',hair:'#494044',shirt:'#bc7d79',pants:'#5a4d46',style:3}];
 export function createHumanCustomer(index=0){const p=people[index%people.length],r=rig(p.skin,p.shirt,p.pants,'#f2dfbf'),head=group(r.body,0,1.27,0);
  oval(head,p.skin,0,0,0,.407,.365,.365);for(const side of [-1,1])oval(head,p.skin,side*.385,-.005,0,.059,.077,.064);
