@@ -1,10 +1,9 @@
 import * as THREE from 'three';
-import {needsGuidance,finishGuidance} from './station-guidance.js';
 export function createSinkCloseup({state,refresh,clearInput,focusGame}){
  const root=document.createElement('div');root.className='station-closeup coffee-3d';root.hidden=true;
- root.innerHTML='<section class="coffee-focus" role="dialog" aria-modal="true" aria-label="Wash cup"><header><h2>Wash & rinse</h2><button class="coffee-exit" aria-label="Return to kitchen">×</button></header><div class="coffee-scene"><canvas aria-label="Drag sponge over cup, then cup beneath tap"></canvas><div class="coffee-drop" hidden></div></div><footer><p class="coffee-instruction" role="status"></p></footer></section>';
- document.body.append(root);const canvas=root.querySelector('canvas'),exit=root.querySelector('button'),footer=root.querySelector('footer'),message=root.querySelector('p'),ring=root.querySelector('.coffee-drop');
- let active=false,renderer,scene,camera,cup,sponge,stream,bubbles,marks=[],drag=null,raf,last,tutorial=false,underTap=false;
+ root.innerHTML='<section class="coffee-focus" role="dialog" aria-modal="true" aria-label="Wash cup"><header><button class="coffee-exit" aria-label="Return to kitchen">×</button></header><div class="coffee-scene"><canvas aria-label="Drag sponge over cup, then cup beneath tap"></canvas><div class="coffee-drop" hidden></div></div></section>';
+ document.body.append(root);const canvas=root.querySelector('canvas'),exit=root.querySelector('button'),ring=root.querySelector('.coffee-drop');
+ let active=false,renderer,scene,camera,cup,sponge,stream,bubbles,marks=[],drag=null,raf,last,underTap=false;
  const home=new THREE.Vector3(-.48,-.28,.48),spongeHome=new THREE.Vector3(1.52,.12,.58),rinseSpot=new THREE.Vector3(.35,-.28,-.12),ray=new THREE.Raycaster();
  const scrubbed=()=>state.washDetail?.marks.every(n=>n<=0);
  const project=v=>{const p=v.clone().project(camera);return{x:(p.x+1)*canvas.clientWidth/2,y:(1-p.y)*canvas.clientHeight/2}};
@@ -39,11 +38,10 @@ export function createSinkCloseup({state,refresh,clearInput,focusGame}){
  canvas.addEventListener('pointercancel',resetDrag);canvas.addEventListener('lostpointercapture',()=>{if(drag)resetDrag()});window.addEventListener('blur',resetDrag);
  function frame(now){if(!active)return;const dt=Math.min(.05,(now-last)/1000);last=now;const dirty=state.sinkCup==='dirty',ready=scrubbed(),auto=(state.upgrades?.sink??0)>=1,rinsing=dirty&&ready&&(auto||underTap&&!drag);
   if(rinsing&&!auto&&!document.hidden){state.washDetail.rinse=Math.min(1,state.washDetail.rinse+dt);state.washRemaining=.4*(1-state.washDetail.rinse);if(state.washDetail.rinse===1){state.sinkCup='clean';state.washRemaining=2;refresh()}}
-  if(state.sinkCup==='clean'){finishGuidance('sink');close();return}
+  if(state.sinkCup==='clean'){close();return}
   cup.visible=!!state.sinkCup;marks.forEach((m,i)=>{const n=state.washDetail?.marks[i]??1;m.visible=dirty&&n>0;m.scale.set(.2+.8*n,.08+.22*n,.2+.8*n)});stream.visible=rinsing;
   bubbles.visible=dirty&&!!state.washDetail&&state.washDetail.marks[0]<1;bubbles.children.forEach((b,i)=>{b.position.y=.42+Math.sin(now*.003+i)*.07;b.scale.setScalar((1-(state.washDetail?.rinse??0))*(.85+Math.sin(now*.005+i)*.15))});
-  footer.hidden=!tutorial&&dirty;message.textContent=!dirty?'Bring a dirty cup to the sink.':!ready?'Drag the sponge back and forth over the coffee stains.':auto?'Rinsing automatically…':'Drag the cup beneath the tap to rinse.';
   ring.hidden=!dirty||!ready||auto||underTap;const at=project(rinseSpot);ring.style.left=at.x+'px';ring.style.top=at.y+'px';renderer.render(scene,camera);raf=requestAnimationFrame(frame);
  }
- return{get active(){return active},get washing(){return active&&(!!drag||underTap)},close,open(){clearInput();tutorial=needsGuidance('sink');if(state.sinkCup==='dirty'&&(!state.washDetail||state.washDetail.rinse===1))state.washDetail={marks:Array(6).fill(1),rinse:0};active=true;root.hidden=false;init();cup.position.copy(home);underTap=false;resize();exit.focus();last=performance.now();raf=requestAnimationFrame(frame)}};
+ return{get active(){return active},get washing(){return active&&(!!drag||underTap)},close,open(){clearInput();if(state.sinkCup==='dirty'&&(!state.washDetail||state.washDetail.rinse===1))state.washDetail={marks:Array(6).fill(1),rinse:0};active=true;root.hidden=false;init();cup.position.copy(home);underTap=false;resize();exit.focus();last=performance.now();raf=requestAnimationFrame(frame)}};
 }

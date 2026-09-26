@@ -1,15 +1,13 @@
-import {needsGuidance,finishGuidance} from './station-guidance.js';
 import * as THREE from 'three';
 import {dropMatches,lockProgress} from './coffee-gestures.js';
 export function createCoffeeCloseup({state,refresh,clearInput,focusGame}){
  const root=document.createElement('div');root.className='station-closeup coffee-3d';root.hidden=true;
- root.innerHTML='<section class="coffee-focus" role="dialog" aria-modal="true" aria-labelledby="coffee-title"><header><h2 id="coffee-title">Make an espresso</h2><button class="coffee-exit" aria-label="Return to kitchen">×</button></header><div class="coffee-scene"><canvas aria-label="3D grinder, portafilter, tamper and espresso machine"></canvas><button class="coffee-hotspot" aria-label="Press grinder button">Grind</button><div class="coffee-drop" aria-hidden="true"></div></div><footer><p class="coffee-instruction" role="status"></p></footer></section>';
- document.body.append(root);const canvas=root.querySelector('canvas'),area=root.querySelector('.coffee-scene'),hotspot=root.querySelector('.coffee-hotspot'),drop=root.querySelector('.coffee-drop'),message=root.querySelector('.coffee-instruction'),exit=root.querySelector('.coffee-exit');
- let renderer,scene,camera,filter,tamper,grounds,beans,stream,light,active=false,raf=0,last=0,motion=null,dragging=null,tutorial=false;
+ root.innerHTML='<section class="coffee-focus" role="dialog" aria-modal="true" aria-label="Coffee station"><header><button class="coffee-exit" aria-label="Return to kitchen">×</button></header><div class="coffee-scene"><canvas aria-label="3D grinder, portafilter, tamper and espresso machine"></canvas><button class="coffee-hotspot" aria-label="Press grinder button">Grind</button><div class="coffee-drop" aria-hidden="true"></div></div></section>';
+ document.body.append(root);const canvas=root.querySelector('canvas'),area=root.querySelector('.coffee-scene'),hotspot=root.querySelector('.coffee-hotspot'),drop=root.querySelector('.coffee-drop'),exit=root.querySelector('.coffee-exit');
+ let renderer,scene,camera,filter,tamper,grounds,beans,stream,light,active=false,raf=0,last=0,motion=null,dragging=null;
  const ray=new THREE.Raycaster(),pointer=new THREE.Vector2(),targets=[];
  const dock=new THREE.Vector3(-1.65,.69,.43),pad=new THREE.Vector3(-.22,.19,.95),head=new THREE.Vector3(1.48,1.16,.38);
  const homeTamper=new THREE.Vector3(.42,.14,1.02);
- const hints=['Press the grinder button.','Drag the portafilter out of the grinder onto the mat.','Drag the tamper onto the grounds.','Drag the portafilter into the machine.','Drag the handle to the right to lock it.'];
  function init(){if(renderer)return;
   renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;
   scene=new THREE.Scene();scene.background=new THREE.Color('#eadac0');camera=new THREE.PerspectiveCamera(32,1,.1,40);camera.position.set(4.3,3.6,7.7);camera.lookAt(0,.85,0);
@@ -75,7 +73,7 @@ export function createCoffeeCloseup({state,refresh,clearInput,focusGame}){
   cancelDrag();if(valid){if(d.step===2)motion={step:2,elapsed:0,duration:.28};else state.brew.prep=d.step+1}sync();
  });
  canvas.addEventListener('pointercancel',()=>{cancelDrag();sync()});canvas.addEventListener('lostpointercapture',()=>{if(dragging){cancelDrag();sync()}});window.addEventListener('blur',()=>{cancelDrag();if(active)sync()});canvas.addEventListener('contextmenu',e=>e.preventDefault());
- function sync(){root.querySelector('footer').hidden=!tutorial&&!!state.brew;const b=state.brew,step=Math.min(4,b?.prep??0);message.textContent=!b?'Bring a clean cup to the machine.':!b.manual?'Your shot is brewing in the kitchen.':motion?(motion.step===0?'Grinding…':motion.step===2?'Tamping…':'Starting extraction…'):hints[step];hotspot.hidden=!b||!b.manual||step!==0;hotspot.disabled=!!motion;drop.hidden=!b||!b.manual||step===0||step===4||!!motion}
+ function sync(){const b=state.brew,step=Math.min(4,b?.prep??0);hotspot.hidden=!b||!b.manual||step!==0;hotspot.disabled=!!motion;drop.hidden=!b||!b.manual||step===0||step===4||!!motion}
  function render(now){if(!active)return;const dt=Math.min(.05,(now-last)/1000);last=now;const b=state.brew,step=Math.min(5,b?.prep??0);
   if(dragging?.object!==filter){filter.position.copy(step<2?dock:step<4?pad:head);filter.rotation.y=step===4?-.65:0}
   if(dragging?.object!==tamper)tamper.position.copy(homeTamper);
@@ -84,11 +82,11 @@ export function createCoffeeCloseup({state,refresh,clearInput,focusGame}){
    if(motion.step===0){beans.rotation.y=Math.sin(t*55)*.015;stream.children.forEach((p,i)=>p.position.y=.96-((t*3+i/12)%1)*.24);grounds.visible=t>.3}
    if(motion.step===2)tamper.position.set(pad.x,pad.y+.15+Math.abs(Math.cos(t*Math.PI))*.22,pad.z);
    if(motion.step===4)filter.rotation.y=Math.PI/2;
-   if(t===1){const done=motion.step;motion=null;b.prep=done+1;if(done===4){finishGuidance('coffee');b.manual=false;b.remaining=2.5;refresh();close();return}sync()}
+   if(t===1){const done=motion.step;motion=null;b.prep=done+1;if(done===4){b.manual=false;b.remaining=2.5;refresh();close();return}sync()}
   }
   const at=project(new THREE.Vector3(-1.42,.9,.15));hotspot.style.left=at.x+'px';hotspot.style.top=at.y+'px';
   if(!drop.hidden){const target=step===1?pad:step===2?pad.clone().add(new THREE.Vector3(0,.16,0)):head,at=project(target);drop.style.left=at.x+'px';drop.style.top=at.y+'px';const held=dragging?project(dragging.object.position):null;drop.classList.toggle('near',!!held&&Math.hypot(held.x-at.x,held.y-at.y)<70)}
   renderer.render(scene,camera);raf=requestAnimationFrame(render);
  }
- return{get active(){return active},close,open(){clearInput();tutorial=needsGuidance('coffee');active=true;root.hidden=false;init();resize();sync();exit.focus();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(render)}};
+ return{get active(){return active},close,open(){clearInput();active=true;root.hidden=false;init();resize();sync();exit.focus();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(render)}};
 }
