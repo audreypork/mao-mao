@@ -1,0 +1,4 @@
+import * as THREE from 'three';
+function mesh(g,geometry,color,x,y,z){const m=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color,roughness:.8}));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
+export function gardenTree(){const g=new THREE.Group();mesh(g,new THREE.CylinderGeometry(.105,.16,1.3,10),'#79513b',0,.70,0);for(const [r,x,y,z,color] of [[.67,0,1.63,0,'#779854'],[.49,-.24,1.96,.04,'#96ad65'],[.42,.32,1.60,-.08,'#466943']])mesh(g,new THREE.SphereGeometry(r,12,10),color,x,y,z);return g}
+export function gardenChair(){const g=new THREE.Group();for(const x of [-.23,.23])for(const z of [-.23,.23])mesh(g,new THREE.BoxGeometry(.075,.46,.075),'#79513b',x,.31,z);mesh(g,new THREE.BoxGeometry(.62,.10,.60),'#bc794d',0,.58,0);for(const x of [-.24,.24])mesh(g,new THREE.BoxGeometry(.065,.52,.065),'#79513b',x,.86,-.25);for(const y of [.87,1.06])mesh(g,new THREE.BoxGeometry(.56,.13,.06),'#668571',0,y,-.25);return g}

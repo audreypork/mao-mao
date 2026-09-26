@@ -1,5 +1,9 @@
-export function initialUpgrades(){return{coffee:0,sink:0,cups:3,extraCounter:false,dash:false,ownedPaint:false,paint:'sage',ownedAprons:[],apron:'terracotta'}}
+export function initialUpgrades(){return{coffee:0,sink:0,kitchenExpansion:false,gardenExpansion:false,gardenTrees:false,gardenSeating:false,cups:3,extraCounter:false,dash:false,ownedPaint:false,paint:'sage',ownedAprons:[],apron:'terracotta'}}
 export const UPGRADES=[
+ {id:'kitchen-expand',tab:'Kitchen',title:'Bigger kitchen',description:'Add 10 kitchen tiles · 6 × 5 → 8 × 5',price:40,flag:'kitchenExpansion'},
+ {id:'garden-expand',tab:'Garden',title:'Bigger garden',description:'Add 10 grass tiles · 2 × 5 → 4 × 5',price:30,flag:'gardenExpansion'},
+ {id:'garden-trees',tab:'Garden',title:'Garden trees',description:'Plant two leafy trees beside your café',price:12,flag:'gardenTrees'},
+ {id:'garden-seating',tab:'Garden',title:'Garden seating',description:'Four chairs for customers to sit and sip',price:20,flag:'gardenSeating'},
  {id:'coffee1',tab:'Stations',group:'Coffee machine · 1 / 2',title:'Automatic espresso machine',description:'Automatically grind, tamp and extract',price:15,key:'coffee',level:1},
  {id:'sink1',tab:'Stations',group:'Sink · 1 / 2',title:'Automatic sink',description:'Automatically soap, wash and rinse',price:12,key:'sink',level:1},
  {id:'cups',tab:'Stations',group:'Cup supply',title:'Five clean cups',description:'Start each round with five clean cups',price:10},
@@ -13,6 +17,7 @@ export const UPGRADES=[
  {id:'apron-blue',tab:'Character',group:'Apron colour',title:'Original blue',description:'Your familiar blue apron.',price:0,color:'#647f9b'}
 ];
 export function upgradeStatus(u,item){
+ if(item.flag)return u[item.flag]?'owned':'buy';
  if(item.key)return u[item.key]>=item.level?'owned':u[item.key]!==item.level-1?'locked':'buy';
  if(item.id==='cups')return u.cups===5?'owned':'buy';
  if(item.id==='counter')return u.extraCounter?'owned':'buy';
@@ -26,7 +31,8 @@ export function purchaseUpgrade(u,wallet,id,canPlaceCounter=true){
  if(id==='counter'&&!canPlaceCounter)return{ok:false,message:'No free counter space. Rearrange your kitchen first.'};
  const cost=status==='equip'?0:item.price;if(wallet.money<cost)return{ok:false,message:'Not enough money yet.'};
  wallet.money-=cost;
- if(item.key)u[item.key]=item.level;
+ if(item.flag)u[item.flag]=true;
+ else if(item.key)u[item.key]=item.level;
  else if(id==='cups')u.cups=5;else if(id==='counter')u.extraCounter=true;else if(id==='dash')u.dash=true;
  else if(id==='paint'){u.ownedPaint=true;u.paint='terracotta'}else if(id==='sage')u.paint='sage';
  else {const color=id.slice(6);if(!['blue','terracotta'].includes(color)&&!u.ownedAprons.includes(color))u.ownedAprons.push(color);u.apron=color}

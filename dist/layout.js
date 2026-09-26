@@ -1,5 +1,6 @@
 // The same tile model drives placement, furniture geometry and movement collision.
-export const GRID=Object.freeze({columns:6,rows:5,size:1.55,minX:-4.65,minZ:-3.875});
+export const GRID=Object.seal({columns:6,rows:5,size:1.55,minX:-4.65,minZ:-3.875});
+export function setKitchenExpanded(expanded){GRID.columns=expanded?8:6}
 export const FOOTPRINT=1.50;
 export const CUSTOMER_ENTRY=Object.freeze({column:0,row:2,side:'left'});
 export function centerOf(column,row){return{x:GRID.minX+(column+.5)*GRID.size,z:GRID.minZ+(row+.5)*GRID.size}}
@@ -24,7 +25,7 @@ export function rotatePiece(layout,id){const piece=layout.find(p=>p.id===id);if(
 export function validatePlacement(layout,id,column,row){
  const piece=layout.find(p=>p.id===id);if(!piece)return 'Choose a piece first.';
  if(piece.fixed)return 'This fixture stays in place.';
- if(!Number.isInteger(column)||!Number.isInteger(row)||column<0||column>=GRID.columns||row<0||row>=GRID.rows)return 'Keep the piece inside the 6 × 5 kitchen.';
+ if(!Number.isInteger(column)||!Number.isInteger(row)||column<0||column>=GRID.columns||row<0||row>=GRID.rows)return `Keep the piece inside the ${GRID.columns} × ${GRID.rows} kitchen.`;
  if(occupied(layout,column,row,id))return 'That square is already taken.';
  const candidate=layout.map(p=>p.id===id?{...p,column,row}:p);
  const clearance=validateFridgeClearance(candidate);if(clearance)return clearance;

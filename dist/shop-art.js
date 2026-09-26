@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {gardenTree,gardenChair} from './garden-art.js';
 import {stationArt} from './station-art.js';
 
 // Render the café's own models into still product portraits, sharing one renderer.
@@ -21,7 +22,12 @@ export function upgradePortrait(item){
  const model=new THREE.Group();scene.add(model);
  function cup(x,y,z){const c=art.cup();c.position.set(x,y,z);model.add(c)}
  function counter(color){const paint=mat('paint',color);box(1.1,.77,.95,paint,0,.41,0,model);box(1.17,.09,1.02,M.cream,0,.84,0,model);for(const y of [.24,.60]){box(.99,.31,.035,paint,0,y,.493,model);box(.37,.035,.045,M.brass,0,y,.526,model)}}
- if(item.id.startsWith('coffee')){
+ if(item.id==='garden-trees'){for(const x of [-.6,.6]){const t=gardenTree();t.position.x=x;model.add(t)}}
+ else if(item.id==='garden-seating'){for(const x of [-.48,.48]){const chair=gardenChair();chair.position.x=x;model.add(chair)}}
+ else if(item.id==='kitchen-expand'||item.id==='garden-expand'){
+  const garden=item.id==='garden-expand';for(let x=0;x<4;x++)for(let z=0;z<3;z++)box(.48,.10,.48,mat('tile'+x+z,garden?(x<2?'#9db372':'#668571'):(x<2?'#f5e9cb':'#cba66a')),(x-1.5)*.5,0,(z-1)*.5,model);
+  if(garden){const t=gardenTree();t.scale.setScalar(.45);t.position.set(-.7,.05,-.35);model.add(t)}else{box(2,.6,.06,M.cream,0,.30,-.76,model);box(.06,.6,1.5,M.cream,-1,.30,0,model)}
+ }else if(item.id.startsWith('coffee')){
   const machine=art.station('coffee');machine.position.y=.05;model.add(machine);cup(-.12,.26,.25);
   {box(.48,.18,.045,M.black,0,.66,-.03,model);for(let i=0;i<3;i++)box(.075,.035,.012,mat('screen','#b1d4a0'),-.12+i*.12,.66,0,model);pipe([[-.60,.31,-.08],[-.48,.50,.08],[-.13,.50,.08]],.032,M.brass,model)}
  }else if(item.id.startsWith('sink')){

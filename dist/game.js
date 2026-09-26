@@ -1,19 +1,20 @@
 import * as THREE from 'three';
+import {gardenTree,gardenChair} from './garden-art.js';
 import {createStationCloseups} from './closeups.js?v=plunge1';
 import {createCafeAudio} from './audio.js';
 import {createCatBarista,createHumanCustomer} from './character-art.js';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=patience1';
 import {initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=upgrades1';
 import {createTouchControls} from './touch.js?v=upgrades1';
-import {initialUpgrades,purchaseUpgrade} from './upgrades.js';
-import {createShop} from './shop.js?v=simple1';
+import {initialUpgrades,purchaseUpgrade} from './upgrades.js?v=garden1';
+import {createShop} from './shop.js?v=garden1';
 import {createCatCustomisation} from './cat-customisation.js?v=arrows1';
 let catCustomisation=null;
 const upgrades=initialUpgrades();let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
 const round=initialRound();
 import {initialStations,stationAt,stationPlacement,moveStation,interactCup,tickCoffee,tickWash,tickAutoSink} from './stations.js?v=coffee3d1';
 import {stationArt} from './station-art.js';
-import {GRID,FOOTPRINT,CUSTOMER_ENTRY,centerOf,clampedTileAt,initialLayout,validatePlacement,movePiece,rotatePiece,fridgeBlockers,collisionBounds} from './layout.js';
+import {setKitchenExpanded,GRID,FOOTPRINT,CUSTOMER_ENTRY,centerOf,clampedTileAt,initialLayout,validatePlacement,movePiece,rotatePiece,fridgeBlockers,collisionBounds} from './layout.js?v=garden1';
 const $=id=>document.getElementById(id), canvas=$('world');
 const cafeAudio=createCafeAudio($('soundBtn'));
 let renderer;
@@ -40,7 +41,7 @@ function collider(x,z,w,d){colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ
 function label(text,size,color='#79513b',font='500 70px Georgia'){const c=document.createElement('canvas');c.width=768;c.height=192;const g=c.getContext('2d');g.fillStyle=color;g.font=font;g.textAlign='center';g.textBaseline='middle';g.fillText(text,384,98);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const mesh=new THREE.Mesh(new THREE.PlaneGeometry(size,size/4),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));return mesh}
 scene.add(new THREE.HemisphereLight('#fff5da','#9d7960',2.4));const sun=new THREE.DirectionalLight('#fff2cf',4);sun.position.set(-3,12,7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:.1,far:35});sun.shadow.normalBias=.035;sun.shadow.bias=-.0001;sun.shadow.radius=4;scene.add(sun);const fill=new THREE.DirectionalLight('#d5e5dc',1.2);fill.position.set(7,6,-2);scene.add(fill);
 // A cutaway room built from actual 3D surfaces. All counters share collision bounds.
-box(200,.1,200,mat('ground','#e6d3ba'),0,-.67,0);box(10.05,.5,8.25,M.woodDark,0,-.36,0);box(9.9,.3,8.1,M.trim,0,-.12,0);box(9.65,.1,7.85,M.cream,0,.02,0);
+box(200,.1,200,mat('ground','#e6d3ba'),0,-.67,0);const foundation=box(10.05,.5,8.25,M.woodDark,0,-.36,0),floorTrim=box(9.9,.3,8.1,M.trim,0,-.12,0),floorBase=box(9.65,.1,7.85,M.cream,0,.02,0);
 for(let column=0;column<GRID.columns;column++)for(let row=0;row<GRID.rows;row++){const c=centerOf(column,row);box(GRID.size-.012,.022,GRID.size-.012,(column+row)%2?M.tile:M.tile2,c.x,.082,c.z)}
 const gridOverlay=new THREE.Group();scene.add(gridOverlay);gridOverlay.visible=false;
 const gridMaterial=new THREE.LineBasicMaterial({color:'#897851',transparent:true,opacity:.48,depthTest:true});
@@ -61,15 +62,15 @@ selectionEdges.dispose();
 // Back wall is built around a real opening, not behind a painted-on window.
 // Centered above columns 3 and 4, with clear plaster above and below.
 box(3.68,2.85,.18,M.wall,-3.14,1.47,-4);
-box(3.68,2.85,.18,M.wall,3.14,1.47,-4);
+const rightBackWall=box(3.68,2.85,.18,M.wall,3.14,1.47,-4);
 box(2.6,1.505,.18,M.wall,0,.7975,-4);
 box(2.6,.345,.18,M.wall,0,2.7225,-4);
 // C1 has a serving opening in the left wall.
 box(.18,2.85,3.32,M.wall,-4.93,1.47,-2.38);box(.18,2.85,1.72,M.wall,-4.93,1.47,3.18);
 box(.18,1.035,3.04,M.wall,-4.93,.5625,.80);
 box(.18,.345,3.04,M.wall,-4.93,2.7225,.80);
-box(10.05,.16,.25,M.trim,0,2.91,-4);box(.25,.16,8.15,M.trim,-4.93,2.91,0);
-box(9.83,.13,.13,M.wood,0,.2,-3.86);box(.13,.13,7.82,M.wood,-4.8,.2,0);
+const backCornice=box(10.05,.16,.25,M.trim,0,2.91,-4);box(.25,.16,8.15,M.trim,-4.93,2.91,0);
+const backSkirting=box(9.83,.13,.13,M.wood,0,.2,-3.86);box(.13,.13,7.82,M.wood,-4.8,.2,0);
 // Every furniture piece occupies one square. Two drawers identify a counter module.
 function buildCounter(){const g=group();g.userData.cabinet=box(1.46,.91,1.40,counterPaint.main,0,.56,0,g);g.userData.top=box(1.49,.13,1.49,M.cream,0,1.075,0,g);box(1.32,.12,1.32,counterPaint.dark,0,.16,0,g);
  for(const y of [.43,.79]){box(1.37,.33,.025,counterPaint.dark,0,y,.709,g);box(1.31,.275,.025,counterPaint.main,0,y,.728,g);box(.34,.04,.058,M.brass,0,y+.058,.751,g)}
@@ -100,10 +101,25 @@ box(1.55,.46,.08,M.cream,0,2.65,.22,hatch);const orderSign=label('ORDER',1.48,'#
 box(1.60,.12,.62,M.cream,0,1.10,0,hatch);
 // A five-row, two-column lawn, reserved for future outdoor upgrades.
 const outdoor={rows:5,columns:2,size:GRID.size,minX:GRID.minX-2*GRID.size,minZ:GRID.minZ};
-box(3.1,.5,7.75,M.woodDark,-6.2,-.36,0);
-box(3.1,.20,7.75,mat('grassEdge','#6d854a'),-6.2,-.06,0);
-for(let r=0;r<5;r++)for(let c=0;c<2;c++)box(1.55,.045,1.55,mat('lawn'+((r+c)%2),(r+c)%2?'#a2b877':'#9db372'),outdoor.minX+(c+.5)*1.55,.065,GRID.minZ+(r+.5)*1.55);
-for(const z of [-2.95,2.95]){const tree=group(-7.05,0,z);cylinder(.105,.16,1.3,M.woodDark,0,.70,0,tree,10);sphere(.67,mat('treeSage','#779854'),0,1.63,0,tree,1,1.05,1);sphere(.49,mat('treeLight','#96ad65'),-.24,1.96,.04,tree);sphere(.42,M.leaf,.32,1.60,-.08,tree);}
+const gardenModels=group();
+function rebuildGarden(){
+ for(const child of [...gardenModels.children]){gardenModels.remove(child);child.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
+ outdoor.columns=upgrades.gardenExpansion?4:2;outdoor.minX=GRID.minX-outdoor.columns*GRID.size;
+ const width=outdoor.columns*GRID.size,cx=GRID.minX-width/2;
+ box(width,.5,7.75,M.woodDark,cx,-.36,0,gardenModels);box(width,.20,7.75,mat('grassEdge','#6d854a'),cx,-.06,0,gardenModels);
+ for(let r=0;r<5;r++)for(let c=0;c<outdoor.columns;c++)box(1.55,.045,1.55,mat('lawn'+((r+c)%2),(r+c)%2?'#a2b877':'#9db372'),outdoor.minX+(c+.5)*1.55,.065,GRID.minZ+(r+.5)*1.55,gardenModels);
+ for(const [x,z] of (upgrades.gardenTrees?[[.7,-2.95],[.7,2.95],[2,-2.95],[2,2.95]]:[[.7,-2.95],[.7,2.95]])){const tree=gardenTree();tree.position.set(outdoor.minX+x,0,z);gardenModels.add(tree)}
+ if(upgrades.gardenSeating)for(let i=0;i<4;i++){const chair=gardenChair();chair.position.set(outdoor.minX+.70,0,-1.8+i*.95);chair.rotation.y=Math.PI/2;gardenModels.add(chair)}
+}
+rebuildGarden();
+function expandKitchen(){
+ if(GRID.columns===8)return;setKitchenExpanded(true);const extra=2*GRID.size;
+ for(const [mesh,width] of [[foundation,10.05],[floorTrim,9.9],[floorBase,9.65],[backCornice,10.05],[backSkirting,9.83]]){mesh.scale.x=(width+extra)/width;mesh.position.x=extra/2}
+ rightBackWall.scale.x=(3.68+extra)/3.68;rightBackWall.position.x=3.14+extra/2;
+ for(let column=6;column<GRID.columns;column++)for(let row=0;row<GRID.rows;row++){const c=centerOf(column,row);box(GRID.size-.012,.022,GRID.size-.012,(column+row)%2?M.tile:M.tile2,c.x,.082,c.z)}
+ const lines=[];for(let c=0;c<=GRID.columns;c++){const x=GRID.minX+c*GRID.size;lines.push(x,.111,GRID.minZ,x,.111,GRID.minZ+GRID.rows*GRID.size)}for(let r=0;r<=GRID.rows;r++){const z=GRID.minZ+r*GRID.size;lines.push(GRID.minX,.111,z,GRID.minX+GRID.columns*GRID.size,.111,z)}
+ gridLines.geometry.dispose();gridLines.geometry=new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(lines,3));
+}
 const returnsHatch=group(-4.93,0,1.55);returnsHatch.rotation.y=Math.PI/2;
 for(const x of [-.715,.715])box(.085,1.46,.27,M.wood,x,1.82,0,returnsHatch);
 box(1.515,.09,.27,M.wood,0,2.55,0,returnsHatch);box(1.60,.12,.62,M.cream,0,1.10,0,returnsHatch);
@@ -132,11 +148,11 @@ const shadow=new THREE.Mesh(new THREE.CircleGeometry(.29,32),new THREE.MeshBasic
 
 const player={x:actor.position.x,z:actor.position.z,radius:.25,vx:0,vz:0,angle:0};const keys=new Set();
 let touchControls=null;
-function free(x,z,pad=player.radius){if(x< -4.58+pad||x>4.58-pad||z< -3.70+pad||z>3.72-pad)return false;return !colliders.some(c=>x+pad>c.minX&&x-pad<c.maxX&&z+pad>c.minZ&&z-pad<c.maxZ)}
+function free(x,z,pad=player.radius){if(x<GRID.minX+.07+pad||x>GRID.minX+GRID.columns*GRID.size-.07-pad||z<GRID.minZ+.175+pad||z>GRID.minZ+GRID.rows*GRID.size-.155-pad)return false;return !colliders.some(c=>x+pad>c.minX&&x-pad<c.maxX&&z+pad>c.minZ&&z-pad<c.maxZ)}
 function move(dx,dz){const steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dz))/.08));for(let i=0;i<steps;i++){if(free(player.x+dx/steps,player.z+dz/steps)){player.x+=dx/steps;player.z+=dz/steps}else{if(free(player.x+dx/steps,player.z))player.x+=dx/steps;if(free(player.x,player.z+dz/steps))player.z+=dz/steps}}}
 function resetView(){view.zoom=1;resize()}
 function updateCamera(){const d=20;camera.position.set(Math.sin(view.yaw)*Math.cos(view.pitch)*d,Math.sin(view.pitch)*d,Math.cos(view.yaw)*Math.cos(view.pitch)*d);camera.position.add(view.target);camera.lookAt(view.target)}
-function resize(){viewport={width:innerWidth,height:innerHeight};renderer.setSize(innerWidth,innerHeight);const aspect=innerWidth/innerHeight;const half=Math.max(7.3,9.3/aspect)/view.zoom;camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();updateCamera()}
+function resize(){viewport={width:innerWidth,height:innerHeight};renderer.setSize(innerWidth,innerHeight);const aspect=innerWidth/innerHeight;const added=(upgrades.kitchenExpansion?1:0)+(upgrades.gardenExpansion?1:0);view.target.x=-1.25+(upgrades.kitchenExpansion?1.55:0)-(upgrades.gardenExpansion?1.55:0);const half=Math.max(7.3+added*.9,(9.3+added*1.55)/aspect)/view.zoom;camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();updateCamera()}
 resize();window.addEventListener('resize',resize);
 const raycaster=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.10),pointer=new THREE.Vector2();let drag=null;
 function floorPoint(clientX,clientY){const r=canvas.getBoundingClientRect();pointer.set((clientX-r.left)/r.width*2-1,-(clientY-r.top)/r.height*2+1);raycaster.setFromCamera(pointer,camera);const point=new THREE.Vector3();return raycaster.ray.intersectPlane(plane,point)}
@@ -201,7 +217,7 @@ function updateBrewTimer(){const el=$('brewTimer');el.hidden=!countertops.brew||
 const customers=initialCustomers();
 function performDash(){if(catCustomisation?.active||!upgrades.dash||dashCooldown>0||round.phase!=='playing'||edit.active||stationCloseups.active||shop?.active)return;dashX=Math.sin(player.angle);dashZ=Math.cos(player.angle);dashRemaining=.22;dashCooldown=3}
 function spareCounterTile(){const candidate={id:'counter-extra',kind:'counter',rotation:0,column:0,row:0};for(let row=1;row<GRID.rows;row++)for(let column=0;column<GRID.columns;column++){const c=centerOf(column,row);if(Math.hypot(c.x-player.x,c.z-player.z)<1.3)continue;if(!validatePlacement([...layout,candidate],candidate.id,column,row))return{column,row}}return null}
-function applyUpgrade(id){if(id==='counter'){const tile=spareCounterTile(),piece={id:'counter-extra',kind:'counter',rotation:0,...tile};layout.push(piece);const model=buildCounter();model.userData.pieceId=piece.id;model.traverse(child=>child.userData.pieceId=piece.id);furniture.set(piece.id,model);syncFurniture()}counterPaint.main.color.set(upgrades.paint==='terracotta'?'#ba765e':'#668571');counterPaint.dark.color.set(upgrades.paint==='terracotta'?'#8c513f':'#466859');if(id.startsWith('apron-'))catCustomisation.setApron(upgrades.apron);resetRoundCups(countertops);refreshCups()}
+function applyUpgrade(id){if(id==='kitchen-expand'){expandKitchen();resize()}if(id.startsWith('garden-')){rebuildGarden();resize()}if(id==='counter'){const tile=spareCounterTile(),piece={id:'counter-extra',kind:'counter',rotation:0,...tile};layout.push(piece);const model=buildCounter();model.userData.pieceId=piece.id;model.traverse(child=>child.userData.pieceId=piece.id);furniture.set(piece.id,model);syncFurniture()}counterPaint.main.color.set(upgrades.paint==='terracotta'?'#ba765e':'#668571');counterPaint.dark.color.set(upgrades.paint==='terracotta'?'#8c513f':'#466859');if(id.startsWith('apron-'))catCustomisation.setApron(upgrades.apron);resetRoundCups(countertops);refreshCups()}
 shop=createShop({upgrades,wallet:customers,onBuy:id=>{if(round.phase==='playing')return{ok:false,message:'Shop between rounds.'};const result=purchaseUpgrade(upgrades,customers,id,id!=='counter'||!!spareCounterTile());if(result.ok){applyUpgrade(id);displayedMoney=customers.money;$('moneyAmount').textContent='$'+customers.money;dashCooldown=0}return result},onClose:()=>{document.body.classList.remove('shop-open');setArrange(true)}});
 function openUpgradeShop(){if(round.phase==='playing'||shop.active)return;setArrange(false);clearInput();document.body.classList.add('shop-open');shop.open(round)}
 $('openShop').onclick=openUpgradeShop;
@@ -215,7 +231,7 @@ let displayedMoney=0,payingCustomer=0;
 function updateMoney(){const badge=$('moneyGain');badge.hidden=edit.active||round.phase!=='playing';if(customers.money!==displayedMoney){const gain=customers.money-displayedMoney;displayedMoney=customers.money;payingCustomer=customers.paidBy;$('moneyAmount').textContent='$'+displayedMoney.toLocaleString('en-AU');badge.textContent='+$'+gain;badge.getAnimations().forEach(animation=>animation.cancel());badge.animate([{opacity:1,transform:'translate(-50%,-100%)'},{opacity:0,transform:'translate(-50%,calc(-100% - 24px))'}],{duration:1400,easing:'ease-out',fill:'forwards'});}const model=customerModels[payingCustomer].model,v=new THREE.Vector3(model.position.x,2.06,model.position.z).project(camera);badge.style.left=Math.max(90,Math.min(innerWidth-90,(v.x+1)*innerWidth/2))+'px';badge.style.top=(Math.max(65,(1-v.y)*innerHeight/2)-55)+'px';}
 
 const customerModels=[0,1,2,3].map(index=>{const rig=createHumanCustomer(index),model=rig.model;scene.add(model);const drink=art.cup(false,true);model.add(drink);drink.position.set(0,1.03,.35);drink.visible=false;return{model,drink,limbs:rig.limbs}});
-function updateCustomers(){if(round.phase!=='playing'){customerModels.forEach(c=>c.model.visible=false);angryBadges.forEach(el=>el.hidden=true);$('customerOrder').hidden=true;return}const serving=[-5.48,0],entry=[-5.55,3.42],returning=[-5.48,1.55];for(let i=0;i<customerModels.length;i++){const customer=customerModels[i],p=customers.people[i],sip=[-6.65,-1.8+i*.95];let from=serving,to=serving,t=1,moving=false;
+function updateCustomers(){if(round.phase!=='playing'){customerModels.forEach(c=>c.model.visible=false);angryBadges.forEach(el=>el.hidden=true);$('customerOrder').hidden=true;return}const serving=[-5.48,0],entry=[-5.55,3.42],returning=[-5.48,1.55];for(let i=0;i<customerModels.length;i++){const customer=customerModels[i],p=customers.people[i],sip=[upgrades.gardenSeating?outdoor.minX+.70:-6.65,-1.8+i*.95];let from=serving,to=serving,t=1,moving=false;
  if(p.phase==='arriving'){from=entry;to=serving;t=Math.min(1,p.elapsed/1.7);moving=true}
  if(p.phase==='walking'){from=serving;to=sip;t=Math.min(1,p.elapsed/1.2);moving=true}
  if(p.phase==='drinking'){from=sip;to=sip}
@@ -223,7 +239,7 @@ function updateCustomers(){if(round.phase!=='playing'){customerModels.forEach(c=
  if(p.phase==='leaving'||p.phase==='angry'){from=p.phase==='angry'?serving:returning;to=entry;t=Math.min(1,p.elapsed/1.7);moving=true}
  if(p.phase==='queued'){from=[-5.55,2.8+i*.16];to=from}
  customer.model.visible=!edit.active&&(p.phase!=='queued'||i===customers.people.findIndex(p=>p.phase==='queued'));
- customer.model.position.set(THREE.MathUtils.lerp(from[0],to[0],t),.10,THREE.MathUtils.lerp(from[1],to[1],t));customer.model.rotation.y=moving?Math.atan2(to[0]-from[0],to[1]-from[1]):Math.PI/2;customer.model.children[0].position.y=moving?Math.abs(Math.sin(time*11))*.035:0;customer.limbs.leftLeg.rotation.x=moving?Math.sin(time*11)*.40:0;customer.limbs.rightLeg.rotation.x=moving?-Math.sin(time*11)*.40:0;const holding=['walking','drinking','returning'].includes(p.phase);customer.drink.visible=holding;customer.drink.position.y=1.05+(p.phase==='drinking'?Math.sin(p.elapsed*7)*.035:0);customer.limbs.leftArm.rotation.x=holding?-1.1:0;customer.limbs.rightArm.rotation.x=holding?-1.1:0;}
+ customer.model.position.set(THREE.MathUtils.lerp(from[0],to[0],t),.10,THREE.MathUtils.lerp(from[1],to[1],t));customer.model.rotation.y=moving?Math.atan2(to[0]-from[0],to[1]-from[1]):Math.PI/2;customer.model.children[0].position.y=moving?Math.abs(Math.sin(time*11))*.035:0;const seated=upgrades.gardenSeating&&p.phase==='drinking';customer.limbs.leftLeg.rotation.x=seated?-Math.PI/2:moving?Math.sin(time*11)*.40:0;customer.limbs.rightLeg.rotation.x=seated?-Math.PI/2:moving?-Math.sin(time*11)*.40:0;customer.model.position.y=seated?.30:.10;const holding=['walking','drinking','returning'].includes(p.phase);customer.drink.visible=holding;customer.drink.position.y=1.05+(p.phase==='drinking'?Math.sin(p.elapsed*7)*.035:0);customer.limbs.leftArm.rotation.x=holding?-1.1:0;customer.limbs.rightArm.rotation.x=holding?-1.1:0;}
  for(let i=0;i<angryBadges.length;i++){const el=angryBadges[i];el.hidden=edit.active||customers.people[i].phase!=='angry';if(!el.hidden){const model=customerModels[i].model,v=new THREE.Vector3(model.position.x,2.18,model.position.z).project(camera);el.style.left=((v.x+1)*innerWidth/2)+'px';el.style.top=((1-v.y)*innerHeight/2)+'px'}}
  const bubble=$('customerOrder');bubble.hidden=edit.active||customers.active<0;if(bubble.hidden)return;const mood=customerMood(customers.people[customers.active]);bubble.dataset.mood=mood.range;bubble.querySelector('.customer-mood').textContent=({happy:'☺',neutral:'😐',unhappy:'☹',angry:'😠'}[mood.range])+' $'+mood.price;bubble.querySelector('.patience-meter i').style.width=(mood.remaining/CUSTOMER_PATIENCE*100)+'%';bubble.setAttribute('aria-label','Coffee order: '+mood.range+', '+Math.ceil(mood.remaining)+' seconds remaining, pays $'+mood.price);const model=customerModels[customers.active].model,v=new THREE.Vector3(model.position.x,2.18,model.position.z).project(camera);bubble.style.left=Math.max(48,Math.min(innerWidth-48,(v.x+1)*innerWidth/2))+'px';bubble.style.top=Math.max(58,(1-v.y)*innerHeight/2)+'px'}
 

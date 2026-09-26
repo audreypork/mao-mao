@@ -1,5 +1,5 @@
-import {UPGRADES,upgradeStatus} from './upgrades.js';
-import {upgradePortrait} from './shop-art.js';
+import {UPGRADES,upgradeStatus} from './upgrades.js?v=garden1';
+import {upgradePortrait} from './shop-art.js?v=garden1';
 export function catalogueItems(upgrades,tab){
  const all=UPGRADES.filter(x=>x.tab===tab&&!x.id.startsWith('apron-'));
  return all.filter(item=>{
@@ -14,7 +14,7 @@ export function createShop({upgrades,wallet,onBuy,onClose}){
  root.innerHTML='<header><h2 id="shop-title">Upgrades</h2><strong class="shop-wallet" aria-label="Available money"></strong></header><nav aria-label="Upgrade categories"></nav><div class="shop-items"></div><footer><p class="shop-message" role="status"></p><button class="shop-continue">Continue</button></footer>';
  document.body.append(root);let tab='Stations';
  const nav=root.querySelector('nav'),items=root.querySelector('.shop-items'),message=root.querySelector('.shop-message');
- for(const name of ['Stations','Kitchen','Character']){const button=document.createElement('button');button.textContent=name;button.onclick=()=>{tab=name;message.textContent='';render()};nav.append(button)}
+ for(const name of ['Stations','Kitchen','Garden','Character']){const button=document.createElement('button');button.textContent=name;button.onclick=()=>{tab=name;message.textContent='';render()};nav.append(button)}
  function render(){root.querySelector('.shop-wallet').textContent='$'+wallet.money;[...nav.children].forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===tab)));items.replaceChildren();
   for(const item of catalogueItems(upgrades,tab)){
    const status=upgradeStatus(upgrades,item),card=document.createElement('article');card.className='shop-card';card.dataset.status=status;
