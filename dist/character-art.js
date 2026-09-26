@@ -30,11 +30,21 @@ function face(head,skin,cat=false){const z=cat?.354:.34;for(const side of [-1,1]
 // Thin colour patches follow the head surface, so tabby markings never look like spikes.
 function furPatch(head,color,cx,cy,rx,ry){const vertices=[],indices=[],segments=32,rings=6;for(let ring=0;ring<=rings;ring++){for(let i=0;i<=segments;i++){const a=i/segments*Math.PI*2,x=cx+Math.cos(a)*rx*ring/rings,y=cy+Math.sin(a)*ry*ring/rings;vertices.push(x,y,.375*Math.sqrt(Math.max(0,1-(x/.455)**2-(y/.375)**2))+.005);if(ring&&i){const n=ring*(segments+1)+i;indices.push(n,n-segments-1,n-1,n-1,n-segments-1,n-segments-2)}}}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.setIndex(indices);geo.computeVertexNormals();head.add(new THREE.Mesh(geo,material(color)))}
 function catEar(parent,side){const ear=group(parent,side*.26,.19,-.055);ear.rotation.z=-side*.15;const s=new THREE.Shape();s.moveTo(-.12,0);s.quadraticCurveTo(-.12,.17,-.035,.245);s.quadraticCurveTo(0,.28,.04,.235);s.quadraticCurveTo(.14,.11,.12,0);s.closePath();const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.16,bevelEnabled:true,bevelSegments:5,bevelSize:.025,bevelThickness:.025,steps:1,curveSegments:10}),material('#eea34b'));mesh.castShadow=true;ear.add(mesh);const inner=new THREE.Mesh(new THREE.ShapeGeometry(s,10),material('#df9781'));inner.scale.set(.58,.62,1);inner.position.set(0,.065,.187);ear.add(inner)}
+// Thin cloth follows the capsule torso, with a little room at the lower hem.
+function clothPoint(y,angle,offset=.008){const cap=Math.max(.55-y,0,y-.73),radius=Math.sqrt(Math.max(.001,.24*.24-cap*cap));const drape=y<.53?Math.max(radius,.205):radius;return[Math.sin(angle)*(drape*1.18+offset),y,Math.cos(angle)*(drape*.94+offset)]}
+function clothPanel(parent,color,bottom,top,width,offset=.008){const positions=[],indices=[],rows=24,cols=32;for(let row=0;row<=rows;row++){const t=row/rows,y=bottom+(top-bottom)*t;for(let col=0;col<=cols;col++){const angle=(col/cols*2-1)*width(y);positions.push(...clothPoint(y,angle,offset));if(row&&col){const n=row*(cols+1)+col;indices.push(n,n-1,n-cols-1,n-1,n-cols-2,n-cols-1)}}}const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.setIndex(indices);geometry.computeVertexNormals();const fabric=material(color).clone();fabric.side=THREE.DoubleSide;const mesh=new THREE.Mesh(geometry,fabric);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
 export function createCatBarista(){const fur='#eea34b',stripe='#cd8038',apron='#ac604b';const r=rig(fur,'#414242','#414242',fur),{body}=r;
- roundedPanel(body,apron,0,.60,.225,.47,.40,.035,.065);roundedPanel(body,apron,0,.86,.192,.30,.25,.03,.055);roundedPanel(body,'#bf7358',0,.59,.27,.21,.115,.012,.025);
- for(const side of [-1,1])curve(body,apron,[[side*.12,.85,.235],[side*.17,.95,.10],[side*.16,.88,-.19]],.025);
- // Tiny cat-face badge on the bib, large enough to read without texture assets.
- oval(body,'#f2c98a',0,.85,.239,.052,.044,.008);for(const side of [-1,1]){oval(body,'#f2c98a',side*.036,.886,.24,.018,.024,.009);oval(body,ink,side*.018,.855,.25,.005,.007,.003)}
+ const apronWidth=y=>y<.67?1.05:y>.80?.54:1.05-(y-.67)/.13*.51;
+ clothPanel(body,apron,.405,.89,apronWidth);
+ clothPanel(body,'#b96c52',.53,.635,()=>.36,.015);
+ // Narrow seams and a soft pocket opening, all attached to the curved fabric.
+ curve(body,'#cc8a6b',Array.from({length:17},(_,i)=>clothPoint(.636,-.36+i*.045,.016)),.003);
+ curve(body,'#9c5442',Array.from({length:25},(_,i)=>clothPoint(.411,-1.05+i*2.1/24,.010)),.003);
+ for(const side of [-1,1])curve(body,apron,[[side*.113,.86,.183],[side*.13,.935,.10],[side*.145,.89,-.12]],.018);
+ curve(body,apron,[[-.27,.67,.06],[-.26,.67,-.11],[0,.67,-.233],[.26,.67,-.11],[.27,.67,.06]],.014);
+ // Small embroidered badge sits against the bib rather than floating above it.
+ const badge=group(body,0,.80,.225);oval(badge,'#f2c98a',0,0,0,.042,.033,.004);
+ for(const side of [-1,1]){oval(badge,'#f2c98a',side*.028,.028,-.003,.014,.018,.004);oval(badge,ink,side*.014,.004,.005,.004,.006,.002)}
  const head=group(body,0,1.27,0);oval(head,fur,0,0,0,.455,.375,.375).geometry=new THREE.SphereGeometry(1,48,32);furPatch(head,'#f8cf8c',0,-.145,.19,.105);face(head,fur,true);
  for(const side of [-1,1]){catEar(head,side);for(const y of [-.025,-.105])furPatch(head,stripe,side*.367,y,.049,.018)}
  for(const x of [-.105,0,.105])furPatch(head,stripe,x,.277,.019,.061);
