@@ -27,12 +27,34 @@ function rig(skin,shirt,trousers,shoes){
  return{model,body,limbs};
 }
 const ink='#302720';
-function face(head,skin,cat=false){const z=cat?.354:.34;for(const side of [-1,1]){if(cat){
-  // Broad warm-white eyes with distinct pupils for a curious, goofy expression.
-  oval(head,'#fff8ed',side*.155,.025,z,.096,.116,.038);
-  oval(head,ink,side*.148,.021,z+.038,.039,.056,.015);
-  oval(head,'#ffffff',side*.148-.010,.041,z+.052,.008,.011,.003);
- }else{oval(head,ink,side*.15,.018,z,.052,.068,.021);oval(head,'#f7e4cd',side*.15-.011,.041,z+.020,.009,.012,.004)}oval(head,cat?'#efab83':'#da9987',side*.24,-.075,cat?.310:.286,.036,.018,.008)}oval(head,cat?'#9e634f':skin,0,-.075,.364,cat?.022:.027,.018,.016);if(cat){curve(head,ink,[[0,-.09,.376],[0,-.112,.368],[-.022,-.128,.364]],.0045);curve(head,ink,[[0,-.112,.368],[.022,-.128,.364]],.0045)}else curve(head,ink,[[-.024,-.125,.344],[0,-.136,.342],[.024,-.125,.344]],.0045)}
+export const CAT_EXPRESSIONS=['relaxed','happy','curious','sleepy'];
+function face(head,skin,cat=false){
+ if(!cat){for(const side of [-1,1]){oval(head,ink,side*.15,.018,.34,.052,.068,.021);oval(head,'#f7e4cd',side*.15-.011,.041,.36,.009,.012,.004);oval(head,'#da9987',side*.24,-.075,.286,.036,.018,.008)}oval(head,skin,0,-.075,.364,.027,.018,.016);curve(head,ink,[[-.024,-.125,.344],[0,-.136,.342],[.024,-.125,.344]],.0045);return}
+ for(const side of [-1,1])oval(head,'#efab83',side*.24,-.075,.310,.036,.018,.008);
+ oval(head,'#9e634f',0,-.075,.364,.022,.018,.016);
+ const expressions=new Map();
+ for(const name of CAT_EXPRESSIONS){const root=group(head);expressions.set(name,root);
+  for(const side of [-1,1]){
+   const x=side*.155,eye=group(root,x,.027,.354);
+   if(name==='happy'){
+    curve(eye,ink,[[-.070,-.01,.022],[-.037,.034,.028],[0,.048,.031],[.037,.034,.028],[.070,-.01,.022]],.010);
+   }else{
+    // A gently lowered upper lid and fuller pupils keep the whites from reading as surprise.
+    const height=name==='sleepy'?.044:name==='curious'?(side<0?.092:.067):.075;
+    const shape=new THREE.Shape();shape.moveTo(-.095,.015);shape.quadraticCurveTo(0,height*.70,.095,.015);shape.bezierCurveTo(.10,-height,-.10,-height,-.095,.015);
+    const white=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.017,bevelEnabled:true,bevelSize:.005,bevelThickness:.006,bevelSegments:3,steps:1,curveSegments:20}),material('#fff8ed'));eye.add(white);
+    const py=name==='sleepy'?-.013:-.014,ph=name==='sleepy'?.024:.045;
+    oval(eye,ink,name==='curious'?.018:-side*.004,py,.026,.044,ph,.012);
+    oval(eye,'#ffffff',(name==='curious'?.018:-side*.004)-.011,py+.014,.037,.007,.008,.002);
+    if(name==='curious')curve(root,ink,[[x-.055,.135,.33],[x,.15+(side<0?.025:0),.34],[x+.055,.14,.33]],.006);
+   }
+  }
+  const smile=name==='happy'?.029:name==='relaxed'?.013:0;
+  curve(root,ink,[[0,-.09,.376],[0,-.112,.368],[-.025,-.132,.364],[-.050,-.128+smile,.358]],.0045);
+  curve(root,ink,[[0,-.112,.368],[.025,-.132,.364],[.050,-.128+smile,.358]],.0045);
+ }
+ const setExpression=name=>{const chosen=expressions.has(name)?name:'relaxed';expressions.forEach((g,id)=>g.visible=id===chosen)};setExpression('relaxed');return setExpression;
+}
 // Thin colour patches follow the head surface, so tabby markings never look like spikes.
 function furPatch(head,color,cx,cy,rx,ry){const vertices=[],indices=[],segments=32,rings=6;for(let ring=0;ring<=rings;ring++){for(let i=0;i<=segments;i++){const a=i/segments*Math.PI*2,x=cx+Math.cos(a)*rx*ring/rings,y=cy+Math.sin(a)*ry*ring/rings;vertices.push(x,y,.375*Math.sqrt(Math.max(0,1-(x/.455)**2-(y/.375)**2))+.005);if(ring&&i){const n=ring*(segments+1)+i;indices.push(n,n-segments-1,n-1,n-1,n-segments-1,n-segments-2)}}}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.setIndex(indices);geo.computeVertexNormals();head.add(new THREE.Mesh(geo,material(color)))}
 function catEar(parent,side){const ear=group(parent,side*.26,.19,-.055);ear.rotation.z=-side*.15;const s=new THREE.Shape();s.moveTo(-.12,0);s.quadraticCurveTo(-.12,.17,-.035,.245);s.quadraticCurveTo(0,.28,.04,.235);s.quadraticCurveTo(.14,.11,.12,0);s.closePath();const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.16,bevelEnabled:true,bevelSegments:5,bevelSize:.025,bevelThickness:.025,steps:1,curveSegments:10}),material('#eea34b'));mesh.castShadow=true;ear.add(mesh);const inner=new THREE.Mesh(new THREE.ShapeGeometry(s,10),material('#df9781'));inner.scale.set(.58,.62,1);inner.position.set(0,.065,.187);ear.add(inner)}
@@ -55,7 +77,7 @@ export function createCatBarista(){const fur='#eea34b',stripe='#cd8038',apron='#
  const fabricMaterials=new Map(),tones={'ac604b':1,'b96c52':1.10,'cc8a6b':1.25,'9c5442':.86};
  body.traverse(mesh=>{const tone=tones[mesh.material?.color?.getHexString()];if(tone!==undefined){if(!fabricMaterials.has(mesh.material))fabricMaterials.set(mesh.material,{material:mesh.material.clone(),tone});mesh.material=fabricMaterials.get(mesh.material).material}});
  r.setApronColor=color=>{for(const entry of fabricMaterials.values())entry.material.color.set(color).multiplyScalar(entry.tone)};
- const head=group(body,0,1.27,0);oval(head,fur,0,0,0,.455,.375,.375).geometry=new THREE.SphereGeometry(1,48,32);furPatch(head,'#f8cf8c',0,-.145,.19,.105);face(head,fur,true);
+ const head=group(body,0,1.27,0);oval(head,fur,0,0,0,.455,.375,.375).geometry=new THREE.SphereGeometry(1,48,32);furPatch(head,'#f8cf8c',0,-.145,.19,.105);r.setExpression=face(head,fur,true);
  for(const side of [-1,1]){catEar(head,side);for(const y of [-.025,-.105])furPatch(head,stripe,side*.367,y,.049,.018)}
  for(const x of [-.105,0,.105])furPatch(head,stripe,x,.277,.019,.061);
  const tail=group(body,0,.45,-.20);curve(tail,fur,[[0,0,0],[.12,.015,-.20],[.34,.13,-.30],[.43,.33,-.26],[.38,.46,-.19]],.105);oval(tail,fur,.38,.46,-.19,.105,.105,.105);
