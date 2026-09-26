@@ -27,13 +27,41 @@ function rig(skin,shirt,trousers,shoes){
  return{model,body,limbs};
 }
 const ink='#302720';
-export const CAT_EXPRESSIONS=['relaxed','happy','curious','sleepy'];
+export const CAT_EXPRESSIONS=['relaxed','happy','curious','sleepy','button','sparkle','wink','googly','blep','gremlin'];
 function face(head,skin,cat=false){
  if(!cat){for(const side of [-1,1]){oval(head,ink,side*.15,.018,.34,.052,.068,.021);oval(head,'#f7e4cd',side*.15-.011,.041,.36,.009,.012,.004);oval(head,'#da9987',side*.24,-.075,.286,.036,.018,.008)}oval(head,skin,0,-.075,.364,.027,.018,.016);curve(head,ink,[[-.024,-.125,.344],[0,-.136,.342],[.024,-.125,.344]],.0045);return}
  for(const side of [-1,1])oval(head,'#efab83',side*.24,-.075,.310,.036,.018,.008);
  oval(head,'#9e634f',0,-.075,.364,.022,.018,.016);
  const expressions=new Map();
  for(const name of CAT_EXPRESSIONS){const root=group(head);expressions.set(name,root);
+  if(['button','sparkle','wink','googly','blep','gremlin'].includes(name)){
+   for(const side of [-1,1]){
+    const cute=['button','sparkle','wink'].includes(name),x=side*(name==='button'?.19:name==='blep'?.205:.15);
+    if(name==='wink'&&side>0){oval(root,'#e99389',side*.25,-.085,.319,.057,.028,.007);curve(root,ink,[[x-.06,.045,.365],[x,.006,.386],[x+.065,.035,.355]],.012);continue}
+    if(name==='gremlin'){
+     const shape=new THREE.Shape();shape.moveTo(-.10,.075);shape.lineTo(.095,.004);shape.quadraticCurveTo(.07,-.07,-.07,-.046);shape.closePath();const eye=new THREE.Mesh(new THREE.ShapeGeometry(shape),material('#fff8ed'));eye.position.set(x,.02,.374);eye.scale.x=-side;root.add(eye);oval(root,ink,x-side*.022,.012,.385,.025,.039,.008);continue
+    }
+    const w=name==='sparkle'?.102:name==='googly'?(side<0?.12:.088):name==='blep'?.073:.077;
+    const h=name==='sparkle'?.12:name==='googly'?(side<0?.14:.097):name==='blep'?.079:.082;
+    const y=name==='googly'?(side<0?.04:.00):.027;
+    oval(root,'#fff8ed',x,y,.354,w,h,.034);
+    const px=x+(name==='googly'?-side*.036:name==='blep'?side*.027:0),py=y+(name==='googly'?(side<0?-.022:.026):-.005);
+    const pupil=name==='sparkle'?.071:cute?.050:name==='blep'?.016:.024;
+    oval(root,cute?'#654532':ink,px,py,.389,pupil,cute?pupil*1.12:pupil,.014);
+    if(cute){oval(root,'#ffffff',px-.019,py+.026,.405,name==='sparkle'?.023:.014,name==='sparkle'?.028:.018,.003);if(name==='sparkle')oval(root,'#ffffff',px+.028,py-.034,.404,.011,.013,.003);oval(root,'#e99389',side*.25,-.085,.319,.057,.028,.007)}
+   }
+   if(name==='googly'||name==='blep'){
+    curve(root,ink,[[-.047,-.116,.364],[0,-.139,.381],[.049,-.115,.364]],.007);
+    oval(root,'#e68f99',name==='googly'?.018:0,-.151,.385,.024,.036,.007);
+   }else if(name==='gremlin'){
+    curve(root,ink,[[-.085,-.102,.356],[-.04,-.148,.377],[.025,-.152,.377],[.09,-.10,.355]],.009);
+    const tooth=new THREE.Shape();tooth.moveTo(-.016,0);tooth.lineTo(.016,0);tooth.lineTo(0,-.039);tooth.closePath();const t=new THREE.Mesh(new THREE.ShapeGeometry(tooth),material('#fff8ed'));t.position.set(.049,-.122,.382);root.add(t);
+   }else{
+    curve(root,ink,[[0,-.09,.376],[0,-.111,.379],[-.025,-.135,.375],[-.049,-.111,.366]],.006);
+    curve(root,ink,[[0,-.111,.379],[.025,-.135,.375],[.049,-.111,.366]],.006);
+   }
+   continue;
+  }
   for(const side of [-1,1]){
    const x=side*.155,eye=group(root,x,.027,.354);
    if(name==='happy'){
