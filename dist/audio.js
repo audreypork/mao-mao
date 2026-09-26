@@ -1,9 +1,13 @@
-// Original, gently swung café music and synthesized sounds: no audio downloads.
+// Original rhythmic café music and synthesized Foley: no audio downloads.
 export function createCafeAudio(button){
- let ctx,master,music,fx,noise,muted=false,timer,nextBeat=0,beat=0,previous=null,lastStep=0,lastWater=0,lastBrew=0;
+ let ctx,master,music,fx,noise,muted=false,timer,nextBeat=0,beat=0,previous=null,lastStep=0;
+ // Balance sustained textures below brief cues; equal gain does not mean equal loudness.
+ const levels={wash:.035,brew:.24,item:.24,voice:.18,slurp:.22,ready:.18,returned:.16,step:.14};
+ const loops=new Map();
+ let washNoise,brewNoise;
  try{muted=localStorage.getItem('cafe-muted')==='true'}catch{}
- const chords=[[48,55,59,64],[45,52,55,60],[41,48,52,57],[43,50,53,59]];
- const melody=[[76,0,74,71,0,67,71,74],[72,0,71,67,0,64,67,71],[69,0,72,76,0,72,69,67],[71,0,69,67,0,62,67,74]];
+ const chords=[[48,55,60],[51,58,63],[46,53,58],[43,50,55]];
+ const melody=[[60,0,67,0,63,0,0,67],[63,0,0,70,0,67,0,65],[58,0,65,0,0,62,0,65],[55,0,62,0,65,0,62,0]];
  function tone(note,at,duration,volume,bus=music,type='sine'){
   const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=type;osc.frequency.value=440*2**((note-69)/12);
   gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(volume,at+.018);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
@@ -14,29 +18,124 @@ export function createCafeAudio(button){
   source.buffer=noise;filter.type='bandpass';filter.frequency.value=frequency;filter.Q.value=.6;gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(volume,at+.02);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
   source.connect(filter);filter.connect(gain);gain.connect(fx);source.start(at);source.stop(at+duration);source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect()};
  }
+ // Short, rounded downward pitch bends replace the old glassy chimes.
+ function pop(frequency=150,volume=.10,at=ctx.currentTime,bus=fx){
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.frequency.setValueAtTime(frequency,at);osc.frequency.exponentialRampToValueAtTime(frequency*.48,at+.13);
+  gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(volume,at+.006);gain.gain.exponentialRampToValueAtTime(.0001,at+.16);
+  osc.connect(gain);gain.connect(bus);osc.start(at);osc.stop(at+.18);osc.onended=()=>{osc.disconnect();gain.disconnect()};
+ }
+ // Matching pickup/drop timbre, with the same pitch glide played in opposite directions.
+ function itemPop(pickingUp){
+  const at=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type='sine';osc.frequency.setValueAtTime(pickingUp?170:310,at);
+  osc.frequency.exponentialRampToValueAtTime(pickingUp?310:170,at+.11);
+  gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(levels.item,at+.008);
+  gain.gain.setValueAtTime(levels.item*.75,at+.035);
+  gain.gain.exponentialRampToValueAtTime(.0001,at+.16);
+  osc.connect(gain);gain.connect(fx);osc.start(at);osc.stop(at+.18);
+  osc.onended=()=>{osc.disconnect();gain.disconnect()};
+ }
+ // A steady tap with broad, soft splashes as hands move through the stream.
+ function washingBuffer(){
+  if(washNoise)return washNoise;
+  const rate=ctx.sampleRate,length=rate*6;
+  washNoise=ctx.createBuffer(1,length,rate);const data=washNoise.getChannelData(0);
+  let flow=0,body=0;
+  for(let i=0;i<length;i++){
+   const t=i/rate,white=Math.random()*2-1;
+   flow+=.38*(white-flow);body+=.065*(white-body);
+   const hands=.5+.22*Math.sin(2*Math.PI*(7/6)*t)+.12*Math.sin(2*Math.PI*(13/6)*t+.7);
+   data[i]=flow*(.48+.32*hands)+body*.3+white*.065;
+  }
+  // Noise swells sound like water hitting palms, rather than individual pitched droplets.
+  for(let start=0;start<length;start+=Math.floor(rate*(.12+Math.random()*.18))){
+   const duration=.10+Math.random()*.14,level=.10+Math.random()*.12;
+   let splash=0;
+   for(let j=0;j<duration*rate;j++){
+    const progress=j/(duration*rate),envelope=Math.sin(Math.PI*progress)**2;
+    splash+=.45*((Math.random()*2-1)-splash);
+    data[(start+j)%length]+=level*envelope*splash;
+   }
+  }
+  return washNoise;
+ }
+ // Soft espresso extraction: pump vibration underneath a thin stream and cup droplets.
+ function brewingBuffer(){
+  if(brewNoise)return brewNoise;
+  const rate=ctx.sampleRate,length=rate*4;
+  brewNoise=ctx.createBuffer(1,length,rate);const data=brewNoise.getChannelData(0);
+  let water=0;
+  for(let i=0;i<length;i++){
+   const t=i/rate,white=Math.random()*2-1;
+   water+=.16*(white-water);
+   const pump=(Math.sin(2*Math.PI*100*t)*.10+Math.sin(2*Math.PI*200*t)*.025)*(1+.12*Math.sin(2*Math.PI*25*t));
+   data[i]=pump+water*.32+white*.025;
+  }
+  for(let start=0;start<length;start+=Math.floor(rate*(.055+Math.random()*.11))){
+   const frequency=800+Math.random()*650;
+   for(let j=0;j<rate*.07;j++){
+    const t=j/rate,envelope=Math.min(1,t/.003)*Math.exp(-t/.013);
+    data[(start+j)%length]+=.08*envelope*Math.sin(2*Math.PI*frequency*(t-2*t*t));
+   }
+  }
+  return brewNoise;
+ }
+ // One looping noise source per active machine, faded only when its state changes.
+ function machine(name,active){
+  const existing=loops.get(name),at=ctx.currentTime;
+  if(existing&&!active){existing.gain.gain.cancelScheduledValues(at);existing.gain.gain.setTargetAtTime(0,at,.025);existing.source.stop(at+.16);loops.delete(name)}
+  if(!active||existing)return;
+  const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),soften=ctx.createBiquadFilter(),gain=ctx.createGain();
+  source.buffer=name==='steam'?brewingBuffer():washingBuffer();source.loop=true;filter.type='highpass';filter.frequency.value=name==='steam'?65:140;filter.Q.value=.55;
+  soften.type='lowpass';soften.frequency.value=name==='steam'?2800:4600;
+  gain.gain.setValueAtTime(0,at);gain.gain.setTargetAtTime(name==='steam'?levels.brew:levels.wash,at,.06);
+  source.connect(filter);filter.connect(soften);soften.connect(gain);gain.connect(fx);source.start(at);
+  source.onended=()=>{source.disconnect();filter.disconnect();soften.disconnect();gain.disconnect()};loops.set(name,{source,gain});
+ }
+ function stopMachines(){if(ctx){machine('steam',false);machine('wash',false)}}
+ // A brief voiced vowel glide: a happy, wordless "mm-ah", not intelligible speech.
+ function happyCustomer(){
+  const at=ctx.currentTime,voice=ctx.createOscillator(),envelope=ctx.createGain(),filters=[];
+  voice.type='sawtooth';voice.frequency.setValueAtTime(142,at);voice.frequency.linearRampToValueAtTime(188,at+.16);voice.frequency.linearRampToValueAtTime(154,at+.42);
+  envelope.gain.setValueAtTime(0,at);envelope.gain.linearRampToValueAtTime(levels.voice,at+.05);envelope.gain.linearRampToValueAtTime(levels.voice*.56,at+.20);envelope.gain.linearRampToValueAtTime(levels.voice*.89,at+.27);envelope.gain.exponentialRampToValueAtTime(.0001,at+.46);
+  for(const [from,to] of [[350,650],[1000,1200]]){const filter=ctx.createBiquadFilter();filter.type='bandpass';filter.Q.value=5;filter.frequency.setValueAtTime(from,at);filter.frequency.linearRampToValueAtTime(to,at+.3);voice.connect(filter);filter.connect(envelope);filters.push(filter)}
+  envelope.connect(fx);voice.start(at);voice.stop(at+.48);voice.onended=()=>{voice.disconnect();filters.forEach(f=>f.disconnect());envelope.disconnect()};
+ }
+ function slurp(){
+  const at=ctx.currentTime,source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+  source.buffer=noise;filter.type='bandpass';filter.Q.value=3;filter.frequency.setValueAtTime(650,at);filter.frequency.exponentialRampToValueAtTime(1150,at+.18);filter.frequency.exponentialRampToValueAtTime(430,at+.48);
+  gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(levels.slurp,at+.06);gain.gain.setValueAtTime(levels.slurp*.69,at+.22);gain.gain.exponentialRampToValueAtTime(.0001,at+.5);
+  source.connect(filter);filter.connect(gain);gain.connect(fx);source.start(at);source.stop(at+.52);source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect()};
+ }
  function schedule(){if(!ctx||ctx.state!=='running'||muted||document.hidden)return;
+  // Rebase after suspension so stale beats never pile up in a burst.
+  if(nextBeat<ctx.currentTime)nextBeat=ctx.currentTime+.03;
   while(nextBeat<ctx.currentTime+.15){const bar=Math.floor(beat/8)%4,step=beat%8,chord=chords[bar];
-   if(step===0){chord.forEach((n,i)=>tone(n,nextBeat+i*.025,2.8,.047));tone(chord[0]-12,nextBeat,1.8,.07)}
-   const note=melody[bar][step];if(note){tone(note,nextBeat,1.35,.065);tone(note+12,nextBeat,.45,.008)}
-   if(step===4)tone(chord[1]-12,nextBeat,1.2,.045);
-   nextBeat+=step%2?.37:.43;beat++;
+   if(step===0||step===4){tone(chord[0]-12,nextBeat,.24,.075,music,'triangle');pop(85,.045,nextBeat,music)}
+   if(step===2||step===6)pop(180,.022,nextBeat,music);
+   const note=melody[bar][step];if(note)tone(note,nextBeat,.18,.034,music,'triangle');
+   nextBeat+=.28;beat++;
   }
  }
  function renderButton(){button.textContent=muted?'♫ Off':'♫ On';button.setAttribute('aria-label',muted?'Turn sound on':'Mute music and sound effects');button.setAttribute('aria-pressed',String(!muted))}
- async function start(){try{if(muted||document.hidden)return;if(!ctx){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio){button.hidden=true;return}ctx=new Audio();master=ctx.createGain();master.gain.value=.5;master.connect(ctx.destination);music=ctx.createGain();music.gain.value=.48;music.connect(master);fx=ctx.createGain();fx.gain.value=.55;fx.connect(master);noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;timer=setInterval(schedule,80)}if(ctx.state!=='running'){await ctx.resume();nextBeat=ctx.currentTime+.08}schedule()}catch{/* Audio must never interrupt play. */}}
- button.addEventListener('click',()=>{muted=!muted;try{localStorage.setItem('cafe-muted',String(muted))}catch{}renderButton();if(muted)ctx?.suspend().catch(()=>{});else start();document.getElementById('world').focus()});
+ async function start(){try{if(muted||document.hidden)return;if(!ctx){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio){button.hidden=true;return}ctx=new Audio();master=ctx.createGain();master.gain.value=.5;master.connect(ctx.destination);music=ctx.createGain();music.gain.value=1.5;music.connect(master);fx=ctx.createGain();fx.gain.value=.55;fx.connect(master);noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;timer=setInterval(schedule,80)}if(ctx.state!=='running'){await ctx.resume();nextBeat=ctx.currentTime+.08}schedule()}catch{/* Audio must never interrupt play. */}}
+ button.addEventListener('click',()=>{muted=!muted;try{localStorage.setItem('cafe-muted',String(muted))}catch{}renderButton();if(muted){stopMachines();ctx?.suspend().catch(()=>{})}else start();document.getElementById('world').focus()});
  window.addEventListener('pointerdown',e=>{if(!button.contains(e.target))start()});window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','f','F'].includes(e.key))start()});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)ctx?.suspend().catch(()=>{});else start()});window.addEventListener('pagehide',()=>{clearInterval(timer);ctx?.close().catch(()=>{})});renderButton();
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){stopMachines();ctx?.suspend().catch(()=>{})}else start()});window.addEventListener('pagehide',()=>{clearInterval(timer);ctx?.close().catch(()=>{})});renderButton();
  return {update(state,customers,moving,washing,paused){
-  const now=ctx?.currentTime??0,current={held:state.held,brew:state.brew?.remaining??null,sink:state.sinkCup,money:customers.money,returns:state.returns.length};
-  if(ctx?.state==='running'&&!muted&&!paused&&previous){
-   if(current.money>previous.money){[76,79,84].forEach((n,i)=>tone(n,now+i*.09,.55,.12,fx))}
-   if(current.held!==previous.held){tone(83,now,.12,.055,fx);tone(90,now+.025,.09,.025,fx)}
-   if((current.brew===0&&previous.brew>0)||(current.sink==='clean'&&previous.sink==='dirty')){tone(79,now,.45,.08,fx);tone(84,now+.12,.65,.065,fx)}
-   if(current.returns>previous.returns)tone(81,now,.18,.06,fx);
-   if(moving&&now-lastStep>.29){rustle(.09,.13,220);lastStep=now}
-   if(washing&&now-lastWater>.16){rustle(.23,.10,1500);tone(70+Math.random()*12,now,.065,.022,fx);lastWater=now}
-   if(current.brew>0&&now-lastBrew>.23){rustle(.29,.055,650);tone(43,now,.2,.025,fx);lastBrew=now}
+  const now=ctx?.currentTime??0,current={held:state.held,out:state.loose?.['order-counter'],brew:state.brew?.remaining??null,sink:state.sinkCup,money:customers.money,returns:state.returns.length,phases:customers.people.map(p=>p.phase)};
+  const audible=ctx?.state==='running'&&!muted&&!paused;
+  if(ctx){machine('steam',audible&&current.brew>0);machine('wash',audible&&washing&&current.sink==='dirty')}
+  if(audible&&previous){
+   if(current.money>previous.money)happyCustomer();
+   const coffeeToOut=previous.held==='coffee'&&(current.out==='coffee'&&previous.out!=='coffee'||current.money>previous.money);
+   if(!previous.held&&current.held)itemPop(true);
+   if(previous.held&&!current.held&&!coffeeToOut)itemPop(false);
+   if((current.brew===0&&previous.brew>0)||(current.sink==='clean'&&previous.sink==='dirty'))pop(190,levels.ready);
+   if(current.returns>previous.returns)pop(120,levels.returned);
+   current.phases.forEach((phase,i)=>{if(phase==='drinking'&&previous.phases[i]!=='drinking')slurp()});
+   if(moving&&now-lastStep>.29){rustle(.09,levels.step,160);lastStep=now}
   }
   previous=current;
  }};
