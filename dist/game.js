@@ -6,7 +6,7 @@ import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './c
 import {initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=upgrades1';
 import {createTouchControls} from './touch.js?v=upgrades1';
 import {initialUpgrades,purchaseUpgrade} from './upgrades.js';
-import {createShop} from './shop.js';
+import {createShop} from './shop.js?v=catalogue1';
 const upgrades=initialUpgrades();let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
 const round=initialRound();
 import {initialStations,stationAt,stationPlacement,moveStation,interactCup,tickCoffee,tickWash,tickAutoSink} from './stations.js?v=coffee3d1';
