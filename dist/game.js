@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import {createStationCloseups} from './closeups.js?v=coffee3d1';
+import {createStationCloseups} from './closeups.js?v=quiet1';
 import {createCafeAudio} from './audio.js';
 import {createCatBarista,createHumanCustomer} from './character-art.js';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=patience1';
 import {initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=upgrades1';
 import {createTouchControls} from './touch.js?v=upgrades1';
 import {initialUpgrades,purchaseUpgrade} from './upgrades.js';
-import {createShop} from './shop.js';
+import {createShop} from './shop.js?v=catalogue1';
 import {createCatCustomisation} from './cat-customisation.js';
 let catCustomisation=null;
 const upgrades=initialUpgrades();let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
