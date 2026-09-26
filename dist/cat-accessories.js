@@ -19,15 +19,22 @@ export function createCatAccessories(head){
  oval(tinyHead,'#ad8279',0,-.031,.091,.010,.007,.007);
  for(const x of[-.075,.015])oval(kitten,'#e9ded0',x,.003,.135,.047,.026,.045);
  tube(kitten,'#a59489',[[.20,.085,-.01],[.23,.028,.10],[.12,.012,.16],[.045,.023,.16]],.038);
- const fishing=item('fishing');const strap=mesh(fishing,new THREE.TorusGeometry(.29,.022,8,40,Math.PI),'#8aa67b',0,.24,-.07);
- tube(fishing,'#b88b59',[[-.22,.23,-.14],[-.31,.53,-.07],[-.28,.84,.20],[-.12,.89,.49],[.23,.81,.69]],.013);
- const lure=new THREE.Group();lure.position.set(.23,.81,.69);fishing.add(lure);
- tube(lure,'#e8e0cb',[[0,0,0],[0,-.32,0],[0,-.66,0]],.003);
- const fish=new THREE.Group();fish.position.set(0,-.72,0);lure.add(fish);
- oval(fish,'#83bbc1',0,0,0,.098,.044,.033);
- const fin=mesh(fish,new THREE.ConeGeometry(.053,.075,3),'#669da7',-.11,0,0);fin.rotation.z=-Math.PI/2;
- oval(fish,'#c3dcce',.02,-.018,.025,.063,.020,.01);
- oval(fish,'#fff3da',.055,.014,.030,.019,.019,.006);oval(fish,'#303f42',.060,.015,.036,.009,.010,.003);
- const dorsal=mesh(fish,new THREE.ConeGeometry(.032,.046,3),'#679eaa',-.015,.043,0);dorsal.scale.z=.45;
- return{set(id){selected=items.has(id)?id:'none';items.forEach((g,key)=>g.visible=key===selected)},update(dt){time+=dt;if(selected==='spinner')spinner.rotation.y+=dt*9;if(selected==='kitten')kitten.scale.y=1+Math.sin(time*2)*.025;if(selected==='fishing'){lure.rotation.z=Math.sin(time*2.4)*.18;lure.rotation.x=Math.sin(time*1.8)*.10;fish.rotation.y=Math.sin(time*2)*.16}},get selected(){return selected}};
+ // Keep the saved accessory ID so existing fishing selections become the new hat.
+ const fishing=item('fishing'),danglers=[];
+ oval(fishing,'#c9a46c',0,.30,-.025,.59,.035,.49);
+ const crownHat=mesh(fishing,new THREE.CylinderGeometry(.215,.27,.21,40),'#c9a46c',0,.414,-.025);crownHat.scale.z=.88;
+ oval(fishing,'#d6b680',0,.523,-.025,.215,.036,.190);
+ const hatBand=mesh(fishing,new THREE.CylinderGeometry(.261,.273,.060,40),'#79543d',0,.334,-.025);hatBand.scale.z=.88;
+ oval(fishing,'#ddbe80',.0,.335,.219,.025,.019,.006);
+ for(let i=0;i<6;i++){
+  const a=Math.PI/6+i*Math.PI/3,length=.25+(i%2)*.035;
+  const hanger=new THREE.Group();hanger.position.set(Math.sin(a)*.55,.285,Math.cos(a)*.45-.025);fishing.add(hanger);danglers.push(hanger);
+  tube(hanger,'#e8dcc0',[[0,0,0],[0,-length*.5,0],[0,-length,0]],.0035);
+  const fish=new THREE.Group();fish.position.y=-length-.072;fish.rotation.z=Math.PI/2;hanger.add(fish);
+  oval(fish,i%2?'#8cb5a5':'#83bbc1',0,0,0,.072,.029,.024);
+  const fin=mesh(fish,new THREE.ConeGeometry(.038,.046,3),'#669da7',-.086,0,0);fin.rotation.z=-Math.PI/2;
+  for(const side of [-1,1]){oval(fish,'#c3dcce',.012,-.012,side*.018,.047,.014,.008);oval(fish,'#fff3da',.041,.008,side*.023,.014,.014,.004);oval(fish,'#303f42',.044,.009,side*.027,.006,.007,.002)}
+  const dorsal=mesh(fish,new THREE.ConeGeometry(.024,.032,3),'#679eaa',-.01,.029,0);dorsal.scale.z=.45;
+ }
+ return{set(id){selected=items.has(id)?id:'none';items.forEach((g,key)=>g.visible=key===selected)},update(dt){time+=dt;if(selected==='spinner')spinner.rotation.y+=dt*9;if(selected==='kitten')kitten.scale.y=1+Math.sin(time*2)*.025;if(selected==='fishing')danglers.forEach((hanger,i)=>{hanger.rotation.z=Math.sin(time*2.4+i*.9)*.13;hanger.rotation.x=Math.sin(time*1.8+i)*.12})},get selected(){return selected}};
 }
