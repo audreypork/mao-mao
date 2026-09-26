@@ -7,7 +7,7 @@ import {initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=up
 import {createTouchControls} from './touch.js?v=upgrades1';
 import {initialUpgrades,purchaseUpgrade} from './upgrades.js';
 import {createShop} from './shop.js?v=simple1';
-import {createCatCustomisation} from './cat-customisation.js';
+import {createCatCustomisation} from './cat-customisation.js?v=arrows1';
 let catCustomisation=null;
 const upgrades=initialUpgrades();let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
 const round=initialRound();
