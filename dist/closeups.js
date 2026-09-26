@@ -2,10 +2,11 @@ export function createStationCloseups({state,refresh,clearInput,focusGame}){
  const root=document.createElement('div');root.className='station-closeup';root.hidden=true;
  root.innerHTML=`<section class="station-focus" role="dialog" aria-modal="true" aria-labelledby="station-title"><header><div><span class="station-eyebrow">AT YOUR COUNTER</span><h2 id="station-title"></h2></div><button class="station-exit" aria-label="Return to kitchen">× <kbd>Esc</kbd></button></header><div class="station-workbench"></div><footer><p class="station-instruction" role="status"></p><button class="station-action" hidden></button></footer></section>`;
  document.body.append(root);const bench=root.querySelector('.station-workbench'),instruction=root.querySelector('.station-instruction'),action=root.querySelector('.station-action'),exit=root.querySelector('.station-exit');
- let kind=null,drag=null,rinseHeld=false,animation=0,last=0;
+ let kind=null,drag=null,rinseHeld=false,animation=0,last=0,activePointer=null;
+ function fitBench(){root.style.setProperty('--bench-scale',Math.max(.25,Math.min(1,(innerWidth-20)/760,(innerHeight-150)/430)))}fitBench();window.addEventListener('resize',fitBench);
  const stains=[[-36,-28],[20,-32],[40,0],[-28,20],[12,32],[0,0]];
  function prep(){return state.brew?.prep??0}
- function close(){kind=null;root.hidden=true;drag=null;rinseHeld=false;cancelAnimationFrame(animation);clearInput();focusGame()}
+ function close(){kind=null;root.hidden=true;drag=null;activePointer=null;rinseHeld=false;cancelAnimationFrame(animation);clearInput();focusGame()}
  exit.onclick=close;
  root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Tab'){const controls=[...root.querySelectorAll('button:not([hidden])')],at=controls.indexOf(document.activeElement);e.preventDefault();controls[(at+(e.shiftKey?-1:1)+controls.length)%controls.length].focus()}});
  function cupMarkup(){return '<div class="detail-cup"><div class="detail-handle"></div><div class="cup-inside"></div></div>'}
@@ -37,7 +38,7 @@ export function createStationCloseups({state,refresh,clearInput,focusGame}){
  }
  function point(e){const r=bench.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*100}}
  bench.addEventListener('pointerdown',e=>{
-  if(e.button!==0)return;const p=point(e),target=e.target.closest('button');
+  if(e.button!==0||activePointer!==null)return;activePointer=e.pointerId;bench.setPointerCapture(e.pointerId);const p=point(e),target=e.target.closest('button');
   if(kind==='coffee'&&state.brew?.manual){const step=prep();if((step===0&&target?.classList.contains('grounds-tin'))||(step===1&&target?.classList.contains('detail-tamper'))||((step===2||step===3)&&target?.classList.contains('detail-filter'))){drag={step,start:p,element:target};target.classList.add('held');bench.setPointerCapture(e.pointerId);e.preventDefault()}}
   if(kind==='sink'&&state.sinkCup==='dirty'){
    if(target?.classList.contains('detail-faucet')&&state.washDetail.marks.every(n=>n<=0)){rinseHeld=true;bench.setPointerCapture(e.pointerId);sync()}
@@ -45,7 +46,7 @@ export function createStationCloseups({state,refresh,clearInput,focusGame}){
   }
  });
  function moveSponge(p){const sponge=bench.querySelector('.detail-sponge');if(sponge){sponge.style.left=p.x+'%';sponge.style.top=p.y+'%'}}
- bench.addEventListener('pointermove',e=>{if(!drag)return;const p=point(e);
+ bench.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==activePointer)return;const p=point(e);
   if(kind==='coffee'){const {step,element,start}=drag;if(step===3){element.style.transform=`rotate(${Math.min(0,-55+(p.x-start.x)*3)}deg)`;if(p.x-start.x>18){state.brew.prep=4;drag=null;draw()}}
    else{element.style.left=p.x+'%';element.style.top=p.y+'%';element.style.transform='translate(-50%,-50%)'}
   }else if(kind==='sink'){
@@ -54,8 +55,8 @@ export function createStationCloseups({state,refresh,clearInput,focusGame}){
    state.washRemaining=.4+state.washDetail.marks.reduce((a,b)=>a+b,0)/6*1.6;sync();
   }
  });
- function release(e){if(drag&&kind==='coffee'){const p=point(e),step=drag.step;if((step<2&&Math.hypot(p.x-25,p.y-72)<14)||(step===2&&Math.hypot(p.x-58,p.y-43)<14))state.brew.prep=step+1;drag=null;draw()}else drag=null;rinseHeld=false;sync()}
- bench.addEventListener('pointerup',release);bench.addEventListener('pointercancel',()=>{drag=null;rinseHeld=false;draw()});window.addEventListener('blur',()=>{drag=null;rinseHeld=false;if(kind)draw()});
+ function release(e){if(e.pointerId!==activePointer)return;activePointer=null;if(drag&&kind==='coffee'){const p=point(e),step=drag.step;if((step<2&&Math.hypot(p.x-25,p.y-72)<14)||(step===2&&Math.hypot(p.x-58,p.y-43)<14))state.brew.prep=step+1;drag=null;draw()}else drag=null;rinseHeld=false;sync()}
+ bench.addEventListener('pointerup',release);bench.addEventListener('lostpointercapture',()=>{activePointer=null;drag=null;rinseHeld=false;if(kind)draw()});bench.addEventListener('pointercancel',()=>{activePointer=null;drag=null;rinseHeld=false;if(kind)draw()});window.addEventListener('blur',()=>{activePointer=null;drag=null;rinseHeld=false;if(kind)draw()});
  function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(rinseHeld&&kind==='sink'&&!document.hidden){state.washDetail.rinse=Math.min(1,state.washDetail.rinse+dt);state.washRemaining=.4*(1-state.washDetail.rinse);if(state.washDetail.rinse===1){state.sinkCup='clean';state.washRemaining=2;rinseHeld=false;refresh()}}sync();animation=requestAnimationFrame(frame)}
  return {get active(){return !!kind},get washing(){return kind==='sink'&&(!!drag||rinseHeld)},open(type){kind=type;clearInput();if(type==='coffee'&&state.brew&&state.brew.prep===undefined){state.brew.prep=0;state.brew.manual=true}if(type==='sink'&&state.sinkCup==='dirty'&&(!state.washDetail||state.washDetail.rinse===1))state.washDetail={marks:stains.map(()=>1),rinse:0};root.hidden=false;draw();exit.focus();last=performance.now();cancelAnimationFrame(animation);animation=requestAnimationFrame(frame)},close};
 }
