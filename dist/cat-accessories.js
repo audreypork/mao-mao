@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 export function createCatAccessories(head){
- const root=new THREE.Group();head.add(root);const items=new Map();let spinner=null,selected='none';
+ const root=new THREE.Group();head.add(root);const items=new Map();let spinner=null,selected='none',time=0;
  const mat=color=>new THREE.MeshStandardMaterial({color,roughness:.85});
  function mesh(parent,geometry,color,x=0,y=0,z=0){const m=new THREE.Mesh(geometry,mat(color));m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
  function oval(parent,color,x,y,z,a,b,c){const m=mesh(parent,new THREE.SphereGeometry(1,24,16),color,x,y,z);m.scale.set(a,b,c);return m}
@@ -10,5 +10,24 @@ export function createCatAccessories(head){
  const frog=item('frog');const band=mesh(frog,new THREE.TorusGeometry(.31,.023,8,40,Math.PI),'#669d64',0,.20,-.02);for(const s of [-1,1]){oval(frog,'#81b16d',s*.18,.41,.075,.094,.09,.072);oval(frog,'#f1eed4',s*.18,.426,.132,.059,.062,.018);oval(frog,'#293b2b',s*.18,.437,.150,.026,.034,.01)}
  const beanie=item('beanie');const crown=mesh(beanie,new THREE.SphereGeometry(.255,32,16,0,Math.PI*2,0,Math.PI/2),'#9a7aab',0,.29,-.03);crown.scale.y=.72;const cuff=mesh(beanie,new THREE.CylinderGeometry(.259,.262,.075,32),'#826392',0,.295,-.03);for(let i=0;i<24;i++){const a=i/24*Math.PI*2;const rib=mesh(beanie,new THREE.CapsuleGeometry(.005,.06,3,6),'#ad8eba',Math.sin(a)*.262,.295,Math.cos(a)*.262-.03)}oval(beanie,'#ab8bbb',0,.49,-.03,.06,.05,.06);
  const cap=item('cap');const top=mesh(cap,new THREE.SphereGeometry(.27,32,16,0,Math.PI*2,0,Math.PI/2),'#6e94a4',0,.29,-.035);top.scale.y=.58;oval(cap,'#527b8d',0,.288,.205,.27,.025,.18);oval(cap,'#e8d7b6',0,.35,.221,.042,.037,.008);for(const s of[-1,1])oval(cap,'#e8d7b6',s*.029,.378,.216,.015,.017,.008);
- return{set(id){selected=items.has(id)?id:'none';items.forEach((g,key)=>g.visible=key===selected)},update(dt){if(selected==='spinner')spinner.rotation.y+=dt*9},get selected(){return selected}};
+ function tube(parent,color,points,radius){return mesh(parent,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))),24,radius,8,false),color)}
+ const kitten=item('kitten');kitten.position.set(0,.365,-.015);
+ oval(kitten,'#c4b6ab',.045,.068,0,.205,.104,.145);
+ const tinyHead=new THREE.Group();tinyHead.position.set(-.13,.10,.11);tinyHead.rotation.z=-.16;kitten.add(tinyHead);
+ oval(tinyHead,'#c4b6ab',0,0,0,.113,.09,.091);
+ for(const side of [-1,1]){const ear=mesh(tinyHead,new THREE.ConeGeometry(.047,.088,3),'#b1a196',side*.066,.087,-.008);ear.rotation.z=-side*.22;oval(tinyHead,'#e6b9b1',side*.066,.079,.023,.022,.030,.01);tube(tinyHead,'#514239',[[side*.046-.024,.007,.085],[side*.046,-.005,.092],[side*.046+.024,.007,.085]],.004)}
+ oval(tinyHead,'#ad8279',0,-.031,.091,.010,.007,.007);
+ for(const x of[-.075,.015])oval(kitten,'#e9ded0',x,.003,.135,.047,.026,.045);
+ tube(kitten,'#a59489',[[.20,.085,-.01],[.23,.028,.10],[.12,.012,.16],[.045,.023,.16]],.038);
+ const fishing=item('fishing');const strap=mesh(fishing,new THREE.TorusGeometry(.29,.022,8,40,Math.PI),'#8aa67b',0,.24,-.07);
+ tube(fishing,'#b88b59',[[-.22,.23,-.14],[-.31,.53,-.07],[-.28,.84,.20],[-.12,.89,.49],[.23,.81,.69]],.013);
+ const lure=new THREE.Group();lure.position.set(.23,.81,.69);fishing.add(lure);
+ tube(lure,'#e8e0cb',[[0,0,0],[0,-.32,0],[0,-.66,0]],.003);
+ const fish=new THREE.Group();fish.position.set(0,-.72,0);lure.add(fish);
+ oval(fish,'#83bbc1',0,0,0,.098,.044,.033);
+ const fin=mesh(fish,new THREE.ConeGeometry(.053,.075,3),'#669da7',-.11,0,0);fin.rotation.z=-Math.PI/2;
+ oval(fish,'#c3dcce',.02,-.018,.025,.063,.020,.01);
+ oval(fish,'#fff3da',.055,.014,.030,.019,.019,.006);oval(fish,'#303f42',.060,.015,.036,.009,.010,.003);
+ const dorsal=mesh(fish,new THREE.ConeGeometry(.032,.046,3),'#679eaa',-.015,.043,0);dorsal.scale.z=.45;
+ return{set(id){selected=items.has(id)?id:'none';items.forEach((g,key)=>g.visible=key===selected)},update(dt){time+=dt;if(selected==='spinner')spinner.rotation.y+=dt*9;if(selected==='kitten')kitten.scale.y=1+Math.sin(time*2)*.025;if(selected==='fishing'){lure.rotation.z=Math.sin(time*2.4)*.18;lure.rotation.x=Math.sin(time*1.8)*.10;fish.rotation.y=Math.sin(time*2)*.16}},get selected(){return selected}};
 }
