@@ -7,12 +7,26 @@ function oval(parent,color,x,y,z,sx,sy,sz){const mesh=new THREE.Mesh(geometry,ma
 function group(parent,x=0,y=0,z=0){const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);return g}
 function curve(parent,color,points,radius){const path=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const mesh=new THREE.Mesh(new THREE.TubeGeometry(path,24,radius,10,false),material(color));mesh.castShadow=true;parent.add(mesh);return mesh}
 function roundedPanel(parent,color,x,y,z,width,height,depth,r=.035){const shape=new THREE.Shape(),w=width/2,h=height/2;shape.moveTo(-w+r,-h);shape.lineTo(w-r,-h);shape.quadraticCurveTo(w,-h,w,-h+r);shape.lineTo(w,h-r);shape.quadraticCurveTo(w,h,w-r,h);shape.lineTo(-w+r,h);shape.quadraticCurveTo(-w,h,-w,h-r);shape.lineTo(-w,-h+r);shape.quadraticCurveTo(-w,-h,-w+r,-h);const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.009,bevelThickness:.009,curveSegments:5}),material(color));mesh.position.set(x,y,z);mesh.castShadow=true;parent.add(mesh);return mesh}
-function rig(skin,shirt,trousers,shoes){const model=new THREE.Group(),body=group(model),limbs={};oval(body,shirt,0,.64,0,.31,.34,.245);for(const side of [-1,1]){const leg=group(body,side*.145,.34,0);oval(leg,trousers,0,-.045,0,.115,.17,.12);oval(leg,shoes,0,-.235,.055,.14,.085,.18);limbs[side<0?'leftLeg':'rightLeg']=leg;const arm=group(body,side*.285,.82,0);oval(arm,shirt,side*.008,-.06,0,.125,.155,.12);oval(arm,skin,side*.023,-.235,.025,.13,.16,.125);arm.rotation.z=-side*.10;limbs[side<0?'leftArm':'rightArm']=arm}return{model,body,limbs}}
+function capsule(parent,color,x,y,z,r,length){const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(r,length,6,16),material(color));mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
+function rig(skin,shirt,trousers,shoes){
+ const model=new THREE.Group(),body=group(model),limbs={};oval(body,shirt,0,.64,0,.30,.33,.235);
+ for(const side of [-1,1]){
+  const leg=group(body,side*.13,.34,0);capsule(leg,trousers,0,-.10,0,.082,.17);
+  // Small flat-soled shoes, rather than oversized spherical feet.
+  const foot=roundedPanel(leg,shoes,0,-.31,.035,.185,.25,.055,.075);foot.rotation.x=-Math.PI/2;
+  limbs[side<0?'leftLeg':'rightLeg']=leg;
+  const arm=group(body,side*.275,.81,0);
+  capsule(arm,skin,side*.01,-.215,.01,.078,.17);
+  capsule(arm,shirt,0,-.055,0,.093,.115);
+  arm.rotation.z=-side*.08;limbs[side<0?'leftArm':'rightArm']=arm;
+ }
+ return{model,body,limbs};
+}
 const ink='#302720';
-function face(head,skin,cat=false){const z=cat?.354:.34;for(const side of [-1,1]){oval(head,ink,side*.15,.015,z,.035,.049,.018);oval(head,'#f7e4cd',side*.15-.007,.031,z+.017,.007,.009,.004);oval(head,cat?'#efab83':'#da9987',side*.24,-.075,cat?.310:.286,.036,.018,.008)}oval(head,cat?'#9e634f':skin,0,-.075,.364,cat?.022:.027,.018,.016);if(cat){curve(head,ink,[[0,-.09,.376],[0,-.112,.368],[-.022,-.128,.364]],.0045);curve(head,ink,[[0,-.112,.368],[.022,-.128,.364]],.0045)}else curve(head,ink,[[-.024,-.125,.344],[0,-.136,.342],[.024,-.125,.344]],.0045)}
+function face(head,skin,cat=false){const z=cat?.354:.34;for(const side of [-1,1]){oval(head,ink,side*.15,.018,z,.052,.068,.021);oval(head,'#f7e4cd',side*.15-.011,.041,z+.020,.009,.012,.004);oval(head,cat?'#efab83':'#da9987',side*.24,-.075,cat?.310:.286,.036,.018,.008)}oval(head,cat?'#9e634f':skin,0,-.075,.364,cat?.022:.027,.018,.016);if(cat){curve(head,ink,[[0,-.09,.376],[0,-.112,.368],[-.022,-.128,.364]],.0045);curve(head,ink,[[0,-.112,.368],[.022,-.128,.364]],.0045)}else curve(head,ink,[[-.024,-.125,.344],[0,-.136,.342],[.024,-.125,.344]],.0045)}
 // Thin colour patches follow the head surface, so tabby markings never look like spikes.
 function furPatch(head,color,cx,cy,rx,ry){const vertices=[],indices=[],segments=32,rings=6;for(let ring=0;ring<=rings;ring++){for(let i=0;i<=segments;i++){const a=i/segments*Math.PI*2,x=cx+Math.cos(a)*rx*ring/rings,y=cy+Math.sin(a)*ry*ring/rings;vertices.push(x,y,.375*Math.sqrt(Math.max(0,1-(x/.455)**2-(y/.375)**2))+.005);if(ring&&i){const n=ring*(segments+1)+i;indices.push(n,n-segments-1,n-1,n-1,n-segments-1,n-segments-2)}}}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.setIndex(indices);geo.computeVertexNormals();head.add(new THREE.Mesh(geo,material(color)))}
-function catEar(parent,side){const ear=group(parent,side*.29,.27,-.025);ear.rotation.z=-side*.15;const s=new THREE.Shape();s.moveTo(-.12,0);s.quadraticCurveTo(-.12,.17,-.035,.245);s.quadraticCurveTo(0,.28,.04,.235);s.quadraticCurveTo(.14,.11,.12,0);s.closePath();const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.10,bevelEnabled:true,bevelSegments:5,bevelSize:.025,bevelThickness:.025,steps:1,curveSegments:10}),material('#eea34b'));mesh.castShadow=true;ear.add(mesh);const inner=new THREE.Mesh(new THREE.ShapeGeometry(s,10),material('#df9781'));inner.scale.set(.58,.62,1);inner.position.set(0,.04,.127);ear.add(inner)}
+function catEar(parent,side){const ear=group(parent,side*.26,.19,-.055);ear.rotation.z=-side*.15;const s=new THREE.Shape();s.moveTo(-.12,0);s.quadraticCurveTo(-.12,.17,-.035,.245);s.quadraticCurveTo(0,.28,.04,.235);s.quadraticCurveTo(.14,.11,.12,0);s.closePath();const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.16,bevelEnabled:true,bevelSegments:5,bevelSize:.025,bevelThickness:.025,steps:1,curveSegments:10}),material('#eea34b'));mesh.castShadow=true;ear.add(mesh);const inner=new THREE.Mesh(new THREE.ShapeGeometry(s,10),material('#df9781'));inner.scale.set(.58,.62,1);inner.position.set(0,.065,.187);ear.add(inner)}
 export function createCatBarista(){const fur='#eea34b',stripe='#cd8038',apron='#ac604b';const r=rig(fur,'#414242','#414242',fur),{body}=r;
  roundedPanel(body,apron,0,.60,.225,.47,.40,.035,.065);roundedPanel(body,apron,0,.86,.192,.30,.25,.03,.055);roundedPanel(body,'#bf7358',0,.59,.27,.21,.115,.012,.025);
  for(const side of [-1,1])curve(body,apron,[[side*.12,.85,.235],[side*.17,.95,.10],[side*.16,.88,-.19]],.025);
@@ -26,7 +40,7 @@ export function createCatBarista(){const fur='#eea34b',stripe='#cd8038',apron='#
  r.tail=tail;r.head=head;return r}
 const people=[{skin:'#ebbd99',hair:'#624032',shirt:'#7b936c',pants:'#454843',style:0},{skin:'#a56f50',hair:'#352b29',shirt:'#d8ae63',pants:'#56506b',style:1},{skin:'#f0ceae',hair:'#ae7350',shirt:'#879cba',pants:'#4c565e',style:2},{skin:'#cd987a',hair:'#494044',shirt:'#bc7d79',pants:'#5a4d46',style:3}];
 export function createHumanCustomer(index=0){const p=people[index%people.length],r=rig(p.skin,p.shirt,p.pants,'#f2dfbf'),head=group(r.body,0,1.27,0);
- oval(head,p.skin,0,0,0,.407,.365,.365);for(const side of [-1,1])oval(head,p.skin,side*.405,-.005,0,.063,.086,.066);
+ oval(head,p.skin,0,0,0,.407,.365,.365);for(const side of [-1,1])oval(head,p.skin,side*.385,-.005,0,.059,.077,.064);
  oval(head,p.hair,0,.133,-.087,.415,.27,.315);
  if(p.style===0){for(const [x,y] of [[-.26,.23],[-.10,.29],[.09,.305]])oval(head,p.hair,x,y,.20,.15,.105,.105);oval(head,p.hair,.02,.40,-.15,.15,.14,.14)}
  if(p.style===1){for(const x of [-.26,-.13,0,.13,.26])oval(head,p.hair,x,.285+(.26-Math.abs(x))*.3,.15,.13,.13,.13)}
