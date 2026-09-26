@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {createStationCloseups} from './closeups.js';
 import {createCafeAudio} from './audio.js';
-import {initialCustomers,tickCustomers} from './customers.js';
+import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=patience1';
 import {initialStations,stationAt,stationPlacement,moveStation,interactCup,tickCoffee,tickWash} from './stations.js';
 import {stationArt} from './station-art.js';
 import {GRID,FOOTPRINT,CUSTOMER_ENTRY,centerOf,clampedTileAt,initialLayout,validatePlacement,movePiece,rotatePiece,fridgeBlockers,collisionBounds} from './layout.js';
@@ -208,6 +208,8 @@ function updateWashTimer(){const el=$('washTimer');const ready=countertops.sinkC
 function updateBrewTimer(){const el=$('brewTimer');el.hidden=!countertops.brew||countertops.brew.manual||edit.active;if(el.hidden)return;const remaining=countertops.brew.remaining;el.classList.toggle('complete',remaining<=0);el.setAttribute('aria-label',remaining<=0?'Coffee ready':'Making coffee');const model=stationModels.get('coffee'),v=new THREE.Vector3(model.position.x,model.position.y+1.08,model.position.z).project(camera);el.style.left=Math.max(90,Math.min(innerWidth-90,(v.x+1)*innerWidth/2))+'px';el.style.top=Math.max(70,(1-v.y)*innerHeight/2)+'px';el.style.setProperty('--progress',((3-remaining)/3*100)+'%')}
 // Two copies of the same customer alternate at the hatch indefinitely.
 const customers=initialCustomers();
+const orderBadge=$('customerOrder');orderBadge.removeAttribute('role');orderBadge.insertAdjacentHTML('beforeend','<span class="customer-mood"></span><span class="patience-meter"><i></i></span>');
+const angryBadges=customers.people.map(()=>{const el=document.createElement('div');el.className='customer-angry';el.textContent='😠 $0';el.hidden=true;document.body.append(el);return el});
 let displayedMoney=0,payingCustomer=0;
 function updateMoney(){const badge=$('moneyGain');badge.hidden=edit.active;if(customers.money!==displayedMoney){const gain=customers.money-displayedMoney;displayedMoney=customers.money;payingCustomer=customers.paidBy;$('moneyAmount').textContent='$'+displayedMoney.toLocaleString('en-AU');badge.textContent='+$'+gain;badge.getAnimations().forEach(animation=>animation.cancel());badge.animate([{opacity:1,transform:'translate(-50%,-100%)'},{opacity:0,transform:'translate(-50%,calc(-100% - 24px))'}],{duration:1400,easing:'ease-out',fill:'forwards'});}const model=customerModels[payingCustomer].model,v=new THREE.Vector3(model.position.x,2.06,model.position.z).project(camera);badge.style.left=Math.max(90,Math.min(innerWidth-90,(v.x+1)*innerWidth/2))+'px';badge.style.top=(Math.max(65,(1-v.y)*innerHeight/2)-55)+'px';}
 
@@ -217,11 +219,12 @@ function updateCustomers(){const serving=[-5.48,0],entry=[-5.55,3.42],returning=
  if(p.phase==='walking'){from=serving;to=sip;t=Math.min(1,p.elapsed/1.2);moving=true}
  if(p.phase==='drinking'){from=sip;to=sip}
  if(p.phase==='returning'){from=sip;to=returning;t=Math.min(1,p.elapsed/1.3);moving=t<1}
- if(p.phase==='leaving'){from=returning;to=entry;t=Math.min(1,p.elapsed/1.7);moving=true}
+ if(p.phase==='leaving'||p.phase==='angry'){from=p.phase==='angry'?serving:returning;to=entry;t=Math.min(1,p.elapsed/1.7);moving=true}
  if(p.phase==='queued'){from=[-5.55,2.8+i*.16];to=from}
  customer.model.visible=!edit.active&&(p.phase!=='queued'||i===customers.people.findIndex(p=>p.phase==='queued'));
  customer.model.position.set(THREE.MathUtils.lerp(from[0],to[0],t),.10,THREE.MathUtils.lerp(from[1],to[1],t));customer.model.rotation.y=moving?Math.atan2(to[0]-from[0],to[1]-from[1]):Math.PI/2;customer.model.children[0].position.y=moving?Math.abs(Math.sin(time*11))*.035:0;customer.limbs.leftLeg.rotation.x=moving?Math.sin(time*11)*.40:0;customer.limbs.rightLeg.rotation.x=moving?-Math.sin(time*11)*.40:0;const holding=['walking','drinking','returning'].includes(p.phase);customer.drink.visible=holding;customer.drink.position.y=1.05+(p.phase==='drinking'?Math.sin(p.elapsed*7)*.035:0);customer.limbs.leftArm.rotation.x=holding?-1.1:0;customer.limbs.rightArm.rotation.x=holding?-1.1:0;}
- const bubble=$('customerOrder');bubble.hidden=edit.active||customers.active<0;if(bubble.hidden)return;const model=customerModels[customers.active].model,v=new THREE.Vector3(model.position.x,2.18,model.position.z).project(camera);bubble.style.left=Math.max(24,Math.min(innerWidth-24,(v.x+1)*innerWidth/2))+'px';bubble.style.top=Math.max(48,(1-v.y)*innerHeight/2)+'px'}
+ for(let i=0;i<angryBadges.length;i++){const el=angryBadges[i];el.hidden=edit.active||customers.people[i].phase!=='angry';if(!el.hidden){const model=customerModels[i].model,v=new THREE.Vector3(model.position.x,2.18,model.position.z).project(camera);el.style.left=((v.x+1)*innerWidth/2)+'px';el.style.top=((1-v.y)*innerHeight/2)+'px'}}
+ const bubble=$('customerOrder');bubble.hidden=edit.active||customers.active<0;if(bubble.hidden)return;const mood=customerMood(customers.people[customers.active]);bubble.dataset.mood=mood.range;bubble.querySelector('.customer-mood').textContent=({happy:'☺',neutral:'😐',unhappy:'☹',angry:'😠'}[mood.range])+' $'+mood.price;bubble.querySelector('.patience-meter i').style.width=(mood.remaining/CUSTOMER_PATIENCE*100)+'%';bubble.setAttribute('aria-label','Coffee order: '+mood.range+', '+Math.ceil(mood.remaining)+' seconds remaining, pays $'+mood.price);const model=customerModels[customers.active].model,v=new THREE.Vector3(model.position.x,2.18,model.position.z).project(camera);bubble.style.left=Math.max(48,Math.min(innerWidth-48,(v.x+1)*innerWidth/2))+'px';bubble.style.top=Math.max(58,(1-v.y)*innerHeight/2)+'px'}
 
 refreshCups();syncStations();
 function frame(now){const dt=Math.min(.04,(now-last)/1000);last=now;time+=dt;if(!edit.active&&!document.hidden){if(!stationCloseups.active)updatePlayer(dt);if(tickCoffee(countertops,dt))refreshCups();if(tickCustomers(customers,countertops,dt))refreshCups()}cafeAudio.update(countertops,customers,Math.hypot(player.vx,player.vz)>.3,stationCloseups.washing,edit.active||document.hidden);syncCountertops();syncStations();syncSinkOpening();outlineSelectedStation();updateBrewTimer();updateWashTimer();updateWashBubbles();updateCustomers();updateMoney();renderer.render(scene,camera);positionRotateControl();if(!ready){ready=true;$('loading').classList.add('ready');setTimeout(()=>$('loading').hidden=true,600)}requestAnimationFrame(frame)}requestAnimationFrame(frame);
