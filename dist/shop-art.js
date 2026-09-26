@@ -23,15 +23,14 @@ export function upgradePortrait(item){
  function counter(color){const paint=mat('paint',color);box(1.1,.77,.95,paint,0,.41,0,model);box(1.17,.09,1.02,M.cream,0,.84,0,model);for(const y of [.24,.60]){box(.99,.31,.035,paint,0,y,.493,model);box(.37,.035,.045,M.brass,0,y,.526,model)}}
  if(item.id.startsWith('coffee')){
   const machine=art.station('coffee');machine.position.y=.05;model.add(machine);cup(-.12,.26,.25);
-  if(item.id==='coffee1'){const grinder=box(.20,.14,.16,M.brass,-.61,.45,-.07,model);grinder.rotation.x=.12}
-  else{box(.48,.18,.045,M.black,0,.66,-.03,model);for(let i=0;i<3;i++)box(.075,.035,.012,mat('screen','#b1d4a0'),-.12+i*.12,.66,0,model);pipe([[-.60,.31,-.08],[-.48,.50,.08],[-.13,.50,.08]],.032,M.brass,model)}
+  {box(.48,.18,.045,M.black,0,.66,-.03,model);for(let i=0;i<3;i++)box(.075,.035,.012,mat('screen','#b1d4a0'),-.12+i*.12,.66,0,model);pipe([[-.60,.31,-.08],[-.48,.50,.08],[-.13,.50,.08]],.032,M.brass,model)}
  }else if(item.id.startsWith('sink')){
   // A flush inset basin with a visible automation attachment.
   const sink=art.station('sink');sink.position.y=.48;model.add(sink);
   for(const x of [-.66,.66])box(.20,.10,1.25,M.cream,x,.43,0,model);
   for(const z of [-.63,.63])box(1.12,.10,.14,M.cream,0,.43,z,model);
   cup(-.17,.23,.07);box(.21,.09,.18,M.brass,.27,.53,-.54,model);
-  if(item.id==='sink2'){box(.28,.31,.22,M.olive,-.36,.68,-.55,model);pipe([[-.36,.82,-.42],[-.36,.83,.02],[-.36,.63,.02]],.035,M.brass,model);for(let i=0;i<7;i++)mesh(new THREE.SphereGeometry(.04,12,12),M.cream,-.25+(i%3)*.08,.49+(i%2)*.04,.04+Math.floor(i/3)*.07,model)}
+  if(item.id==='sink1'||item.id==='sink2'){box(.28,.31,.22,M.olive,-.36,.68,-.55,model);pipe([[-.36,.82,-.42],[-.36,.83,.02],[-.36,.63,.02]],.035,M.brass,model);for(let i=0;i<7;i++)mesh(new THREE.SphereGeometry(.04,12,12),M.cream,-.25+(i%3)*.08,.49+(i%2)*.04,.04+Math.floor(i/3)*.07,model)}
  }else if(item.id==='cups'){
   box(1.18,.06,.82,M.wood,0,.04,0,model);for(const [x,z] of [[-.38,.21],[0,.21],[.38,.21],[-.19,-.21],[.19,-.21]])cup(x,.08,z);
  }else if(['counter','paint','sage'].includes(item.id)){counter(item.color??'#668571')}
