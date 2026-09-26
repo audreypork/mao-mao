@@ -62,10 +62,10 @@ function buildCounter(){const g=group();g.userData.cabinet=box(1.46,.91,1.40,M.o
  for(const y of [.43,.79]){box(1.37,.33,.025,M.oliveDark,0,y,.709,g);box(1.31,.275,.025,M.olive,0,y,.728,g);box(.34,.04,.058,M.brass,0,y+.058,.751,g)}
  return g;
 }
-function buildOrderCounter(){const g=group();box(1.40,.91,.65,M.olive,0,.56,-.375,g);box(1.49,.13,.745,M.cream,0,1.075,-.375,g);box(1.32,.12,.59,M.oliveDark,0,.16,-.375,g);return g}
+function buildOrderCounter(id){const g=group(),out=id==='order-counter',paint=out?mat('servingTerracotta','#b96e52'):M.olive;box(1.40,.91,.65,paint,0,.56,-.375,g);box(1.49,.13,.745,M.cream,0,1.075,-.375,g);box(1.32,.12,.59,out?M.woodDark:M.oliveDark,0,.16,-.375,g);box(.82,.34,.035,M.cream,0,.70,-.031,g);const sign=label(out?'OUT':'IN',.73,out?'#8c4938':'#466859');sign.position.set(0,.70,-.011);g.add(sign);return g}
 function buildFridge(){const g=group();box(1.41,2.16,1.34,M.cream,0,1.17,-.025,g);box(1.29,1.39,.05,M.white,0,.92,.657,g);box(1.29,.55,.05,M.white,0,1.96,.657,g);box(.07,.47,.09,M.brass,.49,1.1,.717,g);box(.07,.25,.09,M.brass,.49,1.97,.717,g);return g}
 function buildBin(){const g=group();const enamel=mat('binEnamel','#526b79',.48);cylinder(.40,.33,.73,enamel,0,.48,0,g);cylinder(.425,.425,.07,M.chrome,0,.87,0,g);cylinder(.34,.34,.012,M.black,0,.912,0,g);torus(.38,.035,enamel,0,.925,0,g).rotation.x=Math.PI/2;box(.24,.06,.12,M.chrome,0,.18,.34,g);return g}
-for(const piece of layout){const model=piece.kind==='bin'?buildBin():piece.kind==='fridge'?buildFridge():piece.kind==='order-counter'?buildOrderCounter():buildCounter();model.userData.pieceId=piece.id;model.traverse(child=>child.userData.pieceId=piece.id);furniture.set(piece.id,model)}
+for(const piece of layout){const model=piece.kind==='bin'?buildBin():piece.kind==='fridge'?buildFridge():piece.kind==='order-counter'?buildOrderCounter(piece.id):buildCounter();model.userData.pieceId=piece.id;model.traverse(child=>child.userData.pieceId=piece.id);furniture.set(piece.id,model)}
 // Extend only joined edges to the grid midpoint. Outer edges keep their overhang.
 function syncCountertops(){const counters=layout.filter(p=>p.kind==='counter').map(p=>furniture.get(p.id));for(const model of counters){let left=.745,right=.745,back=.745,front=.745;for(const other of counters){if(other===model||Math.abs(other.position.y-model.position.y)>.001)continue;const dx=other.position.x-model.position.x,dz=other.position.z-model.position.z;if(Math.abs(dz)<.001&&Math.abs(Math.abs(dx)-GRID.size)<.001){if(dx<0)left=GRID.size/2;else right=GRID.size/2}if(Math.abs(dx)<.001&&Math.abs(Math.abs(dz)-GRID.size)<.001){if(dz<0)back=GRID.size/2;else front=GRID.size/2}}const top=model.userData.top;top.scale.set((left+right)/1.49,1,(back+front)/1.49);top.position.set((right-left)/2,1.075,(front-back)/2);const l=left>.745?left:.73,r=right>.745?right:.73,b=back>.745?back:.70,f=front>.745?front:.70,cabinet=model.userData.cabinet;cabinet.scale.set((l+r)/1.46,1,(b+f)/1.40);cabinet.position.set((r-l)/2,.56,(f-b)/2)}}
 // Temporary per-mesh material overrides never modify shared kitchen materials.
@@ -93,8 +93,6 @@ for(const z of [-2.95,2.95]){const tree=group(-7.05,0,z);cylinder(.105,.16,1.3,M
 const returnsHatch=group(-4.93,0,1.55);returnsHatch.rotation.y=Math.PI/2;
 for(const x of [-.715,.715])box(.085,1.46,.27,M.wood,x,1.82,0,returnsHatch);
 box(1.515,.09,.27,M.wood,0,2.55,0,returnsHatch);box(1.60,.12,.62,M.cream,0,1.10,0,returnsHatch);
-const returnTray=furniture.get('return-counter');box(1.26,.035,.55,M.chrome,0,1.16,-.375,returnTray);
-for(const x of [-.42,0,.42]){const ring=torus(.145,.012,M.oliveDark,x,1.185,-.375,returnTray);ring.rotation.x=Math.PI/2;}
 
 // Shorter recessed window centered on the two middle grid columns.
 const windowFrame=group(0,2.05,-4);
@@ -182,7 +180,7 @@ function refreshCups(){for(const m of cupModels){m.removeFromParent();m.traverse
  const holder=countertops.stations.find(s=>s.id==='cups');
  for(let i=0;i<holder.cups;i++){const c=art.cup();stationModels.get('cups').add(c);c.position.set((i-1)*.32,.08,.04);c.rotation.y=-Math.PI/2;c.traverse(m=>m.userData.stationId='cups');cupModels.push(c)}
  for(const [id,kind] of Object.entries(countertops.loose)){const c=art.cup(kind==='dirty',kind==='coffee');furniture.get(id).add(c);c.position.set(0,1.145,layout.find(p=>p.id===id).kind==='order-counter'?-.375:0);c.traverse(m=>m.userData.looseCup=true);cupModels.push(c)}
- for(let i=0;i<countertops.returns.length;i++){const kind=countertops.returns[i],c=art.cup(kind==='dirty',kind==='coffee');furniture.get('return-counter').add(c);c.position.set((i-1)*.42,1.19,-.375);c.traverse(m=>m.userData.looseCup=true);cupModels.push(c)}
+ for(let i=0;i<countertops.returns.length;i++){const kind=countertops.returns[i],c=art.cup(kind==='dirty',kind==='coffee');furniture.get('return-counter').add(c);c.position.set((i-1)*.42,1.145,-.375);c.traverse(m=>m.userData.looseCup=true);cupModels.push(c)}
  if(countertops.brew){const c=art.cup(false,countertops.brew.remaining===0);stationModels.get('coffee').add(c);c.position.set(-.12,.22,.20);c.rotation.y=-Math.PI/2;c.traverse(m=>m.userData.stationId='coffee');cupModels.push(c)}
  if(countertops.sinkCup){const c=art.cup(countertops.sinkCup==='dirty');stationModels.get('sink').add(c);c.position.set(0,-.155,-.12);c.rotation.x=Math.PI/2;c.rotation.z=.30;c.traverse(m=>m.userData.stationId='sink');cupModels.push(c)}
  if(countertops.held){const c=art.cup(countertops.held==='dirty',countertops.held==='coffee');actor.add(c);c.position.set(0,.70,.40);cupModels.push(c)}
