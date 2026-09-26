@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {createStationCloseups} from './closeups.js?v=coffee3d1';
 import {createCafeAudio} from './audio.js';
+import {createCatBarista,createHumanCustomer} from './character-art.js';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=patience1';
 import {initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=upgrades1';
 import {createTouchControls} from './touch.js?v=upgrades1';
@@ -122,34 +123,11 @@ const windowGlass=new THREE.MeshPhysicalMaterial({color:'#e1f4f3',roughness:.07,
 for(const x of [-.646,.646]){const pane=new THREE.Mesh(new THREE.BoxGeometry(1.235,.90,.025),windowGlass);pane.position.set(x,0,.03);pane.castShadow=false;windowFrame.add(pane)}
 // Small, solid latch on the frame instead of artificial diagonal shine strips.
 box(.055,.15,.05,M.brass,.07,-.08,.19,windowFrame);
-// A soft, rounded barista; limbs animate from their own pivots.
-const actor=group(-.9,.10,2.53), body=group(0,0,0,actor);const limbs={};
-for(const side of [-1,1]){const leg=group(side*.16,.42,0,body);cylinder(.092,.095,.29,M.oliveDark,0,-.13,0,leg);sphere(.12,M.shoe,0,-.30,.065,leg,1,.62,1.43);limbs[side<0?'leftLeg':'rightLeg']=leg}
-cylinder(.25,.29,.45,M.shirt,0,.64,0,body);sphere(.245,M.shirt,0,.85,0,body,1,.64,.8);box(.37,.39,.045,M.apron,0,.62,.237,body);box(.26,.22,.045,M.apron,0,.89,.177,body);box(.15,.1,.012,mat('pocket','#819bb3'),0,.60,.267,body);for(const side of [-1,1]){const strap=box(.048,.30,.04,M.apron,side*.102,.91,.17,body);strap.rotation.x=-.28;const arm=group(side*.27,.82,0,body);cylinder(.096,.074,.23,M.shirt,0,-.105,0,arm);sphere(.08,M.skin,0,-.25,.012,arm,1,1.12,1);arm.rotation.z=-side*.12;limbs[side<0?'leftArm':'rightArm']=arm}
-cylinder(.085,.095,.12,M.skin,0,1.00,0,body);sphere(.29,M.skin,0,1.25,0,body,1,1.10,.94);sphere(.299,M.hair,0,1.34,-.056,body,1,1,.91);sphere(.245,M.skin,0,1.245,.085,body,1,1,.83);sphere(.10,M.hair,-.211,1.405,.098,body,1.1,.7,1);sphere(.11,M.hair,-.084,1.473,.125,body,1.5,.68,.8);sphere(.10,M.hair,.116,1.46,.104,body,1.38,.62,.8);sphere(.073,M.skin,-.283,1.23,-.004,body,.54,.82,1);sphere(.073,M.skin,.283,1.23,-.004,body,.54,.82,1);sphere(.026,M.black,-.092,1.264,.308,body,.75,1.12,.4);sphere(.026,M.black,.092,1.264,.308,body,.75,1.12,.4);sphere(.026,M.skin,0,1.205,.334,body,1,.75,.8);sphere(.037,mat('cheek','#d58c70'),-.146,1.18,.283,body,1,.55,.17);sphere(.037,mats.cheek,.146,1.18,.283,body,1,.55,.17);sphere(.155,M.hair,0,1.65,-.05,body,1,.86,1);torus(.128,.017,M.apron,0,1.56,-.046,body).rotation.x=Math.PI/2;
-// Preserve the existing human customer, then give the player a cat silhouette.
-const customerTemplate=actor.clone(true),customerLimbIndices=Object.fromEntries(Object.entries(limbs).map(([name,limb])=>[name,body.children.indexOf(limb)]));
-body.clear();
-const fur=mat('catFur','#eda044'),furLight=mat('catCream','#ffe1ad'),stripe=mat('catStripe','#c5772d'),pink=mat('catPink','#e5a09a');
-sphere(.32,fur,0,.62,0,body,1,1.10,.86);
-sphere(.18,fur,0,.96,0,body,1,.85,1);
-// Rounded joints overlap the torso and rotate at their centers.
-for(const side of [-1,1]){const leg=group(side*.145,.38,0,body);sphere(.115,fur,0,0,0,leg);cylinder(.10,.11,.21,fur,0,-.10,0,leg);sphere(.14,furLight,0,-.245,.065,leg,1,.65,1.22);limbs[side<0?'leftLeg':'rightLeg']=leg}
-box(.39,.39,.055,M.apron,0,.61,.265,body);box(.27,.20,.045,M.apron,0,.87,.195,body);box(.17,.105,.018,mat('catPocket','#90adc2'),0,.60,.301,body);
-for(const side of [-1,1]){const strap=box(.05,.27,.04,M.apron,side*.108,.89,.20,body);strap.rotation.x=-.28;const arm=group(side*.25,.79,0,body);sphere(.12,fur,0,0,0,arm);cylinder(.10,.09,.20,fur,0,-.10,0,arm);sphere(.115,furLight,0,-.215,.025,arm,1,1,1);arm.rotation.z=-side*.12;limbs[side<0?'leftArm':'rightArm']=arm}
-sphere(.405,fur,0,1.28,0,body,1.06,.95,.92);
-for(const side of [-1,1]){const ear=group(side*.265,1.51,-.02,body);const triangle=new THREE.Shape();triangle.moveTo(-.14,0);triangle.lineTo(.14,0);triangle.lineTo(side*.035,.27);triangle.closePath();const outer=new THREE.Mesh(new THREE.ExtrudeGeometry(triangle,{depth:.14,bevelEnabled:true,bevelSize:.028,bevelThickness:.018,bevelSegments:3,steps:1}),fur);outer.castShadow=true;ear.add(outer);const inner=new THREE.Mesh(new THREE.ShapeGeometry(triangle),pink);inner.scale.set(.56,.61,1);inner.position.set(0,.045,.163);ear.add(inner);
-sphere(.13,furLight,side*.098,1.155,.329,body,1.1,.80,.67);
-sphere(.055,M.black,side*.148,1.30,.350,body,.80,1.10,.45);sphere(.018,M.white,side*.148-.012,1.319,.373,body);sphere(.007,M.white,side*.148+.010,1.283,.376,body);
-sphere(.058,pink,side*.245,1.19,.287,body,1,.5,.24);
-for(const y of [1.16,1.21])pipe([[side*.18,y,.34],[side*.33,y+.006,.355],[side*.44,y+.022,.31]],.006,M.cream,body);
-pipe([[side*.366,1.30,.17],[side*.383,1.26,.17],[side*.373,1.22,.185]],.019,stripe,body)}
-sphere(.032,pink,0,1.207,.417,body,1,.65,.6);
-pipe([[0,1.189,.411],[0,1.157,.410],[-.027,1.141,.401]],.007,M.woodDark,body);pipe([[0,1.157,.410],[.027,1.141,.401]],.007,M.woodDark,body);
-for(const x of [-.095,0,.095])pipe([[x,1.575,.228],[x*.9,1.535,.275],[x*.8,1.49,.310]],.018,stripe,body);
-const catTail=group(0,.46,-.18,body);sphere(.10,fur,0,0,0,catTail);pipe([[0,0,0],[.13,.03,-.22],[.37,.14,-.32],[.44,.34,-.26],[.37,.43,-.19]],.09,fur,catTail);sphere(.091,furLight,.37,.43,-.19,catTail);
+// Rounded character rigs share proportions while keeping humans distinct from the cat.
+const barista=createCatBarista(),actor=barista.model,body=barista.body,limbs=barista.limbs,catTail=barista.tail;
+actor.position.set(-.9,.10,2.53);scene.add(actor);
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.29,32),new THREE.MeshBasicMaterial({color:'#443724',transparent:true,opacity:.11,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.105;scene.add(shadow);
-const catApron=M.apron.clone();actor.traverse(mesh=>{if(mesh.material===M.apron)mesh.material=catApron});
+
 const player={x:actor.position.x,z:actor.position.z,radius:.25,vx:0,vz:0,angle:0};const keys=new Set();
 let touchControls=null;
 function free(x,z,pad=player.radius){if(x< -4.58+pad||x>4.58-pad||z< -3.70+pad||z>3.72-pad)return false;return !colliders.some(c=>x+pad>c.minX&&x-pad<c.maxX&&z+pad>c.minZ&&z-pad<c.maxZ)}
@@ -221,7 +199,7 @@ function updateBrewTimer(){const el=$('brewTimer');el.hidden=!countertops.brew||
 const customers=initialCustomers();
 function performDash(){if(!upgrades.dash||dashCooldown>0||round.phase!=='playing'||edit.active||stationCloseups.active||shop?.active)return;dashX=Math.sin(player.angle);dashZ=Math.cos(player.angle);dashRemaining=.22;dashCooldown=3}
 function spareCounterTile(){const candidate={id:'counter-extra',kind:'counter',rotation:0,column:0,row:0};for(let row=1;row<GRID.rows;row++)for(let column=0;column<GRID.columns;column++){const c=centerOf(column,row);if(Math.hypot(c.x-player.x,c.z-player.z)<1.3)continue;if(!validatePlacement([...layout,candidate],candidate.id,column,row))return{column,row}}return null}
-function applyUpgrade(id){if(id==='counter'){const tile=spareCounterTile(),piece={id:'counter-extra',kind:'counter',rotation:0,...tile};layout.push(piece);const model=buildCounter();model.userData.pieceId=piece.id;model.traverse(child=>child.userData.pieceId=piece.id);furniture.set(piece.id,model);syncFurniture()}counterPaint.main.color.set(upgrades.paint==='terracotta'?'#ba765e':'#668571');counterPaint.dark.color.set(upgrades.paint==='terracotta'?'#8c513f':'#466859');catApron.color.set({blue:'#647f9b',sage:'#77966d',berry:'#a55473'}[upgrades.apron]);resetRoundCups(countertops);refreshCups()}
+function applyUpgrade(id){if(id==='counter'){const tile=spareCounterTile(),piece={id:'counter-extra',kind:'counter',rotation:0,...tile};layout.push(piece);const model=buildCounter();model.userData.pieceId=piece.id;model.traverse(child=>child.userData.pieceId=piece.id);furniture.set(piece.id,model);syncFurniture()}counterPaint.main.color.set(upgrades.paint==='terracotta'?'#ba765e':'#668571');counterPaint.dark.color.set(upgrades.paint==='terracotta'?'#8c513f':'#466859');barista.setApronColor({terracotta:'#ac604b',blue:'#647f9b',sage:'#77966d',berry:'#a55473'}[upgrades.apron]);resetRoundCups(countertops);refreshCups()}
 shop=createShop({upgrades,wallet:customers,onBuy:id=>{if(round.phase==='playing')return{ok:false,message:'Shop between rounds.'};const result=purchaseUpgrade(upgrades,customers,id,id!=='counter'||!!spareCounterTile());if(result.ok){applyUpgrade(id);displayedMoney=customers.money;$('moneyAmount').textContent='$'+customers.money;dashCooldown=0}return result},onClose:()=>{document.body.classList.remove('shop-open');setArrange(true)}});
 function openUpgradeShop(){if(round.phase==='playing'||shop.active)return;setArrange(false);clearInput();document.body.classList.add('shop-open');shop.open(round)}
 $('openShop').onclick=openUpgradeShop;
@@ -233,7 +211,7 @@ const angryBadges=customers.people.map(()=>{const el=document.createElement('div
 let displayedMoney=0,payingCustomer=0;
 function updateMoney(){const badge=$('moneyGain');badge.hidden=edit.active||round.phase!=='playing';if(customers.money!==displayedMoney){const gain=customers.money-displayedMoney;displayedMoney=customers.money;payingCustomer=customers.paidBy;$('moneyAmount').textContent='$'+displayedMoney.toLocaleString('en-AU');badge.textContent='+$'+gain;badge.getAnimations().forEach(animation=>animation.cancel());badge.animate([{opacity:1,transform:'translate(-50%,-100%)'},{opacity:0,transform:'translate(-50%,calc(-100% - 24px))'}],{duration:1400,easing:'ease-out',fill:'forwards'});}const model=customerModels[payingCustomer].model,v=new THREE.Vector3(model.position.x,2.06,model.position.z).project(camera);badge.style.left=Math.max(90,Math.min(innerWidth-90,(v.x+1)*innerWidth/2))+'px';badge.style.top=(Math.max(65,(1-v.y)*innerHeight/2)-55)+'px';}
 
-const customerModels=[0,1,2,3].map(()=>{const model=customerTemplate.clone(true);scene.add(model);const drink=art.cup(false,true);model.add(drink);drink.position.set(0,1.03,.35);drink.visible=false;const customerLimbs={};for(const [name,index] of Object.entries(customerLimbIndices))customerLimbs[name]=model.children[0].children[index];return{model,drink,limbs:customerLimbs}});
+const customerModels=[0,1,2,3].map(index=>{const rig=createHumanCustomer(index),model=rig.model;scene.add(model);const drink=art.cup(false,true);model.add(drink);drink.position.set(0,1.03,.35);drink.visible=false;return{model,drink,limbs:rig.limbs}});
 function updateCustomers(){if(round.phase!=='playing'){customerModels.forEach(c=>c.model.visible=false);angryBadges.forEach(el=>el.hidden=true);$('customerOrder').hidden=true;return}const serving=[-5.48,0],entry=[-5.55,3.42],returning=[-5.48,1.55];for(let i=0;i<customerModels.length;i++){const customer=customerModels[i],p=customers.people[i],sip=[-6.65,-1.8+i*.95];let from=serving,to=serving,t=1,moving=false;
  if(p.phase==='arriving'){from=entry;to=serving;t=Math.min(1,p.elapsed/1.7);moving=true}
  if(p.phase==='walking'){from=serving;to=sip;t=Math.min(1,p.elapsed/1.2);moving=true}
