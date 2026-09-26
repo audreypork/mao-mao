@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {createStationCloseups} from './closeups.js?v=coffee3d1';
+import {createStationCloseups} from './closeups.js?v=drag1';
 import {createCafeAudio} from './audio.js';
 import {createCatBarista,createHumanCustomer} from './character-art.js';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=patience1';

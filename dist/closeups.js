@@ -1,4 +1,4 @@
-import {createCoffeeCloseup} from './coffee-closeup.js';
+import {createCoffeeCloseup} from './coffee-closeup.js?v=drag1';
 export function createStationCloseups({state,refresh,clearInput,focusGame}){
  const coffeeView=createCoffeeCloseup({state,refresh,clearInput,focusGame});
  const root=document.createElement('div');root.className='station-closeup';root.hidden=true;
