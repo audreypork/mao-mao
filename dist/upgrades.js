@@ -1,7 +1,7 @@
 export function initialUpgrades(){return{coffee:0,sink:0,cups:3,extraCounter:false,dash:false,ownedPaint:false,paint:'sage',ownedAprons:[],apron:'blue'}}
 export const UPGRADES=[
- {id:'coffee1',tab:'Stations',group:'Coffee machine · 1 / 2',title:'Auto prep',description:'Dose and tamp automatically. You still insert and twist the handle.',price:15,key:'coffee',level:1},
- {id:'coffee2',tab:'Stations',group:'Coffee machine · 2 / 2',title:'Automatic espresso',description:'Place a clean cup and walk away. Coffee brews automatically in 3 seconds.',price:35,key:'coffee',level:2},
+ {id:'coffee1',tab:'Stations',group:'Coffee machine · 1 / 2',title:'Auto prep',description:'Grind and tamp automatically. You just lock the handle into the machine.',price:15,key:'coffee',level:1},
+ {id:'coffee2',tab:'Stations',group:'Coffee machine · 2 / 2',title:'Automatic espresso',description:'Place a clean cup and walk away. Coffee brews automatically in 2.5 seconds.',price:35,key:'coffee',level:2},
  {id:'sink1',tab:'Stations',group:'Sink · 1 / 2',title:'Auto rinse',description:'Scrub the stains, then the tap rinses the cup for you—even if you leave.',price:12,key:'sink',level:1},
  {id:'sink2',tab:'Stations',group:'Sink · 2 / 2',title:'Automatic washing',description:'Drop in a dirty cup. It washes itself in 2 seconds; collect it when ready.',price:30,key:'sink',level:2},
  {id:'cups',tab:'Stations',group:'Cup supply',title:'Five clean cups',description:'Start each round with five cups. The holder also stores five.',price:10},
