@@ -1,9 +1,15 @@
 export const COFFEE_PRICE=5;
-export function initialCustomers(){return{phase:'arriving',elapsed:0,active:0,served:0,money:0}}
-export function tickCustomers(customers,kitchen,dt){customers.elapsed+=Math.max(0,dt);let changed=false;
- if(customers.phase==='arriving'&&customers.elapsed>=1.7){customers.phase='waiting';customers.elapsed=0}
- if(customers.phase==='waiting'&&kitchen.loose['order-counter']==='coffee'){delete kitchen.loose['order-counter'];kitchen.servingBusy=true;customers.money+=COFFEE_PRICE;customers.phase='drinking';customers.elapsed=0;changed=true}
- if(customers.phase==='drinking'&&customers.elapsed>=1.8){kitchen.loose['order-counter']='dirty';kitchen.servingBusy=false;customers.phase='leaving';customers.elapsed=0;customers.served++;changed=true}
- if(customers.phase==='leaving'&&customers.elapsed>=2){customers.active=1-customers.active;customers.phase='arriving';customers.elapsed=0}
+export const RETURN_CAPACITY=3;
+export function initialCustomers(){return{active:0,paidBy:0,served:0,money:0,people:Array.from({length:4},(_,i)=>({phase:i===0?'arriving':'queued',elapsed:0}))}}
+export function tickCustomers(customers,kitchen,dt){let changed=false;dt=Math.max(0,dt);
+ for(let i=0;i<customers.people.length;i++){const p=customers.people[i];p.elapsed+=dt;
+  if(p.phase==='arriving'&&p.elapsed>=1.7){p.phase='waiting';p.elapsed=0}
+  if(p.phase==='waiting'&&kitchen.loose['order-counter']==='coffee'){delete kitchen.loose['order-counter'];customers.money+=COFFEE_PRICE;customers.paidBy=i;customers.active=-1;p.phase='walking';p.elapsed=0;changed=true}
+  else if(p.phase==='walking'&&p.elapsed>=1.2){p.phase='drinking';p.elapsed=0}
+  else if(p.phase==='drinking'&&p.elapsed>=3){p.phase='returning';p.elapsed=0}
+  else if(p.phase==='returning'&&p.elapsed>=1.3&&kitchen.returns.length<RETURN_CAPACITY){kitchen.returns.push('dirty');customers.served++;p.phase='leaving';p.elapsed=0;changed=true}
+  else if(p.phase==='leaving'&&p.elapsed>=1.7){p.phase='queued';p.elapsed=0}
+ }
+ if(customers.active<0){const next=customers.people.findIndex(p=>p.phase==='queued');if(next>=0){customers.active=next;customers.people[next]={phase:'arriving',elapsed:0}}}
  return changed;
 }

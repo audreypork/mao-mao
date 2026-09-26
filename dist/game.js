@@ -9,7 +9,7 @@ try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPre
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#e6d3ba');scene.fog=new THREE.Fog('#e6d3ba',35,70);
 const camera=new THREE.OrthographicCamera(-10,10,10,-10,.1,100);
-const view={yaw:.68,pitch:.74,zoom:1,target:new THREE.Vector3(0,.25,0)};
+const view={yaw:.68,pitch:.74,zoom:1,target:new THREE.Vector3(-1.25,.25,0)};
 let viewport={width:innerWidth,height:innerHeight},ready=false,time=0,last=performance.now(),walkTime=0;
 const mats={};
 function mat(name,color,roughness=.8,metalness=0){return mats[name]??=(new THREE.MeshStandardMaterial({color,roughness,metalness}))}
@@ -52,9 +52,9 @@ box(3.68,2.85,.18,M.wall,3.14,1.47,-4);
 box(2.6,1.505,.18,M.wall,0,.7975,-4);
 box(2.6,.345,.18,M.wall,0,2.7225,-4);
 // C1 has a serving opening in the left wall.
-for(const z of [-2.38,2.38])box(.18,2.85,3.32,M.wall,-4.93,1.47,z);
-box(.18,1.035,1.44,M.wall,-4.93,.5625,0);
-box(.18,.345,1.44,M.wall,-4.93,2.7225,0);
+box(.18,2.85,3.32,M.wall,-4.93,1.47,-2.38);box(.18,2.85,1.72,M.wall,-4.93,1.47,3.18);
+box(.18,1.035,3.04,M.wall,-4.93,.5625,.80);
+box(.18,.345,3.04,M.wall,-4.93,2.7225,.80);
 box(10.05,.16,.25,M.trim,0,2.91,-4);box(.25,.16,8.15,M.trim,-4.93,2.91,0);
 box(9.83,.13,.13,M.wood,0,.2,-3.86);box(.13,.13,7.82,M.wood,-4.8,.2,0);
 // Every furniture piece occupies one square. Two drawers identify a counter module.
@@ -84,8 +84,18 @@ const hatch=group(-4.93,0,orderZ);hatch.rotation.y=Math.PI/2;
 for(const x of [-.715,.715])box(.085,1.46,.27,M.wood,x,1.82,0,hatch);
 box(1.515,.09,.27,M.wood,0,2.55,0,hatch);
 box(1.60,.12,.62,M.cream,0,1.10,0,hatch);
-box(1.55,.12,10.2,M.cream,-5.63,.02,.7);
-box(1.60,.24,10.25,M.trim,-5.63,-.16,.7);
+// A five-row, two-column lawn, reserved for future outdoor upgrades.
+const outdoor={rows:5,columns:2,size:GRID.size,minX:GRID.minX-2*GRID.size,minZ:GRID.minZ};
+box(3.1,.5,7.75,M.woodDark,-6.2,-.36,0);
+box(3.1,.20,7.75,mat('grassEdge','#6d854a'),-6.2,-.06,0);
+for(let r=0;r<5;r++)for(let c=0;c<2;c++)box(1.55,.045,1.55,mat('lawn'+((r+c)%2),(r+c)%2?'#a2b877':'#9db372'),outdoor.minX+(c+.5)*1.55,.065,GRID.minZ+(r+.5)*1.55);
+for(const z of [-2.95,2.95]){const tree=group(-7.05,0,z);cylinder(.105,.16,1.3,M.woodDark,0,.70,0,tree,10);sphere(.67,mat('treeSage','#779854'),0,1.63,0,tree,1,1.05,1);sphere(.49,mat('treeLight','#96ad65'),-.24,1.96,.04,tree);sphere(.42,M.leaf,.32,1.60,-.08,tree);}
+const returnsHatch=group(-4.93,0,1.55);returnsHatch.rotation.y=Math.PI/2;
+for(const x of [-.715,.715])box(.085,1.46,.27,M.wood,x,1.82,0,returnsHatch);
+box(1.515,.09,.27,M.wood,0,2.55,0,returnsHatch);box(1.60,.12,.62,M.cream,0,1.10,0,returnsHatch);
+const returnTray=furniture.get('return-counter');box(1.26,.035,.55,M.chrome,0,1.16,-.375,returnTray);
+for(const x of [-.42,0,.42]){const ring=torus(.145,.012,M.oliveDark,x,1.185,-.375,returnTray);ring.rotation.x=Math.PI/2;}
+
 // Shorter recessed window centered on the two middle grid columns.
 const windowFrame=group(0,2.05,-4);
 const recess=mat('windowRecess','#99704e');
@@ -135,7 +145,7 @@ function free(x,z,pad=player.radius){if(x< -4.58+pad||x>4.58-pad||z< -3.70+pad||
 function move(dx,dz){const steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dz))/.08));for(let i=0;i<steps;i++){if(free(player.x+dx/steps,player.z+dz/steps)){player.x+=dx/steps;player.z+=dz/steps}else{if(free(player.x+dx/steps,player.z))player.x+=dx/steps;if(free(player.x,player.z+dz/steps))player.z+=dz/steps}}}
 function resetView(){view.zoom=1;resize()}
 function updateCamera(){const d=20;camera.position.set(Math.sin(view.yaw)*Math.cos(view.pitch)*d,Math.sin(view.pitch)*d,Math.cos(view.yaw)*Math.cos(view.pitch)*d);camera.position.add(view.target);camera.lookAt(view.target)}
-function resize(){viewport={width:innerWidth,height:innerHeight};renderer.setSize(innerWidth,innerHeight);const aspect=innerWidth/innerHeight;const half=Math.max(6.7,7.9/aspect)/view.zoom;camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();updateCamera()}
+function resize(){viewport={width:innerWidth,height:innerHeight};renderer.setSize(innerWidth,innerHeight);const aspect=innerWidth/innerHeight;const half=Math.max(7.3,9.3/aspect)/view.zoom;camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();updateCamera()}
 resize();window.addEventListener('resize',resize);
 const raycaster=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.10),pointer=new THREE.Vector2();let drag=null;
 function floorPoint(clientX,clientY){const r=canvas.getBoundingClientRect();pointer.set((clientX-r.left)/r.width*2-1,-(clientY-r.top)/r.height*2+1);raycaster.setFromCamera(pointer,camera);const point=new THREE.Vector3();return raycaster.ray.intersectPlane(plane,point)}
@@ -172,6 +182,7 @@ function refreshCups(){for(const m of cupModels){m.removeFromParent();m.traverse
  const holder=countertops.stations.find(s=>s.id==='cups');
  for(let i=0;i<holder.cups;i++){const c=art.cup();stationModels.get('cups').add(c);c.position.set((i-1)*.32,.08,.04);c.rotation.y=-Math.PI/2;c.traverse(m=>m.userData.stationId='cups');cupModels.push(c)}
  for(const [id,kind] of Object.entries(countertops.loose)){const c=art.cup(kind==='dirty',kind==='coffee');furniture.get(id).add(c);c.position.set(0,1.145,layout.find(p=>p.id===id).kind==='order-counter'?-.375:0);c.traverse(m=>m.userData.looseCup=true);cupModels.push(c)}
+ for(let i=0;i<countertops.returns.length;i++){const kind=countertops.returns[i],c=art.cup(kind==='dirty',kind==='coffee');furniture.get('return-counter').add(c);c.position.set((i-1)*.42,1.19,-.375);c.traverse(m=>m.userData.looseCup=true);cupModels.push(c)}
  if(countertops.brew){const c=art.cup(false,countertops.brew.remaining===0);stationModels.get('coffee').add(c);c.position.set(-.12,.22,.20);c.rotation.y=-Math.PI/2;c.traverse(m=>m.userData.stationId='coffee');cupModels.push(c)}
  if(countertops.sinkCup){const c=art.cup(countertops.sinkCup==='dirty');stationModels.get('sink').add(c);c.position.set(0,-.155,-.12);c.rotation.x=Math.PI/2;c.rotation.z=.30;c.traverse(m=>m.userData.stationId='sink');cupModels.push(c)}
  if(countertops.held){const c=art.cup(countertops.held==='dirty',countertops.held==='coffee');actor.add(c);c.position.set(0,.70,.40);cupModels.push(c)}
@@ -195,13 +206,22 @@ function updateBrewTimer(){const el=$('brewTimer');el.hidden=!countertops.brew||
 // Two copies of the same customer alternate at the hatch indefinitely.
 const customers=initialCustomers();
 let displayedMoney=0,payingCustomer=0;
-function updateMoney(){const badge=$('moneyGain');badge.hidden=edit.active;if(customers.money!==displayedMoney){const gain=customers.money-displayedMoney;displayedMoney=customers.money;payingCustomer=customers.active;$('moneyAmount').textContent='$'+displayedMoney.toLocaleString('en-AU');badge.textContent='+$'+gain;badge.getAnimations().forEach(animation=>animation.cancel());badge.animate([{opacity:1,transform:'translate(-50%,-100%)'},{opacity:0,transform:'translate(-50%,calc(-100% - 24px))'}],{duration:1400,easing:'ease-out',fill:'forwards'});}const model=customerModels[payingCustomer].model,v=new THREE.Vector3(model.position.x,2.06,model.position.z).project(camera);badge.style.left=Math.max(90,Math.min(innerWidth-90,(v.x+1)*innerWidth/2))+'px';badge.style.top=(Math.max(65,(1-v.y)*innerHeight/2)-55)+'px';}
+function updateMoney(){const badge=$('moneyGain');badge.hidden=edit.active;if(customers.money!==displayedMoney){const gain=customers.money-displayedMoney;displayedMoney=customers.money;payingCustomer=customers.paidBy;$('moneyAmount').textContent='$'+displayedMoney.toLocaleString('en-AU');badge.textContent='+$'+gain;badge.getAnimations().forEach(animation=>animation.cancel());badge.animate([{opacity:1,transform:'translate(-50%,-100%)'},{opacity:0,transform:'translate(-50%,calc(-100% - 24px))'}],{duration:1400,easing:'ease-out',fill:'forwards'});}const model=customerModels[payingCustomer].model,v=new THREE.Vector3(model.position.x,2.06,model.position.z).project(camera);badge.style.left=Math.max(90,Math.min(innerWidth-90,(v.x+1)*innerWidth/2))+'px';badge.style.top=(Math.max(65,(1-v.y)*innerHeight/2)-55)+'px';}
 
-const customerModels=[0,1].map(()=>{const model=customerTemplate.clone(true);scene.add(model);const drink=art.cup(false,true);model.add(drink);drink.position.set(0,1.03,.35);drink.visible=false;const customerLimbs={};for(const [name,index] of Object.entries(customerLimbIndices))customerLimbs[name]=model.children[0].children[index];return{model,drink,limbs:customerLimbs}});
-function updateCustomers(){for(let i=0;i<2;i++){const customer=customerModels[i],isActive=i===customers.active;let z=4.15,moving=false;if(isActive){if(customers.phase==='arriving'){z=4.15-4.5*Math.min(1,customers.elapsed/1.7);moving=true}else if(customers.phase==='leaving'){z=-.35-4.35*Math.min(1,customers.elapsed/2);moving=true}else z=-.35}else if(customers.phase==='arriving'){z=5.45-1.3*Math.min(1,customers.elapsed/1.7);moving=true}customer.model.visible=!edit.active;customer.model.position.set(-5.35,.10,z);customer.model.rotation.y=moving?Math.PI:Math.PI/2;customer.model.children[0].position.y=moving?Math.abs(Math.sin(time*11))*.035:0;customer.limbs.leftLeg.rotation.x=moving?Math.sin(time*11)*.40:0;customer.limbs.rightLeg.rotation.x=moving?-Math.sin(time*11)*.40:0;const drinking=isActive&&customers.phase==='drinking';customer.drink.visible=drinking;customer.drink.position.y=1.05+Math.sin(customers.elapsed*7)*.035;customer.limbs.leftArm.rotation.x=drinking?-1.1:0;customer.limbs.rightArm.rotation.x=drinking?-1.1:0;}
- const bubble=$('customerOrder');bubble.hidden=edit.active||customers.phase==='leaving';if(bubble.hidden)return;bubble.textContent=customers.phase==='drinking'?'Thanks!':'☕ Coffee, please!';const model=customerModels[customers.active].model,v=new THREE.Vector3(model.position.x,2.06,model.position.z).project(camera);bubble.style.left=Math.max(90,Math.min(innerWidth-90,(v.x+1)*innerWidth/2))+'px';bubble.style.top=Math.max(65,(1-v.y)*innerHeight/2)+'px'}
+const customerModels=[0,1,2,3].map(()=>{const model=customerTemplate.clone(true);scene.add(model);const drink=art.cup(false,true);model.add(drink);drink.position.set(0,1.03,.35);drink.visible=false;const customerLimbs={};for(const [name,index] of Object.entries(customerLimbIndices))customerLimbs[name]=model.children[0].children[index];return{model,drink,limbs:customerLimbs}});
+function updateCustomers(){const serving=[-5.48,0],entry=[-5.55,3.42],returning=[-5.48,1.55];for(let i=0;i<customerModels.length;i++){const customer=customerModels[i],p=customers.people[i],sip=[-6.65,-1.8+i*.95];let from=serving,to=serving,t=1,moving=false;
+ if(p.phase==='arriving'){from=entry;to=serving;t=Math.min(1,p.elapsed/1.7);moving=true}
+ if(p.phase==='walking'){from=serving;to=sip;t=Math.min(1,p.elapsed/1.2);moving=true}
+ if(p.phase==='drinking'){from=sip;to=sip}
+ if(p.phase==='returning'){from=sip;to=returning;t=Math.min(1,p.elapsed/1.3);moving=t<1}
+ if(p.phase==='leaving'){from=returning;to=entry;t=Math.min(1,p.elapsed/1.7);moving=true}
+ if(p.phase==='queued'){from=[-5.55,2.8+i*.16];to=from}
+ customer.model.visible=!edit.active&&(p.phase!=='queued'||i===customers.people.findIndex(p=>p.phase==='queued'));
+ customer.model.position.set(THREE.MathUtils.lerp(from[0],to[0],t),.10,THREE.MathUtils.lerp(from[1],to[1],t));customer.model.rotation.y=moving?Math.atan2(to[0]-from[0],to[1]-from[1]):Math.PI/2;customer.model.children[0].position.y=moving?Math.abs(Math.sin(time*11))*.035:0;customer.limbs.leftLeg.rotation.x=moving?Math.sin(time*11)*.40:0;customer.limbs.rightLeg.rotation.x=moving?-Math.sin(time*11)*.40:0;const holding=['walking','drinking','returning'].includes(p.phase);customer.drink.visible=holding;customer.drink.position.y=1.05+(p.phase==='drinking'?Math.sin(p.elapsed*7)*.035:0);customer.limbs.leftArm.rotation.x=holding?-1.1:0;customer.limbs.rightArm.rotation.x=holding?-1.1:0;}
+ const bubble=$('customerOrder');bubble.hidden=edit.active||customers.active<0;if(bubble.hidden)return;bubble.textContent='☕ Coffee, please!';const model=customerModels[customers.active].model,v=new THREE.Vector3(model.position.x,2.06,model.position.z).project(camera);bubble.style.left=Math.max(90,Math.min(innerWidth-90,(v.x+1)*innerWidth/2))+'px';bubble.style.top=Math.max(65,(1-v.y)*innerHeight/2)+'px'}
+
 refreshCups();syncStations();
 function frame(now){const dt=Math.min(.04,(now-last)/1000);last=now;time+=dt;if(!edit.active&&!document.hidden){updatePlayer(dt);if(tickCoffee(countertops,dt))refreshCups();if(tickWash(countertops,dt,washingInRange()))refreshCups();if(tickCustomers(customers,countertops,dt))refreshCups()}else{tickWash(countertops,0,false)}syncCountertops();syncStations();syncSinkOpening();outlineSelectedStation();updateBrewTimer();updateWashTimer();updateWashBubbles();updateCustomers();updateMoney();renderer.render(scene,camera);positionRotateControl();if(!ready){ready=true;$('loading').classList.add('ready');setTimeout(()=>$('loading').hidden=true,600)}requestAnimationFrame(frame)}requestAnimationFrame(frame);
 // Agent tools can inspect state and arrange furniture; character movement requires keyboard input.
-if(document.modelContext?.registerTool){const lifecycle=new AbortController();const register=tool=>{try{Promise.resolve(document.modelContext.registerTool(tool,{signal:lifecycle.signal})).catch(()=>{})}catch{}};register({name:'read_kitchen_state',description:'Read the barista position and current camera angle in the 3D kitchen.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true},execute:()=>({position:{x:+player.x.toFixed(2),z:+player.z.toFixed(2)},walking:Math.hypot(player.vx,player.vz)>.03,camera:{yaw:view.yaw,pitch:view.pitch,zoom:view.zoom},arranging:edit.active,customerEntry:CUSTOMER_ENTRY,grid:{columns:GRID.columns,rows:GRID.rows},pieces:layout.map(p=>({...p})),countertops:JSON.parse(JSON.stringify(countertops)),customers:{...customers}})});register({name:'set_kitchen_arrange_mode',description:'Enter or leave kitchen arrangement mode. Movement pauses while arranging.',inputSchema:{type:'object',properties:{active:{type:'boolean'}},required:['active'],additionalProperties:false},execute:input=>{if(typeof input?.active!=='boolean')throw Error('Provide a boolean active value.');setArrange(input.active);return{arranging:edit.active}}});
+if(document.modelContext?.registerTool){const lifecycle=new AbortController();const register=tool=>{try{Promise.resolve(document.modelContext.registerTool(tool,{signal:lifecycle.signal})).catch(()=>{})}catch{}};register({name:'read_kitchen_state',description:'Read the barista position and current camera angle in the 3D kitchen.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true},execute:()=>({position:{x:+player.x.toFixed(2),z:+player.z.toFixed(2)},walking:Math.hypot(player.vx,player.vz)>.03,camera:{yaw:view.yaw,pitch:view.pitch,zoom:view.zoom},arranging:edit.active,customerEntry:CUSTOMER_ENTRY,grid:{columns:GRID.columns,rows:GRID.rows},outdoor:{...outdoor},pieces:layout.map(p=>({...p})),countertops:JSON.parse(JSON.stringify(countertops)),customers:{...customers}})});register({name:'set_kitchen_arrange_mode',description:'Enter or leave kitchen arrangement mode. Movement pauses while arranging.',inputSchema:{type:'object',properties:{active:{type:'boolean'}},required:['active'],additionalProperties:false},execute:input=>{if(typeof input?.active!=='boolean')throw Error('Provide a boolean active value.');setArrange(input.active);return{arranging:edit.active}}});
 window.addEventListener('pagehide',()=>lifecycle.abort())}
