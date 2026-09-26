@@ -81,7 +81,7 @@ function face(head,skin,cat=false){
   curve(root,ink,[[0,-.09,.376],[0,-.112,.368],[-.025,-.132,.364],[-.050,-.128+smile,.358]],.0045);
   curve(root,ink,[[0,-.112,.368],[.025,-.132,.364],[.050,-.128+smile,.358]],.0045);
  }
- const setExpression=name=>{const chosen=expressions.has(name)?name:'relaxed';expressions.forEach((g,id)=>g.visible=id===chosen)};setExpression('relaxed');return setExpression;
+ const setExpression=name=>{const chosen=expressions.has(name)?name:'sparkle';expressions.forEach((g,id)=>g.visible=id===chosen)};setExpression('sparkle');return setExpression;
 }
 // Thin colour patches follow the head surface, so tabby markings never look like spikes.
 function furPatch(head,color,cx,cy,rx,ry){const vertices=[],indices=[],segments=32,rings=6;for(let ring=0;ring<=rings;ring++){for(let i=0;i<=segments;i++){const a=i/segments*Math.PI*2,x=cx+Math.cos(a)*rx*ring/rings,y=cy+Math.sin(a)*ry*ring/rings;vertices.push(x,y,.375*Math.sqrt(Math.max(0,1-(x/.455)**2-(y/.375)**2))+.005);if(ring&&i){const n=ring*(segments+1)+i;indices.push(n,n-segments-1,n-1,n-1,n-segments-1,n-segments-2)}}}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.setIndex(indices);geo.computeVertexNormals();head.add(new THREE.Mesh(geo,material(color)))}
