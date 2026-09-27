@@ -2,7 +2,7 @@ import {moveCharacter,clearOfPlayer,findPlayerSpawn} from './player-movement.js'
 import {createMultiplayer} from './multiplayer.js?v=no-waiting-toast1';
 import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease} from './multiplayer-state.js';
 import {useStation} from './station-actions.js';
-import {applyCatLook,cleanLook} from './cat-customisation.js?v=onboarding1';
+import {applyCatLook,cleanLook} from './cat-customisation.js?v=start-copy1';
 let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
 import {createEmotes} from './emotes.js?v=cheer-wink1';
 import {milkCarton,milkJug} from './milk-art.js';
@@ -16,7 +16,7 @@ import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './c
 import {initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=milk1';
 import {initialUpgrades,purchaseUpgrade} from './upgrades.js?v=garden1';
 import {createShop} from './shop.js?v=portrait-fix1';
-import {createCatCustomisation} from './cat-customisation.js?v=startup-only1';
+import {createCatCustomisation} from './cat-customisation.js?v=start-copy1';
 let catCustomisation=null;
 const upgrades=initialUpgrades();let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
 const round=initialRound();
