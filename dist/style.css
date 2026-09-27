@@ -55,3 +55,5 @@ body .round-clock{top:max(20px,env(safe-area-inset-top));left:50%;transform:tran
 .customer-order{width:56px;height:58px;padding:6px 7px 7px;grid-template-columns:1fr;grid-template-rows:34px 5px;gap:5px;border-radius:14px}
 .customer-order svg{width:33px;height:33px}
 #moneyGain{padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-size:24px;text-shadow:0 1px 2px #fffaf0,0 0 5px #fffaf0}
+
+.arrange-hint{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:20;max-width:calc(100vw - 40px);width:max-content;padding:10px 18px;border-radius:18px;background:#fff8ebed;color:#53614b;font:500 13px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 4px 16px #493e3412;pointer-events:none}.arrange-hint[hidden],.cat-customising .arrange-hint,.shop-open .arrange-hint{display:none}
