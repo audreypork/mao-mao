@@ -29,7 +29,7 @@ const firstPerson={enabled:true,yaw:0,pitch:-.18};
 function inFirstPerson(){return firstPerson.enabled&&round.phase==='playing'&&!edit.active}
 function updateViewMode(){
  if(mouseLook.active&&!canMouseLook())releaseMouseLook();
- const active=inFirstPerson();camera=active?eyeCamera:overheadCamera;
+ const active=inFirstPerson();camera=active?eyeCamera:overheadCamera;roomEnclosure.visible=active;
  actor.visible=shadow.visible=!edit.active&&!active;
  document.body.classList.toggle('first-person',active);
  if(active){eyeCamera.position.set(player.x,1.85,player.z);eyeCamera.rotation.set(firstPerson.pitch,firstPerson.yaw,0,'YXZ');eyeCamera.updateMatrixWorld();player.angle=firstPerson.yaw+Math.PI}
@@ -106,6 +106,22 @@ function updateSelection(){const p=layout.find(p=>p.id===edit.selected);selectio
 function positionRotateControl(){const button=$('rotatePiece'),piece=layout.find(p=>p.id===edit.selected);button.hidden=!edit.active||(!edit.selectedStation&&piece?.kind!=='fridge');if(button.hidden)return;const model=edit.selectedStation?stationModels.get(edit.selectedStation):furniture.get(piece.id),height=edit.selectedStation?.length?(edit.selectedStation==='coffee'?.87:edit.selectedStation==='cups'?.40:.72):2.3;const anchor=new THREE.Vector3(model.position.x,model.position.y+height,model.position.z).project(camera);const rect=canvas.getBoundingClientRect(),width=button.offsetWidth,heightPx=button.offsetHeight;const x=rect.left+(anchor.x+1)*rect.width/2,y=rect.top+(1-anchor.y)*rect.height/2;button.style.left=Math.max(12,Math.min(innerWidth-width-12,x-width/2))+'px';button.style.top=Math.max(72,Math.min(innerHeight-heightPx-12,y-heightPx-14))+'px'}
 
 syncFurniture();
+// Complete the room at eye level; keep the cutaway when viewing the layout overhead.
+const roomEnclosure=group();roomEnclosure.visible=false;
+const frontRoomWall=box(10.05,2.85,.18,M.wall,0,1.47,4,roomEnclosure);
+const rightRoomWall=box(.18,2.85,8.15,M.wall,4.93,1.47,0,roomEnclosure);
+const frontRoomCornice=box(10.05,.16,.25,M.trim,0,2.91,4,roomEnclosure);
+const rightRoomCornice=box(.25,.16,8.15,M.trim,4.93,2.91,0,roomEnclosure);
+const frontRoomSkirting=box(9.83,.13,.13,M.wood,0,.2,3.86,roomEnclosure);
+const rightRoomSkirting=box(.13,.13,7.82,M.wood,4.8,.2,0,roomEnclosure);
+const roomCeiling=box(10.05,.12,8.15,new THREE.MeshBasicMaterial({color:'#e6d6b8'}),0,3.05,0,roomEnclosure);
+// Preserve the soft café lighting rather than blocking the scene's sun with the ceiling.
+roomCeiling.castShadow=false;
+function resizeEnclosure(){const extra=(GRID.columns-6)*GRID.size;
+ for(const [mesh,width] of [[frontRoomWall,10.05],[frontRoomCornice,10.05],[frontRoomSkirting,9.83],[roomCeiling,10.05]]){mesh.scale.x=(width+extra)/width;mesh.position.x=extra/2}
+ rightRoomWall.position.x=rightRoomCornice.position.x=4.93+extra;rightRoomSkirting.position.x=4.8+extra;
+}
+
 // The C1 service hatch faces the customer side of the left wall.
 const orderZ=centerOf(CUSTOMER_ENTRY.column,CUSTOMER_ENTRY.row).z;
 const hatch=group(-4.93,0,orderZ);hatch.rotation.y=Math.PI/2;
@@ -127,7 +143,7 @@ function rebuildGarden(){
 }
 rebuildGarden();
 function expandKitchen(){
- if(GRID.columns===8)return;setKitchenExpanded(true);const extra=2*GRID.size;
+ if(GRID.columns===8)return;setKitchenExpanded(true);resizeEnclosure();const extra=2*GRID.size;
  for(const [mesh,width] of [[foundation,10.05],[floorTrim,9.9],[floorBase,9.65],[backCornice,10.05],[backSkirting,9.83]]){mesh.scale.x=(width+extra)/width;mesh.position.x=extra/2}
  rightBackWall.scale.x=(3.68+extra)/3.68;rightBackWall.position.x=3.14+extra/2;
  for(let column=6;column<GRID.columns;column++)for(let row=0;row<GRID.rows;row++){const c=centerOf(column,row);box(GRID.size-.012,.022,GRID.size-.012,(column+row)%2?M.tile:M.tile2,c.x,.082,c.z)}
