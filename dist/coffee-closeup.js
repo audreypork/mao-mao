@@ -1,9 +1,11 @@
+import {createContextGuidance} from './station-guidance.js?v=context1';
 import * as THREE from 'three';
 import {dropMatches,lockProgress} from './coffee-gestures.js';
 export function createCoffeeCloseup({state,refresh,clearInput,focusGame}){
  const root=document.createElement('div');root.className='station-closeup coffee-3d';root.hidden=true;
  root.innerHTML='<section class="coffee-focus" role="dialog" aria-modal="true" aria-label="Coffee station"><header><button class="coffee-exit" aria-label="Return to kitchen">×</button></header><div class="coffee-scene"><canvas aria-label="3D grinder, portafilter, tamper and espresso machine"></canvas><button class="coffee-hotspot" aria-label="Press grinder button">Grind</button><div class="coffee-drop" aria-hidden="true"></div></div></section>';
  document.body.append(root);const canvas=root.querySelector('canvas'),area=root.querySelector('.coffee-scene'),hotspot=root.querySelector('.coffee-hotspot'),drop=root.querySelector('.coffee-drop'),exit=root.querySelector('.coffee-exit');
+ const guidance=createContextGuidance(root.querySelector('.coffee-scene'));
  let renderer,scene,camera,filter,tamper,grounds,beans,stream,light,active=false,raf=0,last=0,motion=null,dragging=null;
  const ray=new THREE.Raycaster(),pointer=new THREE.Vector2(),targets=[];
  const dock=new THREE.Vector3(-1.65,.69,.43),pad=new THREE.Vector3(-.22,.19,.95),head=new THREE.Vector3(1.48,1.16,.38);
@@ -47,7 +49,7 @@ export function createCoffeeCloseup({state,refresh,clearInput,focusGame}){
  function resize(){if(!renderer||!active)return;cancelDrag();const r=area.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.fov=38;const target=new THREE.Vector3(0,.88,.15),offset=new THREE.Vector3(.15,2.4,4.2);offset.multiplyScalar(Math.max(1,1.6/camera.aspect));camera.position.copy(target).add(offset);camera.lookAt(target);camera.updateProjectionMatrix()}
  window.addEventListener('resize',resize);
  function cancelDrag(){const id=dragging?.id;dragging=null;if(id!==undefined&&canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);canvas.style.cursor='grab';drop.hidden=true}
- function close(){active=false;motion=null;cancelDrag();root.hidden=true;cancelAnimationFrame(raf);clearInput();focusGame()}
+ function close(){guidance.hide();active=false;motion=null;cancelDrag();root.hidden=true;cancelAnimationFrame(raf);clearInput();focusGame()}
  exit.onclick=close;root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}if(e.key==='Tab'){const buttons=[exit,hotspot].filter(b=>!b.hidden&&!b.disabled);e.preventDefault();buttons[(buttons.indexOf(document.activeElement)+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus()}});
  function grind(){if(!active||motion||!state.brew?.manual||(state.brew.prep??0)!==0)return;motion={step:0,elapsed:0,duration:.75};sync()}
  hotspot.onclick=grind;
@@ -82,11 +84,14 @@ export function createCoffeeCloseup({state,refresh,clearInput,focusGame}){
    if(motion.step===0){beans.rotation.y=Math.sin(t*55)*.015;stream.children.forEach((p,i)=>p.position.y=.96-((t*3+i/12)%1)*.24);grounds.visible=t>.3}
    if(motion.step===2)tamper.position.set(pad.x,pad.y+.15+Math.abs(Math.cos(t*Math.PI))*.22,pad.z);
    if(motion.step===4)filter.rotation.y=Math.PI/2;
-   if(t===1){const done=motion.step;motion=null;b.prep=done+1;if(done===4){b.manual=false;b.remaining=2.5;refresh();close();return}sync()}
+   if(t===1){const done=motion.step;motion=null;b.prep=done+1;if(done===4){guidance.complete();b.manual=false;b.remaining=2.5;refresh();close();return}sync()}
   }
   const at=project(new THREE.Vector3(-1.42,.9,.15));hotspot.style.left=at.x+'px';hotspot.style.top=at.y+'px';
   if(!drop.hidden){const target=step===1?pad:step===2?pad.clone().add(new THREE.Vector3(0,.16,0)):head,at=project(target);drop.style.left=at.x+'px';drop.style.top=at.y+'px';const held=dragging?project(dragging.object.position):null;drop.classList.toggle('near',!!held&&Math.hypot(held.x-at.x,held.y-at.y)<70)}
+  if(!motion){const source=step===0?new THREE.Vector3(-1.42,.9,.15):step===2?tamper.position.clone().add(new THREE.Vector3(0,.2,0)):filter.position.clone().add(new THREE.Vector3(0,.12,0));
+   const texts=['Press the grinder button to grind coffee.','Drag the portafilter onto the dark tamping mat.','Drag the tamper onto the coffee grounds.','Drag the portafilter into the machine’s group head.','Drag the handle to the right to lock it in.'];
+   guidance.show(texts[step],project(source));}else guidance.hide();
   renderer.render(scene,camera);raf=requestAnimationFrame(render);
  }
- return{get active(){return active},close,open(){clearInput();active=true;root.hidden=false;init();resize();sync();exit.focus();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(render)}};
+ return{get active(){return active},close,open(){guidance.begin('coffee');clearInput();active=true;root.hidden=false;init();resize();sync();exit.focus();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(render)}};
 }

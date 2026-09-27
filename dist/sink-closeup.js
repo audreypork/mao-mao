@@ -1,8 +1,10 @@
+import {createContextGuidance} from './station-guidance.js?v=context1';
 import * as THREE from 'three';
 export function createSinkCloseup({state,refresh,clearInput,focusGame}){
  const root=document.createElement('div');root.className='station-closeup coffee-3d';root.hidden=true;
  root.innerHTML='<section class="coffee-focus" role="dialog" aria-modal="true" aria-label="Wash cup"><header><button class="coffee-exit" aria-label="Return to kitchen">×</button></header><div class="coffee-scene"><canvas aria-label="Soap the sponge, scrub the cup, then plunge the cup into the water"></canvas><div class="coffee-drop" hidden></div></div></section>';
  document.body.append(root);const canvas=root.querySelector('canvas'),exit=root.querySelector('button'),ring=root.querySelector('.coffee-drop');
+ const guidance=createContextGuidance(root.querySelector('.coffee-scene'));
  let active=false,renderer,scene,camera,cup,sponge,stream,bubbles,spongeSuds,soapPump,soapStream,ripples,dirtyInside,dirtyLiquid,drag=null,raf,last,plunging=false,soapTime=0,cleanTime=0;
  const home=new THREE.Vector3(-.48,.02,.48),spongeHome=new THREE.Vector3(1.52,.12,.58),rinseSpot=new THREE.Vector3(.35,-.12,.35),soapSpot=new THREE.Vector3(1.52,.22,-.20),ray=new THREE.Raycaster();
  const scrubbed=()=>state.washDetail?.marks.every(n=>n<=0);
@@ -34,7 +36,7 @@ export function createSinkCloseup({state,refresh,clearInput,focusGame}){
  function resetDrag(){if(drag?.object===cup)cup.position.copy(home);cancel()}
  function resize(){if(!active||!renderer)return;resetDrag();renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;const target=new THREE.Vector3(0,.02,.10);camera.position.copy(target).add(new THREE.Vector3(.05,3.3,3.3).multiplyScalar(Math.max(1,1.45/camera.aspect)));camera.lookAt(target);camera.updateProjectionMatrix()}
  window.addEventListener('resize',resize);
- function close(){active=false;resetDrag();root.hidden=true;cancelAnimationFrame(raf);clearInput();focusGame()}
+ function close(){guidance.hide();active=false;resetDrag();root.hidden=true;cancelAnimationFrame(raf);clearInput();focusGame()}
  exit.onclick=close;root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}if(e.key==='Tab'){e.preventDefault();exit.focus()}});
  canvas.addEventListener('pointerdown',e=>{if(e.button!==0||drag||state.sinkCup!=='dirty')return;const object=scrubbed()?cup:sponge;if(plunging||soapTime>0)return;if(scrubbed()&&state.upgrades?.sink>=1)return;aim(e);if(!ray.intersectObject(object,true).length)return;e.preventDefault();const plane=new THREE.Plane().setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()),object.position),hit=ray.ray.intersectPlane(plane,new THREE.Vector3());if(!hit)return;drag={id:e.pointerId,object,plane,offset:object.position.clone().sub(hit),lastX:e.clientX,lastY:e.clientY};canvas.setPointerCapture(e.pointerId)});
  canvas.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;aim(e);const hit=ray.ray.intersectPlane(drag.plane,new THREE.Vector3());if(hit)drag.object.position.copy(hit).add(drag.offset);
@@ -50,11 +52,12 @@ export function createSinkCloseup({state,refresh,clearInput,focusGame}){
   soapStream.visible=soapTime>0;spongeSuds.visible=dirty&&!!state.washDetail?.soaped;
   if(rinsing&&!auto&&!document.hidden){state.washDetail.rinse=Math.min(1,state.washDetail.rinse+dt);state.washRemaining=.4*(1-state.washDetail.rinse);if(state.washDetail.rinse===1){state.sinkCup='clean';state.washRemaining=2;refresh()}}
   if(rinsing){const t=state.washDetail.rinse;cup.position.copy(home).lerp(new THREE.Vector3(.35,-.58,.35),Math.min(1,t*5));cup.rotation.x=-Math.min(1,t*5)*.9}
-  if(state.sinkCup==='clean'){cleanTime+=dt;cup.position.lerp(home,Math.min(1,dt*10));cup.rotation.x*=Math.max(0,1-dt*10);if(cleanTime>.5){close();return}}
+  if(state.sinkCup==='clean'){guidance.complete();cleanTime+=dt;cup.position.lerp(home,Math.min(1,dt*10));cup.rotation.x*=Math.max(0,1-dt*10);if(cleanTime>.5){close();return}}
   cup.visible=!!state.sinkCup;const residue=dirty?(state.washDetail?.marks[0]??1):0;dirtyInside.visible=dirtyLiquid.visible=residue>0;dirtyInside.material.opacity=residue;dirtyLiquid.position.y=.09+Math.sin(now*.003)*.003;
   stream.visible=true;stream.scale.x=1+Math.sin(now*.025)*.12;ripples.children.forEach((r,i)=>{const t=(now*.001+i/3)%1;r.scale.setScalar(.4+t*2);r.material.transparent=true;r.material.opacity=(1-t)*.6});
   bubbles.visible=dirty&&!!state.washDetail&&state.washDetail.marks[0]<1;bubbles.children.forEach((b,i)=>{b.position.y=.42+Math.sin(now*.003+i)*.07;b.scale.setScalar((1-(state.washDetail?.rinse??0))*(.85+Math.sin(now*.005+i)*.15))});
-  const target=!state.washDetail?.soaped?soapSpot:ready?rinseSpot:cup.position.clone().add(new THREE.Vector3(0,.4,0));ring.hidden=!dirty||plunging||soapTime>0||(ready&&auto);const at=project(target);ring.style.left=at.x+'px';ring.style.top=at.y+'px';renderer.render(scene,camera);raf=requestAnimationFrame(frame);
+  const target=!state.washDetail?.soaped?soapSpot:ready?rinseSpot:cup.position.clone().add(new THREE.Vector3(0,.4,0));ring.hidden=!dirty||plunging||soapTime>0||(ready&&auto);const at=project(target);ring.style.left=at.x+'px';ring.style.top=at.y+'px';if(dirty&&!plunging&&soapTime<=0){const soaped=!!state.washDetail?.soaped;const source=ready?cup.position.clone().add(new THREE.Vector3(0,.3,0)):sponge.position;
+  guidance.show(!soaped?'Drag the sponge under the soap pump.':ready?'Drag the cup into the water to rinse it.':'Drag the soapy sponge back and forth over the cup.',project(source));}else guidance.hide();renderer.render(scene,camera);raf=requestAnimationFrame(frame);
  }
- return{get active(){return active},get washing(){return active&&(!!drag||plunging)},close,open(){clearInput();if(state.sinkCup==='dirty'&&(!state.washDetail||state.washDetail.rinse===1))state.washDetail={marks:Array(6).fill(1),rinse:0,soaped:false};active=true;root.hidden=false;init();cup.position.copy(home);plunging=false;soapTime=0;cleanTime=0;cup.rotation.set(0,0,0);resize();exit.focus();last=performance.now();raf=requestAnimationFrame(frame)}};
+ return{get active(){return active},get washing(){return active&&(!!drag||plunging)},close,open(){guidance.begin('sink');clearInput();if(state.sinkCup==='dirty'&&(!state.washDetail||state.washDetail.rinse===1))state.washDetail={marks:Array(6).fill(1),rinse:0,soaped:false};active=true;root.hidden=false;init();cup.position.copy(home);plunging=false;soapTime=0;cleanTime=0;cup.rotation.set(0,0,0);resize();exit.focus();last=performance.now();raf=requestAnimationFrame(frame)}};
 }

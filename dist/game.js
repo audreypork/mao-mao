@@ -2,7 +2,7 @@ import {milkCarton,milkJug} from './milk-art.js';
 import {canSteam} from './milk.js';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js';
-import {createStationCloseups} from './closeups.js?v=milk1';
+import {createStationCloseups} from './closeups.js?v=context1';
 import {createCafeAudio} from './audio.js?v=icons1';
 import {createCatBarista,createHumanCustomer} from './character-art.js';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=milk1';
