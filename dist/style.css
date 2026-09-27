@@ -50,3 +50,8 @@ body .round-clock{top:max(20px,env(safe-area-inset-top));left:50%;transform:tran
 .first-person .brew-timer{width:156px;height:18px;border-width:3px;border-radius:12px;box-shadow:0 3px 12px #453d3540}
 .first-person .brew-timer.complete{width:52px;height:52px;border-radius:50%;border-width:3px}
 .first-person .brew-timer.complete:after{font-size:36px}
+
+/* Compact icon-only orders and unboxed payment text. */
+.customer-order{width:56px;height:58px;padding:6px 7px 7px;grid-template-columns:1fr;grid-template-rows:34px 5px;gap:5px;border-radius:14px}
+.customer-order svg{width:33px;height:33px}
+#moneyGain{padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-size:24px;text-shadow:0 1px 2px #fffaf0,0 0 5px #fffaf0}
