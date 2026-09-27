@@ -23,3 +23,7 @@
 .simple-catalogue .shop-card h3{font-size:21px;line-height:1.2}
 @media(max-width:700px){.simple-catalogue nav{margin:0 18px 18px}.simple-catalogue nav button{flex:1;padding:12px 8px;font-size:13px}.simple-catalogue .shop-items{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 18px 20px}}
 @media(max-width:440px){.simple-catalogue .shop-items{grid-template-columns:1fr}}
+
+.shop-card[data-status=locked] .shop-portrait img,.shop-card[data-status=locked] .shop-card-content{opacity:.4}
+.shop-lock{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#584f42;font-weight:600;font-size:14px}
+.shop-lock svg{width:32px;height:32px;fill:#f8f0df;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}

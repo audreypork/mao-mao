@@ -14,8 +14,8 @@ import {createCafeAudio} from './audio.js?v=purchase1';
 import {createCatBarista,createHumanCustomer} from './character-art.js';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=milk1';
 import {initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=milk1';
-import {initialUpgrades,purchaseUpgrade} from './upgrades.js?v=garden1';
-import {createShop} from './shop.js?v=purchase1';
+import {initialUpgrades,purchaseUpgrade} from './upgrades.js?v=prices1';
+import {createShop} from './shop.js?v=prices1';
 import {createCatCustomisation} from './cat-customisation.js?v=start-copy1';
 let catCustomisation=null;
 const upgrades=initialUpgrades();let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
@@ -329,10 +329,10 @@ function holdPurchasedUpgrade(id,event){
  else{edit.selected='counter-extra';edit.selectedStation=null}
  updateSelection();updateViewMode();camera.updateMatrixWorld();previewPurchase(drag.x,drag.y);
 }
-shop=createShop({upgrades,wallet:customers,canBuy:id=>id!=='matcha'||upgrades.matcha||availableStationCounters(countertops,layout).length>0,onBuy:(id,event)=>{
+shop=createShop({upgrades,wallet:customers,getRound:()=>round.number,canBuy:id=>id!=='matcha'||upgrades.matcha||availableStationCounters(countertops,layout).length>0,onBuy:(id,event)=>{
  if(round.phase==='playing')return{ok:false,message:'Shop between rounds.'};
  const target=id==='matcha'?availableStationCounters(countertops,layout)[0]:null;
- const result=purchaseUpgrade(upgrades,customers,id,id!=='counter'||!!spareCounterTile(),id!=='matcha'||!!target);
+ const result=purchaseUpgrade(upgrades,customers,id,id!=='counter'||!!spareCounterTile(),id!=='matcha'||!!target,round.number);
  if(!result.ok)return result;
  if(id==='matcha'){countertops.stations.push({id:'matcha',rotation:0,counter:target.id});const model=art.station('matcha');model.traverse(m=>m.userData.stationId='matcha');stationModels.set('matcha',model);syncStations()}
  applyUpgrade(id);displayedMoney=customers.money;$('moneyAmount').textContent='$'+customers.money;dashCooldown=0;
