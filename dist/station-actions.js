@@ -1,4 +1,4 @@
-import {stationAt,interactCup} from './stations.js?v=place-first1';
+import {stationAt,interactCup} from './stations.js?v=inventory1';
 // One synchronous transaction, shared by the host's and guest's action requests.
 // Returns the close-up to open, if manual work is needed.
 export function useStation(state,target){

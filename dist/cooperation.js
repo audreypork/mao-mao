@@ -1,5 +1,5 @@
-import {movePiece} from './layout.js';
-import {moveStation,rotateCounterContents} from './stations.js?v=place-first1';
+import {movePiece} from './layout.js?v=inventory1';
+import {moveStation,rotateCounterContents} from './stations.js?v=inventory1';
 export function applyKitchenEdit(layout,kitchen,edit){
  if(!edit||!Number.isInteger(edit.rotation)||edit.rotation<0||edit.rotation>3)return{ok:false,reason:'Invalid placement.'};
  if(edit.type==='station'){
@@ -8,7 +8,7 @@ export function applyKitchenEdit(layout,kitchen,edit){
  }
  if(edit.type!=='piece')return{ok:false,reason:'Invalid placement.'};
  const piece=layout.find(p=>p.id===edit.id);if(!piece||piece.fixed)return{ok:false,reason:'This fixture stays in place.'};
- if(!['counter','fridge'].includes(piece.kind)&&edit.rotation!==piece.rotation)return{ok:false,reason:'This piece does not rotate.'};
+ if(!['counter','fridge','bin'].includes(piece.kind)&&edit.rotation!==piece.rotation)return{ok:false,reason:'This piece does not rotate.'};
  const next=layout.map(p=>p.id===edit.id?{...p,rotation:edit.rotation}:p),result=movePiece(next,edit.id,edit.column,edit.row);
  if(!result.ok)return result;
  rotateCounterContents(kitchen,piece.id,edit.rotation-piece.rotation);Object.assign(piece,next.find(p=>p.id===edit.id));return{ok:true};
