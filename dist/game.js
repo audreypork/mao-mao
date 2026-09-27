@@ -5,7 +5,6 @@ import {createCafeAudio} from './audio.js?v=icons1';
 import {createCatBarista,createHumanCustomer} from './character-art.js';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=patience1';
 import {initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=upgrades1';
-import {createTouchControls} from './touch.js?v=upgrades1';
 import {initialUpgrades,purchaseUpgrade} from './upgrades.js?v=garden1';
 import {createShop} from './shop.js?v=garden1';
 import {createCatCustomisation} from './cat-customisation.js?v=arrows1';
@@ -28,10 +27,9 @@ let camera=overheadCamera;
 const firstPerson={enabled:true,yaw:0,pitch:-.18};
 function inFirstPerson(){return firstPerson.enabled&&round.phase==='playing'&&!edit.active}
 function updateViewMode(){
- const active=inFirstPerson();camera=active?eyeCamera:overheadCamera;
+ if(mouseLook.active&&!canMouseLook())releaseMouseLook();
+ const active=inFirstPerson();camera=active?eyeCamera:overheadCamera;roomEnclosure.visible=active;
  actor.visible=shadow.visible=!edit.active&&!active;
- $('cameraBtn').setAttribute('aria-pressed',String(firstPerson.enabled));
- $('cameraBtn').setAttribute('aria-label',firstPerson.enabled?'Switch to isometric view':'Switch to first-person view');
  document.body.classList.toggle('first-person',active);
  if(active){eyeCamera.position.set(player.x,1.85,player.z);eyeCamera.rotation.set(firstPerson.pitch,firstPerson.yaw,0,'YXZ');eyeCamera.updateMatrixWorld();player.angle=firstPerson.yaw+Math.PI}
  for(const cup of cupModels){if(!cup.userData.held)continue;const parent=active?eyeCamera:actor;if(cup.parent!==parent)parent.add(cup);cup.position.set(...(active?[.32,-.48,-.72]:[0,.70,.40]));cup.rotation.set(0,0,0)}
@@ -107,6 +105,22 @@ function updateSelection(){const p=layout.find(p=>p.id===edit.selected);selectio
 function positionRotateControl(){const button=$('rotatePiece'),piece=layout.find(p=>p.id===edit.selected);button.hidden=!edit.active||(!edit.selectedStation&&piece?.kind!=='fridge');if(button.hidden)return;const model=edit.selectedStation?stationModels.get(edit.selectedStation):furniture.get(piece.id),height=edit.selectedStation?.length?(edit.selectedStation==='coffee'?.87:edit.selectedStation==='cups'?.40:.72):2.3;const anchor=new THREE.Vector3(model.position.x,model.position.y+height,model.position.z).project(camera);const rect=canvas.getBoundingClientRect(),width=button.offsetWidth,heightPx=button.offsetHeight;const x=rect.left+(anchor.x+1)*rect.width/2,y=rect.top+(1-anchor.y)*rect.height/2;button.style.left=Math.max(12,Math.min(innerWidth-width-12,x-width/2))+'px';button.style.top=Math.max(72,Math.min(innerHeight-heightPx-12,y-heightPx-14))+'px'}
 
 syncFurniture();
+// Complete the room at eye level; keep the cutaway when viewing the layout overhead.
+const roomEnclosure=group();roomEnclosure.visible=false;
+const frontRoomWall=box(10.05,2.85,.18,M.wall,0,1.47,4,roomEnclosure);
+const rightRoomWall=box(.18,2.85,8.15,M.wall,4.93,1.47,0,roomEnclosure);
+const frontRoomCornice=box(10.05,.16,.25,M.trim,0,2.91,4,roomEnclosure);
+const rightRoomCornice=box(.25,.16,8.15,M.trim,4.93,2.91,0,roomEnclosure);
+const frontRoomSkirting=box(9.83,.13,.13,M.wood,0,.2,3.86,roomEnclosure);
+const rightRoomSkirting=box(.13,.13,7.82,M.wood,4.8,.2,0,roomEnclosure);
+const roomCeiling=box(10.05,.12,8.15,new THREE.MeshBasicMaterial({color:'#e6d6b8'}),0,3.05,0,roomEnclosure);
+// Preserve the soft café lighting rather than blocking the scene's sun with the ceiling.
+roomCeiling.castShadow=false;
+function resizeEnclosure(){const extra=(GRID.columns-6)*GRID.size;
+ for(const [mesh,width] of [[frontRoomWall,10.05],[frontRoomCornice,10.05],[frontRoomSkirting,9.83],[roomCeiling,10.05]]){mesh.scale.x=(width+extra)/width;mesh.position.x=extra/2}
+ rightRoomWall.position.x=rightRoomCornice.position.x=4.93+extra;rightRoomSkirting.position.x=4.8+extra;
+}
+
 // The C1 service hatch faces the customer side of the left wall.
 const orderZ=centerOf(CUSTOMER_ENTRY.column,CUSTOMER_ENTRY.row).z;
 const hatch=group(-4.93,0,orderZ);hatch.rotation.y=Math.PI/2;
@@ -128,7 +142,7 @@ function rebuildGarden(){
 }
 rebuildGarden();
 function expandKitchen(){
- if(GRID.columns===8)return;setKitchenExpanded(true);const extra=2*GRID.size;
+ if(GRID.columns===8)return;setKitchenExpanded(true);resizeEnclosure();const extra=2*GRID.size;
  for(const [mesh,width] of [[foundation,10.05],[floorTrim,9.9],[floorBase,9.65],[backCornice,10.05],[backSkirting,9.83]]){mesh.scale.x=(width+extra)/width;mesh.position.x=extra/2}
  rightBackWall.scale.x=(3.68+extra)/3.68;rightBackWall.position.x=3.14+extra/2;
  for(let column=6;column<GRID.columns;column++)for(let row=0;row<GRID.rows;row++){const c=centerOf(column,row);box(GRID.size-.012,.022,GRID.size-.012,(column+row)%2?M.tile:M.tile2,c.x,.082,c.z)}
@@ -162,7 +176,6 @@ actor.position.set(-.9,.10,2.53);scene.add(actor);
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.29,32),new THREE.MeshBasicMaterial({color:'#443724',transparent:true,opacity:.11,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.105;scene.add(shadow);
 
 const player={x:actor.position.x,z:actor.position.z,radius:.25,vx:0,vz:0,angle:0};const keys=new Set();
-let touchControls=null;
 function free(x,z,pad=player.radius){if(x<GRID.minX+.07+pad||x>GRID.minX+GRID.columns*GRID.size-.07-pad||z<GRID.minZ+.175+pad||z>GRID.minZ+GRID.rows*GRID.size-.155-pad)return false;return !colliders.some(c=>x+pad>c.minX&&x-pad<c.maxX&&z+pad>c.minZ&&z-pad<c.maxZ)}
 function move(dx,dz){const steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dz))/.08));for(let i=0;i<steps;i++){if(free(player.x+dx/steps,player.z+dz/steps)){player.x+=dx/steps;player.z+=dz/steps}else{if(free(player.x+dx/steps,player.z))player.x+=dx/steps;if(free(player.x,player.z+dz/steps))player.z+=dz/steps}}}
 function resetView(){view.zoom=1;resize()}
@@ -181,27 +194,53 @@ function rotateSelected(){if(edit.active&&edit.selectedStation){const station=co
 function setArrange(active){if(active&&round.phase==='playing')return;clearInput();edit.station=null;edit.selectedStation=null;edit.active=active;edit.dragging=false;edit.candidate=null;gridOverlay.visible=active;tileHighlight.visible=false;actor.visible=shadow.visible=!active;
  if(active){editMessage('Drag a piece onto an empty square.')}else{edit.selected=null;let closest=null;for(let r=0;r<GRID.rows;r++)for(let c=0;c<GRID.columns;c++){const p=centerOf(c,r);if(free(p.x,p.z)){const d=Math.hypot(p.x-player.x,p.z-player.z);if(!closest||d<closest.d)closest={...p,d}}}if(!free(player.x,player.z)&&closest){player.x=closest.x;player.z=closest.z;actor.position.set(player.x,.10,player.z)}}updateSelection();canvas.focus()}
 $('rotatePiece').onclick=rotateSelected;
-$('cameraBtn').onclick=()=>{firstPerson.enabled=!firstPerson.enabled;clearInput();updateViewMode();canvas.focus()};
-canvas.addEventListener('pointerdown',e=>{if(drag)return;canvas.focus();drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);
+let lastLookEscape=-Infinity;
+const mouseLook={active:false,x:null,y:null};
+function canMouseLook(){return inFirstPerson()&&!stationCloseups.active&&!catCustomisation?.active&&!shop?.active&&!document.hidden}
+function releaseMouseLook(){mouseLook.active=false;mouseLook.x=mouseLook.y=null;canvas.classList.remove('mouse-look');if(document.pointerLockElement===canvas)document.exitPointerLock()}
+function captureMouseLook(){
+ if(!canMouseLook()||document.pointerLockElement===canvas||performance.now()-lastLookEscape<500 )return;
+ mouseLook.active=true;canvas.classList.add('mouse-look');
+ if(!canvas.requestPointerLock)return;
+ try{const request=canvas.requestPointerLock();request?.catch(()=>{})}catch{}
+}
+function lookBy(dx,dy){firstPerson.yaw-=dx*.0025;firstPerson.pitch=THREE.MathUtils.clamp(firstPerson.pitch-dy*.0025,-1.15,.8);player.angle=firstPerson.yaw+Math.PI}
+document.addEventListener('mousemove',e=>{
+ if(!canMouseLook()||!mouseLook.active)return;
+ if(document.pointerLockElement===canvas){lookBy(e.movementX,e.movementY);return}
+ if(e.target!==canvas){mouseLook.x=mouseLook.y=null;return}
+ if(mouseLook.x!==null)lookBy(e.clientX-mouseLook.x,e.clientY-mouseLook.y);
+ mouseLook.x=e.clientX;mouseLook.y=e.clientY;
+});
+canvas.addEventListener('mouseleave',()=>{mouseLook.x=mouseLook.y=null});
+document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==canvas)clearInput()});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){lastLookEscape=performance.now();releaseMouseLook()}},{capture:true});
+canvas.addEventListener('pointerdown',e=>{if(inFirstPerson()&&e.pointerType==='mouse'){canvas.focus();captureMouseLook();return}if(drag)return;canvas.focus();drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);
  if(edit.active){if(pickStation(e.clientX,e.clientY))return;edit.selectedStation=null;const id=pickPiece(e.clientX,e.clientY);if(id&&!layout.find(p=>p.id===id).fixed){edit.selected=id;edit.dragging=true;edit.candidate=null;const p=layout.find(p=>p.id===id),c=centerOf(p.column,p.row),hit=floorPoint(e.clientX,e.clientY);edit.offset={x:c.x-hit.x,z:c.z-hit.z};updateSelection()}else{edit.selected=null;updateSelection()}}
 });
-canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;if(inFirstPerson()&&!stationCloseups.active&&!catCustomisation.active&&!shop?.active){firstPerson.yaw-=(e.clientX-drag.x)*.004;firstPerson.pitch=THREE.MathUtils.clamp(firstPerson.pitch-(e.clientY-drag.y)*.004,-1.15,.8);player.angle=firstPerson.yaw+Math.PI;drag.x=e.clientX;drag.y=e.clientY;return}if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7)drag.moved=true;
+canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;if(inFirstPerson()&&!stationCloseups.active&&!catCustomisation.active&&!shop?.active){lookBy(e.clientX-drag.x,e.clientY-drag.y);drag.x=e.clientX;drag.y=e.clientY;return}if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7)drag.moved=true;
  if(edit.active&&edit.dragging&&drag.moved){if(edit.station){previewStation(e.clientX,e.clientY);return}const hit=floorPoint(e.clientX,e.clientY);if(!hit)return;const t=clampedTileAt(hit.x+edit.offset.x,hit.z+edit.offset.z);edit.candidate={...t,rotation:edit.candidate?.rotation??layout.find(p=>p.id===edit.selected).rotation};previewHeldPiece()}
 });
 canvas.addEventListener('pointerup',e=>{if(!drag||drag.id!==e.pointerId)return;if(edit.active){if(edit.station){const accepted=!drag.moved||!edit.candidate||moveStation(countertops,layout,edit.station,edit.candidate.counter);if(accepted&&edit.stationRotation!==null)countertops.stations.find(s=>s.id===edit.station).rotation=edit.stationRotation;cancelPieceDrag();return}if(edit.dragging&&drag.moved&&edit.candidate)placeSelected(edit.candidate.column,edit.candidate.row);cancelPieceDrag();return}
  drag=null});
 canvas.addEventListener('pointercancel',()=>{if(edit.active)cancelPieceDrag();else drag=null});canvas.addEventListener('contextmenu',e=>e.preventDefault());canvas.addEventListener('wheel',e=>{e.preventDefault();if(inFirstPerson())return;view.zoom=THREE.MathUtils.clamp(view.zoom-e.deltaY*.0006,.75,1.45);resize()},{passive:false});
 function performAction(){if(catCustomisation?.active||round.phase!=='playing'||edit.active||stationCloseups.active||shop?.active)return;const target=nearCounter();if(target){const station=stationAt(countertops,target.id);if(station?.id==='coffee'||station?.id==='sink'){const ready=station.id==='coffee'?countertops.brew?.remaining===0:countertops.sinkCup==='clean';if(ready&&!countertops.held){interactCup(countertops,target.id);refreshCups()}else{if(interactCup(countertops,target.id))refreshCups();if(!((station.id==='coffee'&&upgrades.coffee>=1)||(station.id==='sink'&&upgrades.sink>=1)))stationCloseups.open(station.id)}}else if(interactCup(countertops,target.id))refreshCups()}}
-window.addEventListener('keydown',e=>{if(catCustomisation?.active||shop?.active)return;if(stationCloseups.active){if(e.key==='Escape')stationCloseups.close();return}if(e.key==='Escape'){if(edit.active){if(edit.dragging)cancelPieceDrag();return}}if(['BUTTON','SELECT','INPUT'].includes(e.target.tagName))return;const k=e.key.toLowerCase();if(edit.active){if(k==='r'){e.preventDefault();if(!e.repeat)rotateSelected()}else if(['arrowup','arrowdown','arrowleft','arrowright'].includes(k)){e.preventDefault()}return}if(e.code==='Space'){e.preventDefault();if(!e.repeat)performDash();return}if(k==='f'){e.preventDefault();if(round.phase!=='playing')return;keys.add('f');if(!e.repeat)performAction();return}if(['arrowup','arrowleft','arrowdown','arrowright','r'].includes(k)){e.preventDefault();if(k==='r'){resetView();return}keys.add(k)}});
+window.addEventListener('keydown',e=>{if(catCustomisation?.active||shop?.active)return;if(stationCloseups.active){if(e.key==='Escape')stationCloseups.close();return}if(e.key==='Escape'){if(edit.active){if(edit.dragging)cancelPieceDrag();return}}if(['BUTTON','SELECT','INPUT'].includes(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='v'&&!e.repeat){e.preventDefault();firstPerson.enabled=!firstPerson.enabled;clearInput();updateViewMode();captureMouseLook();return}if(edit.active){if(k==='r'){e.preventDefault();if(!e.repeat)rotateSelected()}else if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){e.preventDefault()}return}if(e.code==='Space'){e.preventDefault();if(!e.repeat)performDash();return}if(k==='f'){e.preventDefault();if(round.phase!=='playing')return;keys.add('f');if(!e.repeat)performAction();return}if(['arrowup','arrowleft','arrowdown','arrowright','w','a','s','d','r'].includes(k)){e.preventDefault();if(k==='r'){resetView();return}keys.add(k)}});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-function clearInput(){if(edit.dragging)cancelPieceDrag();keys.clear();dashRemaining=0;touchControls?.reset();player.vx=player.vz=0;drag=null}window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
-function updatePlayer(dt){dashCooldown=Math.max(0,dashCooldown-dt);dashRemaining=Math.max(0,dashRemaining-dt);let ix=(keys.has('arrowright')?1:0)-(keys.has('arrowleft')?1:0),iz=(keys.has('arrowdown')?1:0)-(keys.has('arrowup')?1:0);ix+=touchControls?.x??0;iz+=touchControls?.y??0;let dx=0,dz=0;const speed=dashRemaining>0?8:4.2,len=Math.hypot(ix,iz);if(len>0){ix/=Math.max(1,len);iz/=Math.max(1,len);const yaw=inFirstPerson()?firstPerson.yaw:view.yaw;dx=Math.cos(yaw)*ix+Math.sin(yaw)*iz;dz=-Math.sin(yaw)*ix+Math.cos(yaw)*iz}
+function clearInput(){releaseMouseLook();if(edit.dragging)cancelPieceDrag();keys.clear();dashRemaining=0;player.vx=player.vz=0;drag=null}window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
+function updatePlayer(dt){
+ // Keep turning at the screen edge when an embedded browser cannot lock the pointer.
+ if(canMouseLook()&&mouseLook.active&&document.pointerLockElement!==canvas&&mouseLook.x!==null){
+ const edge=24;let turn=mouseLook.x<edge?-1:mouseLook.x>innerWidth-edge?1:0;
+ firstPerson.yaw-=turn*dt*1.2;
+ }
+ dashCooldown=Math.max(0,dashCooldown-dt);dashRemaining=Math.max(0,dashRemaining-dt);let ix=((keys.has('arrowright')||keys.has('d'))?1:0)-((keys.has('arrowleft')||keys.has('a'))?1:0),iz=((keys.has('arrowdown')||keys.has('s'))?1:0)-((keys.has('arrowup')||keys.has('w'))?1:0);let dx=0,dz=0;const speed=dashRemaining>0?8:4.41,len=Math.hypot(ix,iz);if(len>0){ix/=Math.max(1,len);iz/=Math.max(1,len);const yaw=inFirstPerson()?firstPerson.yaw:view.yaw;dx=Math.cos(yaw)*ix+Math.sin(yaw)*iz;dz=-Math.sin(yaw)*ix+Math.cos(yaw)*iz}
  if(dashRemaining>0){dx=dashX;dz=dashZ;}
  const smooth=1-Math.exp(-dt*(len>0?10.5:12));player.vx=THREE.MathUtils.lerp(player.vx,dx*speed,smooth);player.vz=THREE.MathUtils.lerp(player.vz,dz*speed,smooth);const ox=player.x,oz=player.z;move(player.vx*dt,player.vz*dt);const moved=Math.hypot(player.x-ox,player.z-oz)/Math.max(dt,.001);if(moved>.03){const targetAngle=Math.atan2(player.vx,player.vz);const difference=Math.atan2(Math.sin(targetAngle-player.angle),Math.cos(targetAngle-player.angle));player.angle+=difference*(1-Math.exp(-dt*15));walkTime+=dt*14.5}if(inFirstPerson())player.angle=firstPerson.yaw+Math.PI;actor.position.set(player.x,.10,player.z);actor.rotation.y=player.angle;const intensity=Math.min(1,moved/2);catTail.rotation.y=Math.sin(time*3)*.16+Math.sin(walkTime)*intensity*.12;body.position.y=Math.abs(Math.sin(walkTime))*intensity*.055+Math.sin(time*2.4)*.007*(1-intensity);body.rotation.z=Math.sin(walkTime)*intensity*.025;limbs.leftLeg.rotation.x=Math.sin(walkTime)*.55*intensity;limbs.rightLeg.rotation.x=-Math.sin(walkTime)*.55*intensity;limbs.leftArm.rotation.x=-Math.sin(walkTime)*.46*intensity;limbs.rightArm.rotation.x=Math.sin(walkTime)*.46*intensity;shadow.position.set(player.x,.11,player.z);shadow.scale.setScalar(1+Math.abs(Math.sin(walkTime))*.06*intensity)}
 
 // Countertop contents are independent of the furniture placement model.
 const countertops=initialStations(),stationModels=new Map(),cupModels=[];countertops.upgrades=upgrades;
-const stationCloseups=createStationCloseups({state:countertops,refresh:refreshCups,clearInput,focusGame:()=>canvas.focus()});
+const stationCloseups=createStationCloseups({state:countertops,refresh:refreshCups,clearInput,focusGame:()=>{canvas.focus();captureMouseLook()}});
 const art=stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label});
 for(const station of countertops.stations){const model=art.station(station.id);model.traverse(m=>m.userData.stationId=station.id);stationModels.set(station.id,model)}
 function refreshCups(){for(const m of cupModels){m.removeFromParent();m.traverse(child=>{if(child.isMesh){child.geometry.dispose()}})}cupModels.length=0;
@@ -227,8 +266,8 @@ const washBubbles=group(0,0,0,stationModels.get('sink'));
 const bubbleMaterial=new THREE.MeshPhysicalMaterial({color:'#e5f7ff',transparent:true,opacity:.72,roughness:.16,metalness:0,clearcoat:1,depthWrite:false});
 for(let i=0;i<18;i++){const bubble=new THREE.Mesh(new THREE.SphereGeometry(.025+(i%4)*.009,12,8),bubbleMaterial);washBubbles.add(bubble)}
 function updateWashBubbles(){washBubbles.visible=!edit.active&&countertops.sinkCup==='dirty'&&washingInRange();if(!washBubbles.visible)return;washBubbles.children.forEach((bubble,i)=>{const phase=(time*1.6+i*.173)%1;const angle=i*2.4;bubble.position.set(Math.cos(angle)*(.10+(i%3)*.09),-.055+phase*.21,Math.sin(angle)*(.10+(i%4)*.06));bubble.scale.setScalar(Math.sin(phase*Math.PI)*.8+.25)})}
-function updateWashTimer(){const el=$('washTimer');const ready=countertops.sinkCup==='clean';el.hidden=edit.active||(!ready&&countertops.washRemaining>=2);if(el.hidden)return;el.classList.toggle('complete',ready);el.setAttribute('aria-label',ready?'Clean cup ready':'Washing cup');el.style.setProperty('--progress',(countertops.washRemaining/2*100)+'%');const model=stationModels.get('sink'),v=new THREE.Vector3(model.position.x,2.25,model.position.z).project(camera);if(inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1)){el.hidden=true;return}el.style.left=Math.max(90,Math.min(innerWidth-90,(v.x+1)*innerWidth/2))+'px';el.style.top=Math.max(70,(1-v.y)*innerHeight/2)+'px'}
-function updateBrewTimer(){const el=$('brewTimer');el.hidden=!countertops.brew||countertops.brew.manual||edit.active;if(el.hidden)return;const remaining=countertops.brew.remaining;el.classList.toggle('complete',remaining<=0);el.setAttribute('aria-label',remaining<=0?'Coffee ready':'Making coffee');const model=stationModels.get('coffee'),v=new THREE.Vector3(model.position.x,model.position.y+1.08,model.position.z).project(camera);if(inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1)){el.hidden=true;return}el.style.left=Math.max(90,Math.min(innerWidth-90,(v.x+1)*innerWidth/2))+'px';el.style.top=Math.max(70,(1-v.y)*innerHeight/2)+'px';el.style.setProperty('--progress',((2.5-remaining)/2.5*100)+'%')}
+function updateWashTimer(){const el=$('washTimer');const ready=countertops.sinkCup==='clean';el.hidden=edit.active||(!ready&&countertops.washRemaining>=2);if(el.hidden)return;el.classList.toggle('complete',ready);el.setAttribute('aria-label',ready?'Clean cup ready':'Washing cup');el.style.setProperty('--progress',(countertops.washRemaining/2*100)+'%');const model=stationModels.get('sink'),v=new THREE.Vector3(model.position.x,inFirstPerson()?1.85:2.25,model.position.z).project(camera);if(inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1)){el.hidden=true;return}el.style.left=Math.max(90,Math.min(innerWidth-90,(v.x+1)*innerWidth/2))+'px';el.style.top=Math.max(70,(1-v.y)*innerHeight/2)+'px'}
+function updateBrewTimer(){const el=$('brewTimer');el.hidden=!countertops.brew||countertops.brew.manual||edit.active;if(el.hidden)return;const remaining=countertops.brew.remaining;el.classList.toggle('complete',remaining<=0);el.setAttribute('aria-label',remaining<=0?'Coffee ready':'Making coffee');const model=stationModels.get('coffee'),v=new THREE.Vector3(model.position.x,model.position.y+(inFirstPerson()?.68:1.08),model.position.z).project(camera);if(inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1)){el.hidden=true;return}el.style.left=Math.max(90,Math.min(innerWidth-90,(v.x+1)*innerWidth/2))+'px';el.style.top=Math.max(70,(1-v.y)*innerHeight/2)+'px';el.style.setProperty('--progress',((2.5-remaining)/2.5*100)+'%')}
 // Two copies of the same customer alternate at the hatch indefinitely.
 const customers=initialCustomers();
 function performDash(){if(catCustomisation?.active||!upgrades.dash||dashCooldown>0||round.phase!=='playing'||edit.active||stationCloseups.active||shop?.active)return;dashX=Math.sin(player.angle);dashZ=Math.cos(player.angle);dashRemaining=.22;dashCooldown=3}
@@ -238,8 +277,7 @@ shop=createShop({upgrades,wallet:customers,onBuy:id=>{if(round.phase==='playing'
 function openUpgradeShop(){if(round.phase==='playing'||shop.active)return;setArrange(true);clearInput();document.body.classList.add('shop-open');shop.open(round)}
 $('openShop').onclick=openUpgradeShop;
 catCustomisation=createCatCustomisation({barista,button:$('customiseCatBtn'),onOpen:()=>{stationCloseups.close();if(edit.active)setArrange(false);clearInput()},onClose:()=>{clearInput();if(round.phase!=='playing')setArrange(true)},onChange:look=>{upgrades.apron=look.apron}});
-touchControls=createTouchControls({onDash:performDash,onAction:()=>{performAction();if(!stationCloseups.active)canvas.focus()}});
-$('startRound').onclick=()=>{if(round.phase==='playing')return;if(edit.dragging)cancelPieceDrag();syncFurniture();setArrange(false);clearInput();const money=customers.money;Object.assign(customers,initialCustomers(),{money});resetRoundCups(countertops);refreshCups();startRound(round,money);updateRoundUI();canvas.focus()};
+$('startRound').onclick=()=>{if(round.phase==='playing')return;if(edit.dragging)cancelPieceDrag();syncFurniture();setArrange(false);clearInput();const money=customers.money;Object.assign(customers,initialCustomers(),{money});resetRoundCups(countertops);refreshCups();startRound(round,money);updateRoundUI();canvas.focus();if(matchMedia('(pointer:fine)').matches)captureMouseLook()};
 function updateRoundUI(){const playing=round.phase==='playing';$('openShop').hidden=playing||round.number===0||!!shop?.active;$('roundPanel').hidden=playing;$('roundClock').hidden=!playing;$('roundNumber').textContent='Round '+round.number;const seconds=Math.ceil(round.remaining);$('roundTime').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');$('roundClock').classList.toggle('urgent',seconds<=15);document.body.classList.toggle('between-rounds',!playing)}
 const orderBadge=$('customerOrder');orderBadge.removeAttribute('role');orderBadge.insertAdjacentHTML('beforeend','<span class="customer-mood"></span><span class="patience-meter"><i></i></span>');
 const angryBadges=customers.people.map(()=>{const el=document.createElement('div');el.className='customer-angry';el.textContent='😠 $0';el.hidden=true;document.body.append(el);return el});
@@ -261,7 +299,7 @@ function updateCustomers(){if(round.phase!=='playing'){customerModels.forEach(c=
 
 refreshCups();syncStations();
 setArrange(true);
-function frame(now){const dt=Math.min(.04,(now-last)/1000);last=now;time+=dt;if(!edit.active&&!document.hidden&&!catCustomisation.active){if(!stationCloseups.active&&!shop?.active)updatePlayer(dt);if(round.phase==='playing'){const step=Math.min(dt,round.remaining);if(tickCoffee(countertops,step))refreshCups();if(tickAutoSink(countertops,step))refreshCups();if(tickCustomers(customers,countertops,step))refreshCups();if(tickRound(round,dt,customers.money)){stationCloseups.close();clearInput();resetRoundCups(countertops);refreshCups();openUpgradeShop()}}}cafeAudio.update(countertops,customers,Math.hypot(player.vx,player.vz)>.3,stationCloseups.washing||washingInRange(),edit.active||document.hidden||catCustomisation.active);barista.accessory.update(dt);touchControls.setDash(upgrades.dash,dashCooldown);touchControls.update(round.phase==='playing'&&!edit.active&&!stationCloseups.active&&!catCustomisation.active);syncCountertops();syncStations();syncSinkOpening();outlineSelectedStation();updateViewMode();updateBrewTimer();updateWashTimer();updateWashBubbles();updateCustomers();updateMoney();updateRoundUI();renderer.render(scene,camera);positionRotateControl();if(!ready){ready=true;$('loading').classList.add('ready');setTimeout(()=>$('loading').hidden=true,600)}requestAnimationFrame(frame)}requestAnimationFrame(frame);
+function frame(now){const dt=Math.min(.04,(now-last)/1000);last=now;time+=dt;if(!edit.active&&!document.hidden&&!catCustomisation.active){if(!stationCloseups.active&&!shop?.active)updatePlayer(dt);if(round.phase==='playing'){const step=Math.min(dt,round.remaining);if(tickCoffee(countertops,step))refreshCups();if(tickAutoSink(countertops,step))refreshCups();if(tickCustomers(customers,countertops,step))refreshCups();if(tickRound(round,dt,customers.money)){stationCloseups.close();clearInput();resetRoundCups(countertops);refreshCups();openUpgradeShop()}}}cafeAudio.update(countertops,customers,Math.hypot(player.vx,player.vz)>.3,stationCloseups.washing||washingInRange(),edit.active||document.hidden||catCustomisation.active);barista.accessory.update(dt);syncCountertops();syncStations();syncSinkOpening();outlineSelectedStation();updateViewMode();updateBrewTimer();updateWashTimer();updateWashBubbles();updateCustomers();updateMoney();updateRoundUI();renderer.render(scene,camera);positionRotateControl();if(!ready){ready=true;$('loading').classList.add('ready');setTimeout(()=>$('loading').hidden=true,600)}requestAnimationFrame(frame)}requestAnimationFrame(frame);
 // Agent tools can inspect state and arrange furniture; character movement requires keyboard input.
-if(document.modelContext?.registerTool){const lifecycle=new AbortController();const register=tool=>{try{Promise.resolve(document.modelContext.registerTool(tool,{signal:lifecycle.signal})).catch(()=>{})}catch{}};register({name:'read_kitchen_state',description:'Read the barista position and current camera angle in the 3D kitchen.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true},execute:()=>({position:{x:+player.x.toFixed(2),z:+player.z.toFixed(2)},walking:Math.hypot(player.vx,player.vz)>.03,camera:{mode:inFirstPerson()?'first-person':'isometric',yaw:inFirstPerson()?firstPerson.yaw:view.yaw,pitch:inFirstPerson()?firstPerson.pitch:view.pitch,zoom:view.zoom},arranging:edit.active,customerEntry:CUSTOMER_ENTRY,grid:{columns:GRID.columns,rows:GRID.rows},outdoor:{...outdoor},pieces:layout.map(p=>({...p})),countertops:JSON.parse(JSON.stringify(countertops)),customers:{...customers},round:{...round},upgrades:{...upgrades}})});register({name:'set_kitchen_arrange_mode',description:'Enter or leave kitchen arrangement mode. Movement pauses while arranging.',inputSchema:{type:'object',properties:{active:{type:'boolean'}},required:['active'],additionalProperties:false},execute:input=>{if(typeof input?.active!=='boolean')throw Error('Provide a boolean active value.');setArrange(input.active);return{arranging:edit.active}}});
+if(document.modelContext?.registerTool){const lifecycle=new AbortController();const register=tool=>{try{Promise.resolve(document.modelContext.registerTool(tool,{signal:lifecycle.signal})).catch(()=>{})}catch{}};register({name:'read_kitchen_state',description:'Read the barista position and current camera angle in the 3D kitchen.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true},execute:()=>({position:{x:+player.x.toFixed(2),z:+player.z.toFixed(2)},walking:Math.hypot(player.vx,player.vz)>.03,camera:{mode:inFirstPerson()?'first-person':'isometric',yaw:inFirstPerson()?firstPerson.yaw:view.yaw,pitch:inFirstPerson()?firstPerson.pitch:view.pitch,zoom:view.zoom,mouseCaptured:document.pointerLockElement===canvas,mouseLook:mouseLook.active},arranging:edit.active,customerEntry:CUSTOMER_ENTRY,grid:{columns:GRID.columns,rows:GRID.rows},outdoor:{...outdoor},pieces:layout.map(p=>({...p})),countertops:JSON.parse(JSON.stringify(countertops)),customers:{...customers},round:{...round},upgrades:{...upgrades}})});register({name:'set_kitchen_arrange_mode',description:'Enter or leave kitchen arrangement mode. Movement pauses while arranging.',inputSchema:{type:'object',properties:{active:{type:'boolean'}},required:['active'],additionalProperties:false},execute:input=>{if(typeof input?.active!=='boolean')throw Error('Provide a boolean active value.');setArrange(input.active);return{arranging:edit.active}}});
 window.addEventListener('pagehide',()=>lifecycle.abort())}
