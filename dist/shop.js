@@ -31,7 +31,7 @@ export function createShop({upgrades,wallet,onBuy,onClose,canBuy=()=>true}){
    button.setAttribute('aria-label',(status==='owned'||status==='equipped'?'Owned':status==='equip'?'Equip':'Buy for $'+item.price)+' — '+item.title);
    if(!canBuy(item.id)&&status==='buy')button.textContent='Needs an empty counter';
    button.disabled=!canBuy(item.id)||['locked','owned','equipped'].includes(status)||(status==='buy'&&wallet.money<item.price);
-   button.onclick=()=>{const result=onBuy(item.id);render();message.textContent=result.ok?'':result.message;root.querySelector('nav button[aria-selected="true"]').focus()};items.append(card);
+   button.onclick=event=>{const result=onBuy(item.id,event);render();message.textContent=result.ok?'':result.message;root.querySelector('nav button[aria-selected="true"]').focus()};items.append(card);
   }
  }
  function close(){root.close();onClose()}
