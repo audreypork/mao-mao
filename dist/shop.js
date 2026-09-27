@@ -11,11 +11,12 @@ export function catalogueItems(upgrades,tab){
 }
 export function createShop({upgrades,wallet,onBuy,onClose}){
  const root=document.createElement('dialog');root.className='upgrade-shop simple-catalogue';root.setAttribute('aria-labelledby','shop-title');
- root.innerHTML='<header><h2 id="shop-title">Upgrades</h2><strong class="shop-wallet" aria-label="Available money"></strong></header><nav aria-label="Upgrade categories"></nav><div class="shop-items"></div><footer><p class="shop-message" role="status"></p><button class="shop-continue">Continue</button></footer>';
+ root.innerHTML='<header><h2 id="shop-title">Upgrades</h2><strong class="shop-wallet" aria-label="Available money"></strong></header><nav role="tablist" aria-label="Upgrade categories"></nav><div class="shop-items" id="shop-panel" role="tabpanel"></div><footer><p class="shop-message" role="status"></p><button class="shop-continue">Continue</button></footer>';
  document.body.append(root);let tab='Stations';
  const nav=root.querySelector('nav'),items=root.querySelector('.shop-items'),message=root.querySelector('.shop-message');
- for(const name of ['Stations','Kitchen','Garden','Character']){const button=document.createElement('button');button.textContent=name;button.onclick=()=>{tab=name;message.textContent='';render()};nav.append(button)}
- function render(){root.querySelector('.shop-wallet').textContent='$'+wallet.money;[...nav.children].forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===tab)));items.replaceChildren();
+ for(const name of ['Stations','Kitchen','Garden','Character']){const button=document.createElement('button');button.textContent=name;button.id='shop-tab-'+name.toLowerCase();button.setAttribute('role','tab');button.setAttribute('aria-controls','shop-panel');button.onclick=()=>{tab=name;message.textContent='';render()};nav.append(button)}
+ nav.addEventListener('keydown',e=>{const buttons=[...nav.children],index=buttons.indexOf(document.activeElement);if(index<0)return;let next=index;if(e.key==='ArrowRight')next=(index+1)%buttons.length;else if(e.key==='ArrowLeft')next=(index+buttons.length-1)%buttons.length;else if(e.key==='Home')next=0;else if(e.key==='End')next=buttons.length-1;else return;e.preventDefault();buttons[next].click();buttons[next].focus()});
+ function render(){root.querySelector('.shop-wallet').textContent='$'+wallet.money;[...nav.children].forEach(b=>{const selected=b.textContent===tab;b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;if(selected)items.setAttribute('aria-labelledby',b.id)});items.replaceChildren();
   for(const item of catalogueItems(upgrades,tab)){
    const status=upgradeStatus(upgrades,item),card=document.createElement('article');card.className='shop-card';card.dataset.status=status;
    card.innerHTML='<div class="shop-portrait"><img></div><div class="shop-card-content"><h3></h3><p class="shop-stars"></p><p class="shop-description"></p><button></button></div>';
@@ -27,10 +28,10 @@ export function createShop({upgrades,wallet,onBuy,onClose}){
    const button=card.querySelector('button');button.textContent=status==='owned'||status==='equipped'?'✓':status==='equip'?'Equip':'$'+item.price;
    button.setAttribute('aria-label',(status==='owned'||status==='equipped'?'Owned':status==='equip'?'Equip':'Buy for $'+item.price)+' — '+item.title);
    button.disabled=['locked','owned','equipped'].includes(status)||(status==='buy'&&wallet.money<item.price);
-   button.onclick=()=>{const result=onBuy(item.id);render();message.textContent=result.ok?'':result.message;root.querySelector('nav button[aria-pressed="true"]').focus()};items.append(card);
+   button.onclick=()=>{const result=onBuy(item.id);render();message.textContent=result.ok?'':result.message;root.querySelector('nav button[aria-selected="true"]').focus()};items.append(card);
   }
  }
  function close(){root.close();onClose()}
  root.querySelector('.shop-continue').onclick=close;root.addEventListener('cancel',e=>{e.preventDefault();close()});
- return{get active(){return root.open},open(){message.textContent='';render();root.showModal();nav.querySelector('[aria-pressed="true"]').focus()},close};
+ return{get active(){return root.open},open(){message.textContent='';render();root.showModal();nav.querySelector('[aria-selected="true"]').focus()},close};
 }

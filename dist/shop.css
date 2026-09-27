@@ -10,3 +10,16 @@
 @media(min-width:601px) and (min-height:501px){.shop-portrait{aspect-ratio:2.25}.shop-card-content{padding:17px 20px}.shop-unlocks{margin-top:13px}.shop-requirement{margin:7px 0;min-height:15px}.upgrade-shop header{padding-top:20px;padding-bottom:16px}}
 .simple-catalogue .shop-card-content{gap:10px;padding:19px 20px}.simple-catalogue .shop-card h3{font-size:23px}.simple-catalogue .shop-description{margin:0 0 8px;flex:1;line-height:1.5;font-size:14px}.shop-stars{display:flex;gap:5px;margin:0;font-size:22px;color:#d8cebb;line-height:1}.shop-stars .earned{color:#bd9447}.simple-catalogue footer{justify-content:flex-end}.simple-catalogue .shop-message:empty{display:none}.simple-catalogue .shop-message{margin-right:auto}.simple-catalogue .shop-portrait{aspect-ratio:2}.simple-catalogue header{align-items:center}.simple-catalogue .shop-card button{font-size:18px}
 @media(max-width:600px){.simple-catalogue nav{gap:5px}.simple-catalogue nav button{padding:11px 5px;font-size:13px}}
+
+/* Category tabs sit on one shared baseline; purchases stay as filled buttons. */
+.simple-catalogue nav{gap:0;margin:0 30px 22px;padding:0;border-bottom:1px solid #cfc2aa}
+.simple-catalogue nav button{flex:0 1 auto;position:relative;min-height:48px;padding:13px 24px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:#8a7963;font-weight:500;margin-bottom:-1px}
+.simple-catalogue nav button[aria-selected=true]{background:transparent;border-bottom-color:#557854;color:#416342;font-weight:700}
+.simple-catalogue nav button:hover{background:#5578540a;color:#416342}
+.simple-catalogue nav button:focus-visible{outline:2px solid #557854;outline-offset:-5px;border-radius:4px}
+.simple-catalogue .shop-items{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.simple-catalogue .shop-card{min-width:0}
+.simple-catalogue .shop-card-content{padding:17px 16px}
+.simple-catalogue .shop-card h3{font-size:21px;line-height:1.2}
+@media(max-width:700px){.simple-catalogue nav{margin:0 18px 18px}.simple-catalogue nav button{flex:1;padding:12px 8px;font-size:13px}.simple-catalogue .shop-items{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 18px 20px}}
+@media(max-width:440px){.simple-catalogue .shop-items{grid-template-columns:1fr}}

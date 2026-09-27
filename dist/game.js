@@ -6,7 +6,7 @@ import {createCatBarista,createHumanCustomer} from './character-art.js';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=patience1';
 import {initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=upgrades1';
 import {initialUpgrades,purchaseUpgrade} from './upgrades.js?v=garden1';
-import {createShop} from './shop.js?v=garden1';
+import {createShop} from './shop.js?v=tabs1';
 import {createCatCustomisation} from './cat-customisation.js?v=arrows1';
 let catCustomisation=null;
 const upgrades=initialUpgrades();let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
