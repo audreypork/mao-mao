@@ -41,3 +41,5 @@ body .hud{inset:max(20px,env(safe-area-inset-top)) auto auto max(24px,env(safe-a
 body .money-counter,body.between-rounds .money-counter{top:max(20px,env(safe-area-inset-top));right:max(24px,env(safe-area-inset-right));left:auto;bottom:auto;transform:none;z-index:6}
 body .round-clock{top:max(20px,env(safe-area-inset-top));left:50%;transform:translateX(-50%)}
 @media(max-width:600px){body .hud{top:max(12px,env(safe-area-inset-top));left:12px}.actions .hud-icon{width:44px;height:44px;min-height:44px;padding:10px}body .money-counter,body.between-rounds .money-counter{top:max(12px,env(safe-area-inset-top));right:12px}body .round-clock{top:max(14px,env(safe-area-inset-top));padding:8px 10px}}
+
+.first-person #world{cursor:grab;touch-action:none}.first-person #world:active{cursor:grabbing}.hud-icon[aria-pressed=true]#cameraBtn{background:#526d50;color:#fffaf0}
