@@ -123,7 +123,11 @@ export function createCafeAudio(button){
  button.addEventListener('click',()=>{muted=!muted;try{localStorage.setItem('cafe-muted',String(muted))}catch{}renderButton();if(muted){stopMachines();ctx?.suspend().catch(()=>{})}else start();document.getElementById('world').focus()});
  window.addEventListener('pointerdown',e=>{if(!button.contains(e.target))start()});window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','f','F'].includes(e.key))start()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopMachines();ctx?.suspend().catch(()=>{})}else start()});window.addEventListener('pagehide',()=>{clearInterval(timer);ctx?.close().catch(()=>{})});renderButton();
- return {update(state,customers,moving,washing,paused){
+ return {async purchase(){
+  try{await start();if(!ctx||ctx.state!=='running'||muted)return;const at=ctx.currentTime;
+   rustle(.09,.12,2400);tone(84,at,.14,.22,fx,'triangle');tone(91,at+.10,.42,.25,fx,'sine');tone(96,at+.11,.30,.10,fx,'sine');
+  }catch{/* Sound must not interrupt a purchase. */}
+ },update(state,customers,moving,washing,paused){
   const now=ctx?.currentTime??0,current={held:state.held,out:state.loose?.['order-counter'],brew:state.brew?.remaining??null,sink:state.sinkCup,money:customers.money,returns:state.returns.length,phases:customers.people.map(p=>p.phase)};
   const audible=ctx?.state==='running'&&!muted&&!paused;
   if(ctx){machine('steam',audible&&current.brew>0&&!state.brew?.manual);machine('wash',audible&&washing&&current.sink==='dirty')}
