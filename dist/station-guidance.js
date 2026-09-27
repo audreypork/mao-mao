@@ -1,6 +1,7 @@
+// Tutorial completion belongs to this game, not previous games on this browser.
 const learned=new Set();
-export function needsGuidance(kind){try{return !learned.has(kind)&&localStorage.getItem('purr-learned-'+kind)!=='1'}catch{return !learned.has(kind)}}
-export function finishGuidance(kind){learned.add(kind);try{localStorage.setItem('purr-learned-'+kind,'1')}catch{}}
+export function needsGuidance(kind){return !learned.has(kind)}
+export function finishGuidance(kind){learned.add(kind)}
 
 // Contextual guidance is learned on completion, so an interrupted first attempt can resume.
 export function createContextGuidance(area){

@@ -1,4 +1,4 @@
-import {createContextGuidance} from './station-guidance.js?v=context1';
+import {createContextGuidance} from './station-guidance.js?v=per-game1';
 import * as THREE from 'three';
 import {dropMatches,lockProgress} from './coffee-gestures.js';
 export function createCoffeeCloseup({state,refresh,clearInput,focusGame}){

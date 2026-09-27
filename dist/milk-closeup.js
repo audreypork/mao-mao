@@ -1,4 +1,4 @@
-import {createContextGuidance} from './station-guidance.js?v=context1';
+import {createContextGuidance} from './station-guidance.js?v=per-game1';
 import * as THREE from 'three';
 import {milkCarton,milkJug} from './milk-art.js';
 import {milkState,milkStep,prepareMilk,canSteam,canPourMilk} from './milk.js';
