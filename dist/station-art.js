@@ -7,7 +7,7 @@ export function stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label}){
  const shell=new THREE.Mesh(new THREE.LatheGeometry(profile,32),cupBlue);shell.castShadow=true;shell.receiveShadow=true;g.add(shell);
  torus(.094,.010,cupBlue,0,.195,0,g).rotation.x=Math.PI/2;
  torus(.056,.015,cupBlue,.118,.11,0,g);
- if(filled){const liquid=cylinder(.083,.083,.006,kind==='matcha'?matchaGreen:M.coffee,0,.168,0,g);liquid.userData.drinkSurface=true}
+ if(filled){const liquid=cylinder(.083,.083,.006,kind==='matcha'?matchaGreen:kind==='latte'?mat('latte','#bd8b57'):M.coffee,0,.168,0,g);liquid.userData.drinkSurface=true;if(kind==='latte')cylinder(.035,.035,.003,M.cream,0,.174,0,g)}
  else if(dirty){
  // Broad residue stays legible from the isometric gameplay camera.
  torus(.094,.016,cupStain,0,.197,0,g).rotation.x=Math.PI/2;

@@ -1,18 +1,20 @@
+import {milkCarton,milkJug} from './milk-art.js';
+import {canSteam} from './milk.js';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js';
-import {createStationCloseups} from './closeups.js?v=plunge1';
+import {createStationCloseups} from './closeups.js?v=milk1';
 import {createCafeAudio} from './audio.js?v=icons1';
 import {createCatBarista,createHumanCustomer} from './character-art.js';
-import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=patience1';
-import {initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=upgrades1';
+import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=milk1';
+import {initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=milk1';
 import {initialUpgrades,purchaseUpgrade} from './upgrades.js?v=garden1';
 import {createShop} from './shop.js?v=tabs1';
 import {createCatCustomisation} from './cat-customisation.js?v=arrows1';
 let catCustomisation=null;
 const upgrades=initialUpgrades();let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
 const round=initialRound();
-import {initialStations,stationAt,stationPlacement,moveStation,interactCup,tickCoffee,tickWash,tickAutoSink} from './stations.js?v=coffee3d1';
-import {stationArt} from './station-art.js';
+import {initialStations,stationAt,stationPlacement,moveStation,interactCup,tickCoffee,tickWash,tickAutoSink} from './stations.js?v=milk1';
+import {stationArt} from './station-art.js?v=milk1';
 import {setKitchenExpanded,GRID,FOOTPRINT,CUSTOMER_ENTRY,centerOf,clampedTileAt,initialLayout,validatePlacement,movePiece,rotatePiece,fridgeBlockers,collisionBounds} from './layout.js?v=garden1';
 const $=id=>document.getElementById(id), canvas=$('world');
 const cafeAudio=createCafeAudio($('soundBtn'));
@@ -224,7 +226,30 @@ canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return
 canvas.addEventListener('pointerup',e=>{if(!drag||drag.id!==e.pointerId)return;if(edit.active){if(edit.station){const accepted=!drag.moved||!edit.candidate||moveStation(countertops,layout,edit.station,edit.candidate.counter);if(accepted&&edit.stationRotation!==null)countertops.stations.find(s=>s.id===edit.station).rotation=edit.stationRotation;cancelPieceDrag();return}if(edit.dragging&&drag.moved&&edit.candidate)placeSelected(edit.candidate.column,edit.candidate.row);cancelPieceDrag();return}
  drag=null});
 canvas.addEventListener('pointercancel',()=>{if(edit.active)cancelPieceDrag();else drag=null});canvas.addEventListener('contextmenu',e=>e.preventDefault());canvas.addEventListener('wheel',e=>{e.preventDefault();if(inFirstPerson())return;view.zoom=THREE.MathUtils.clamp(view.zoom-e.deltaY*.0006,.75,1.45);resize()},{passive:false});
-function performAction(){if(catCustomisation?.active||round.phase!=='playing'||edit.active||stationCloseups.active||shop?.active)return;const target=nearCounter();if(target){const station=stationAt(countertops,target.id);if(station?.id==='coffee'||station?.id==='sink'||station?.id==='matcha'){const ready=station.id==='coffee'?countertops.brew?.remaining===0:station.id==='matcha'?countertops.matcha?.poured:countertops.sinkCup==='clean';if(ready&&!countertops.held){interactCup(countertops,target.id);refreshCups()}else{if(interactCup(countertops,target.id))refreshCups();if(!((station.id==='coffee'&&upgrades.coffee>=1)||(station.id==='sink'&&upgrades.sink>=1)))stationCloseups.open(station.id)}}else if(interactCup(countertops,target.id))refreshCups()}}
+function performAction(){
+ if(catCustomisation?.active||round.phase!=='playing'||edit.active||stationCloseups.active||shop?.active)return;
+ const target=nearCounter();if(!target)return;
+ if(target.kind==='fridge'){if(countertops.held==='milk'){countertops.held=null;refreshCups()}else if(!countertops.held)stationCloseups.open('fridge');return}
+ const station=stationAt(countertops,target.id);
+ if(station?.id==='coffee'){
+  if(countertops.held==='milk'){countertops.held=null;countertops.milkSupply=true;refreshCups();if(canSteam(countertops))stationCloseups.open('milk');return}
+  if(countertops.held==='clean'&&!countertops.brew){interactCup(countertops,target.id);refreshCups();if(countertops.brew?.manual)stationCloseups.open('coffee');return}
+  if(countertops.held)return;
+  if(countertops.brew?.manual){stationCloseups.open('coffee');return}
+  if(countertops.brew?.remaining>0)return;
+  if(countertops.milkSupply&&countertops.brew?.drink!=='latte'){stationCloseups.open('milk');return}
+  if(interactCup(countertops,target.id))refreshCups();return;
+ }
+ if(station?.id==='matcha'){
+  if(interactCup(countertops,target.id))refreshCups();
+  if(countertops.matcha&&!countertops.matcha.poured&&!countertops.held)stationCloseups.open('matcha');return;
+ }
+ if(station?.id==='sink'){
+  if(interactCup(countertops,target.id))refreshCups();
+  if(countertops.sinkCup==='dirty'&&!countertops.held&&upgrades.sink<1)stationCloseups.open('sink');return;
+ }
+ if(interactCup(countertops,target.id))refreshCups();
+}
 window.addEventListener('keydown',e=>{if(catCustomisation?.active||shop?.active)return;if(stationCloseups.active){if(e.key==='Escape')stationCloseups.close();return}if(e.key==='Escape'){if(edit.active){if(edit.dragging)cancelPieceDrag();return}}if(['BUTTON','SELECT','INPUT'].includes(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='v'&&!e.repeat){e.preventDefault();firstPerson.enabled=!firstPerson.enabled;clearInput();updateViewMode();captureMouseLook();return}if(edit.active){if(k==='r'){e.preventDefault();if(!e.repeat)rotateSelected()}else if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){e.preventDefault()}return}if(e.code==='Space'){e.preventDefault();if(!e.repeat)performDash();return}if(k==='f'){e.preventDefault();if(round.phase!=='playing')return;keys.add('f');if(!e.repeat)performAction();return}if(['arrowup','arrowleft','arrowdown','arrowright','w','a','s','d','r'].includes(k)){e.preventDefault();if(k==='r'){resetView();return}keys.add(k)}});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 function clearInput(){releaseMouseLook();if(edit.dragging)cancelPieceDrag();keys.clear();dashRemaining=0;player.vx=player.vz=0;drag=null}window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
@@ -243,15 +268,17 @@ const countertops=initialStations(),stationModels=new Map(),cupModels=[];counter
 const stationCloseups=createStationCloseups({state:countertops,refresh:refreshCups,clearInput,focusGame:()=>{canvas.focus();captureMouseLook()}});
 const art=stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label});
 for(const station of countertops.stations){const model=art.station(station.id);model.traverse(m=>m.userData.stationId=station.id);stationModels.set(station.id,model)}
+function carriedItem(kind){return kind==='milk'?milkCarton():art.cup(kind==='dirty',['coffee','matcha','latte'].includes(kind),kind)}
 function refreshCups(){for(const m of cupModels){m.removeFromParent();m.traverse(child=>{if(child.isMesh){child.geometry.dispose()}})}cupModels.length=0;
  const holder=countertops.stations.find(s=>s.id==='cups');
+ if(countertops.milkSupply){const carton=milkCarton();carton.scale.setScalar(.75);stationModels.get('coffee').add(carton);carton.position.set(.48,.12,-.22);cupModels.push(carton);const jug=milkJug();jug.scale.setScalar(.6);jug.userData.liquid.visible=(countertops.milk?.amount??0)>0;stationModels.get('coffee').add(jug);jug.position.set(.46,.12,.27);cupModels.push(jug)}
  for(let i=0;i<holder.cups;i++){const c=art.cup();stationModels.get('cups').add(c);c.position.set(((i%3)-1)*.32,.08,i<3?.18:-.20);c.rotation.y=-Math.PI/2;c.traverse(m=>m.userData.stationId='cups');cupModels.push(c)}
- for(const [id,kind] of Object.entries(countertops.loose)){const c=art.cup(kind==='dirty',['coffee','matcha'].includes(kind),kind);furniture.get(id).add(c);c.position.set(0,1.145,layout.find(p=>p.id===id).kind==='order-counter'?-.375:0);c.traverse(m=>m.userData.looseCup=true);cupModels.push(c)}
- for(let i=0;i<countertops.returns.length;i++){const kind=countertops.returns[i],c=art.cup(kind==='dirty',['coffee','matcha'].includes(kind),kind);furniture.get('return-counter').add(c);c.position.set((i-1)*.42,1.145,-.375);c.traverse(m=>m.userData.looseCup=true);cupModels.push(c)}
- if(countertops.brew){const c=art.cup(false,countertops.brew.remaining===0);stationModels.get('coffee').add(c);c.position.set(-.12,.22,.20);c.rotation.y=-Math.PI/2;c.traverse(m=>m.userData.stationId='coffee');cupModels.push(c)}
+ for(const [id,kind] of Object.entries(countertops.loose)){const c=carriedItem(kind);furniture.get(id).add(c);c.position.set(0,1.145,layout.find(p=>p.id===id).kind==='order-counter'?-.375:0);c.traverse(m=>m.userData.looseCup=true);cupModels.push(c)}
+ for(let i=0;i<countertops.returns.length;i++){const kind=countertops.returns[i],c=carriedItem(kind);furniture.get('return-counter').add(c);c.position.set((i-1)*.42,1.145,-.375);c.traverse(m=>m.userData.looseCup=true);cupModels.push(c)}
+ if(countertops.brew){const c=art.cup(false,countertops.brew.remaining===0,countertops.brew.drink??'coffee');stationModels.get('coffee').add(c);c.position.set(-.12,.22,.20);c.rotation.y=-Math.PI/2;c.traverse(m=>m.userData.stationId='coffee');cupModels.push(c)}
  if(countertops.matcha){const c=art.cup(false,countertops.matcha.poured,'matcha');stationModels.get('matcha').add(c);c.position.set(.34,.07,.30);c.traverse(m=>m.userData.stationId='matcha');cupModels.push(c)}
  if(countertops.sinkCup){const c=art.cup(countertops.sinkCup==='dirty');stationModels.get('sink').add(c);c.position.set(0,-.155,-.12);c.rotation.x=Math.PI/2;c.rotation.z=.30;c.traverse(m=>m.userData.stationId='sink');cupModels.push(c)}
- if(countertops.held){const c=art.cup(countertops.held==='dirty',['coffee','matcha'].includes(countertops.held),countertops.held);actor.add(c);c.userData.held=true;c.position.set(0,.70,.40);cupModels.push(c)}
+ if(countertops.held){const c=carriedItem(countertops.held);actor.add(c);c.userData.held=true;c.position.set(0,.70,.40);cupModels.push(c)}
 }
 // Cut both the stone top and cabinet shell so the water is genuinely recessed.
 function hollowCounterGeometry(width,height,depth,hole){const shape=new THREE.Shape();shape.moveTo(-width/2,-depth/2);shape.lineTo(width/2,-depth/2);shape.lineTo(width/2,depth/2);shape.lineTo(-width/2,depth/2);shape.closePath();const opening=new THREE.Path();opening.moveTo(-hole/2,-hole/2);opening.lineTo(-hole/2,hole/2);opening.lineTo(hole/2,hole/2);opening.lineTo(hole/2,-hole/2);opening.closePath();shape.holes.push(opening);const geometry=new THREE.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false});geometry.rotateX(-Math.PI/2);geometry.translate(0,-height/2,0);return geometry}
@@ -261,7 +288,7 @@ function syncStations(){for(const station of countertops.stations){stationModels
 function outlineSelectedStation(){if(!edit.active||!edit.selectedStation)return;const model=stationModels.get(edit.selectedStation);if(!model)return;const height=edit.selectedStation==='coffee'?.87:edit.selectedStation==='sink'?.72:.40;selectionOutline.visible=true;selectionOutline.scale.set(.80,height/1.15,.73);selectionOutline.position.set(model.position.x,model.position.y+height/2,model.position.z)}
 function pickStation(x,y){floorPoint(x,y);const hits=raycaster.intersectObjects([...stationModels.values(),...furniture.values()],true);const hit=hits[0]?.object;if(hit?.userData.looseCup){edit.selectedStation=null;edit.selected=null;updateSelection();return true}const id=hit?.userData.stationId;if(!id)return false;edit.station=id;edit.stationRotation=countertops.stations.find(s=>s.id===id).rotation??0;edit.selectedStation=id;edit.selected=null;edit.dragging=true;edit.candidate=null;updateSelection();const model=stationModels.get(id);selectionOutline.visible=true;selectionOutline.scale.set(.78,.70,.70);selectionOutline.position.set(model.position.x,1.55,model.position.z);return true}
 function previewStation(x,y){floorPoint(x,y);const hit=raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-1.145),new THREE.Vector3());if(!hit)return;const t=clampedTileAt(hit.x,hit.z),c=centerOf(t.column,t.row),counter=layout.find(p=>p.column===t.column&&p.row===t.row);edit.candidate={counter:counter?.id};const reason=stationPlacement(countertops,layout,edit.station,counter?.id);clearPlacementConflicts();const model=stationModels.get(edit.station);model.position.set(c.x,1.28,c.z);if(reason)model.traverse(mesh=>{if(mesh.isMesh){conflictMaterials.set(mesh,mesh.material);mesh.material=conflictMaterial}});selectionOutline.position.set(c.x,1.68,c.z);tileHighlight.visible=true;tileHighlight.position.set(c.x,1.155,c.z);tileHighlight.material.color.set(reason?'#b7614a':'#718f67');editMessage(reason||'Release to place station.')}
-function nearCounter(){let best=null,distance=1.5;for(const p of layout){if(!['counter','order-counter','bin'].includes(p.kind))continue;const c=centerOf(p.column,p.row);if(p.kind==='order-counter')c.x-=.375;const dx=c.x-player.x,dz=c.z-player.z,d=Math.hypot(dx,dz);if(d<distance&&(dx*Math.sin(player.angle)+dz*Math.cos(player.angle))/Math.max(d,.01)>.35){best=p;distance=d}}return best}
+function nearCounter(){let best=null,distance=1.5;for(const p of layout){if(!['counter','order-counter','bin','fridge'].includes(p.kind))continue;const c=centerOf(p.column,p.row);if(p.kind==='order-counter')c.x-=.375;const dx=c.x-player.x,dz=c.z-player.z,d=Math.hypot(dx,dz);if(d<distance&&(dx*Math.sin(player.angle)+dz*Math.cos(player.angle))/Math.max(d,.01)>.35){best=p;distance=d}}return best}
 function washingInRange(){if(round.phase==='playing'&&upgrades.sink>=1&&countertops.sinkCup==='dirty'&&(upgrades.sink>=1||countertops.washDetail?.marks.every(n=>n<=0)))return true;if(edit.active||!keys.has('f')||(countertops.sinkCup!=='dirty'||countertops.held)||Math.hypot(player.vx,player.vz)>.15)return false;const sink=countertops.stations.find(s=>s.id==='sink'),target=nearCounter();if(target?.id!==sink.counter)return false;const c=centerOf(target.column,target.row),angle=(sink.rotation??0)*Math.PI/2,dx=player.x-c.x,dz=player.z-c.z;return dx*Math.sin(angle)+dz*Math.cos(angle)>.70&&Math.abs(dx*Math.cos(angle)-dz*Math.sin(angle))<.80}
 const washBubbles=group(0,0,0,stationModels.get('sink'));
 const bubbleMaterial=new THREE.MeshPhysicalMaterial({color:'#e5f7ff',transparent:true,opacity:.72,roughness:.16,metalness:0,clearcoat:1,depthWrite:false});
