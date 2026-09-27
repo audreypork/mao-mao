@@ -12,7 +12,7 @@ export function createEmotes(rig){
   if(elapsed>=duration){cancel();return false}
   const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
   const strength=smooth(elapsed/.3)*smooth((duration-elapsed)/.45);
-  if(kind==='peace'){arm.rotation.z=2.8*strength;arm.rotation.x=-.2*strength;head.rotation.z=-.13*strength;body.rotation.z=-.07*strength;fingers.visible=strength>.5}
+  if(kind==='peace'){arm.rotation.z=2.1*strength;arm.rotation.x=-.6*strength;head.rotation.z=-.13*strength;body.rotation.z=-.07*strength;fingers.visible=strength>.5}
   else{body.rotation.x=-Math.PI/2*strength;body.position.y=.40*strength;limbs.leftArm.rotation.z=-1.1*strength;limbs.rightArm.rotation.z=1.1*strength;limbs.leftLeg.rotation.z=.18*strength;limbs.rightLeg.rotation.z=-.18*strength;head.rotation.z=.2*strength}
   return true;
  }};

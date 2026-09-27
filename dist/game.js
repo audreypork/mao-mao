@@ -10,7 +10,7 @@ import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './c
 import {initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=milk1';
 import {initialUpgrades,purchaseUpgrade} from './upgrades.js?v=garden1';
 import {createShop} from './shop.js?v=tabs1';
-import {createCatCustomisation} from './cat-customisation.js?v=onboarding1';
+import {createCatCustomisation} from './cat-customisation.js?v=emotes2';
 let catCustomisation=null;
 const upgrades=initialUpgrades();let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
 const round=initialRound();
@@ -28,7 +28,7 @@ const eyeCamera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.04,100);
 scene.add(eyeCamera);
 let camera=overheadCamera,emotes=null;
 const firstPerson={enabled:true,yaw:0,pitch:-.18};
-function inFirstPerson(){return !emotes?.active&&firstPerson.enabled&&round.phase==='playing'&&!edit.active}
+function inFirstPerson(){return firstPerson.enabled&&round.phase==='playing'&&!edit.active}
 function updateViewMode(){
  if(mouseLook.active&&!canMouseLook())releaseMouseLook();
  const active=inFirstPerson();camera=active?eyeCamera:overheadCamera;roomEnclosure.visible=active;
@@ -253,9 +253,9 @@ function performAction(){
  }
  if(interactCup(countertops,target.id))refreshCups();
 }
-window.addEventListener('keydown',e=>{if(catCustomisation?.active||shop?.active)return;if(stationCloseups.active){if(e.key==='Escape')stationCloseups.close();return}if(e.key==='Escape'){if(pendingMatcha){pendingMatcha=false;editMessage('Matcha purchase cancelled.');return}if(edit.active){if(edit.dragging)cancelPieceDrag();return}}if(['BUTTON','SELECT','INPUT'].includes(e.target.tagName))return;const k=e.key.toLowerCase();if((k==='1'||k==='2')&&!e.repeat&&round.phase==='playing'&&!edit.active){e.preventDefault();clearInput();emotes.start(k==='1'?'peace':'flop');updateViewMode();return}if(emotes.active&&['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','f','v',' '].includes(k))emotes.cancel();if(k==='v'&&!e.repeat){e.preventDefault();firstPerson.enabled=!firstPerson.enabled;clearInput();updateViewMode();captureMouseLook();return}if(edit.active){if(k==='r'){e.preventDefault();if(!e.repeat)rotateSelected()}else if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){e.preventDefault()}return}if(e.code==='Space'){e.preventDefault();if(!e.repeat)performDash();return}if(k==='f'){e.preventDefault();if(round.phase!=='playing')return;keys.add('f');if(!e.repeat)performAction();return}if(['arrowup','arrowleft','arrowdown','arrowright','w','a','s','d','r'].includes(k)){e.preventDefault();if(k==='r'){resetView();return}keys.add(k)}});
+window.addEventListener('keydown',e=>{if(catCustomisation?.active||shop?.active)return;if(stationCloseups.active){if(e.key==='Escape')stationCloseups.close();return}if(e.key==='Escape'){if(pendingMatcha){pendingMatcha=false;editMessage('Matcha purchase cancelled.');return}if(edit.active){if(edit.dragging)cancelPieceDrag();return}}if(['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName)||e.target.isContentEditable)return;const k=e.key.toLowerCase();if((k==='1'||k==='2')&&!e.repeat&&round.phase==='playing'&&!edit.active){e.preventDefault();clearInput();emotes.start(k==='1'?'peace':'flop');updateViewMode();return}if(emotes.active&&['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','f',' '].includes(k))emotes.cancel();if(k==='v'&&!e.repeat){e.preventDefault();firstPerson.enabled=!firstPerson.enabled;clearInput(true);updateViewMode();captureMouseLook();return}if(edit.active){if(k==='r'){e.preventDefault();if(!e.repeat)rotateSelected()}else if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){e.preventDefault()}return}if(e.code==='Space'){e.preventDefault();if(!e.repeat)performDash();return}if(k==='f'){e.preventDefault();if(round.phase!=='playing')return;keys.add('f');if(!e.repeat)performAction();return}if(['arrowup','arrowleft','arrowdown','arrowright','w','a','s','d','r'].includes(k)){e.preventDefault();if(k==='r'){resetView();return}keys.add(k)}});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-function clearInput(){emotes?.cancel();releaseMouseLook();if(edit.dragging)cancelPieceDrag();keys.clear();dashRemaining=0;player.vx=player.vz=0;drag=null}window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
+function clearInput(preserveEmote=false){if(preserveEmote!==true)emotes?.cancel();releaseMouseLook();if(edit.dragging)cancelPieceDrag();keys.clear();dashRemaining=0;player.vx=player.vz=0;drag=null}window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
 function updatePlayer(dt){
  if(emotes.update(dt))return;
  // Keep turning at the screen edge when an embedded browser cannot lock the pointer.

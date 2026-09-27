@@ -11,3 +11,5 @@
 @media(max-height:570px) and (min-width:621px){.cat-customiser header{padding-top:12px}.cat-customiser h2{font-size:20px}.cat-customiser footer{padding-top:8px;padding-bottom:12px}.cat-options fieldset[data-category=accessory]{left:4%;right:auto;top:67%}.cat-options fieldset[data-category=fur]{top:15%}.cat-options fieldset[data-category=shirt]{top:5%}.cat-options fieldset[data-category=apron]{top:55%}.cat-options legend{margin-bottom:8px;font-size:14px}.cat-swatches{gap:6px}.cat-swatch:before{width:24px;height:24px}}
 
 .cat-customiser footer{justify-content:flex-end}
+
+.cat-emotes{display:flex;gap:8px;margin-right:auto}.cat-emotes button{border:1px solid #fff8edaa;background:#fff8ed88;color:#493e34;border-radius:24px;padding:11px 14px;font-size:13px}.cat-customiser footer{flex-wrap:wrap}
