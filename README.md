@@ -15,9 +15,9 @@ Open `http://localhost:5173`. Use WASD or the arrow keys to move, F to interact,
 1. Finish choosing your cat, then use the two-person icon at the top left.
 2. Choose a 4–12 character game code and create a room.
 3. Share the invite link and code separately with your friend.
-4. The host arranges the kitchen, starts rounds, and buys shared upgrades.
+4. Either player can rearrange the kitchen and open the shared upgrade shop. Purchases need both players to approve; either can cancel. The host starts rounds.
 
-Both players share customers, earnings, equipment, and cups, with independent hands and station close-ups. Only one player can use a given station at a time. The host tab must remain open; closing it ends the room. Guests can retry joining the same open room after a connection loss. A disconnected guest's carried item is returned through the return counter when space permits.
+Both players share customers, earnings, equipment, cups, and the upgrade shop, with independent hands and station close-ups. Start/end chimes play on both devices. New equipment follows the proposing player’s cursor after approval; existing equipment upgrades in place. Pending votes are cancelled if a player disconnects. Only one player can use a given station at a time. The host tab must remain open; closing it ends the room. Guests can retry joining the same open room after a connection loss. A disconnected guest's carried item is returned through the return counter when space permits.
 
 Networking uses pinned PeerJS 1.5.5 (vendored with its license), its hosted signaling service, and its default STUN/TURN configuration. Gameplay travels over a reliable WebRTC data channel. No API key, camera, or microphone permission is required. This first version depends on the availability of those services; some restricted networks may fail to connect. It has no dedicated authoritative server, host migration, or saved room recovery after the host closes.
 

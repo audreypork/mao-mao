@@ -123,7 +123,12 @@ export function createCafeAudio(button){
  button.addEventListener('click',()=>{muted=!muted;try{localStorage.setItem('cafe-muted',String(muted))}catch{}renderButton();if(muted){stopMachines();ctx?.suspend().catch(()=>{})}else start();document.getElementById('world').focus()});
  window.addEventListener('pointerdown',e=>{if(!button.contains(e.target))start()});window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','f','F'].includes(e.key))start()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopMachines();ctx?.suspend().catch(()=>{})}else start()});window.addEventListener('pagehide',()=>{clearInterval(timer);ctx?.close().catch(()=>{})});renderButton();
- return {async purchase(){
+ return {async roundCue(kind){
+  try{await start();if(!ctx||ctx.state!=='running'||muted)return;const at=ctx.currentTime;
+   const notes=kind==='start'?[72,76,79,84]:[79,76,72,60];
+   notes.forEach((note,i)=>{tone(note,at+i*.15,i===3?.8:.3,.20,fx,'sine');tone(note+12,at+i*.15,.22,.045,fx,'triangle')});
+  }catch{/* Round transitions must never depend on audio. */}
+ },async purchase(){
   try{await start();if(!ctx||ctx.state!=='running'||muted)return;const at=ctx.currentTime;
    rustle(.09,.12,2400);tone(84,at,.14,.22,fx,'triangle');tone(91,at+.10,.42,.25,fx,'sine');tone(96,at+.11,.30,.10,fx,'sine');
   }catch{/* Sound must not interrupt a purchase. */}

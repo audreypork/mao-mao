@@ -1,5 +1,5 @@
 import {shouldSkipRealtime} from './network-performance.js';
-import {SESSION_VERSION,validCode} from './multiplayer-state.js';
+import {SESSION_VERSION,validCode} from './multiplayer-state.js?v=cooperation1';
 const peerLibrary=()=>window.Peer?Promise.resolve():new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=new URL('./vendor/peerjs.min.js',import.meta.url);script.onload=resolve;script.onerror=()=>reject(Error('Could not load multiplayer. Please try again.'));document.head.append(script)});
 export function createMultiplayer(hooks){
  let peer=null,connection=null,role='solo',joined=false,roomCode='',roomID='',lastMessage=0,timer=null,attempt=0;
@@ -28,7 +28,7 @@ export function createMultiplayer(hooks){
     if(data.type!=='welcome')return;approved=true;joined=true;clearTimeout(timer);clearTimeout(deadline);lastMessage=performance.now();form.hidden=true;dialog.close();hooks.connected('guest');tell('2 / 2 players');return;
    }
    lastMessage=performance.now();if(data.type==='ping'){conn.send({type:'pong'});return}if(data.type==='pong')return;
-   if(isHost&&['pose','action','station'].includes(data.type))hooks.message(data);
+   if(isHost&&['pose','action','station','planning'].includes(data.type))hooks.message(data);
    if(!isHost&&['snapshot','open-station','notice'].includes(data.type))hooks.message(data);
   });
   conn.on('close',()=>{clearTimeout(deadline);if(connection===conn)lost()});conn.on('error',()=>{clearTimeout(deadline);if(connection===conn)lost()});
