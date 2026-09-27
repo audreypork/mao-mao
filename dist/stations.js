@@ -12,3 +12,5 @@ export function tickWash(state,dt,active){if(!active||state.sinkCup!=='dirty'||s
 export function tickAutoSink(state,dt){if(state.sinkCup!=='dirty')return false;if(state.upgrades?.sink>=1){state.washRemaining=Math.max(0,state.washRemaining-dt);if(state.washRemaining<=1e-9){state.sinkCup='clean';state.washRemaining=2;return true}}else if(state.upgrades?.sink>=1&&state.washDetail?.marks.every(n=>n<=0)){state.washDetail.rinse=Math.min(1,state.washDetail.rinse+dt);state.washRemaining=.4*(1-state.washDetail.rinse);if(state.washDetail.rinse>=1){state.sinkCup='clean';state.washRemaining=2;return true}}return false}
 
 export function availableStationCounters(state,layout){return layout.filter(p=>!stationPlacement(state,layout,'matcha',p.id))}
+
+export function rotateCounterContents(state,counter,turns){for(const station of state.stations){if(station.counter===counter)station.rotation=((station.rotation??0)+turns%4+4)%4}}
