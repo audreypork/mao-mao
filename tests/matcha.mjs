@@ -12,7 +12,7 @@ prepareMatcha(s,'scoop');prepareMatcha(s,'water');prepareMatcha(s,'whisk',.04);a
 // Starting espresso must not overwrite partially whisked matcha.
 interactCup(s,'counter-3');interactCup(s,'counter-1');assert.equal(s.matcha.progress,.04);assert(s.brew);
 for(let i=0;i<30;i++)prepareMatcha(s,'whisk',.04);assert(s.matcha.ready);assert.equal(s.matcha.progress,1);
-interactCup(s,'counter-2');assert.equal(s.held,'matcha');assert.equal(s.matcha,null);
+assert.equal(interactCup(s,'counter-2'),false);prepareMatcha(s,'pour');interactCup(s,'counter-2');assert.equal(s.held,'matcha');assert.equal(s.matcha,null);
 interactCup(s,'order-counter');tickCustomers(customers,s,1.8);assert.equal(customers.money,0);assert.equal(s.loose['order-counter'],'matcha');
 interactCup(s,'order-counter');interactCup(s,'bin');assert.equal(s.held,'dirty');interactCup(s,'counter-6');assert.equal(s.sinkCup,'dirty');
 s.loose['order-counter']='coffee';tickCustomers(customers,s,.1);assert(customers.money>0);assert.equal(customers.people[customers.active].order,'matcha');
