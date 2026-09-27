@@ -16,7 +16,7 @@ import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './c
 import {initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=milk1';
 import {initialUpgrades,purchaseUpgrade} from './upgrades.js?v=garden1';
 import {createShop} from './shop.js?v=tabs1';
-import {createCatCustomisation} from './cat-customisation.js?v=cheer-wink1';
+import {createCatCustomisation} from './cat-customisation.js?v=emote-keys-only1';
 let catCustomisation=null;
 const upgrades=initialUpgrades();let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
 const round=initialRound();
