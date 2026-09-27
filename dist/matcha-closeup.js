@@ -1,0 +1,36 @@
+import * as THREE from 'three';
+import {prepareMatcha} from './matcha.js';
+export function createMatchaCloseup({state,refresh,clearInput,focusGame}){
+ const root=document.createElement('div');root.className='station-closeup coffee-3d matcha-closeup';root.hidden=true;
+ root.innerHTML='<section class="coffee-focus" role="dialog" aria-modal="true" aria-label="Matcha station"><header><button class="coffee-exit" aria-label="Return to kitchen">×</button></header><div class="coffee-scene"><canvas aria-label="Matcha bowl and bamboo whisk. Drag back and forth over the bowl to whisk."></canvas></div><footer style="pointer-events:auto;display:grid;gap:10px"><p class="coffee-instruction" role="status"></p><progress aria-label="Matcha whisking progress" max="1" value="0" style="width:100%;accent-color:#74974e"></progress><button class="coffee-next"></button></footer></section>';
+ document.body.append(root);const canvas=root.querySelector('canvas'),button=root.querySelector('.coffee-next'),exit=root.querySelector('.coffee-exit'),message=root.querySelector('p'),progress=root.querySelector('progress');
+ let active=false,renderer,scene,camera,tea,whisk,powder,cupFill,raf,last=0,holding=false,drag=null,phase=0;
+ const ray=new THREE.Raycaster(),point=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.37);
+ function init(){if(renderer)return;renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.toneMapping=THREE.ACESFilmicToneMapping;scene=new THREE.Scene();scene.background=new THREE.Color('#e5dfc8');camera=new THREE.PerspectiveCamera(35,1,.1,20);camera.position.set(2.0,3.2,4.0);camera.lookAt(0,.2,0);scene.add(new THREE.HemisphereLight('#fff7df','#8a9674',2.5));const light=new THREE.DirectionalLight('#fff5df',3);light.position.set(-3,6,4);scene.add(light);
+  const mat=color=>new THREE.MeshStandardMaterial({color,roughness:.65});const cream=mat('#eee4cb'),green=mat('#6b875d'),bamboo=mat('#cfad73'),wood=mat('#b5875e');
+  function mesh(geometry,material,x=0,y=0,z=0,parent=scene){const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);parent.add(m);return m}
+  mesh(new THREE.BoxGeometry(6,.16,4),wood,0,-.1,0);mesh(new THREE.BoxGeometry(2.8,.055,1.65),bamboo,0,.015,0);
+  const bowl=[[.0,.05],[.32,.05],[.52,.16],[.64,.42],[.61,.44],[.55,.19],[.29,.09],[0,.09]].map(([x,y])=>new THREE.Vector2(x,y));mesh(new THREE.LatheGeometry(bowl,64),cream,-.25,.05,.16);
+  tea=mesh(new THREE.CylinderGeometry(.54,.54,.008,64),mat('#779b3f'),-.25,.36,.16);powder=mesh(new THREE.SphereGeometry(1,24,16),green,-.25,.18,.16);powder.scale.set(.22,.08,.22);
+  const tin=mesh(new THREE.CylinderGeometry(.20,.20,.43,32),green,-1,.25,-.4);mesh(new THREE.CylinderGeometry(.22,.22,.035,32),bamboo,-1,.48,-.4);
+  mesh(new THREE.CylinderGeometry(.21,.17,.4,32),cream,.90,.26,-.4);const spout=mesh(new THREE.ConeGeometry(.09,.32,20),cream,.70,.35,-.4);spout.rotation.z=.9;
+  const cupProfile=[[0,.02],[.13,.02],[.17,.32],[.15,.33],[.12,.05],[0,.05]].map(([x,y])=>new THREE.Vector2(x,y));mesh(new THREE.LatheGeometry(cupProfile,40),mat('#438daf'),.90,.06,.48);cupFill=mesh(new THREE.CylinderGeometry(.14,.14,.006,32),mat('#90b34d'),.9,.34,.48);const handle=mesh(new THREE.TorusGeometry(.085,.019,12,24),mat('#438daf'),1.09,.23,.48);
+  whisk=new THREE.Group();scene.add(whisk);mesh(new THREE.CylinderGeometry(.047,.055,.37,16),bamboo,0,.45,0,whisk);
+  for(let i=0;i<20;i++){const a=i/20*Math.PI*2,points=[[.04,.28],[.15,.17],[.17,.05],[.10,.02]].map(([r,y])=>new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r));mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),16,.008,6,false),bamboo,0,0,0,whisk)}
+  for(let i=0;i<28;i++){const a=i*2.4,r=.45*Math.sqrt(i/28);const foam=mesh(new THREE.SphereGeometry(.018,8,6),mat('#c2d690'),Math.cos(a)*r,.01,Math.sin(a)*r,tea);foam.scale.y=.3}
+ }
+ function resize(){if(!renderer)return;const r=canvas.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.zoom=Math.min(1,camera.aspect*1.15);camera.updateProjectionMatrix()}
+ function sync(){const m=state.matcha;button.disabled=!m;button.textContent=!m?'Bring a clean cup':m.ready?'Take matcha':m.step===0?'Scoop matcha':m.step===1?'Add hot water':'Hold to whisk';message.textContent=!m?'Place a clean cup at this station.':m.ready?'Matcha is ready!':m.step===0?'A scoop of matcha to start.':m.step===1?'Add a little hot water.':'Drag the whisk back and forth, or hold the button.';progress.hidden=!m||m.step<2;progress.value=m?.progress??0;powder.visible=!!m&&m.step===1;tea.visible=!!m&&m.step>=2;cupFill.visible=!!m?.ready;whisk.visible=!!m&&m.step===2;}
+ function advance(amount){if(prepareMatcha(state,'whisk',amount)){if(state.matcha.ready){holding=false;drag=null;refresh()}sync()}}
+ button.onclick=()=>{const m=state.matcha;if(!m)return;if(m.ready){if(state.held){message.textContent='Free your hands before taking the matcha.';return}state.held='matcha';state.matcha=null;refresh();close();return}if(m.step===2)return;prepareMatcha(state,m.step===0?'scoop':'water');sync()};
+ button.onpointerdown=e=>{if(state.matcha?.step===2){holding=true;button.setPointerCapture(e.pointerId)}};button.onpointerup=button.onpointercancel=button.onlostpointercapture=()=>holding=false;
+ button.onkeydown=e=>{if((e.code==='Space'||e.code==='Enter')&&state.matcha?.step===2){e.preventDefault();holding=true}};button.onkeyup=e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();holding=false}};
+ function bowlPoint(e){const r=canvas.getBoundingClientRect();point.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(point,camera);const p=ray.ray.intersectPlane(plane,new THREE.Vector3());return p&&Math.hypot(p.x+.25,p.z-.16)<.55?p:null}
+ canvas.onpointerdown=e=>{if(state.matcha?.step!==2)return;const p=bowlPoint(e);if(p){drag={id:e.pointerId,p};canvas.setPointerCapture(e.pointerId)}};canvas.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;const p=bowlPoint(e);if(!p){drag.p=null;return}if(drag.p){const distance=p.distanceTo(drag.p);advance(Math.min(.035,distance*.12));phase+=distance*8}if(drag)drag.p=p;whisk.position.set(p.x,.32,p.z)};canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>drag=null;
+ function stop(){holding=false;drag=null}window.addEventListener('blur',stop);document.addEventListener('visibilitychange',stop);
+ function close(){stop();active=false;root.hidden=true;cancelAnimationFrame(raf);clearInput();focusGame()}
+ exit.onclick=close;root.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();close()}if(e.key==='Tab'){e.preventDefault();(document.activeElement===exit&&!button.disabled?button:exit).focus()}};
+ function draw(now){if(!active)return;const dt=Math.min(.04,(now-last)/1000);last=now;if(holding&&!document.hidden){phase+=dt*24;advance(dt/3)}if(!drag)whisk.position.set(-.25+Math.sin(phase)*.13,.32,.16+Math.cos(phase*1.3)*.07);whisk.rotation.z=Math.sin(phase)*.1;tea.rotation.y=phase*.2;renderer.render(scene,camera);raf=requestAnimationFrame(draw)}
+ new ResizeObserver(resize).observe(canvas);
+ return{get active(){return active},close,open(){clearInput();active=true;root.hidden=false;init();resize();sync();exit.focus();last=performance.now();raf=requestAnimationFrame(draw)}};
+}

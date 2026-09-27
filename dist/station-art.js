@@ -1,12 +1,13 @@
 export function stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label}){
  const steel=mat('stationSteel','#aab8b5',.27,.65),dark=mat('basin','#536b69',.35,.3);
+ const matchaGreen=mat('matchaDrink','#90b34d',.65);
  const cupBlue=mat('cupBlue','#376c9d',.3),cupStain=mat('cupStain','#95532d',.88);
- function cup(dirty=false,filled=false){const g=group();g.scale.setScalar(1.25);
+ function cup(dirty=false,filled=false,kind='coffee'){const g=group();g.scale.setScalar(1.25);
  const profile=[[0,.01],[.082,.01],[.105,.19],[.094,.20],[.082,.185],[.064,.045],[0,.045]].map(([x,y])=>new THREE.Vector2(x,y));
  const shell=new THREE.Mesh(new THREE.LatheGeometry(profile,32),cupBlue);shell.castShadow=true;shell.receiveShadow=true;g.add(shell);
  torus(.094,.010,cupBlue,0,.195,0,g).rotation.x=Math.PI/2;
  torus(.056,.015,cupBlue,.118,.11,0,g);
- if(filled)cylinder(.083,.083,.006,M.coffee,0,.168,0,g);
+ if(filled){const liquid=cylinder(.083,.083,.006,kind==='matcha'?matchaGreen:M.coffee,0,.168,0,g);liquid.userData.drinkSurface=true}
  else if(dirty){
  // Broad residue stays legible from the isometric gameplay camera.
  torus(.094,.016,cupStain,0,.197,0,g).rotation.x=Math.PI/2;
