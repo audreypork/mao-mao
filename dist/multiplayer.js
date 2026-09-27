@@ -8,7 +8,9 @@ export function createMultiplayer(hooks){
  const dialog=document.createElement('dialog');dialog.className='multiplayer-dialog';dialog.setAttribute('aria-labelledby','multiplayer-title');dialog.innerHTML='<button class="mp-close" aria-label="Close">×</button><h2 id="multiplayer-title">Play together</h2><p class="mp-message" role="status"></p><form><label for="mp-code">Game code</label><input id="mp-code" autocomplete="off" maxlength="12" minlength="4" pattern="[A-Za-z0-9]{4,12}" required><button class="mp-submit" type="submit">Create room</button></form><section hidden><label for="mp-link">Invite link</label><input id="mp-link" readonly><div class="mp-share"><button class="mp-copy">Copy link</button><strong class="mp-code-display"></strong></div><p class="mp-note">Share the link and code. Keep this tab open while you play.</p></section><button class="mp-leave" hidden>Leave room</button>';
  document.body.append(dialog);const q=s=>dialog.querySelector(s),form=q('form'),code=q('#mp-code'),share=q('section'),message=q('.mp-message'),submit=q('.mp-submit');
  code.value=String(crypto.getRandomValues(new Uint32Array(1))[0]%900000+100000);
- function tell(text){message.textContent=text;status.textContent=text;status.hidden=false}
+ function tell(text){message.textContent=text}
+ let noticeTimer=null;
+ function notice(text){clearTimeout(noticeTimer);status.textContent=text;status.hidden=false;noticeTimer=setTimeout(()=>status.hidden=true,2500)}
  function open(){hooks.clearInput();if(!dialog.open)dialog.showModal();q('.mp-close').focus()}
  function send(data){if(['snapshot','pose'].includes(data.type)&&connection?.bufferSize>2)return;if(connection?.open)try{connection.send(data)}catch{lost()}}
  function stop(){attempt++;clearTimeout(timer);joined=false;connection?.close();connection=null;peer?.destroy();peer=null}
@@ -47,6 +49,6 @@ export function createMultiplayer(hooks){
  dialog.addEventListener('close',()=>{hooks.clearInput();hooks.focus()});
  if(invite){role='guest';code.value='';submit.textContent='Join café';q('h2').textContent='Join your friend';message.textContent='Enter the game code from your friend.';q('.mp-leave').hidden=false}
  const heartbeat=setInterval(()=>{if(!joined)return;if(performance.now()-lastMessage>15000){connection?.close();lost();return}send({type:'ping'})},3000);
- window.addEventListener('pagehide',()=>{clearInterval(heartbeat);stop()});
- return{get role(){return role},get connected(){return joined},get active(){return dialog.open},get invited(){return !!invite},get room(){return roomID},send,open,notice:tell,initialise(){if(invite){hooks.preparing('guest');open()}}};
+ window.addEventListener('pagehide',()=>{clearInterval(heartbeat);clearTimeout(noticeTimer);stop()});
+ return{get role(){return role},get connected(){return joined},get active(){return dialog.open},get invited(){return !!invite},get room(){return roomID},send,open,notice,initialise(){if(invite){hooks.preparing('guest');open()}}};
 }

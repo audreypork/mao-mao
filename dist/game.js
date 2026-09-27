@@ -1,5 +1,5 @@
 import {moveCharacter,clearOfPlayer,findPlayerSpawn} from './player-movement.js';
-import {createMultiplayer} from './multiplayer.js';
+import {createMultiplayer} from './multiplayer.js?v=no-waiting-toast1';
 import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease} from './multiplayer-state.js';
 import {useStation} from './station-actions.js';
 import {applyCatLook,cleanLook} from './cat-customisation.js?v=onboarding1';
