@@ -13,7 +13,7 @@ import {createStationCloseups} from './closeups.js?v=reset-fix1';
 import {createCafeAudio} from './audio.js?v=icons1';
 import {createCatBarista,createHumanCustomer} from './character-art.js';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=milk1';
-import {initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=milk1';
+import {ROUND_SECONDS,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=milk1';
 import {initialUpgrades,purchaseUpgrade} from './upgrades.js?v=garden1';
 import {createShop} from './shop.js?v=portrait-fix1';
 import {createCatCustomisation} from './cat-customisation.js?v=start-copy1';
@@ -319,7 +319,7 @@ $('openShop').onclick=openUpgradeShop;
 catCustomisation=createCatCustomisation({barista,onOpen:()=>{stationCloseups.close();if(edit.active)setArrange(false);clearInput()},onClose:({firstLaunch})=>{clearInput();if(firstLaunch){if(multiplayer?.invited){setArrange(true);multiplayer.initialise()}else setArrange(true);return}if(round.phase!=='playing')setArrange(true)},onChange:look=>{upgrades.apron=look.apron}});
 function beginRound(){if(multiplayer?.role==='guest')return;if(round.phase==='playing')return;if(pendingMatcha){editMessage('Place the matcha station first, or Escape to cancel.');return;}if(edit.dragging)cancelPieceDrag();syncFurniture();setArrange(false);clearInput();if(multiplayer?.connected)placeRemotePlayer();const money=customers.money;Object.assign(customers,initialCustomers(),{money});resetRoundCups(countertops);remotePlayer.held=null;remoteLease=null;recoveredItems.length=0;refreshCups();startRound(round,money);updateRoundUI();canvas.focus();if(matchMedia('(pointer:fine)').matches)captureMouseLook()};
 $('startRound').onclick=beginRound;
-function updateRoundUI(){const playing=round.phase==='playing';$('openShop').hidden=playing||round.number===0||!!shop?.active;$('roundPanel').hidden=playing;$('roundClock').hidden=!playing;$('roundNumber').textContent='Round '+round.number;const seconds=Math.ceil(round.remaining);$('roundTime').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');$('roundClock').classList.toggle('urgent',seconds<=15);document.body.classList.toggle('between-rounds',!playing)}
+function updateRoundUI(){const playing=round.phase==='playing';$('openShop').hidden=playing||round.number===0||!!shop?.active;$('roundPanel').hidden=playing;$('roundClock').hidden=!playing;const seconds=Math.ceil(round.remaining);$('clockRemaining').style.strokeDasharray=(Math.max(0,Math.min(1,round.remaining/ROUND_SECONDS))*100)+' 100';$('roundClock').setAttribute('aria-label',seconds+' seconds remaining');$('roundClock').classList.toggle('urgent',seconds<=15);document.body.classList.toggle('between-rounds',!playing)}
 const orderBadge=$('customerOrder');orderBadge.removeAttribute('role');orderBadge.insertAdjacentHTML('beforeend','<span class="patience-meter"><i></i></span>');
 const angryBadges=customers.people.map(()=>{const el=document.createElement('div');el.className='customer-angry';el.textContent='😠';el.hidden=true;document.body.append(el);return el});
 let displayedMoney=0,payingCustomer=0;

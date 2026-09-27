@@ -9,7 +9,7 @@
 <div class="landscape-hint">Turn sideways for more kitchen space</div>
 <canvas id="world" tabindex="0" aria-label="3D café kitchen. Move using WASD or arrow keys. Press F to interact with stations. Move the mouse to look around in first-person view. Escape releases the mouse; V switches views."></canvas>
 <div class="vignette"></div>
-<div id="roundClock" class="round-clock" hidden><span id="roundNumber">Round 1</span><strong id="roundTime" role="timer">2:00</strong></div>
+<div id="roundClock" class="round-clock" role="timer" aria-label="2 minutes remaining" hidden><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="clock-track" cx="32" cy="32" r="25"/><circle id="clockRemaining" cx="32" cy="32" r="25" pathLength="100" transform="rotate(-90 32 32)"/><path class="clock-hand" d="M32 17V32L41 38"/><circle class="clock-centre" cx="32" cy="32" r="2.5"/></svg></div>
 <footer id="roundPanel" class="round-panel" aria-label="Round controls"><button id="startRound" aria-label="Start round" title="Start round"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M11 6.5a1.5 1.5 0 0 1 2.3-1.3l15 9.5a1.5 1.5 0 0 1 0 2.6l-15 9.5a1.5 1.5 0 0 1-2.3-1.3z" fill="currentColor"/></svg></button></footer>
 <button id="openShop" class="shop-reopen" hidden>Upgrades</button>
 <header class="hud"><div class="actions"><button id="soundBtn" class="hud-icon" aria-label="Mute music and sound effects" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="sound-waves" d="M16 8c2 2 2 6 0 8m3-11c4 4 4 10 0 14"/><path class="sound-muted" d="m17 9 5 6m0-6-5 6"/></svg></button></div></header>
