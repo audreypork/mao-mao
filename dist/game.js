@@ -4,7 +4,7 @@ import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acce
 import {useStation} from './station-actions.js?v=place-first1';
 import {applyCatLook,cleanLook} from './cat-customisation.js?v=start-copy1';
 let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
-import {createEmotes} from './emotes.js?v=cheer-wink1';
+import {createEmotes} from './emotes.js?v=shared1';
 import {milkCarton,milkJug} from './milk-art.js';
 import {canSteam} from './milk.js';
 import * as THREE from 'three';
@@ -368,9 +368,9 @@ function updateCustomers(){if(round.phase!=='playing'){customerModels.forEach(c=
 // The host owns all shared state. The guest owns only movement and a leased close-up.
 const remotePlayer={x:.65,z:2.53,angle:0,held:null,look:null,moving:false};
 let correctionSerial=0,lastCorrection=0;
-let remoteRig=null,remoteItem=null,remoteItemKind=null,remoteLabel=null,remoteLook='',remotePoseAt=0,receivedWorld=false;
+let remoteEmotes=null,remoteRig=null,remoteItem=null,remoteItemKind=null,remoteLabel=null,remoteLook='',remotePoseAt=0,receivedWorld=false;
 const recoveredItems=[];
-function localPose(){return{x:player.x,z:player.z,angle:player.angle,moving:Math.hypot(player.vx,player.vz)>.2,look:catCustomisation.look}}
+function localPose(){return{x:player.x,z:player.z,angle:player.angle,moving:Math.hypot(player.vx,player.vz)>.2,look:catCustomisation.look,emote:emotes.snapshot}}
 function sharedSnapshot(){return{round:clone(round),customers:clone(customers),upgrades:clone(upgrades),layout:clone(layout),kitchen:clone(countertops),host:{...localPose(),held:countertops.held},guest:clone(remotePlayer),lease:clone(remoteLease)}}
 function finishStationVisit(){
  if(multiplayer?.role==='guest'&&guestLease){guestLease.ending=true;sendStationProgress(true)}
@@ -388,7 +388,7 @@ function acceptRemotePose(p){
  const distance=Math.hypot(p.x-remotePlayer.x,p.z-remotePlayer.z);
  if(distance<12*dt+.6)Object.assign(remotePlayer,moveCharacter(remotePlayer,p.x-remotePlayer.x,p.z-remotePlayer.z,free,player));
  if(Math.hypot(p.x-remotePlayer.x,p.z-remotePlayer.z)>.005)correctRemotePosition();
- remotePlayer.angle=p.angle;remotePlayer.moving=!!p.moving;remotePlayer.look=cleanLook(p.look);remotePoseAt=now;return true;
+ remoteEmotes.sync(p.emote);remotePlayer.emote=remoteEmotes.snapshot;remotePlayer.angle=p.angle;remotePlayer.moving=!!p.moving;remotePlayer.look=cleanLook(p.look);remotePoseAt=now;return true;
 }
 function acceptRemoteAction(data){
  if(round.phase!=='playing'||remoteLease||!acceptRemotePose(data.pose))return;
@@ -430,7 +430,7 @@ function applyWorld(s){
  Object.assign(round,s.round);Object.assign(upgrades,s.upgrades);Object.assign(customers,s.customers);
  layout.splice(0,layout.length,...s.layout);Object.assign(countertops,s.kitchen);countertops.upgrades=upgrades;countertops.held=s.guest.held;
  if(guestLease&&s.lease?.token===guestLease.token){Object.assign(countertops,retained);countertops.held=held}else if(guestLease?.ending){guestLease=null}
- Object.assign(remotePlayer,s.host);
+ Object.assign(remotePlayer,s.host);remoteEmotes.sync(s.host.emote);
  const correction=s.guest.correction;
  if(correction&&correction.serial>lastCorrection){lastCorrection=correction.serial;player.x=correction.x;player.z=correction.z;player.vx=player.vz=0;actor.position.set(player.x,.1,player.z)}
  const shape=JSON.stringify([layout,countertops.stations.map(({cups,...station})=>station),upgrades]);
@@ -441,16 +441,16 @@ function applyWorld(s){
 }
 function updateRemoteCat(dt){
  if(!remoteRig)return;remoteRig.model.visible=!!multiplayer?.connected;
- if(!remoteRig.model.visible){remoteLabel.hidden=true;return}
+ if(!remoteRig.model.visible){remoteEmotes.cancel();remoteLabel.hidden=true;return}
  const model=remoteRig.model,t=1-Math.exp(-dt*18);model.position.x=THREE.MathUtils.lerp(model.position.x,remotePlayer.x,t);model.position.z=THREE.MathUtils.lerp(model.position.z,remotePlayer.z,t);model.rotation.y+=Math.atan2(Math.sin(remotePlayer.angle-model.rotation.y),Math.cos(remotePlayer.angle-model.rotation.y))*t;
  if(!clearOfPlayer(model.position.x,model.position.z,player)&&clearOfPlayer(remotePlayer.x,remotePlayer.z,player)){model.position.x=remotePlayer.x;model.position.z=remotePlayer.z}
  const look=JSON.stringify(remotePlayer.look);if(look!==remoteLook){remoteLook=look;applyCatLook(remoteRig,cleanLook(remotePlayer.look))}
- const gait=remotePlayer.moving?Math.sin(time*14.5):0;remoteRig.body.position.y=Math.abs(gait)*.055;remoteRig.limbs.leftLeg.rotation.x=gait*.55;remoteRig.limbs.rightLeg.rotation.x=-gait*.55;remoteRig.limbs.leftArm.rotation.x=-gait*.46;remoteRig.limbs.rightArm.rotation.x=gait*.46;remoteRig.accessory.update(dt);
+ if(!remoteEmotes.update(dt)){const gait=remotePlayer.moving?Math.sin(time*14.5):0;remoteRig.body.position.y=Math.abs(gait)*.055;remoteRig.limbs.leftLeg.rotation.x=gait*.55;remoteRig.limbs.rightLeg.rotation.x=-gait*.55;remoteRig.limbs.leftArm.rotation.x=-gait*.46;remoteRig.limbs.rightArm.rotation.x=gait*.46;}remoteRig.accessory.update(dt);
  if(remoteItemKind!==remotePlayer.held){remoteItem?.removeFromParent();remoteItem?.traverse(m=>m.geometry?.dispose());remoteItem=null;remoteItemKind=remotePlayer.held;if(remoteItemKind){remoteItem=carriedItem(remoteItemKind);model.add(remoteItem);remoteItem.position.set(0,.70,.40)}}
  const at=new THREE.Vector3(model.position.x,2.15,model.position.z).project(camera);remoteLabel.hidden=at.z< -1||at.z>1||Math.abs(at.x)>1||Math.abs(at.y)>1;remoteLabel.style.left=((at.x+1)*innerWidth/2)+'px';remoteLabel.style.top=((1-at.y)*innerHeight/2)+'px';
 }
 function initialiseMultiplayer(){
- remoteRig=createCatBarista();remoteRig.model.position.set(remotePlayer.x,.1,remotePlayer.z);remoteRig.model.visible=false;scene.add(remoteRig.model);
+ remoteRig=createCatBarista();remoteEmotes=createEmotes(remoteRig);remoteRig.model.position.set(remotePlayer.x,.1,remotePlayer.z);remoteRig.model.visible=false;scene.add(remoteRig.model);
  remoteLabel=document.createElement('div');remoteLabel.className='mp-player-label';remoteLabel.textContent='Friend';remoteLabel.hidden=true;document.body.append(remoteLabel);
  multiplayer=createMultiplayer({clearInput,focus:()=>canvas.focus(),snapshot:sharedSnapshot,
   preparing(role){document.body.classList.toggle('multiplayer-guest',role==='guest');if(role==='guest'){clearInput();setArrange(true)}},
