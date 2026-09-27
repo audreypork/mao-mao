@@ -125,4 +125,7 @@ export function createHumanCustomer(index=0){const p=people[index%people.length]
  if(p.style===2){for(const side of [-1,1])oval(head,p.hair,side*.33,.045,-.045,.11,.25,.225);oval(head,p.hair,0,.27,.17,.32,.10,.125)}
  if(p.style===3){oval(head,'#8d7186',0,.255,-.025,.43,.19,.345);oval(head,'#8d7186',0,.18,.28,.40,.04,.17)}
  face(head,p.skin);roundedPanel(r.body,p.shirt,0,.82,.232,.23,.11,.012,.03);
+ // Taller human bodies keep the face round while bringing shoulders above the service counter.
+ capsule(r.body,p.skin,0,1.00,0,.09,.12);
+ r.body.scale.y=1.4;head.scale.y=1/1.4;
  r.head=head;return r}
