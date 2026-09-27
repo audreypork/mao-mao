@@ -1,3 +1,4 @@
+import {moveCharacter,clearOfPlayer,findPlayerSpawn} from './player-movement.js';
 import {createMultiplayer} from './multiplayer.js';
 import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease} from './multiplayer-state.js';
 import {useStation} from './station-actions.js';
@@ -187,7 +188,7 @@ const shadow=new THREE.Mesh(new THREE.CircleGeometry(.29,32),new THREE.MeshBasic
 
 const player={x:actor.position.x,z:actor.position.z,radius:.25,vx:0,vz:0,angle:0};const keys=new Set();
 function free(x,z,pad=player.radius){if(x<GRID.minX+.07+pad||x>GRID.minX+GRID.columns*GRID.size-.07-pad||z<GRID.minZ+.175+pad||z>GRID.minZ+GRID.rows*GRID.size-.155-pad)return false;return !colliders.some(c=>x+pad>c.minX&&x-pad<c.maxX&&z+pad>c.minZ&&z-pad<c.maxZ)}
-function move(dx,dz){const steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dz))/.08));for(let i=0;i<steps;i++){if(free(player.x+dx/steps,player.z+dz/steps)){player.x+=dx/steps;player.z+=dz/steps}else{if(free(player.x+dx/steps,player.z))player.x+=dx/steps;if(free(player.x,player.z+dz/steps))player.z+=dz/steps}}}
+function move(dx,dz){Object.assign(player,moveCharacter(player,dx,dz,free,multiplayer?.connected?remotePlayer:null))}
 function resetView(){view.zoom=1;resize()}
 function updateCamera(){const camera=overheadCamera,d=20;camera.position.set(Math.sin(view.yaw)*Math.cos(view.pitch)*d,Math.sin(view.pitch)*d,Math.cos(view.yaw)*Math.cos(view.pitch)*d);camera.position.add(view.target);camera.lookAt(view.target)}
 function resize(){const camera=overheadCamera;eyeCamera.aspect=innerWidth/innerHeight;eyeCamera.updateProjectionMatrix();viewport={width:innerWidth,height:innerHeight};renderer.setSize(innerWidth,innerHeight);const aspect=innerWidth/innerHeight;const added=(upgrades.kitchenExpansion?1:0)+(upgrades.gardenExpansion?1:0);view.target.x=-1.25+(upgrades.kitchenExpansion?1.55:0)-(upgrades.gardenExpansion?1.55:0);const half=Math.max(7.3+added*.9,(9.3+added*1.55)/aspect)/view.zoom;camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();updateCamera()}
@@ -305,7 +306,7 @@ shop=createShop({upgrades,wallet:customers,canBuy:id=>id!=='matcha'||upgrades.ma
 function openUpgradeShop(){if(multiplayer?.role==='guest')return;if(round.phase==='playing'||shop.active)return;setArrange(true);clearInput();document.body.classList.add('shop-open');shop.open(round)}
 $('openShop').onclick=openUpgradeShop;
 catCustomisation=createCatCustomisation({barista,button:$('customiseCatBtn'),onOpen:()=>{stationCloseups.close();if(edit.active)setArrange(false);clearInput()},onClose:({firstLaunch})=>{clearInput();if(firstLaunch){if(multiplayer?.invited){setArrange(true);multiplayer.initialise()}else setArrange(true);return}if(round.phase!=='playing')setArrange(true)},onChange:look=>{upgrades.apron=look.apron}});
-function beginRound(){if(multiplayer?.role==='guest')return;if(round.phase==='playing')return;if(pendingMatcha){editMessage('Place the matcha station first, or Escape to cancel.');return;}if(edit.dragging)cancelPieceDrag();syncFurniture();setArrange(false);clearInput();const money=customers.money;Object.assign(customers,initialCustomers(),{money});resetRoundCups(countertops);remotePlayer.held=null;remoteLease=null;recoveredItems.length=0;refreshCups();startRound(round,money);updateRoundUI();canvas.focus();if(matchMedia('(pointer:fine)').matches)captureMouseLook()};
+function beginRound(){if(multiplayer?.role==='guest')return;if(round.phase==='playing')return;if(pendingMatcha){editMessage('Place the matcha station first, or Escape to cancel.');return;}if(edit.dragging)cancelPieceDrag();syncFurniture();setArrange(false);clearInput();if(multiplayer?.connected)placeRemotePlayer();const money=customers.money;Object.assign(customers,initialCustomers(),{money});resetRoundCups(countertops);remotePlayer.held=null;remoteLease=null;recoveredItems.length=0;refreshCups();startRound(round,money);updateRoundUI();canvas.focus();if(matchMedia('(pointer:fine)').matches)captureMouseLook()};
 $('startRound').onclick=beginRound;
 function updateRoundUI(){const playing=round.phase==='playing';$('openShop').hidden=playing||round.number===0||!!shop?.active;$('roundPanel').hidden=playing;$('roundClock').hidden=!playing;$('roundNumber').textContent='Round '+round.number;const seconds=Math.ceil(round.remaining);$('roundTime').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');$('roundClock').classList.toggle('urgent',seconds<=15);document.body.classList.toggle('between-rounds',!playing)}
 const orderBadge=$('customerOrder');orderBadge.removeAttribute('role');orderBadge.insertAdjacentHTML('beforeend','<span class="patience-meter"><i></i></span>');
@@ -328,6 +329,7 @@ function updateCustomers(){if(round.phase!=='playing'){customerModels.forEach(c=
 
 // The host owns all shared state. The guest owns only movement and a leased close-up.
 const remotePlayer={x:.65,z:2.53,angle:0,held:null,look:null,moving:false};
+let correctionSerial=0,lastCorrection=0;
 let remoteRig=null,remoteItem=null,remoteItemKind=null,remoteLabel=null,remoteLook='',remotePoseAt=0,receivedWorld=false;
 const recoveredItems=[];
 function localPose(){return{x:player.x,z:player.z,angle:player.angle,moving:Math.hypot(player.vx,player.vz)>.2,look:catCustomisation.look}}
@@ -337,11 +339,17 @@ function finishStationVisit(){
  localStationType=null;
 }
 function sendStationProgress(release=false){if(!guestLease||!multiplayer?.connected)return;multiplayer.send({type:'station',token:guestLease.token,round:guestLease.round,patch:stationPatch(countertops,guestLease.type),held:countertops.held,release})}
+function correctRemotePosition(){remotePlayer.correction={serial:++correctionSerial,x:remotePlayer.x,z:remotePlayer.z}}
+function placeRemotePlayer(){
+ const candidates=[];for(let row=0;row<GRID.rows;row++)for(let column=0;column<GRID.columns;column++)candidates.push(centerOf(column,row));
+ const at=findPlayerSpawn(remotePlayer,player,free,candidates);if(at){remotePlayer.x=at.x;remotePlayer.z=at.z;correctRemotePosition()}
+}
 function acceptRemotePose(p){
  if(!validPose(p))return false;
  const now=performance.now(),dt=remotePoseAt?Math.min(1,(now-remotePoseAt)/1000):1;
  const distance=Math.hypot(p.x-remotePlayer.x,p.z-remotePlayer.z);
- if(free(p.x,p.z)&&distance<12*dt+.6){remotePlayer.x=p.x;remotePlayer.z=p.z}
+ if(distance<12*dt+.6)Object.assign(remotePlayer,moveCharacter(remotePlayer,p.x-remotePlayer.x,p.z-remotePlayer.z,free,player));
+ if(Math.hypot(p.x-remotePlayer.x,p.z-remotePlayer.z)>.005)correctRemotePosition();
  remotePlayer.angle=p.angle;remotePlayer.moving=!!p.moving;remotePlayer.look=cleanLook(p.look);remotePoseAt=now;return true;
 }
 function acceptRemoteAction(data){
@@ -385,6 +393,8 @@ function applyWorld(s){
  layout.splice(0,layout.length,...s.layout);Object.assign(countertops,s.kitchen);countertops.upgrades=upgrades;countertops.held=s.guest.held;
  if(guestLease&&s.lease?.token===guestLease.token){Object.assign(countertops,retained);countertops.held=held}else if(guestLease?.ending){guestLease=null}
  Object.assign(remotePlayer,s.host);
+ const correction=s.guest.correction;
+ if(correction&&correction.serial>lastCorrection){lastCorrection=correction.serial;player.x=correction.x;player.z=correction.z;player.vx=player.vz=0;actor.position.set(player.x,.1,player.z)}
  const shape=JSON.stringify([layout,countertops.stations.map(({cups,...station})=>station),upgrades]);
  if(shape!==lastWorldShape){lastWorldShape=shape;ensureNetworkModels();syncFurniture();rebuildGarden();resize()}
  if(changedRound||!receivedWorld){setArrange(round.phase!=='playing');if(!receivedWorld){player.x=s.guest.x;player.z=s.guest.z;actor.position.set(player.x,.1,player.z)}receivedWorld=true}
@@ -395,6 +405,7 @@ function updateRemoteCat(dt){
  if(!remoteRig)return;remoteRig.model.visible=!!multiplayer?.connected&&!edit.active;
  if(!remoteRig.model.visible){remoteLabel.hidden=true;return}
  const model=remoteRig.model,t=1-Math.exp(-dt*18);model.position.x=THREE.MathUtils.lerp(model.position.x,remotePlayer.x,t);model.position.z=THREE.MathUtils.lerp(model.position.z,remotePlayer.z,t);model.rotation.y+=Math.atan2(Math.sin(remotePlayer.angle-model.rotation.y),Math.cos(remotePlayer.angle-model.rotation.y))*t;
+ if(!clearOfPlayer(model.position.x,model.position.z,player)&&clearOfPlayer(remotePlayer.x,remotePlayer.z,player)){model.position.x=remotePlayer.x;model.position.z=remotePlayer.z}
  const look=JSON.stringify(remotePlayer.look);if(look!==remoteLook){remoteLook=look;applyCatLook(remoteRig,cleanLook(remotePlayer.look))}
  const gait=remotePlayer.moving?Math.sin(time*14.5):0;remoteRig.body.position.y=Math.abs(gait)*.055;remoteRig.limbs.leftLeg.rotation.x=gait*.55;remoteRig.limbs.rightLeg.rotation.x=-gait*.55;remoteRig.limbs.leftArm.rotation.x=-gait*.46;remoteRig.limbs.rightArm.rotation.x=gait*.46;remoteRig.accessory.update(dt);
  if(remoteItemKind!==remotePlayer.held){remoteItem?.removeFromParent();remoteItem?.traverse(m=>m.geometry?.dispose());remoteItem=null;remoteItemKind=remotePlayer.held;if(remoteItemKind){remoteItem=carriedItem(remoteItemKind);model.add(remoteItem);remoteItem.position.set(0,.70,.40)}}
@@ -405,7 +416,7 @@ function initialiseMultiplayer(){
  remoteLabel=document.createElement('div');remoteLabel.className='mp-player-label';remoteLabel.textContent='Friend';remoteLabel.hidden=true;document.body.append(remoteLabel);
  multiplayer=createMultiplayer({clearInput,focus:()=>canvas.focus(),snapshot:sharedSnapshot,
   preparing(role){document.body.classList.toggle('multiplayer-guest',role==='guest');if(role==='guest'){clearInput();setArrange(true)}},
-  connected(role){if(role==='host'){remotePoseAt=0;remotePlayer.held=null;remoteLease=null;remotePlayer.x=.65;remotePlayer.z=2.53;if(!free(remotePlayer.x,remotePlayer.z)){remotePlayer.x=player.x;remotePlayer.z=player.z}}},
+  connected(role){if(role==='host'){remotePoseAt=0;remotePlayer.held=null;remoteLease=null;remotePlayer.x=.65;remotePlayer.z=2.53;placeRemotePlayer();}},
   disconnected(role){if(role==='host'){if(remotePlayer.held)recoveredItems.push(remotePlayer.held);remotePlayer.held=null;remoteLease=null}else{guestLease=null;stationCloseups.close();clearInput()}},
   message(data){
    if(multiplayer.role==='host'){if(data.type==='pose'&&!remoteLease)acceptRemotePose(data.pose);if(data.type==='action')acceptRemoteAction(data);if(data.type==='station')acceptRemoteStation(data);return}
