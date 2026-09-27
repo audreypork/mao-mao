@@ -45,3 +45,8 @@ body .round-clock{top:max(20px,env(safe-area-inset-top));left:50%;transform:tran
 .first-person #world{touch-action:none}
 
 #world.mouse-look{cursor:none}
+
+/* Larger station feedback at eye level. */
+.first-person .brew-timer{width:156px;height:18px;border-width:3px;border-radius:12px;box-shadow:0 3px 12px #453d3540}
+.first-person .brew-timer.complete{width:52px;height:52px;border-radius:50%;border-width:3px}
+.first-person .brew-timer.complete:after{font-size:36px}
