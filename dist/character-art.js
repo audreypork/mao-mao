@@ -127,5 +127,5 @@ export function createHumanCustomer(index=0){const p=people[index%people.length]
  face(head,p.skin);roundedPanel(r.body,p.shirt,0,.82,.232,.23,.11,.012,.03);
  // Taller human bodies keep the face round while bringing shoulders above the service counter.
  capsule(r.body,p.skin,0,1.00,0,.09,.12);
- r.body.scale.y=1.4;head.scale.y=1/1.4;
+ r.body.scale.y=1.4;head.scale.y=1/1.4;head.position.y-=.045;
  r.head=head;return r}
