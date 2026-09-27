@@ -1,7 +1,7 @@
 import {moveCharacter,clearOfPlayer,findPlayerSpawn} from './player-movement.js';
 import {createMultiplayer} from './multiplayer.js?v=no-waiting-toast1';
 import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease} from './multiplayer-state.js';
-import {useStation} from './station-actions.js';
+import {useStation} from './station-actions.js?v=place-first1';
 import {applyCatLook,cleanLook} from './cat-customisation.js?v=start-copy1';
 let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
 import {createEmotes} from './emotes.js?v=cheer-wink1';
@@ -9,8 +9,8 @@ import {milkCarton,milkJug} from './milk-art.js';
 import {canSteam} from './milk.js';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js';
-import {createStationCloseups} from './closeups.js?v=reset-fix1';
-import {createCafeAudio} from './audio.js?v=purchase1';
+import {createStationCloseups} from './closeups.js?v=place-first1';
+import {createCafeAudio} from './audio.js?v=place-first1';
 import {createCatBarista,createHumanCustomer} from './character-art.js';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=milk1';
 import {ROUND_SECONDS,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=milk1';
@@ -20,7 +20,7 @@ import {createCatCustomisation} from './cat-customisation.js?v=start-copy1';
 let catCustomisation=null;
 const upgrades=initialUpgrades();let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
 const round=initialRound();
-import {initialStations,rotateCounterContents,availableStationCounters,stationAt,stationPlacement,moveStation,interactCup,tickCoffee,tickWash,tickAutoSink} from './stations.js?v=counter-rotation1';
+import {initialStations,rotateCounterContents,availableStationCounters,stationAt,stationPlacement,moveStation,interactCup,tickCoffee,tickWash,tickAutoSink} from './stations.js?v=place-first1';
 import {stationArt} from './station-art.js?v=milk1';
 import {setKitchenExpanded,GRID,FOOTPRINT,CUSTOMER_ENTRY,centerOf,clampedTileAt,initialLayout,validatePlacement,movePiece,rotatePiece,fridgeBlockers,collisionBounds} from './layout.js?v=rotate2';
 const $=id=>document.getElementById(id), canvas=$('world');
@@ -301,7 +301,7 @@ const bubbleMaterial=new THREE.MeshPhysicalMaterial({color:'#e5f7ff',transparent
 for(let i=0;i<18;i++){const bubble=new THREE.Mesh(new THREE.SphereGeometry(.025+(i%4)*.009,12,8),bubbleMaterial);washBubbles.add(bubble)}
 function updateWashBubbles(){washBubbles.visible=!edit.active&&countertops.sinkCup==='dirty'&&washingInRange();if(!washBubbles.visible)return;washBubbles.children.forEach((bubble,i)=>{const phase=(time*1.6+i*.173)%1;const angle=i*2.4;bubble.position.set(Math.cos(angle)*(.10+(i%3)*.09),-.055+phase*.21,Math.sin(angle)*(.10+(i%4)*.06));bubble.scale.setScalar(Math.sin(phase*Math.PI)*.8+.25)})}
 function updateWashTimer(){const el=$('washTimer');const ready=countertops.sinkCup==='clean';el.hidden=edit.active||(!ready&&countertops.washRemaining>=2);if(el.hidden)return;el.classList.toggle('complete',ready);el.setAttribute('aria-label',ready?'Clean cup ready':'Washing cup');el.style.setProperty('--progress',(countertops.washRemaining/2*100)+'%');const model=stationModels.get('sink'),v=new THREE.Vector3(model.position.x,inFirstPerson()?1.85:2.25,model.position.z).project(camera);if(inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1)){el.hidden=true;return}el.style.left=Math.max(90,Math.min(innerWidth-90,(v.x+1)*innerWidth/2))+'px';el.style.top=Math.max(70,(1-v.y)*innerHeight/2)+'px'}
-function updateBrewTimer(){const el=$('brewTimer');el.hidden=!countertops.brew||countertops.brew.manual||edit.active;if(el.hidden)return;const remaining=countertops.brew.remaining;el.classList.toggle('complete',remaining<=0);el.setAttribute('aria-label',remaining<=0?'Coffee ready':'Making coffee');const model=stationModels.get('coffee'),v=new THREE.Vector3(model.position.x,model.position.y+(inFirstPerson()?.68:1.08),model.position.z).project(camera);if(inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1)){el.hidden=true;return}el.style.left=Math.max(90,Math.min(innerWidth-90,(v.x+1)*innerWidth/2))+'px';el.style.top=Math.max(70,(1-v.y)*innerHeight/2)+'px';el.style.setProperty('--progress',((2.5-remaining)/2.5*100)+'%')}
+function updateBrewTimer(){const el=$('brewTimer');el.hidden=!countertops.brew||countertops.brew.manual||countertops.brew.waiting||edit.active;if(el.hidden)return;const remaining=countertops.brew.remaining;el.classList.toggle('complete',remaining<=0);el.setAttribute('aria-label',remaining<=0?'Coffee ready':'Making coffee');const model=stationModels.get('coffee'),v=new THREE.Vector3(model.position.x,model.position.y+(inFirstPerson()?.68:1.08),model.position.z).project(camera);if(inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1)){el.hidden=true;return}el.style.left=Math.max(90,Math.min(innerWidth-90,(v.x+1)*innerWidth/2))+'px';el.style.top=Math.max(70,(1-v.y)*innerHeight/2)+'px';el.style.setProperty('--progress',((2.5-remaining)/2.5*100)+'%')}
 // Two copies of the same customer alternate at the hatch indefinitely.
 const customers=initialCustomers();
 function performDash(){if(catCustomisation?.active||!upgrades.dash||dashCooldown>0||round.phase!=='playing'||edit.active||stationCloseups.active||shop?.active)return;dashX=Math.sin(player.angle);dashZ=Math.cos(player.angle);dashRemaining=.22;dashCooldown=3}

@@ -130,7 +130,7 @@ export function createCafeAudio(button){
  },update(state,customers,moving,washing,paused){
   const now=ctx?.currentTime??0,current={held:state.held,out:state.loose?.['order-counter'],brew:state.brew?.remaining??null,sink:state.sinkCup,money:customers.money,returns:state.returns.length,phases:customers.people.map(p=>p.phase)};
   const audible=ctx?.state==='running'&&!muted&&!paused;
-  if(ctx){machine('steam',audible&&current.brew>0&&!state.brew?.manual);machine('wash',audible&&washing&&current.sink==='dirty')}
+  if(ctx){machine('steam',audible&&current.brew>0&&!state.brew?.manual&&!state.brew?.waiting);machine('wash',audible&&washing&&current.sink==='dirty')}
   if(audible&&previous){
    if(current.money>previous.money)happyCustomer();
    const coffeeToOut=['coffee','matcha'].includes(previous.held)&&(current.out===previous.held&&previous.out!==previous.held||current.money>previous.money);

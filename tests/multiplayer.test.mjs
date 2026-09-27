@@ -24,7 +24,7 @@ test('lease tokens reject work from an old round or expired visit; milk shares t
  assert.equal(acceptsLease(null,{token:lease.token,round:3},3),false);
 });
 test('manual coffee transfers back to host extraction, another player serves it once',()=>{
- const state=kitchen();state.held='clean';assert.equal(useStation(state,{id:'counter-1',kind:'counter'}),'coffee');
+ const state=kitchen();state.held='clean';assert.equal(useStation(state,{id:'counter-1',kind:'counter'}),null);assert.equal(useStation(state,{id:'counter-1',kind:'counter'}),'coffee');
  const remote=structuredClone(state);remote.brew.manual=false;remote.brew.prep=5;
  applyStationPatch(state,'coffee',stationPatch(remote,'coffee'));tickCoffee(state,2.5);
  useStation(state,{id:'counter-1',kind:'counter'});assert.equal(state.held,'coffee');assert.equal(state.brew,null);
