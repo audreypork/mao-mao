@@ -321,7 +321,8 @@ function finishPurchasePlacement(){
  cancelPieceDrag();refreshCups();
 }
 function holdPurchasedUpgrade(id,event){
- const stationId=id.startsWith('coffee')?'coffee':id.startsWith('sink')?'sink':['matcha','cups'].includes(id)?id:null;
+ // Existing stations and cup supplies upgrade in place; only new objects need placement.
+ const stationId=id==='matcha'?'matcha':null;
  if(!stationId&&id!=='counter')return;
  purchasePlacement=true;edit.dragging=true;edit.offset={x:0,z:0};
  drag={id:null,x:event?.clientX??innerWidth/2,y:event?.clientY??innerHeight/2,moved:true};
