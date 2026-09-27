@@ -48,7 +48,7 @@ export function createMultiplayer(hooks){
  button.onclick=open;q('.mp-close').onclick=()=>dialog.close();q('.mp-leave').onclick=leave;
  q('.mp-copy').onclick=async()=>{try{await navigator.clipboard.writeText(q('#mp-link').value);q('.mp-copy').textContent='Copied';setTimeout(()=>q('.mp-copy').textContent='Copy link',1600)}catch{q('#mp-link').select();tell('Copy the selected link and share your code separately.')}};
  dialog.addEventListener('close',()=>{hooks.clearInput();hooks.focus()});
- if(invite){role='guest';code.value='';submit.textContent='Join café';q('h2').textContent='Join your friend';message.textContent='Enter the game code from your friend.';q('.mp-leave').hidden=false}
+ if(invite){role='guest';code.value='';submit.textContent='Join café';q('h2').textContent='Join your friend';message.textContent='Enter the game code from your friend, then customise your cat.';q('.mp-leave').hidden=false}
  const heartbeat=setInterval(()=>{if(!joined)return;if(performance.now()-lastMessage>15000){connection?.close();lost();return}send({type:'ping'})},3000);
  window.addEventListener('pagehide',()=>{clearInterval(heartbeat);clearTimeout(noticeTimer);stop()});
  return{get role(){return role},get connected(){return joined},get active(){return dialog.open},get invited(){return !!invite},get room(){return roomID},send,open,notice,initialise(){if(invite){hooks.preparing('guest');open()}}};
