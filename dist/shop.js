@@ -9,7 +9,7 @@ export function catalogueItems(upgrades,tab){
   return true;
  });
 }
-export function createShop({upgrades,wallet,onBuy,onClose}){
+export function createShop({upgrades,wallet,onBuy,onClose,canBuy=()=>true}){
  const root=document.createElement('dialog');root.className='upgrade-shop simple-catalogue';root.setAttribute('aria-labelledby','shop-title');
  root.innerHTML='<header><h2 id="shop-title">Upgrades</h2><strong class="shop-wallet" aria-label="Available money"></strong></header><nav role="tablist" aria-label="Upgrade categories"></nav><div class="shop-items" id="shop-panel" role="tabpanel"></div><footer><p class="shop-message" role="status"></p><button class="shop-continue">Continue</button></footer>';
  document.body.append(root);let tab='Stations';
@@ -27,7 +27,8 @@ export function createShop({upgrades,wallet,onBuy,onClose}){
    card.querySelector('.shop-description').textContent=item.description;
    const button=card.querySelector('button');button.textContent=status==='owned'||status==='equipped'?'✓':status==='equip'?'Equip':'$'+item.price;
    button.setAttribute('aria-label',(status==='owned'||status==='equipped'?'Owned':status==='equip'?'Equip':'Buy for $'+item.price)+' — '+item.title);
-   button.disabled=['locked','owned','equipped'].includes(status)||(status==='buy'&&wallet.money<item.price);
+   if(!canBuy(item.id)&&status==='buy')button.textContent='Needs an empty counter';
+   button.disabled=!canBuy(item.id)||['locked','owned','equipped'].includes(status)||(status==='buy'&&wallet.money<item.price);
    button.onclick=()=>{const result=onBuy(item.id);render();message.textContent=result.ok?'':result.message;root.querySelector('nav button[aria-selected="true"]').focus()};items.append(card);
   }
  }

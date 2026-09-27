@@ -22,7 +22,8 @@ export function upgradePortrait(item){
  const model=new THREE.Group();scene.add(model);
  function cup(x,y,z){const c=art.cup();c.position.set(x,y,z);model.add(c)}
  function counter(color){const paint=mat('paint',color);box(1.1,.77,.95,paint,0,.41,0,model);box(1.17,.09,1.02,M.cream,0,.84,0,model);for(const y of [.24,.60]){box(.99,.31,.035,paint,0,y,.493,model);box(.37,.035,.045,M.brass,0,y,.526,model)}}
- if(item.id==='garden-trees'){for(const x of [-.6,.6]){const t=gardenTree();t.position.x=x;model.add(t)}}
+ if(item.id==='matcha'){model.add(art.station('matcha'))}
+ else if(item.id==='garden-trees'){for(const x of [-.6,.6]){const t=gardenTree();t.position.x=x;model.add(t)}}
  else if(item.id==='garden-seating'){for(const x of [-.48,.48]){const chair=gardenChair();chair.position.x=x;model.add(chair)}}
  else if(item.id==='kitchen-expand'||item.id==='garden-expand'){
   const garden=item.id==='garden-expand';for(let x=0;x<4;x++)for(let z=0;z<3;z++)box(.48,.10,.48,mat('tile'+x+z,garden?(x<2?'#9db372':'#668571'):(x<2?'#f5e9cb':'#cba66a')),(x-1.5)*.5,0,(z-1)*.5,model);

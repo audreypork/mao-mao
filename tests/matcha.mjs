@@ -1,10 +1,21 @@
 import assert from 'node:assert/strict';
-import {initialStations,interactCup,stationPlacement} from '../dist/stations.js';
-import {prepareMatcha} from '../dist/matcha.js';
+import {initialStations,interactCup,stationPlacement,availableStationCounters} from '../dist/stations.js';
+import {prepareMatcha,finishMatcha} from '../dist/matcha.js';
 import {initialCustomers,tickCustomers} from '../dist/customers.js';
 import {resetRoundCups} from '../dist/rounds.js';
-const s=initialStations(),customers=initialCustomers();
-assert(s.stations.some(x=>x.id==='matcha'));
+import {initialLayout} from '../dist/layout.js';
+import {initialUpgrades,purchaseUpgrade} from '../dist/upgrades.js';
+const s=initialStations(),customers=initialCustomers(),layout=initialLayout(),upgrades=initialUpgrades(),wallet={money:40};
+assert(!s.stations.some(x=>x.id==='matcha'));
+assert.equal(purchaseUpgrade(upgrades,wallet,'matcha',true,false).ok,false);
+assert.equal(wallet.money,40);assert.equal(upgrades.matcha,false);
+assert.equal(availableStationCounters(s,layout.filter(p=>['counter-1','counter-3','counter-6'].includes(p.id))).length,0);
+const free=availableStationCounters(s,layout);assert(free.some(x=>x.id==='counter-2'));
+assert(!free.some(x=>x.id==='counter-1'));
+s.loose['counter-2']='clean';assert(!availableStationCounters(s,layout).some(x=>x.id==='counter-2'));delete s.loose['counter-2'];
+assert.equal(purchaseUpgrade(upgrades,wallet,'matcha',true,true).ok,true);assert.equal(wallet.money,20);
+assert.equal(purchaseUpgrade(upgrades,wallet,'matcha',true,true).ok,false);assert.equal(wallet.money,20);
+s.stations.push({id:'matcha',rotation:0,counter:'counter-2'});
 assert.equal(interactCup(s,'counter-2'),false);
 interactCup(s,'counter-3');assert.equal(s.held,'clean');interactCup(s,'counter-2');assert.equal(s.held,null);
 assert.equal(prepareMatcha(s,'whisk',1),false);assert.equal(prepareMatcha(s,'water'),false);
@@ -12,7 +23,7 @@ prepareMatcha(s,'scoop');prepareMatcha(s,'water');prepareMatcha(s,'whisk',.04);a
 // Starting espresso must not overwrite partially whisked matcha.
 interactCup(s,'counter-3');interactCup(s,'counter-1');assert.equal(s.matcha.progress,.04);assert(s.brew);
 for(let i=0;i<30;i++)prepareMatcha(s,'whisk',.04);assert(s.matcha.ready);assert.equal(s.matcha.progress,1);
-assert.equal(interactCup(s,'counter-2'),false);prepareMatcha(s,'pour');interactCup(s,'counter-2');assert.equal(s.held,'matcha');assert.equal(s.matcha,null);
+assert.equal(interactCup(s,'counter-2'),false);assert.equal(finishMatcha(s),false);prepareMatcha(s,'pour');assert.equal(finishMatcha(s),true);assert.equal(s.held,'matcha');assert.equal(s.matcha,null);
 interactCup(s,'order-counter');tickCustomers(customers,s,1.8);assert.equal(customers.money,0);assert.equal(s.loose['order-counter'],'matcha');
 interactCup(s,'order-counter');interactCup(s,'bin');assert.equal(s.held,'dirty');interactCup(s,'counter-6');assert.equal(s.sinkCup,'dirty');
 s.loose['order-counter']='coffee';tickCustomers(customers,s,.1);assert(customers.money>0);assert.equal(customers.people[customers.active].order,'matcha');

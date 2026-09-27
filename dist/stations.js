@@ -1,5 +1,5 @@
 export const STATION_NAMES={coffee:'Coffee machine',cups:'Clean cups',matcha:'Matcha station',sink:'Sink'};
-export function initialStations(){return{stations:[{id:'coffee',rotation:0,counter:'counter-1'},{id:'cups',rotation:0,counter:'counter-3',cups:3},{id:'matcha',rotation:0,counter:'counter-2'},{id:'sink',rotation:0,counter:'counter-6'}],loose:{},returns:[],held:null,milkSupply:false,milk:null,brew:null,matcha:null,sinkCup:null,washRemaining:2}}
+export function initialStations(){return{stations:[{id:'coffee',rotation:0,counter:'counter-1'},{id:'cups',rotation:0,counter:'counter-3',cups:3},{id:'sink',rotation:0,counter:'counter-6'}],loose:{},returns:[],held:null,milkSupply:false,milk:null,brew:null,matcha:null,sinkCup:null,washRemaining:2}}
 export function stationAt(state,id){return state.stations.find(s=>s.counter===id)}
 export function stationPlacement(state,layout,id,counter){if(!layout.some(p=>p.id===counter&&p.kind==='counter'))return 'Place stations on a full counter.';if(state.loose[counter])return 'Move the loose cup during play first.';if(state.stations.some(s=>s.counter===counter&&s.id!==id))return 'This counter already has a station.';return null}
 export function moveStation(state,layout,id,counter){const station=state.stations.find(s=>s.id===id);if(!station)return false;if(stationPlacement(state,layout,id,counter))return false;station.counter=counter;return true}
@@ -10,3 +10,5 @@ export function tickCoffee(state,dt){if(!state.brew||state.brew.manual||state.br
 
 export function tickWash(state,dt,active){if(!active||state.sinkCup!=='dirty'||state.held)return false;state.washRemaining=Math.max(0,state.washRemaining-Math.max(0,dt));if(state.washRemaining<1e-9){state.sinkCup='clean';state.washRemaining=2;return true}return false}
 export function tickAutoSink(state,dt){if(state.sinkCup!=='dirty')return false;if(state.upgrades?.sink>=1){state.washRemaining=Math.max(0,state.washRemaining-dt);if(state.washRemaining<=1e-9){state.sinkCup='clean';state.washRemaining=2;return true}}else if(state.upgrades?.sink>=1&&state.washDetail?.marks.every(n=>n<=0)){state.washDetail.rinse=Math.min(1,state.washDetail.rinse+dt);state.washRemaining=.4*(1-state.washDetail.rinse);if(state.washDetail.rinse>=1){state.sinkCup='clean';state.washRemaining=2;return true}}return false}
+
+export function availableStationCounters(state,layout){return layout.filter(p=>!stationPlacement(state,layout,'matcha',p.id))}

@@ -5,3 +5,5 @@ export function prepareMatcha(state,action,amount=0){const m=state.matcha;if(!m)
  if(action==='whisk'&&m.step===2){m.progress=Math.min(1,m.progress+Math.max(0,Math.min(.08,Number(amount)||0)));if(m.progress>=1-1e-9){m.progress=1;m.ready=true;m.step=3}return true}
  return false;
 }
+
+export function finishMatcha(state){if(!state.matcha?.poured||state.held)return false;state.held='matcha';state.matcha=null;return true}
