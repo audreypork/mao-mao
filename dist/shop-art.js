@@ -9,16 +9,23 @@ export function upgradePortrait(item){
  if(portraits.has(item.id))return portraits.get(item.id);
  renderer??=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
  renderer.setSize(720,420);renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;
- const scene=new THREE.Scene(),mats={},materials=new Set();
+ const scene=new THREE.Scene(),mats={},materials=new Set(),textures=new Set();
  function mat(name,color,roughness=.65,metalness=0){if(!mats[name]){mats[name]=new THREE.MeshStandardMaterial({color,roughness,metalness});materials.add(mats[name])}return mats[name]}
- const M={cream:mat('cream','#fff1d6'),wood:mat('wood','#be925f'),red:mat('red','#c65c3d'),redDark:mat('redDark','#9a4535'),black:mat('black','#34403d'),olive:mat('olive','#668571'),brass:mat('brass','#c6a255',.3,.5),coffee:mat('coffee','#503021')};
+ const M={cream:mat('cream','#fff1d6'),wood:mat('wood','#be925f'),red:mat('red','#c65c3d'),redDark:mat('redDark','#9a4535'),black:mat('black','#34403d'),olive:mat('olive','#668571'),oliveLight:mat('oliveLight','#abc28b'),green:mat('green','#72954e'),brass:mat('brass','#c6a255',.3,.5),coffee:mat('coffee','#503021')};
  function mesh(geometry,m,x,y,z,parent=scene){const o=new THREE.Mesh(geometry,m);o.position.set(x,y,z);parent.add(o);return o}
  const box=(w,h,d,m,x=0,y=0,z=0,p)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
  const cylinder=(rt,rb,h,m,x=0,y=0,z=0,p)=>mesh(new THREE.CylinderGeometry(rt,rb,h,32),m,x,y,z,p);
  const torus=(r,t,m,x,y,z,p)=>mesh(new THREE.TorusGeometry(r,t,12,40),m,x,y,z,p);
  const group=()=>new THREE.Group();
  const pipe=(points,r,m,p)=>mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(v=>new THREE.Vector3(...v))),24,r,12,false),m,0,0,0,p);
- const art=stationArt({THREE,group,box,cylinder,torus,pipe,M,mat});
+ function label(text,width){
+  const canvas=document.createElement('canvas');canvas.width=768;canvas.height=192;
+  const ctx=canvas.getContext('2d');ctx.font='bold 100px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#34403d';ctx.fillText(text,384,96);
+  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;textures.add(texture);
+  const material=new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide});materials.add(material);
+  return new THREE.Mesh(new THREE.PlaneGeometry(width,width/4),material);
+ }
+ const art=stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label});
  const model=new THREE.Group();scene.add(model);
  function cup(x,y,z){const c=art.cup();c.position.set(x,y,z);model.add(c)}
  function counter(color){const paint=mat('paint',color);box(1.1,.77,.95,paint,0,.41,0,model);box(1.17,.09,1.02,M.cream,0,.84,0,model);for(const y of [.24,.60]){box(.99,.31,.035,paint,0,y,.493,model);box(.37,.035,.045,M.brass,0,y,.526,model)}}
@@ -70,5 +77,5 @@ export function upgradePortrait(item){
  const extent=Math.max(size.y*1.15,size.x*.75,size.z*.95,1.05),aspect=720/420,camera=new THREE.OrthographicCamera(-extent*aspect/2,extent*aspect/2,extent/2,-extent/2,.1,30);
  camera.position.copy(center).add(new THREE.Vector3(2.2,1.65,3.5));camera.lookAt(center);camera.zoom=.78;camera.updateProjectionMatrix();
  renderer.render(scene,camera);const url=renderer.domElement.toDataURL('image/png');portraits.set(item.id,url);
- scene.traverse(o=>o.geometry?.dispose());materials.forEach(m=>m.dispose());return url;
+ scene.traverse(o=>o.geometry?.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());return url;
 }

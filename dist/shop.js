@@ -1,5 +1,5 @@
 import {UPGRADES,upgradeStatus} from './upgrades.js?v=garden1';
-import {upgradePortrait} from './shop-art.js?v=garden1';
+import {upgradePortrait} from './shop-art.js?v=portrait-fix1';
 export function catalogueItems(upgrades,tab){
  const all=UPGRADES.filter(x=>x.tab===tab&&!x.id.startsWith('apron-'));
  return all.filter(item=>{
@@ -21,7 +21,9 @@ export function createShop({upgrades,wallet,onBuy,onClose,canBuy=()=>true}){
    const status=upgradeStatus(upgrades,item),card=document.createElement('article');card.className='shop-card';card.dataset.status=status;
    card.innerHTML='<div class="shop-portrait"><img></div><div class="shop-card-content"><h3></h3><p class="shop-stars"></p><p class="shop-description"></p><button></button></div>';
    card.querySelector('h3').textContent=item.title;
-   const img=card.querySelector('img');img.alt=item.title;img.src=upgradePortrait(item);img.width=720;img.height=420;
+   const img=card.querySelector('img');img.alt=item.title;img.width=720;img.height=420;
+   // A failed preview must never prevent purchases or the next round.
+   try{img.src=upgradePortrait(item)}catch(error){img.hidden=true;console.error('Could not render upgrade preview:',item.id,error)}
    const stars=card.querySelector('.shop-stars');stars.hidden=!item.key;
    if(item.key){const level=Math.min(5,upgrades[item.key]);stars.setAttribute('aria-label',level+' of 5 upgrades');for(let i=0;i<5;i++){const star=document.createElement('span');star.textContent='★';star.className=i<level?'earned':'';star.setAttribute('aria-hidden','true');stars.append(star)}}
    card.querySelector('.shop-description').textContent=item.description;

@@ -33,7 +33,7 @@ export function createSinkCloseup({state,refresh,clearInput,focusGame}){
   bubbles=new THREE.Group();cup.add(bubbles);const soap=mat('#e9fcff');soap.transparent=true;soap.opacity=.75;for(let i=0;i<20;i++){const a=i*2.4,r=.24*Math.sqrt((i+1)/20);mesh(new THREE.SphereGeometry(.045+(i%3)*.017,12,8),soap,Math.cos(a)*r,.5,Math.sin(a)*r,bubbles)}
  }
  function cancel(){const id=drag?.id;drag=null;if(id!==undefined&&canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);if(sponge)sponge.position.copy(spongeHome)}
- function resetDrag(){if(drag?.object===cup)cup.position.copy(home);cancel()}
+ function resetDrag(){if(cup&&drag?.object===cup)cup.position.copy(home);cancel()}
  function resize(){if(!active||!renderer)return;resetDrag();renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;const target=new THREE.Vector3(0,.02,.10);camera.position.copy(target).add(new THREE.Vector3(.05,3.3,3.3).multiplyScalar(Math.max(1,1.45/camera.aspect)));camera.lookAt(target);camera.updateProjectionMatrix()}
  window.addEventListener('resize',resize);
  function close(){guidance.hide();active=false;resetDrag();root.hidden=true;cancelAnimationFrame(raf);clearInput();focusGame()}
