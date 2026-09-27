@@ -8,7 +8,7 @@
  .touch-controls{display:block}body{overscroll-behavior:none;-webkit-user-select:none;user-select:none}button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  .hud{inset:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) auto auto}.actions .arrange-btn{min-height:44px;font-size:12px}
  .round-clock{top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));padding:7px 12px}.round-clock strong{font-size:22px}
- .money-counter{left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));min-width:0;padding:6px 12px 6px 7px;font-size:19px;border-radius:14px;gap:7px}.coin-icon{width:25px;height:25px;font-size:15px}
+ .money-badge{min-width:0;min-height:44px;padding:6px 12px 6px 7px;font-size:19px;border-radius:14px;gap:7px}.coin-icon{width:25px;height:25px;font-size:15px}
  .round-panel{bottom:max(65px,calc(env(safe-area-inset-bottom) + 55px));padding:12px 17px;gap:20px;width:max-content;max-width:calc(100% - 32px)}.round-panel h2{font-size:20px}.round-panel p{font-size:13px}
  .piece-rotate{min-height:44px;min-width:90px}.piece-rotate kbd{display:none}
  .station-closeup{padding:8px}.station-focus{width:min(760px,calc(100vw - 16px));border-radius:18px;max-height:calc(100dvh - 16px);overflow:auto}

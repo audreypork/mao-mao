@@ -15,3 +15,18 @@ test('remote playback completes naturally and rejects invalid poses',()=>{
  const remote=createEmotes(rig());remote.sync({kind:'flop',elapsed:3.9});remote.update(.2);assert.equal(remote.active,false);
  for(const pose of [{kind:'invalid',elapsed:0},{kind:'wink',elapsed:NaN},{kind:'cheer',elapsed:-1},{kind:'wink',elapsed:4}]){remote.sync(pose);assert.equal(remote.active,false)}
 });
+
+test('repeated and different emotes cannot interrupt or extend an active animation',()=>{
+ for(const kind of ['cheer','flop','wink']){
+  const local=createEmotes(rig()),remote=createEmotes(rig());
+  assert.equal(local.start(kind),true);local.update(.9);
+  const original=local.snapshot;
+  for(let i=0;i<10;i++)for(const next of ['cheer','flop','wink']){
+   assert.equal(local.start(next),false);assert.deepEqual(local.snapshot,original);
+  }
+  remote.sync(local.snapshot);assert.deepEqual(remote.snapshot,original);
+  local.update((kind==='flop'?4:3)-.9);
+  assert.equal(local.active,false);assert.equal(local.start('wink'),true);
+  assert.deepEqual(local.snapshot,{kind:'wink',elapsed:0});
+ }
+});

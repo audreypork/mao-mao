@@ -7,7 +7,7 @@ export function createEmotes(rig){
  sync(pose){
   if(!pose||!['cheer','flop','wink'].includes(pose.kind)||!Number.isFinite(pose.elapsed)||pose.elapsed<0||pose.elapsed>=(pose.kind==='flop'?4:3)){if(kind)cancel();return}
   if(kind!==pose.kind)cancel();kind=pose.kind;elapsed=pose.elapsed;
- },start(name){cancel();kind=name},cancel,update(dt){
+ },start(name){if(kind||!['cheer','flop','wink'].includes(name))return false;cancel();kind=name;return true},cancel,update(dt){
   if(!kind)return false;elapsed+=dt;const duration=kind==='flop'?4:3;
   if(elapsed>=duration){cancel();return false}
   const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};

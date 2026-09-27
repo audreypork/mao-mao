@@ -1,20 +1,35 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {useStation} from '../dist/station-actions.js';
-import {initialStations,tickCoffee} from '../dist/stations.js';
+import {initialStations,tickCoffee,tickAutoSink} from '../dist/stations.js';
 import {prepareMatcha} from '../dist/matcha.js';
 const target=id=>({id,kind:'counter'});
-test('manual and automatic espresso require a separate start press',()=>{
- for(const coffee of [0,1]){
+test('manual espresso still waits for a separate preparation press',()=>{
+ const s={...initialStations(),upgrades:{coffee:0,sink:0},held:'clean'};
+ assert.equal(useStation(s,target('counter-1')),null);assert.equal(s.held,null);
+ tickCoffee(s,10);assert.equal(s.brew.remaining,2.5);
+ assert.equal(useStation(s,target('counter-1')),'coffee');assert.equal(s.brew.waiting,false);
+ s.brew.manual=false;s.brew.prep=5;
+ tickCoffee(s,2.5);assert.equal(s.held,null);
+ useStation(s,target('counter-1'));assert.equal(s.held,'coffee');assert.equal(s.brew,null);
+});
+test('automatic espresso starts on placement at every upgrade level',()=>{
+ for(const coffee of [1,2,3,4,5]){
   const s={...initialStations(),upgrades:{coffee,sink:0},held:'clean'};
   assert.equal(useStation(s,target('counter-1')),null);assert.equal(s.held,null);
-  tickCoffee(s,10);assert.equal(s.brew.remaining,2.5);
-  assert.equal(useStation(s,target('counter-1')),coffee?null:'coffee');
-  assert.equal(s.brew.waiting,false);
-  if(!coffee){s.brew.manual=false;s.brew.prep=5}
-  tickCoffee(s,2.5);assert.equal(s.held,null);
+  assert.equal(s.brew.waiting,false);assert.equal(s.brew.manual,false);
+  tickCoffee(s,1);assert.equal(s.brew.remaining,1.5);
+  assert.equal(useStation(s,target('counter-1')),null);assert.equal(s.brew.remaining,1.5);
+  assert.equal(tickCoffee(s,1.5),true);assert.equal(s.held,null);
   useStation(s,target('counter-1'));assert.equal(s.held,'coffee');assert.equal(s.brew,null);
  }
+});
+test('automatic sink starts on placement without a second interaction',()=>{
+ const s={...initialStations(),upgrades:{sink:1},held:'dirty'};
+ assert.equal(useStation(s,target('counter-6')),null);assert.equal(s.held,null);
+ tickAutoSink(s,1);assert.equal(s.washRemaining,1);assert.equal(s.sinkCup,'dirty');
+ assert.equal(tickAutoSink(s,1),true);assert.equal(s.sinkCup,'clean');
+ useStation(s,target('counter-6'));assert.equal(s.held,'clean');assert.equal(s.sinkCup,null);
 });
 test('matcha placement, preparation and collection are separate actions',()=>{
  const s={...initialStations(),upgrades:{},held:'clean'};s.stations.push({id:'matcha',counter:'counter-2'});
