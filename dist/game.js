@@ -1,5 +1,6 @@
+import {cupVisualKey} from './network-performance.js';
 import {moveCharacter,clearOfPlayer,findPlayerSpawn} from './player-movement.js';
-import {createMultiplayer} from './multiplayer.js?v=no-waiting-toast1';
+import {createMultiplayer} from './multiplayer.js?v=latency1';
 import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease} from './multiplayer-state.js';
 import {useStation} from './station-actions.js?v=place-first1';
 import {applyCatLook,cleanLook} from './cat-customisation.js?v=start-copy1';
@@ -407,12 +408,12 @@ function acceptRemoteAction(data){
 }
 function acceptRemoteStation(data){
  if(round.phase!=='playing'||!acceptsLease(remoteLease,data,round.number))return;
- if(!applyStationPatch(countertops,remoteLease.type,data.patch))return;
+ const before=cupVisualKey(countertops);if(!applyStationPatch(countertops,remoteLease.type,data.patch))return;
  // These two gestures can put an item in the operator's hands; no other station may do so.
  if(remoteLease.type==='fridge'&&data.held==='milk')remotePlayer.held='milk';
  if(remoteLease.type==='matcha'&&data.held==='matcha'&&!countertops.matcha)remotePlayer.held='matcha';
  if(data.release)remoteLease=null;
- refreshCups();if(data.release)multiplayer.send({type:'snapshot',state:sharedSnapshot()});
+ if(before!==cupVisualKey(countertops))refreshCups();if(data.release)multiplayer.send({type:'snapshot',state:sharedSnapshot()});
 }
 function ensureNetworkModels(){
  for(const piece of layout){if(furniture.has(piece.id))continue;const model=piece.kind==='bin'?buildBin():piece.kind==='fridge'?buildFridge():piece.kind==='order-counter'?buildOrderCounter(piece.id):buildCounter();model.traverse(child=>child.userData.pieceId=piece.id);furniture.set(piece.id,model)}
@@ -436,7 +437,7 @@ function applyWorld(s){
  const shape=JSON.stringify([layout,countertops.stations.map(({cups,...station})=>station),upgrades]);
  if(shape!==lastWorldShape){lastWorldShape=shape;ensureNetworkModels();syncFurniture();rebuildGarden();resize()}
  if(changedRound||!receivedWorld){setArrange(round.phase!=='playing');if(!receivedWorld){player.x=s.guest.x;player.z=s.guest.z;actor.position.set(player.x,.1,player.z)}receivedWorld=true}
- const cupShape=JSON.stringify([countertops.stations,countertops.loose,countertops.returns,countertops.held,countertops.sinkCup,!!countertops.brew,countertops.brew?.remaining===0,countertops.brew?.drink,countertops.matcha?.poured,countertops.milkSupply]);
+ const cupShape=cupVisualKey(countertops);
  if(cupShape!==lastCupShape){lastCupShape=cupShape;refreshCups()}
 }
 function updateRemoteCat(dt){
@@ -464,8 +465,8 @@ function initialiseMultiplayer(){
   }
  });
  document.body.classList.toggle('multiplayer-guest',multiplayer.role==='guest');
- let networkLast=performance.now();
- const networkTimer=setInterval(()=>{const now=performance.now(),dt=Math.min(5,(now-networkLast)/1000);networkLast=now;if(!multiplayer.connected)return;if(multiplayer.role==='host'){tickWorld(dt);multiplayer.send({type:'snapshot',state:sharedSnapshot()})}else{if(guestLease&&!guestLease.ending)sendStationProgress();else if(!guestLease)multiplayer.send({type:'pose',pose:localPose()})}},100);
+ let networkLast=performance.now(),stationLast=0;
+ const networkTimer=setInterval(()=>{const now=performance.now(),dt=Math.min(5,(now-networkLast)/1000);networkLast=now;if(!multiplayer.connected)return;if(multiplayer.role==='host'){tickWorld(dt);multiplayer.send({type:'snapshot',state:sharedSnapshot()})}else{if(guestLease&&!guestLease.ending){if(now-stationLast>=100){stationLast=now;sendStationProgress()}}else if(!guestLease)multiplayer.send({type:'pose',pose:localPose()})}},50);
  window.addEventListener('pagehide',()=>clearInterval(networkTimer));
 }
 

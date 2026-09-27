@@ -1,3 +1,4 @@
+import {shouldSkipRealtime} from './network-performance.js';
 import {SESSION_VERSION,validCode} from './multiplayer-state.js';
 const peerLibrary=()=>window.Peer?Promise.resolve():new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=new URL('./vendor/peerjs.min.js',import.meta.url);script.onload=resolve;script.onerror=()=>reject(Error('Could not load multiplayer. Please try again.'));document.head.append(script)});
 export function createMultiplayer(hooks){
@@ -12,7 +13,7 @@ export function createMultiplayer(hooks){
  let noticeTimer=null;
  function notice(text){clearTimeout(noticeTimer);status.textContent=text;status.hidden=false;noticeTimer=setTimeout(()=>status.hidden=true,2500)}
  function open(){hooks.clearInput();if(!dialog.open)dialog.showModal();q('.mp-close').focus()}
- function send(data){if(['snapshot','pose'].includes(data.type)&&connection?.bufferSize>2)return;if(connection?.open)try{connection.send(data)}catch{lost()}}
+ function send(data){if(shouldSkipRealtime(data.type,connection))return;if(connection?.open)try{connection.send(data)}catch{lost()}}
  function stop(){attempt++;clearTimeout(timer);joined=false;connection?.close();connection=null;peer?.destroy();peer=null}
  function leave(){stop();location.href=location.pathname}
  function lost(){if(!joined)return;joined=false;const dropped=connection;connection=null;dropped?.close();hooks.disconnected(role);if(role==='host'){connection=null;tell('Your friend left · invite someone again')}else{tell('Connection lost. Ask the host to keep their tab open, then rejoin.');form.hidden=false;submit.disabled=false;submit.textContent='Rejoin';open()}}
