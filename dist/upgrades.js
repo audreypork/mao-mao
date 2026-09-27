@@ -1,6 +1,6 @@
 export function initialUpgrades(){return{matcha:false,coffee:0,sink:0,kitchenExpansion:false,gardenExpansion:false,gardenTrees:false,gardenSeating:false,cups:3,extraCounter:false,dash:false,ownedPaint:false,paint:'sage',ownedAprons:[],apron:'terracotta'}}
 export const UPGRADES=[
- {id:'matcha',tab:'Stations',title:'Matcha station',description:'Whisk fresh matcha · requires an empty counter',price:20,flag:'matcha'},
+ {id:'matcha',tab:'Stations',title:'Matcha station',description:'Whisk fresh matcha · requires an empty counter',price:30,flag:'matcha'},
  {id:'kitchen-expand',tab:'Kitchen',title:'Bigger kitchen',description:'Add 10 kitchen tiles · 6 × 5 → 8 × 5',price:40,flag:'kitchenExpansion'},
  {id:'garden-expand',tab:'Garden',title:'Bigger garden',description:'Add 10 grass tiles · 2 × 5 → 4 × 5',price:30,flag:'gardenExpansion'},
  {id:'garden-trees',tab:'Garden',title:'Garden trees',description:'Plant two leafy trees beside your café',price:12,flag:'gardenTrees'},

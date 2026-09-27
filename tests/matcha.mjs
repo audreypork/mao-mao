@@ -13,8 +13,8 @@ assert.equal(availableStationCounters(s,layout.filter(p=>['counter-1','counter-3
 const free=availableStationCounters(s,layout);assert(free.some(x=>x.id==='counter-2'));
 assert(!free.some(x=>x.id==='counter-1'));
 s.loose['counter-2']='clean';assert(!availableStationCounters(s,layout).some(x=>x.id==='counter-2'));delete s.loose['counter-2'];
-assert.equal(purchaseUpgrade(upgrades,wallet,'matcha',true,true).ok,true);assert.equal(wallet.money,20);
-assert.equal(purchaseUpgrade(upgrades,wallet,'matcha',true,true).ok,false);assert.equal(wallet.money,20);
+assert.equal(purchaseUpgrade(upgrades,wallet,'matcha',true,true).ok,true);assert.equal(wallet.money,10);
+assert.equal(purchaseUpgrade(upgrades,wallet,'matcha',true,true).ok,false);assert.equal(wallet.money,10);
 s.stations.push({id:'matcha',rotation:0,counter:'counter-2'});
 assert.equal(interactCup(s,'counter-2'),false);
 interactCup(s,'counter-3');assert.equal(s.held,'clean');interactCup(s,'counter-2');assert.equal(s.held,null);
