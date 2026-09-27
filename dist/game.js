@@ -4,7 +4,7 @@ import {moveCharacter,clearOfPlayer,findPlayerSpawn} from './player-movement.js'
 import {createMultiplayer} from './multiplayer.js?v=cooperation1';
 import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease} from './multiplayer-state.js?v=cooperation1';
 import {useStation} from './station-actions.js?v=place-first1';
-import {applyCatLook,cleanLook} from './cat-customisation.js?v=start-copy1';
+import {applyCatLook,cleanLook} from './cat-customisation.js?v=invite-first1';
 let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
 import {createEmotes} from './emotes.js?v=shared1';
 import {milkCarton,milkJug} from './milk-art.js';
@@ -18,7 +18,7 @@ import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './c
 import {ROUND_SECONDS,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=milk1';
 import {initialUpgrades,purchaseUpgrade,UPGRADES} from './upgrades.js?v=prices1';
 import {createShop} from './shop.js?v=cooperation1';
-import {createCatCustomisation} from './cat-customisation.js?v=start-copy1';
+import {createCatCustomisation} from './cat-customisation.js?v=invite-first1';
 let catCustomisation=null;
 const upgrades=initialUpgrades();let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
 const round=initialRound();
@@ -389,7 +389,7 @@ shop=createShop({upgrades,wallet:customers,getRound:()=>round.number,canBuy:id=>
 });
 function openUpgradeShop(){if(round.phase==='playing'||shop.active)return;planningCommand({command:'open'})}
 function applyPlanning(next){
- if(!next)return;
+ if(!next||catCustomisation?.active)return;
  if(next.revision!==lastPlanningRevision){
   lastPlanningRevision=next.revision;syncingPlanning=true;
   if(next.open&&!shop.active){setArrange(true);clearInput();document.body.classList.add('shop-open');shop.open(round)}
@@ -400,7 +400,8 @@ function applyPlanning(next){
  if(purchase&&purchase.serial!==lastPurchaseSerial){const initial=lastPurchaseSerial<0;lastPurchaseSerial=purchase.serial;if(!initial){if(purchase.cost>0)cafeAudio.purchase();if(purchase.proposer==='guest')holdPurchasedUpgrade(purchase.id,null)}}
 }
 $('openShop').onclick=openUpgradeShop;
-catCustomisation=createCatCustomisation({barista,onOpen:()=>{stationCloseups.close();if(edit.active)setArrange(false);clearInput()},onClose:({firstLaunch})=>{clearInput();if(firstLaunch){if(multiplayer?.invited){setArrange(true);multiplayer.initialise()}else setArrange(true);return}if(round.phase!=='playing')setArrange(true)},onChange:look=>{upgrades.apron=look.apron}});
+let guestCustomised=false;
+catCustomisation=createCatCustomisation({barista,onOpen:()=>{stationCloseups.close();if(edit.active)setArrange(false);clearInput()},onClose:({firstLaunch})=>{clearInput();if(firstLaunch&&multiplayer?.invited)guestCustomised=true;if(round.phase!=='playing')setArrange(true)},onChange:look=>{upgrades.apron=look.apron}});
 function beginRound(){if(multiplayer?.role==='guest'||purchaseVote.active)return;if(round.phase==='playing')return;if(purchasePlacement){editMessage('Place your upgrade first, or press Escape to keep its original position.');return;}if(edit.dragging)cancelPieceDrag();syncFurniture();setArrange(false);clearInput();if(multiplayer?.connected)placeRemotePlayer();const money=customers.money;Object.assign(customers,initialCustomers(),{money});resetRoundCups(countertops);remotePlayer.held=null;remoteLease=null;recoveredItems.length=0;refreshCups();setSharedShop(false);startRound(round,money);cafeAudio.roundCue('start');updateRoundUI();canvas.focus();if(matchMedia('(pointer:fine)').matches)captureMouseLook()};
 $('startRound').onclick=beginRound;
 function updateRoundUI(){const playing=round.phase==='playing';$('openShop').hidden=playing||round.number===0||!!shop?.active;$('roundPanel').hidden=playing;$('roundClock').hidden=!playing;const seconds=Math.ceil(round.remaining);$('clockHand').setAttribute('transform','rotate('+((1-Math.max(0,Math.min(1,round.remaining/ROUND_SECONDS)))*360)+' 32 32)');$('roundClock').setAttribute('aria-label',seconds+' seconds remaining');$('roundClock').classList.toggle('urgent',seconds<=15);document.body.classList.toggle('between-rounds',!playing)}
@@ -517,7 +518,7 @@ function initialiseMultiplayer(){
  remoteLabel=document.createElement('div');remoteLabel.className='mp-player-label';remoteLabel.textContent='Friend';remoteLabel.hidden=true;document.body.append(remoteLabel);
  multiplayer=createMultiplayer({clearInput,focus:()=>canvas.focus(),snapshot:sharedSnapshot,
   preparing(role){lastPlanningRevision=-1;lastPurchaseSerial=-1;receivedWorld=false;document.body.classList.toggle('multiplayer-guest',role==='guest');if(role==='guest'){clearInput();setArrange(true)}},
-  connected(role){if(role==='host'){remotePoseAt=0;remotePlayer.held=null;remoteLease=null;remotePlayer.x=.65;remotePlayer.z=2.53;placeRemotePlayer();}},
+  connected(role){if(role==='host'){remotePoseAt=0;remotePlayer.held=null;remoteLease=null;remotePlayer.x=.65;remotePlayer.z=2.53;placeRemotePlayer();}else if(!guestCustomised){catCustomisation.open({firstLaunch:true,doneLabel:'Join café'})}},
   disconnected(role){planning.vote=null;purchaseVote.show(null);refreshPlanning();if(role==='host'){if(remotePlayer.held)recoveredItems.push(remotePlayer.held);remotePlayer.held=null;remoteLease=null}else{guestLease=null;stationCloseups.close();clearInput()}},
   message(data){
    if(multiplayer.role==='host'){if(data.type==='pose'&&!remoteLease)acceptRemotePose(data.pose);if(data.type==='action')acceptRemoteAction(data);if(data.type==='station')acceptRemoteStation(data);if(data.type==='planning'){const result=planningCommand(data,'guest');if(result?.ok===false)multiplayer.send({type:'notice',text:result.message})}return}
@@ -534,7 +535,7 @@ function initialiseMultiplayer(){
 
 refreshCups();syncStations();
 initialiseMultiplayer();
-catCustomisation.open({firstLaunch:true});
+if(multiplayer.invited)multiplayer.initialise();else catCustomisation.open({firstLaunch:true});
 function tickWorld(dt){
  if(multiplayer?.role==='guest'||round.phase!=='playing')return;
  const step=Math.min(dt,round.remaining);
