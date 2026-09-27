@@ -1,3 +1,8 @@
+import {createMultiplayer} from './multiplayer.js';
+import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease} from './multiplayer-state.js';
+import {useStation} from './station-actions.js';
+import {applyCatLook,cleanLook} from './cat-customisation.js?v=onboarding1';
+let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
 import {createEmotes} from './emotes.js';
 import {milkCarton,milkJug} from './milk-art.js';
 import {canSteam} from './milk.js';
@@ -195,13 +200,13 @@ function placeSelected(column,row){if(!edit.active||!edit.selected)return false;
 function previewHeldPiece(){const t=edit.candidate;if(!t)return;const candidate=layout.map(p=>p.id===edit.selected?{...p,...t}:p),piece=candidate.find(p=>p.id===edit.selected);const reason=validatePlacement(candidate,edit.selected,t.column,t.row),c=centerOf(t.column,t.row);tileHighlight.visible=true;tileHighlight.position.set(c.x,.116,c.z);tileHighlight.material.color.set(reason?'#b7614a':'#718f67');highlightPlacementConflicts(t.column,t.row,reason);const model=furniture.get(edit.selected);model.position.set(c.x,.13,c.z);model.rotation.y=t.rotation*Math.PI/2;selectionOutline.position.set(c.x,(piece.kind==='fridge'?1.15:piece.kind==='bin'?.52:.62)+.13,c.z);editMessage(reason||'Release to place in '+String.fromCharCode(65+t.row)+(t.column+1)+'.')}
 
 function cancelPieceDrag(){edit.stationRotation=null;edit.station=null;edit.dragging=false;edit.candidate=null;tileHighlight.visible=false;syncFurniture();drag=null}
-function rotateSelected(){if(edit.active&&edit.selectedStation){const station=countertops.stations.find(s=>s.id===edit.selectedStation);if(edit.dragging){edit.stationRotation=((edit.stationRotation??station.rotation??0)+1)%4}else{station.rotation=((station.rotation??0)+1)%4}syncStations();canvas.focus();return}const p=layout.find(p=>p.id===edit.selected);if(!edit.active||edit.station||!['fridge','counter'].includes(p?.kind))return;if(edit.dragging){const t=edit.candidate||{column:p.column,row:p.row,rotation:p.rotation};edit.candidate={...t,rotation:(t.rotation+1)%4};drag.moved=true;previewHeldPiece();return}const result=rotatePiece(layout,p.id);if(!result.ok){editMessage(result.reason);canvas.focus();return}syncFurniture();editMessage('Piece rotated.');canvas.focus()}
+function rotateSelected(){if(multiplayer?.role==='guest')return;if(edit.active&&edit.selectedStation){const station=countertops.stations.find(s=>s.id===edit.selectedStation);if(edit.dragging){edit.stationRotation=((edit.stationRotation??station.rotation??0)+1)%4}else{station.rotation=((station.rotation??0)+1)%4}syncStations();canvas.focus();return}const p=layout.find(p=>p.id===edit.selected);if(!edit.active||edit.station||!['fridge','counter'].includes(p?.kind))return;if(edit.dragging){const t=edit.candidate||{column:p.column,row:p.row,rotation:p.rotation};edit.candidate={...t,rotation:(t.rotation+1)%4};drag.moved=true;previewHeldPiece();return}const result=rotatePiece(layout,p.id);if(!result.ok){editMessage(result.reason);canvas.focus();return}syncFurniture();editMessage('Piece rotated.');canvas.focus()}
 function setArrange(active){pendingMatcha=false;if(active&&round.phase==='playing')return;clearInput();edit.station=null;edit.selectedStation=null;edit.active=active;edit.dragging=false;edit.candidate=null;gridOverlay.visible=active;tileHighlight.visible=false;actor.visible=shadow.visible=!active;
  if(active){editMessage('Drag a piece onto an empty square.')}else{edit.selected=null;let closest=null;for(let r=0;r<GRID.rows;r++)for(let c=0;c<GRID.columns;c++){const p=centerOf(c,r);if(free(p.x,p.z)){const d=Math.hypot(p.x-player.x,p.z-player.z);if(!closest||d<closest.d)closest={...p,d}}}if(!free(player.x,player.z)&&closest){player.x=closest.x;player.z=closest.z;actor.position.set(player.x,.10,player.z)}}updateSelection();canvas.focus()}
 $('rotatePiece').onclick=rotateSelected;
 let lastLookEscape=-Infinity;
 const mouseLook={active:false,x:null,y:null};
-function canMouseLook(){return inFirstPerson()&&!stationCloseups.active&&!catCustomisation?.active&&!shop?.active&&!document.hidden}
+function canMouseLook(){return !multiplayer?.active&&inFirstPerson()&&!stationCloseups.active&&!catCustomisation?.active&&!shop?.active&&!document.hidden}
 function releaseMouseLook(){mouseLook.active=false;mouseLook.x=mouseLook.y=null;canvas.classList.remove('mouse-look');if(document.pointerLockElement===canvas)document.exitPointerLock()}
 function captureMouseLook(){
  if(!canMouseLook()||document.pointerLockElement===canvas||performance.now()-lastLookEscape<500 )return;
@@ -220,7 +225,7 @@ document.addEventListener('mousemove',e=>{
 canvas.addEventListener('mouseleave',()=>{mouseLook.x=mouseLook.y=null});
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==canvas&&!emotes?.active)clearInput()});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){lastLookEscape=performance.now();releaseMouseLook()}},{capture:true});
-canvas.addEventListener('pointerdown',e=>{if(inFirstPerson()&&e.pointerType==='mouse'){canvas.focus();captureMouseLook();return}if(drag)return;canvas.focus();drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);
+canvas.addEventListener('pointerdown',e=>{if(multiplayer?.role==='guest'&&edit.active)return;if(inFirstPerson()&&e.pointerType==='mouse'){canvas.focus();captureMouseLook();return}if(drag)return;canvas.focus();drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);
  if(edit.active){if(pendingMatcha){placePurchasedMatcha(pickPiece(e.clientX,e.clientY));drag=null;return}if(pickStation(e.clientX,e.clientY))return;edit.selectedStation=null;const id=pickPiece(e.clientX,e.clientY);if(id&&!layout.find(p=>p.id===id).fixed){edit.selected=id;edit.dragging=true;edit.candidate=null;const p=layout.find(p=>p.id===id),c=centerOf(p.column,p.row),hit=floorPoint(e.clientX,e.clientY);edit.offset={x:c.x-hit.x,z:c.z-hit.z};updateSelection()}else{edit.selected=null;updateSelection()}}
 });
 canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;if(inFirstPerson()&&!stationCloseups.active&&!catCustomisation.active&&!shop?.active){lookBy(e.clientX-drag.x,e.clientY-drag.y);drag.x=e.clientX;drag.y=e.clientY;return}if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7)drag.moved=true;
@@ -230,30 +235,15 @@ canvas.addEventListener('pointerup',e=>{if(!drag||drag.id!==e.pointerId)return;i
  drag=null});
 canvas.addEventListener('pointercancel',()=>{if(edit.active)cancelPieceDrag();else drag=null});canvas.addEventListener('contextmenu',e=>e.preventDefault());canvas.addEventListener('wheel',e=>{e.preventDefault();if(inFirstPerson())return;view.zoom=THREE.MathUtils.clamp(view.zoom-e.deltaY*.0006,.75,1.45);resize()},{passive:false});
 function performAction(){
- if(catCustomisation?.active||round.phase!=='playing'||edit.active||stationCloseups.active||shop?.active)return;
+ if(multiplayer?.role==='guest'&&!multiplayer.connected)return;
+ if(catCustomisation?.active||round.phase!=='playing'||edit.active||stationCloseups.active||shop?.active||multiplayer?.active||guestLease)return;
  const target=nearCounter();if(!target)return;
- if(target.kind==='fridge'){if(countertops.held==='milk'){countertops.held=null;refreshCups()}else if(!countertops.held)stationCloseups.open('fridge');return}
- const station=stationAt(countertops,target.id);
- if(station?.id==='coffee'){
-  if(countertops.held==='milk'){countertops.held=null;countertops.milkSupply=true;refreshCups();if(canSteam(countertops))stationCloseups.open('milk');return}
-  if(countertops.held==='clean'&&!countertops.brew){interactCup(countertops,target.id);refreshCups();if(countertops.brew?.manual)stationCloseups.open('coffee');return}
-  if(countertops.held)return;
-  if(countertops.brew?.manual){stationCloseups.open('coffee');return}
-  if(countertops.brew?.remaining>0)return;
-  if(countertops.milkSupply&&countertops.brew?.drink!=='latte'){stationCloseups.open('milk');return}
-  if(interactCup(countertops,target.id))refreshCups();return;
- }
- if(station?.id==='matcha'){
-  if(interactCup(countertops,target.id))refreshCups();
-  if(countertops.matcha&&!countertops.matcha.poured&&!countertops.held)stationCloseups.open('matcha');return;
- }
- if(station?.id==='sink'){
-  if(interactCup(countertops,target.id))refreshCups();
-  if(countertops.sinkCup==='dirty'&&!countertops.held&&upgrades.sink<1)stationCloseups.open('sink');return;
- }
- if(interactCup(countertops,target.id))refreshCups();
+ if(multiplayer?.role==='guest'){multiplayer.send({type:'action',pose:localPose()});return}
+ const key=target.kind==='fridge'?'fridge':stationAt(countertops,target.id)?.id;
+ if(remoteLease&&remoteLease.key===key){multiplayer.notice('Your friend is using this station');return}
+ const type=useStation(countertops,target);refreshCups();if(type){localStationType=type;stationCloseups.open(type)}
 }
-window.addEventListener('keydown',e=>{if(catCustomisation?.active||shop?.active)return;if(stationCloseups.active){if(e.key==='Escape')stationCloseups.close();return}if(e.key==='Escape'){if(pendingMatcha){pendingMatcha=false;editMessage('Matcha purchase cancelled.');return}if(edit.active){if(edit.dragging)cancelPieceDrag();return}}if(['BUTTON','SELECT','INPUT'].includes(e.target.tagName))return;const k=e.key.toLowerCase();if((k==='1'||k==='2')&&!e.repeat&&round.phase==='playing'&&!edit.active){e.preventDefault();clearInput();emotes.start(k==='1'?'peace':'flop');updateViewMode();return}if(emotes.active&&['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','f','v',' '].includes(k))emotes.cancel();if(k==='v'&&!e.repeat){e.preventDefault();firstPerson.enabled=!firstPerson.enabled;clearInput();updateViewMode();captureMouseLook();return}if(edit.active){if(k==='r'){e.preventDefault();if(!e.repeat)rotateSelected()}else if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){e.preventDefault()}return}if(e.code==='Space'){e.preventDefault();if(!e.repeat)performDash();return}if(k==='f'){e.preventDefault();if(round.phase!=='playing')return;keys.add('f');if(!e.repeat)performAction();return}if(['arrowup','arrowleft','arrowdown','arrowright','w','a','s','d','r'].includes(k)){e.preventDefault();if(k==='r'){resetView();return}keys.add(k)}});
+window.addEventListener('keydown',e=>{if(catCustomisation?.active||shop?.active||multiplayer?.active)return;if(stationCloseups.active){if(e.key==='Escape')stationCloseups.close();return}if(e.key==='Escape'){if(pendingMatcha){pendingMatcha=false;editMessage('Matcha purchase cancelled.');return}if(edit.active){if(edit.dragging)cancelPieceDrag();return}}if(['BUTTON','SELECT','INPUT'].includes(e.target.tagName))return;const k=e.key.toLowerCase();if((k==='1'||k==='2')&&!e.repeat&&round.phase==='playing'&&!edit.active){e.preventDefault();clearInput();emotes.start(k==='1'?'peace':'flop');updateViewMode();return}if(emotes.active&&['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','f','v',' '].includes(k))emotes.cancel();if(k==='v'&&!e.repeat){e.preventDefault();firstPerson.enabled=!firstPerson.enabled;clearInput();updateViewMode();captureMouseLook();return}if(edit.active){if(k==='r'){e.preventDefault();if(!e.repeat)rotateSelected()}else if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){e.preventDefault()}return}if(e.code==='Space'){e.preventDefault();if(!e.repeat)performDash();return}if(k==='f'){e.preventDefault();if(round.phase!=='playing')return;keys.add('f');if(!e.repeat)performAction();return}if(['arrowup','arrowleft','arrowdown','arrowright','w','a','s','d','r'].includes(k)){e.preventDefault();if(k==='r'){resetView();return}keys.add(k)}});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 function clearInput(){emotes?.cancel();releaseMouseLook();if(edit.dragging)cancelPieceDrag();keys.clear();dashRemaining=0;player.vx=player.vz=0;drag=null}window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
 function updatePlayer(dt){
@@ -269,7 +259,7 @@ function updatePlayer(dt){
 
 // Countertop contents are independent of the furniture placement model.
 const countertops=initialStations(),stationModels=new Map(),cupModels=[];countertops.upgrades=upgrades;
-const stationCloseups=createStationCloseups({state:countertops,refresh:refreshCups,clearInput,focusGame:()=>{canvas.focus();captureMouseLook()}});
+const stationCloseups=createStationCloseups({state:countertops,refresh:refreshCups,clearInput,focusGame:()=>{finishStationVisit();canvas.focus();captureMouseLook()}});
 const art=stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label});
 for(const station of countertops.stations){const model=art.station(station.id);model.traverse(m=>m.userData.stationId=station.id);stationModels.set(station.id,model)}
 function carriedItem(kind){return kind==='milk'?milkCarton():art.cup(kind==='dirty',['coffee','matcha','latte'].includes(kind),kind)}
@@ -312,10 +302,10 @@ function placePurchasedMatcha(counter){
  countertops.stations.push({id:'matcha',rotation:0,counter});const model=art.station('matcha');model.traverse(m=>m.userData.stationId='matcha');stationModels.set('matcha',model);syncStations();refreshCups();pendingMatcha=false;displayedMoney=customers.money;$('moneyAmount').textContent='$'+customers.money;edit.selectedStation='matcha';updateSelection();editMessage('Matcha station placed!');
 }
 shop=createShop({upgrades,wallet:customers,canBuy:id=>id!=='matcha'||upgrades.matcha||availableStationCounters(countertops,layout).length>0,onBuy:id=>{if(round.phase==='playing')return{ok:false,message:'Shop between rounds.'};if(id==='matcha'){if(!availableStationCounters(countertops,layout).length)return{ok:false,message:'You need an empty counter.'};queueMicrotask(()=>{shop.close();pendingMatcha=true;editMessage('Choose an empty counter for your matcha station · Escape to cancel.');});return{ok:true}}const result=purchaseUpgrade(upgrades,customers,id,id!=='counter'||!!spareCounterTile());if(result.ok){applyUpgrade(id);displayedMoney=customers.money;$('moneyAmount').textContent='$'+customers.money;dashCooldown=0}return result},onClose:()=>{document.body.classList.remove('shop-open');setArrange(true)}});
-function openUpgradeShop(){if(round.phase==='playing'||shop.active)return;setArrange(true);clearInput();document.body.classList.add('shop-open');shop.open(round)}
+function openUpgradeShop(){if(multiplayer?.role==='guest')return;if(round.phase==='playing'||shop.active)return;setArrange(true);clearInput();document.body.classList.add('shop-open');shop.open(round)}
 $('openShop').onclick=openUpgradeShop;
-catCustomisation=createCatCustomisation({barista,button:$('customiseCatBtn'),onOpen:()=>{stationCloseups.close();if(edit.active)setArrange(false);clearInput()},onClose:({firstLaunch})=>{clearInput();if(firstLaunch){beginRound();return}if(round.phase!=='playing')setArrange(true)},onChange:look=>{upgrades.apron=look.apron}});
-function beginRound(){if(round.phase==='playing')return;if(pendingMatcha){editMessage('Place the matcha station first, or Escape to cancel.');return;}if(edit.dragging)cancelPieceDrag();syncFurniture();setArrange(false);clearInput();const money=customers.money;Object.assign(customers,initialCustomers(),{money});resetRoundCups(countertops);refreshCups();startRound(round,money);updateRoundUI();canvas.focus();if(matchMedia('(pointer:fine)').matches)captureMouseLook()};
+catCustomisation=createCatCustomisation({barista,button:$('customiseCatBtn'),onOpen:()=>{stationCloseups.close();if(edit.active)setArrange(false);clearInput()},onClose:({firstLaunch})=>{clearInput();if(firstLaunch){if(multiplayer?.invited){setArrange(true);multiplayer.initialise()}else setArrange(true);return}if(round.phase!=='playing')setArrange(true)},onChange:look=>{upgrades.apron=look.apron}});
+function beginRound(){if(multiplayer?.role==='guest')return;if(round.phase==='playing')return;if(pendingMatcha){editMessage('Place the matcha station first, or Escape to cancel.');return;}if(edit.dragging)cancelPieceDrag();syncFurniture();setArrange(false);clearInput();const money=customers.money;Object.assign(customers,initialCustomers(),{money});resetRoundCups(countertops);remotePlayer.held=null;remoteLease=null;recoveredItems.length=0;refreshCups();startRound(round,money);updateRoundUI();canvas.focus();if(matchMedia('(pointer:fine)').matches)captureMouseLook()};
 $('startRound').onclick=beginRound;
 function updateRoundUI(){const playing=round.phase==='playing';$('openShop').hidden=playing||round.number===0||!!shop?.active;$('roundPanel').hidden=playing;$('roundClock').hidden=!playing;$('roundNumber').textContent='Round '+round.number;const seconds=Math.ceil(round.remaining);$('roundTime').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');$('roundClock').classList.toggle('urgent',seconds<=15);document.body.classList.toggle('between-rounds',!playing)}
 const orderBadge=$('customerOrder');orderBadge.removeAttribute('role');orderBadge.insertAdjacentHTML('beforeend','<span class="patience-meter"><i></i></span>');
@@ -336,9 +326,117 @@ function updateCustomers(){if(round.phase!=='playing'){customerModels.forEach(c=
  for(let i=0;i<angryBadges.length;i++){const el=angryBadges[i];el.hidden=edit.active||customers.people[i].phase!=='angry';if(!el.hidden){const model=customerModels[i].model,v=new THREE.Vector3(model.position.x,inFirstPerson()?2.05:2.68,model.position.z).project(camera);el.hidden=inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1);el.style.left=((v.x+1)*innerWidth/2)+'px';el.style.top=((1-v.y)*innerHeight/2)+'px'}}
  const bubble=$('customerOrder');bubble.hidden=edit.active||customers.active<0;if(bubble.hidden)return;const mood=customerMood(customers.people[customers.active]);bubble.dataset.mood=mood.range;bubble.querySelector('.patience-meter i').style.width=(mood.remaining/CUSTOMER_PATIENCE*100)+'%';const drinkName=customers.people[customers.active].order==='matcha'?'Matcha':'Coffee';bubble.querySelector('svg ellipse:last-child').setAttribute('fill',drinkName==='Matcha'?'#90b34d':'#694330');bubble.setAttribute('aria-label',drinkName+' order: '+mood.range+', '+Math.ceil(mood.remaining)+' seconds remaining');const model=customerModels[customers.active].model,v=new THREE.Vector3(model.position.x,inFirstPerson()?2.05:2.68,model.position.z).project(camera);if(inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1)){bubble.hidden=true;return}bubble.style.left=Math.max(48,Math.min(innerWidth-48,(v.x+1)*innerWidth/2))+'px';bubble.style.top=Math.max(58,(1-v.y)*innerHeight/2)+'px'}
 
+// The host owns all shared state. The guest owns only movement and a leased close-up.
+const remotePlayer={x:.65,z:2.53,angle:0,held:null,look:null,moving:false};
+let remoteRig=null,remoteItem=null,remoteItemKind=null,remoteLabel=null,remoteLook='',remotePoseAt=0,receivedWorld=false;
+const recoveredItems=[];
+function localPose(){return{x:player.x,z:player.z,angle:player.angle,moving:Math.hypot(player.vx,player.vz)>.2,look:catCustomisation.look}}
+function sharedSnapshot(){return{round:clone(round),customers:clone(customers),upgrades:clone(upgrades),layout:clone(layout),kitchen:clone(countertops),host:{...localPose(),held:countertops.held},guest:clone(remotePlayer),lease:clone(remoteLease)}}
+function finishStationVisit(){
+ if(multiplayer?.role==='guest'&&guestLease){guestLease.ending=true;sendStationProgress(true)}
+ localStationType=null;
+}
+function sendStationProgress(release=false){if(!guestLease||!multiplayer?.connected)return;multiplayer.send({type:'station',token:guestLease.token,round:guestLease.round,patch:stationPatch(countertops,guestLease.type),held:countertops.held,release})}
+function acceptRemotePose(p){
+ if(!validPose(p))return false;
+ const now=performance.now(),dt=remotePoseAt?Math.min(1,(now-remotePoseAt)/1000):1;
+ const distance=Math.hypot(p.x-remotePlayer.x,p.z-remotePlayer.z);
+ if(free(p.x,p.z)&&distance<12*dt+.6){remotePlayer.x=p.x;remotePlayer.z=p.z}
+ remotePlayer.angle=p.angle;remotePlayer.moving=!!p.moving;remotePlayer.look=cleanLook(p.look);remotePoseAt=now;return true;
+}
+function acceptRemoteAction(data){
+ if(round.phase!=='playing'||remoteLease||!acceptRemotePose(data.pose))return;
+ const saved={x:player.x,z:player.z,angle:player.angle,held:countertops.held};
+ let type=null;
+ try{
+  player.x=remotePlayer.x;player.z=remotePlayer.z;player.angle=remotePlayer.angle;
+  const target=nearCounter();if(!target)return;
+  const key=target.kind==='fridge'?'fridge':stationAt(countertops,target.id)?.id;
+  if(localStationType&&stationKey(localStationType)===key){multiplayer.send({type:'notice',text:'Your friend is using this station'});return}
+  countertops.held=remotePlayer.held;type=useStation(countertops,target);remotePlayer.held=countertops.held;
+  if(type)remoteLease=makeLease(type,round.number);
+ }finally{player.x=saved.x;player.z=saved.z;player.angle=saved.angle;countertops.held=saved.held;refreshCups()}
+ multiplayer.send({type:'snapshot',state:sharedSnapshot()});
+ if(type)multiplayer.send({type:'open-station',lease:clone(remoteLease)});
+}
+function acceptRemoteStation(data){
+ if(round.phase!=='playing'||!acceptsLease(remoteLease,data,round.number))return;
+ if(!applyStationPatch(countertops,remoteLease.type,data.patch))return;
+ // These two gestures can put an item in the operator's hands; no other station may do so.
+ if(remoteLease.type==='fridge'&&data.held==='milk')remotePlayer.held='milk';
+ if(remoteLease.type==='matcha'&&data.held==='matcha'&&!countertops.matcha)remotePlayer.held='matcha';
+ if(data.release)remoteLease=null;
+ refreshCups();if(data.release)multiplayer.send({type:'snapshot',state:sharedSnapshot()});
+}
+function ensureNetworkModels(){
+ for(const piece of layout){if(furniture.has(piece.id))continue;const model=piece.kind==='bin'?buildBin():piece.kind==='fridge'?buildFridge():piece.kind==='order-counter'?buildOrderCounter(piece.id):buildCounter();model.traverse(child=>child.userData.pieceId=piece.id);furniture.set(piece.id,model)}
+ for(const [id,model] of furniture)if(!layout.some(p=>p.id===id)){model.removeFromParent();furniture.delete(id)}
+ for(const station of countertops.stations){if(stationModels.has(station.id))continue;const model=art.station(station.id);model.traverse(child=>child.userData.stationId=station.id);stationModels.set(station.id,model)}
+ if(upgrades.kitchenExpansion)expandKitchen();
+ counterPaint.main.color.set(upgrades.paint==='terracotta'?'#ba765e':'#668571');counterPaint.dark.color.set(upgrades.paint==='terracotta'?'#8c513f':'#466859');
+}
+let lastWorldShape='',lastCupShape='';
+function applyWorld(s){
+ if(!s||!s.round||!s.kitchen||!Array.isArray(s.layout)||!s.customers||!s.upgrades)return;
+ const changedRound=round.number!==s.round.number||round.phase!==s.round.phase;
+ if(changedRound){guestLease=null;stationCloseups.close();clearInput()}
+ const retained=guestLease?stationPatch(countertops,guestLease.type):null,held=countertops.held;
+ Object.assign(round,s.round);Object.assign(upgrades,s.upgrades);Object.assign(customers,s.customers);
+ layout.splice(0,layout.length,...s.layout);Object.assign(countertops,s.kitchen);countertops.upgrades=upgrades;countertops.held=s.guest.held;
+ if(guestLease&&s.lease?.token===guestLease.token){Object.assign(countertops,retained);countertops.held=held}else if(guestLease?.ending){guestLease=null}
+ Object.assign(remotePlayer,s.host);
+ const shape=JSON.stringify([layout,countertops.stations.map(({cups,...station})=>station),upgrades]);
+ if(shape!==lastWorldShape){lastWorldShape=shape;ensureNetworkModels();syncFurniture();rebuildGarden();resize()}
+ if(changedRound||!receivedWorld){setArrange(round.phase!=='playing');if(!receivedWorld){player.x=s.guest.x;player.z=s.guest.z;actor.position.set(player.x,.1,player.z)}receivedWorld=true}
+ const cupShape=JSON.stringify([countertops.stations,countertops.loose,countertops.returns,countertops.held,countertops.sinkCup,!!countertops.brew,countertops.brew?.remaining===0,countertops.brew?.drink,countertops.matcha?.poured,countertops.milkSupply]);
+ if(cupShape!==lastCupShape){lastCupShape=cupShape;refreshCups()}
+}
+function updateRemoteCat(dt){
+ if(!remoteRig)return;remoteRig.model.visible=!!multiplayer?.connected&&!edit.active;
+ if(!remoteRig.model.visible){remoteLabel.hidden=true;return}
+ const model=remoteRig.model,t=1-Math.exp(-dt*18);model.position.x=THREE.MathUtils.lerp(model.position.x,remotePlayer.x,t);model.position.z=THREE.MathUtils.lerp(model.position.z,remotePlayer.z,t);model.rotation.y+=Math.atan2(Math.sin(remotePlayer.angle-model.rotation.y),Math.cos(remotePlayer.angle-model.rotation.y))*t;
+ const look=JSON.stringify(remotePlayer.look);if(look!==remoteLook){remoteLook=look;applyCatLook(remoteRig,cleanLook(remotePlayer.look))}
+ const gait=remotePlayer.moving?Math.sin(time*14.5):0;remoteRig.body.position.y=Math.abs(gait)*.055;remoteRig.limbs.leftLeg.rotation.x=gait*.55;remoteRig.limbs.rightLeg.rotation.x=-gait*.55;remoteRig.limbs.leftArm.rotation.x=-gait*.46;remoteRig.limbs.rightArm.rotation.x=gait*.46;remoteRig.accessory.update(dt);
+ if(remoteItemKind!==remotePlayer.held){remoteItem?.removeFromParent();remoteItem?.traverse(m=>m.geometry?.dispose());remoteItem=null;remoteItemKind=remotePlayer.held;if(remoteItemKind){remoteItem=carriedItem(remoteItemKind);model.add(remoteItem);remoteItem.position.set(0,.70,.40)}}
+ const at=new THREE.Vector3(model.position.x,2.15,model.position.z).project(camera);remoteLabel.hidden=at.z< -1||at.z>1||Math.abs(at.x)>1||Math.abs(at.y)>1;remoteLabel.style.left=((at.x+1)*innerWidth/2)+'px';remoteLabel.style.top=((1-at.y)*innerHeight/2)+'px';
+}
+function initialiseMultiplayer(){
+ remoteRig=createCatBarista();remoteRig.model.position.set(remotePlayer.x,.1,remotePlayer.z);remoteRig.model.visible=false;scene.add(remoteRig.model);
+ remoteLabel=document.createElement('div');remoteLabel.className='mp-player-label';remoteLabel.textContent='Friend';remoteLabel.hidden=true;document.body.append(remoteLabel);
+ multiplayer=createMultiplayer({clearInput,focus:()=>canvas.focus(),snapshot:sharedSnapshot,
+  preparing(role){document.body.classList.toggle('multiplayer-guest',role==='guest');if(role==='guest'){clearInput();setArrange(true)}},
+  connected(role){if(role==='host'){remotePoseAt=0;remotePlayer.held=null;remoteLease=null;remotePlayer.x=.65;remotePlayer.z=2.53;if(!free(remotePlayer.x,remotePlayer.z)){remotePlayer.x=player.x;remotePlayer.z=player.z}}},
+  disconnected(role){if(role==='host'){if(remotePlayer.held)recoveredItems.push(remotePlayer.held);remotePlayer.held=null;remoteLease=null}else{guestLease=null;stationCloseups.close();clearInput()}},
+  message(data){
+   if(multiplayer.role==='host'){if(data.type==='pose'&&!remoteLease)acceptRemotePose(data.pose);if(data.type==='action')acceptRemoteAction(data);if(data.type==='station')acceptRemoteStation(data);return}
+   if(data.type==='snapshot')applyWorld(data.state);
+   if(data.type==='open-station'&&data.lease?.round===round.number&&round.phase==='playing'&&['coffee','sink','matcha','milk','fridge'].includes(data.lease.type)){guestLease=data.lease;localStationType=data.lease.type;stationCloseups.open(data.lease.type)}
+   if(data.type==='notice')multiplayer.notice(data.text);
+  }
+ });
+ document.body.classList.toggle('multiplayer-guest',multiplayer.role==='guest');
+ let networkLast=performance.now();
+ const networkTimer=setInterval(()=>{const now=performance.now(),dt=Math.min(5,(now-networkLast)/1000);networkLast=now;if(!multiplayer.connected)return;if(multiplayer.role==='host'){tickWorld(dt);multiplayer.send({type:'snapshot',state:sharedSnapshot()})}else{if(guestLease&&!guestLease.ending)sendStationProgress();else if(!guestLease)multiplayer.send({type:'pose',pose:localPose()})}},100);
+ window.addEventListener('pagehide',()=>clearInterval(networkTimer));
+}
+
 refreshCups();syncStations();
+initialiseMultiplayer();
 catCustomisation.open({firstLaunch:true});
-function frame(now){const dt=Math.min(.04,(now-last)/1000);last=now;time+=dt;if(!edit.active&&!document.hidden&&!catCustomisation.active){if(!stationCloseups.active&&!shop?.active)updatePlayer(dt);if(round.phase==='playing'){const step=Math.min(dt,round.remaining);if(tickCoffee(countertops,step))refreshCups();if(tickAutoSink(countertops,step))refreshCups();if(tickCustomers(customers,countertops,step))refreshCups();if(tickRound(round,dt,customers.money)){stationCloseups.close();clearInput();resetRoundCups(countertops);refreshCups();openUpgradeShop()}}}cafeAudio.update(countertops,customers,Math.hypot(player.vx,player.vz)>.3,stationCloseups.washing||washingInRange(),edit.active||document.hidden||catCustomisation.active);barista.accessory.update(dt);syncCountertops();syncStations();syncSinkOpening();outlineSelectedStation();updateViewMode();updateBrewTimer();updateWashTimer();updateWashBubbles();updateCustomers();updateMoney();updateRoundUI();renderer.render(scene,camera);positionRotateControl();if(!ready){ready=true;$('loading').classList.add('ready');setTimeout(()=>$('loading').hidden=true,600)}requestAnimationFrame(frame)}requestAnimationFrame(frame);
+function tickWorld(dt){
+ if(multiplayer?.role==='guest'||round.phase!=='playing')return;
+ const step=Math.min(dt,round.remaining);
+ if(remoteLease?.key!=='coffee'&&tickCoffee(countertops,step))refreshCups();
+ if(remoteLease?.key!=='sink'&&tickAutoSink(countertops,step))refreshCups();
+ if(tickCustomers(customers,countertops,step))refreshCups();
+ if(recoveredItems.length&&countertops.returns.length<3){countertops.returns.push(recoveredItems.shift());refreshCups()}
+ if(tickRound(round,dt,customers.money)){remoteLease=null;stationCloseups.close();clearInput();remotePlayer.held=null;resetRoundCups(countertops);refreshCups();openUpgradeShop()}
+}
+function frame(now){const dt=Math.min(.04,(now-last)/1000);last=now;time+=dt;
+ if(!edit.active&&!document.hidden&&!catCustomisation.active){if(!stationCloseups.active&&!shop?.active&&!multiplayer?.active&&(multiplayer?.role!=='guest'||multiplayer.connected))updatePlayer(dt)}
+ if(multiplayer?.connected){/* Network heartbeat advances the host clock, including during close-ups. */}
+ else if(!edit.active&&!document.hidden&&!catCustomisation.active)tickWorld(dt);
+ cafeAudio.update(countertops,customers,Math.hypot(player.vx,player.vz)>.3,stationCloseups.washing||washingInRange(),edit.active||document.hidden||catCustomisation.active);barista.accessory.update(dt);syncCountertops();syncStations();syncSinkOpening();outlineSelectedStation();updateViewMode();updateRemoteCat(dt);updateBrewTimer();updateWashTimer();updateWashBubbles();updateCustomers();updateMoney();updateRoundUI();renderer.render(scene,camera);positionRotateControl();if(!ready){ready=true;$('loading').classList.add('ready');setTimeout(()=>$('loading').hidden=true,600)}requestAnimationFrame(frame)}requestAnimationFrame(frame);
 // Agent tools can inspect state and arrange furniture; character movement requires keyboard input.
-if(document.modelContext?.registerTool){const lifecycle=new AbortController();const register=tool=>{try{Promise.resolve(document.modelContext.registerTool(tool,{signal:lifecycle.signal})).catch(()=>{})}catch{}};register({name:'read_kitchen_state',description:'Read the barista position and current camera angle in the 3D kitchen.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true},execute:()=>({position:{x:+player.x.toFixed(2),z:+player.z.toFixed(2)},walking:Math.hypot(player.vx,player.vz)>.03,camera:{mode:inFirstPerson()?'first-person':'isometric',yaw:inFirstPerson()?firstPerson.yaw:view.yaw,pitch:inFirstPerson()?firstPerson.pitch:view.pitch,zoom:view.zoom,mouseCaptured:document.pointerLockElement===canvas,mouseLook:mouseLook.active},arranging:edit.active,customerEntry:CUSTOMER_ENTRY,grid:{columns:GRID.columns,rows:GRID.rows},outdoor:{...outdoor},pieces:layout.map(p=>({...p})),countertops:JSON.parse(JSON.stringify(countertops)),customers:{...customers},round:{...round},upgrades:{...upgrades}})});register({name:'set_kitchen_arrange_mode',description:'Enter or leave kitchen arrangement mode. Movement pauses while arranging.',inputSchema:{type:'object',properties:{active:{type:'boolean'}},required:['active'],additionalProperties:false},execute:input=>{if(typeof input?.active!=='boolean')throw Error('Provide a boolean active value.');setArrange(input.active);return{arranging:edit.active}}});
+if(document.modelContext?.registerTool){const lifecycle=new AbortController();const register=tool=>{try{Promise.resolve(document.modelContext.registerTool(tool,{signal:lifecycle.signal})).catch(()=>{})}catch{}};register({name:'read_kitchen_state',description:'Read the barista position and current camera angle in the 3D kitchen.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true},execute:()=>({multiplayer:{role:multiplayer?.role,connected:multiplayer?.connected,remote:clone(remotePlayer),station:localStationType,guestLease:guestLease?.type,remoteLease:remoteLease?.type},position:{x:+player.x.toFixed(2),z:+player.z.toFixed(2)},walking:Math.hypot(player.vx,player.vz)>.03,camera:{mode:inFirstPerson()?'first-person':'isometric',yaw:inFirstPerson()?firstPerson.yaw:view.yaw,pitch:inFirstPerson()?firstPerson.pitch:view.pitch,zoom:view.zoom,mouseCaptured:document.pointerLockElement===canvas,mouseLook:mouseLook.active},arranging:edit.active,customerEntry:CUSTOMER_ENTRY,grid:{columns:GRID.columns,rows:GRID.rows},outdoor:{...outdoor},pieces:layout.map(p=>({...p})),countertops:JSON.parse(JSON.stringify(countertops)),customers:{...customers},round:{...round},upgrades:{...upgrades}})});register({name:'set_kitchen_arrange_mode',description:'Enter or leave kitchen arrangement mode. Movement pauses while arranging.',inputSchema:{type:'object',properties:{active:{type:'boolean'}},required:['active'],additionalProperties:false},execute:input=>{if(typeof input?.active!=='boolean')throw Error('Provide a boolean active value.');if(multiplayer?.role==='guest')throw Error('Only the host can arrange the kitchen.');setArrange(input.active);return{arranging:edit.active}}});
 window.addEventListener('pagehide',()=>lifecycle.abort())}
