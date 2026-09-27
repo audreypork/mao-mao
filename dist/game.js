@@ -370,7 +370,7 @@ const remotePlayer={x:.65,z:2.53,angle:0,held:null,look:null,moving:false};
 let correctionSerial=0,lastCorrection=0;
 let remoteEmotes=null,remoteRig=null,remoteItem=null,remoteItemKind=null,remoteLabel=null,remoteLook='',remotePoseAt=0,receivedWorld=false;
 const recoveredItems=[];
-function localPose(){return{x:player.x,z:player.z,angle:player.angle,moving:Math.hypot(player.vx,player.vz)>.2,look:catCustomisation.look,emote:emotes.snapshot}}
+function localPose(){return{x:player.x,z:player.z,angle:player.angle,moving:!stationCloseups.active&&!guestLease&&Math.hypot(player.vx,player.vz)>.2,look:catCustomisation.look,emote:emotes.snapshot}}
 function sharedSnapshot(){return{round:clone(round),customers:clone(customers),upgrades:clone(upgrades),layout:clone(layout),kitchen:clone(countertops),host:{...localPose(),held:countertops.held},guest:clone(remotePlayer),lease:clone(remoteLease)}}
 function finishStationVisit(){
  if(multiplayer?.role==='guest'&&guestLease){guestLease.ending=true;sendStationProgress(true)}
@@ -400,7 +400,11 @@ function acceptRemoteAction(data){
   const key=target.kind==='fridge'?'fridge':stationAt(countertops,target.id)?.id;
   if(localStationType&&stationKey(localStationType)===key){multiplayer.send({type:'notice',text:'Your friend is using this station'});return}
   countertops.held=remotePlayer.held;type=useStation(countertops,target);remotePlayer.held=countertops.held;
-  if(type)remoteLease=makeLease(type,round.number);
+  if(type){
+   remoteLease=makeLease(type,round.number);
+   // Station updates replace movement packets, so clear the last walking pose now.
+   remotePlayer.moving=false;remotePlayer.emote=null;remoteEmotes.cancel();
+  }
  }finally{player.x=saved.x;player.z=saved.z;player.angle=saved.angle;countertops.held=saved.held;refreshCups()}
  multiplayer.send({type:'snapshot',state:sharedSnapshot()});
  if(type)multiplayer.send({type:'open-station',lease:clone(remoteLease)});
@@ -445,7 +449,7 @@ function updateRemoteCat(dt){
  const model=remoteRig.model,t=1-Math.exp(-dt*18);model.position.x=THREE.MathUtils.lerp(model.position.x,remotePlayer.x,t);model.position.z=THREE.MathUtils.lerp(model.position.z,remotePlayer.z,t);model.rotation.y+=Math.atan2(Math.sin(remotePlayer.angle-model.rotation.y),Math.cos(remotePlayer.angle-model.rotation.y))*t;
  if(!clearOfPlayer(model.position.x,model.position.z,player)&&clearOfPlayer(remotePlayer.x,remotePlayer.z,player)){model.position.x=remotePlayer.x;model.position.z=remotePlayer.z}
  const look=JSON.stringify(remotePlayer.look);if(look!==remoteLook){remoteLook=look;applyCatLook(remoteRig,cleanLook(remotePlayer.look))}
- if(!remoteEmotes.update(dt)){const gait=remotePlayer.moving?Math.sin(time*14.5):0;remoteRig.body.position.y=Math.abs(gait)*.055;remoteRig.limbs.leftLeg.rotation.x=gait*.55;remoteRig.limbs.rightLeg.rotation.x=-gait*.55;remoteRig.limbs.leftArm.rotation.x=-gait*.46;remoteRig.limbs.rightArm.rotation.x=gait*.46;}remoteRig.accessory.update(dt);
+ if(!remoteEmotes.update(dt)){const gait=remotePlayer.moving&&!remoteLease?Math.sin(time*14.5):0;remoteRig.body.position.y=Math.abs(gait)*.055;remoteRig.limbs.leftLeg.rotation.x=gait*.55;remoteRig.limbs.rightLeg.rotation.x=-gait*.55;remoteRig.limbs.leftArm.rotation.x=-gait*.46;remoteRig.limbs.rightArm.rotation.x=gait*.46;}remoteRig.accessory.update(dt);
  if(remoteItemKind!==remotePlayer.held){remoteItem?.removeFromParent();remoteItem?.traverse(m=>m.geometry?.dispose());remoteItem=null;remoteItemKind=remotePlayer.held;if(remoteItemKind){remoteItem=carriedItem(remoteItemKind);model.add(remoteItem);remoteItem.position.set(0,.70,.40)}}
  const at=new THREE.Vector3(model.position.x,2.15,model.position.z).project(camera);remoteLabel.hidden=at.z< -1||at.z>1||Math.abs(at.x)>1||Math.abs(at.y)>1;remoteLabel.style.left=((at.x+1)*innerWidth/2)+'px';remoteLabel.style.top=((1-at.y)*innerHeight/2)+'px';
 }
