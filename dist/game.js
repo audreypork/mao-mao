@@ -1,3 +1,4 @@
+import {createEmotes} from './emotes.js';
 import {milkCarton,milkJug} from './milk-art.js';
 import {canSteam} from './milk.js';
 import * as THREE from 'three';
@@ -25,9 +26,9 @@ const scene=new THREE.Scene();scene.background=new THREE.Color('#e6d3ba');scene.
 const overheadCamera=new THREE.OrthographicCamera(-10,10,10,-10,.1,100);
 const eyeCamera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.04,100);
 scene.add(eyeCamera);
-let camera=overheadCamera;
+let camera=overheadCamera,emotes=null;
 const firstPerson={enabled:true,yaw:0,pitch:-.18};
-function inFirstPerson(){return firstPerson.enabled&&round.phase==='playing'&&!edit.active}
+function inFirstPerson(){return !emotes?.active&&firstPerson.enabled&&round.phase==='playing'&&!edit.active}
 function updateViewMode(){
  if(mouseLook.active&&!canMouseLook())releaseMouseLook();
  const active=inFirstPerson();camera=active?eyeCamera:overheadCamera;roomEnclosure.visible=active;
@@ -175,6 +176,7 @@ for(const x of [-.646,.646]){const pane=new THREE.Mesh(new THREE.BoxGeometry(1.2
 box(.055,.15,.05,M.brass,.07,-.08,.19,windowFrame);
 // Rounded character rigs share proportions while keeping humans distinct from the cat.
 const barista=createCatBarista(),actor=barista.model,body=barista.body,limbs=barista.limbs,catTail=barista.tail;
+emotes=createEmotes(barista);
 actor.position.set(-.9,.10,2.53);scene.add(actor);
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.29,32),new THREE.MeshBasicMaterial({color:'#443724',transparent:true,opacity:.11,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.105;scene.add(shadow);
 
@@ -216,7 +218,7 @@ document.addEventListener('mousemove',e=>{
  mouseLook.x=e.clientX;mouseLook.y=e.clientY;
 });
 canvas.addEventListener('mouseleave',()=>{mouseLook.x=mouseLook.y=null});
-document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==canvas)clearInput()});
+document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==canvas&&!emotes?.active)clearInput()});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){lastLookEscape=performance.now();releaseMouseLook()}},{capture:true});
 canvas.addEventListener('pointerdown',e=>{if(inFirstPerson()&&e.pointerType==='mouse'){canvas.focus();captureMouseLook();return}if(drag)return;canvas.focus();drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);
  if(edit.active){if(pendingMatcha){placePurchasedMatcha(pickPiece(e.clientX,e.clientY));drag=null;return}if(pickStation(e.clientX,e.clientY))return;edit.selectedStation=null;const id=pickPiece(e.clientX,e.clientY);if(id&&!layout.find(p=>p.id===id).fixed){edit.selected=id;edit.dragging=true;edit.candidate=null;const p=layout.find(p=>p.id===id),c=centerOf(p.column,p.row),hit=floorPoint(e.clientX,e.clientY);edit.offset={x:c.x-hit.x,z:c.z-hit.z};updateSelection()}else{edit.selected=null;updateSelection()}}
@@ -251,10 +253,11 @@ function performAction(){
  }
  if(interactCup(countertops,target.id))refreshCups();
 }
-window.addEventListener('keydown',e=>{if(catCustomisation?.active||shop?.active)return;if(stationCloseups.active){if(e.key==='Escape')stationCloseups.close();return}if(e.key==='Escape'){if(pendingMatcha){pendingMatcha=false;editMessage('Matcha purchase cancelled.');return}if(edit.active){if(edit.dragging)cancelPieceDrag();return}}if(['BUTTON','SELECT','INPUT'].includes(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='v'&&!e.repeat){e.preventDefault();firstPerson.enabled=!firstPerson.enabled;clearInput();updateViewMode();captureMouseLook();return}if(edit.active){if(k==='r'){e.preventDefault();if(!e.repeat)rotateSelected()}else if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){e.preventDefault()}return}if(e.code==='Space'){e.preventDefault();if(!e.repeat)performDash();return}if(k==='f'){e.preventDefault();if(round.phase!=='playing')return;keys.add('f');if(!e.repeat)performAction();return}if(['arrowup','arrowleft','arrowdown','arrowright','w','a','s','d','r'].includes(k)){e.preventDefault();if(k==='r'){resetView();return}keys.add(k)}});
+window.addEventListener('keydown',e=>{if(catCustomisation?.active||shop?.active)return;if(stationCloseups.active){if(e.key==='Escape')stationCloseups.close();return}if(e.key==='Escape'){if(pendingMatcha){pendingMatcha=false;editMessage('Matcha purchase cancelled.');return}if(edit.active){if(edit.dragging)cancelPieceDrag();return}}if(['BUTTON','SELECT','INPUT'].includes(e.target.tagName))return;const k=e.key.toLowerCase();if((k==='1'||k==='2')&&!e.repeat&&round.phase==='playing'&&!edit.active){e.preventDefault();clearInput();emotes.start(k==='1'?'peace':'flop');updateViewMode();return}if(emotes.active&&['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','f','v',' '].includes(k))emotes.cancel();if(k==='v'&&!e.repeat){e.preventDefault();firstPerson.enabled=!firstPerson.enabled;clearInput();updateViewMode();captureMouseLook();return}if(edit.active){if(k==='r'){e.preventDefault();if(!e.repeat)rotateSelected()}else if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){e.preventDefault()}return}if(e.code==='Space'){e.preventDefault();if(!e.repeat)performDash();return}if(k==='f'){e.preventDefault();if(round.phase!=='playing')return;keys.add('f');if(!e.repeat)performAction();return}if(['arrowup','arrowleft','arrowdown','arrowright','w','a','s','d','r'].includes(k)){e.preventDefault();if(k==='r'){resetView();return}keys.add(k)}});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-function clearInput(){releaseMouseLook();if(edit.dragging)cancelPieceDrag();keys.clear();dashRemaining=0;player.vx=player.vz=0;drag=null}window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
+function clearInput(){emotes?.cancel();releaseMouseLook();if(edit.dragging)cancelPieceDrag();keys.clear();dashRemaining=0;player.vx=player.vz=0;drag=null}window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
 function updatePlayer(dt){
+ if(emotes.update(dt))return;
  // Keep turning at the screen edge when an embedded browser cannot lock the pointer.
  if(canMouseLook()&&mouseLook.active&&document.pointerLockElement!==canvas&&mouseLook.x!==null){
  const edge=24;let turn=mouseLook.x<edge?-1:mouseLook.x>innerWidth-edge?1:0;
