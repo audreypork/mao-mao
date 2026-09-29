@@ -1,7 +1,7 @@
 import {createContextGuidance} from './station-guidance.js?v=per-game1';
 import * as THREE from 'three';
 import {dropMatches,lockProgress} from './coffee-gestures.js';
-export function createCoffeeCloseup({state,refresh,clearInput,focusGame}){
+export function createCoffeeCloseup({state,refresh,clearInput,focusGame,onCoffeeSound=()=>{},stopCoffeeSounds=()=>{}}){
  const root=document.createElement('div');root.className='station-closeup coffee-3d';root.hidden=true;
  root.innerHTML='<section class="coffee-focus" role="dialog" aria-modal="true" aria-label="Coffee station"><header><button class="coffee-exit" aria-label="Return to kitchen">×</button></header><div class="coffee-scene"><canvas aria-label="3D grinder, portafilter, tamper and espresso machine"></canvas><button class="coffee-hotspot" aria-label="Press grinder button">Grind</button><div class="coffee-drop" aria-hidden="true"></div></div></section>';
  document.body.append(root);const canvas=root.querySelector('canvas'),area=root.querySelector('.coffee-scene'),hotspot=root.querySelector('.coffee-hotspot'),drop=root.querySelector('.coffee-drop'),exit=root.querySelector('.coffee-exit');
@@ -49,9 +49,9 @@ export function createCoffeeCloseup({state,refresh,clearInput,focusGame}){
  function resize(){if(!renderer||!active)return;cancelDrag();const r=area.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.fov=38;const target=new THREE.Vector3(0,.88,.15),offset=new THREE.Vector3(.15,2.4,4.2);offset.multiplyScalar(Math.max(1,1.6/camera.aspect));camera.position.copy(target).add(offset);camera.lookAt(target);camera.updateProjectionMatrix()}
  window.addEventListener('resize',resize);
  function cancelDrag(){const id=dragging?.id;dragging=null;if(id!==undefined&&canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);canvas.style.cursor='grab';drop.hidden=true}
- function close(){guidance.hide();active=false;motion=null;cancelDrag();root.hidden=true;cancelAnimationFrame(raf);clearInput();focusGame()}
+ function close(){stopCoffeeSounds();guidance.hide();active=false;motion=null;cancelDrag();root.hidden=true;cancelAnimationFrame(raf);clearInput();focusGame()}
  exit.onclick=close;root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}if(e.key==='Tab'){const buttons=[exit,hotspot].filter(b=>!b.hidden&&!b.disabled);e.preventDefault();buttons[(buttons.indexOf(document.activeElement)+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus()}});
- function grind(){if(!active||motion||!state.brew?.manual||(state.brew.prep??0)!==0)return;motion={step:0,elapsed:0,duration:.75};sync()}
+ function grind(){if(!active||motion||!state.brew?.manual||(state.brew.prep??0)!==0)return;motion={step:0,elapsed:0,duration:.75};onCoffeeSound('grind');sync()}
  hotspot.onclick=grind;
  function project(v){const r=canvas.getBoundingClientRect(),p=v.clone().project(camera);return{x:(p.x+1)*r.width/2,y:(1-p.y)*r.height/2}}
  function local(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
@@ -66,13 +66,13 @@ export function createCoffeeCloseup({state,refresh,clearInput,focusGame}){
  });
  canvas.addEventListener('pointermove',e=>{
   if(!dragging||dragging.id!==e.pointerId)return;e.preventDefault();const d=dragging;
-  if(d.step===4){d.progress=lockProgress(d.start.x,local(e).x,canvas.clientWidth);filter.rotation.y=-.65+d.progress*(Math.PI/2+.65);if(d.progress===1){cancelDrag();motion={step:4,elapsed:0,duration:.16};sync()}return}
+  if(d.step===4){d.progress=lockProgress(d.start.x,local(e).x,canvas.clientWidth);filter.rotation.y=-.65+d.progress*(Math.PI/2+.65);if(d.progress===1){cancelDrag();motion={step:4,elapsed:0,duration:.16};onCoffeeSound('lock');sync()}return}
   aim(e);const hit=ray.ray.intersectPlane(d.plane,new THREE.Vector3());if(hit)d.object.position.copy(hit).add(d.offset);
  });
  canvas.addEventListener('pointerup',e=>{
   if(!dragging||dragging.id!==e.pointerId)return;const d=dragging,p=local(e),target=d.step===1?pad:d.step===2?pad.clone().add(new THREE.Vector3(0,.16,0)):head;
   const valid=d.step!==4&&dropMatches(p,project(target),d.start,Math.max(44,Math.min(78,canvas.clientWidth*.065)));
-  cancelDrag();if(valid){if(d.step===2)motion={step:2,elapsed:0,duration:.28};else state.brew.prep=d.step+1}sync();
+  cancelDrag();if(valid){if(d.step===2)motion={step:2,elapsed:0,duration:.28};else{state.brew.prep=d.step+1;onCoffeeSound('place')}}sync();
  });
  canvas.addEventListener('pointercancel',()=>{cancelDrag();sync()});canvas.addEventListener('lostpointercapture',()=>{if(dragging){cancelDrag();sync()}});window.addEventListener('blur',()=>{cancelDrag();if(active)sync()});canvas.addEventListener('contextmenu',e=>e.preventDefault());
  function sync(){const b=state.brew,step=Math.min(4,b?.prep??0);hotspot.hidden=!b||!b.manual||step!==0;hotspot.disabled=!!motion;drop.hidden=!b||!b.manual||step===0||step===4||!!motion}
@@ -82,7 +82,7 @@ export function createCoffeeCloseup({state,refresh,clearInput,focusGame}){
   grounds.visible=step>=1;stream.visible=motion?.step===0;
   if(motion&&!document.hidden){motion.elapsed+=dt;const t=Math.min(1,motion.elapsed/motion.duration);
    if(motion.step===0){beans.rotation.y=Math.sin(t*55)*.015;stream.children.forEach((p,i)=>p.position.y=.96-((t*3+i/12)%1)*.24);grounds.visible=t>.3}
-   if(motion.step===2)tamper.position.set(pad.x,pad.y+.15+Math.abs(Math.cos(t*Math.PI))*.22,pad.z);
+   if(motion.step===2){tamper.position.set(pad.x,pad.y+.15+Math.abs(Math.cos(t*Math.PI))*.22,pad.z);if(t>=.5&&!motion.sounded){motion.sounded=true;onCoffeeSound('tamp')}}
    if(motion.step===4)filter.rotation.y=Math.PI/2;
    if(t===1){const done=motion.step;motion=null;b.prep=done+1;if(done===4){guidance.complete();b.manual=false;b.remaining=2.5;refresh();close();return}sync()}
   }

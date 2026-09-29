@@ -1,10 +1,19 @@
+import {phoneRingtoneSamples} from './phone-ringtone.js';
 // Original rhythmic café music and synthesized Foley: no audio downloads.
 export function createCafeAudio(button){
  let ctx,master,music,fx,noise,muted=false,timer,nextBeat=0,beat=0,previous=null,lastStep=0;
  // Balance sustained textures below brief cues; equal gain does not mean equal loudness.
- const levels={wash:.035,brew:.24,item:.24,voice:.18,slurp:.22,ready:.18,returned:.16,step:.14};
+ const levels={wash:.035,brew:.42,item:.24,voice:.18,slurp:.22,ready:.18,returned:.16,step:.14};
  const loops=new Map();
- let washNoise,brewNoise;
+ let grindNoise,coffeeGeneration=0;
+ const coffeeSources=new Set();
+ function stopCoffeeSounds(){coffeeGeneration++;for(const source of coffeeSources){source.stop();source.disconnect()}coffeeSources.clear()}
+ function grinder(){
+  if(!grindNoise){const rate=ctx.sampleRate;grindNoise=ctx.createBuffer(1,Math.ceil(rate*.75),rate);const data=grindNoise.getChannelData(0);let grit=0;for(let i=0;i<data.length;i++){const t=i/rate,fade=Math.min(1,t/.035,(.75-t)/.08);grit+=.42*((Math.random()*2-1)-grit);data[i]=fade*(grit*.7+Math.sin(2*Math.PI*145*t)*.24+Math.sin(2*Math.PI*290*t)*.1)*(.8+.2*Math.sin(2*Math.PI*31*t))}}
+  const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=grindNoise;gain.gain.value=.65;source.connect(gain);gain.connect(fx);coffeeSources.add(source);source.onended=()=>{coffeeSources.delete(source);source.disconnect();gain.disconnect()};source.start();
+ }
+ let washNoise,brewNoise,ringBuffer,ringSource,ringGain,ringGeneration=0;
+ function stopPhoneRing(){ringGeneration++;if(!ringSource)return;const source=ringSource,gain=ringGain;ringSource=ringGain=null;gain.gain.setTargetAtTime(0,ctx.currentTime,.005);source.stop(ctx.currentTime+.025)}
  try{muted=localStorage.getItem('cafe-muted')==='true'}catch{}
  const chords=[[48,55,60],[51,58,63],[46,53,58],[43,50,55]];
  const melody=[[60,0,67,0,63,0,0,67],[63,0,0,70,0,67,0,65],[58,0,65,0,0,62,0,65],[55,0,62,0,65,0,62,0]];
@@ -69,7 +78,7 @@ export function createCafeAudio(button){
   for(let i=0;i<length;i++){
    const t=i/rate,white=Math.random()*2-1;
    water+=.16*(white-water);
-   const pump=(Math.sin(2*Math.PI*100*t)*.10+Math.sin(2*Math.PI*200*t)*.025)*(1+.12*Math.sin(2*Math.PI*25*t));
+   const pump=(Math.sin(2*Math.PI*100*t)*.22+Math.sin(2*Math.PI*200*t)*.055)*(1+.12*Math.sin(2*Math.PI*25*t));
    data[i]=pump+water*.32+white*.025;
   }
   for(let start=0;start<length;start+=Math.floor(rate*(.055+Math.random()*.11))){
@@ -86,6 +95,7 @@ export function createCafeAudio(button){
   const existing=loops.get(name),at=ctx.currentTime;
   if(existing&&!active){existing.gain.gain.cancelScheduledValues(at);existing.gain.gain.setTargetAtTime(0,at,.025);existing.source.stop(at+.16);loops.delete(name)}
   if(!active||existing)return;
+  if(name==='steam'){pop(180,.25);rustle(.16,.12,700)}
   const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),soften=ctx.createBiquadFilter(),gain=ctx.createGain();
   source.buffer=name==='steam'?brewingBuffer():washingBuffer();source.loop=true;filter.type='highpass';filter.frequency.value=name==='steam'?65:140;filter.Q.value=.55;
   soften.type='lowpass';soften.frequency.value=name==='steam'?2800:4600;
@@ -93,7 +103,7 @@ export function createCafeAudio(button){
   source.connect(filter);filter.connect(soften);soften.connect(gain);gain.connect(fx);source.start(at);
   source.onended=()=>{source.disconnect();filter.disconnect();soften.disconnect();gain.disconnect()};loops.set(name,{source,gain});
  }
- function stopMachines(){if(ctx){machine('steam',false);machine('wash',false)}}
+ function stopMachines(){stopCoffeeSounds();if(ctx){machine('steam',false);machine('wash',false)}}
  // A brief voiced vowel glide: a happy, wordless "mm-ah", not intelligible speech.
  function happyCustomer(){
   const at=ctx.currentTime,voice=ctx.createOscillator(),envelope=ctx.createGain(),filters=[];
@@ -120,16 +130,28 @@ export function createCafeAudio(button){
  }
  function renderButton(){button.classList.toggle('is-muted',muted);button.setAttribute('aria-label',muted?'Turn sound on':'Mute music and sound effects');button.setAttribute('aria-pressed',String(!muted))}
  async function start(){try{if(muted||document.hidden)return;if(!ctx){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio){button.hidden=true;return}ctx=new Audio();master=ctx.createGain();master.gain.value=.5;master.connect(ctx.destination);music=ctx.createGain();music.gain.value=1.5;music.connect(master);fx=ctx.createGain();fx.gain.value=.55;fx.connect(master);noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;timer=setInterval(schedule,80)}if(ctx.state!=='running'){await ctx.resume();nextBeat=ctx.currentTime+.08}schedule()}catch{/* Audio must never interrupt play. */}}
- button.addEventListener('click',()=>{muted=!muted;try{localStorage.setItem('cafe-muted',String(muted))}catch{}renderButton();if(muted){stopMachines();ctx?.suspend().catch(()=>{})}else start();document.getElementById('world').focus()});
+ button.addEventListener('click',()=>{muted=!muted;try{localStorage.setItem('cafe-muted',String(muted))}catch{}renderButton();if(muted){stopPhoneRing();stopMachines();ctx?.suspend().catch(()=>{})}else start();document.getElementById('world').focus()});
  window.addEventListener('pointerdown',e=>{if(!button.contains(e.target))start()});window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','f','F'].includes(e.key))start()});
- document.addEventListener('visibilitychange',()=>{if(document.hidden){stopMachines();ctx?.suspend().catch(()=>{})}else start()});window.addEventListener('pagehide',()=>{clearInterval(timer);ctx?.close().catch(()=>{})});renderButton();
- return {async roundCue(kind){
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPhoneRing();stopMachines();ctx?.suspend().catch(()=>{})}else start()});window.addEventListener('pagehide',()=>{clearInterval(timer);ctx?.close().catch(()=>{})});renderButton();
+ return {stopCoffeeSounds,async coffeeAction(kind){
+  const generation=coffeeGeneration;await start();if(!ctx||ctx.state!=='running'||muted||document.hidden||generation!==coffeeGeneration)return;
+  if(kind==='grind')grinder();
+  else if(kind==='tamp'){pop(115,.20);rustle(.07,.08,550)}
+  else if(kind==='lock'){pop(240,.23);rustle(.08,.09,1900)}
+  else if(kind==='place'){pop(170,.13);rustle(.06,.05,1300)}
+ },async roundCue(kind){
   try{await start();if(!ctx||ctx.state!=='running'||muted)return;const at=ctx.currentTime;
    const notes=kind==='start'?[72,76,79,84]:[79,76,72,60];
    notes.forEach((note,i)=>{tone(note,at+i*.15,i===3?.8:.3,.20,fx,'sine');tone(note+12,at+i*.15,.22,.045,fx,'triangle')});
   }catch{/* Round transitions must never depend on audio. */}
  },async phoneRing(){
-  try{await start();if(!ctx||ctx.state!=='running'||muted)return;const at=ctx.currentTime;[0,.16,.4,.56].forEach((offset,i)=>tone(i%2?88:84,at+offset,.12,.16,fx,'sine'))}catch{}
+  try{
+   stopPhoneRing();const generation=ringGeneration;await start();if(!ctx||ctx.state!=='running'||muted||document.hidden||generation!==ringGeneration)return;
+   if(!ringBuffer){const samples=phoneRingtoneSamples(ctx.sampleRate);ringBuffer=ctx.createBuffer(1,samples.length,ctx.sampleRate);ringBuffer.getChannelData(0).set(samples)}
+   const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=ringBuffer;gain.gain.value=.85;source.connect(gain);gain.connect(fx);ringSource=source;ringGain=gain;
+   source.onended=()=>{source.disconnect();gain.disconnect();if(ringSource===source)ringSource=ringGain=null};source.start();
+  }catch{}
+ },stopPhoneRing(){stopPhoneRing()
  },async purchase(){
   try{await start();if(!ctx||ctx.state!=='running'||muted)return;const at=ctx.currentTime;
    rustle(.09,.12,2400);tone(84,at,.14,.22,fx,'triangle');tone(91,at+.10,.42,.25,fx,'sine');tone(96,at+.11,.30,.10,fx,'sine');
