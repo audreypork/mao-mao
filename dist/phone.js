@@ -23,5 +23,5 @@ export function createPhone({getState,onBuy,onPause,onRing,onStopRing=()=>{}}){
  const text=(selector,value)=>{const el=find(selector);if(el.textContent!==value)el.textContent=value};text('.milk-quantity',String(quantity));text('.grocery-total strong','$'+total);text('.basket-item',`Fresh Milk × ${quantity}`);text('.basket-price','$'+total);text('.checkout-button',review?'Place order · $'+total:'Checkout');find('.quantity-minus').disabled=!available||quantity===0;find('.quantity-plus').disabled=!available||quantity>=99;find('.checkout-button').disabled=!available||quantity===0||total>state.money;
  if(total>state.money)text('.phone-notice','Not enough cash for this basket.');else if(find('.phone-notice').textContent==='Not enough cash for this basket.')text('.phone-notice','');
  updateNav();if(available&&state.upgradesDone&&!introduced&&!state.busy){introduced=true;open(true)}}
- return{update,get active(){return dialog.open}};
+ return{update,close,get active(){return dialog.open}};
 }

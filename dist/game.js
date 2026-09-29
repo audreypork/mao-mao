@@ -2,7 +2,7 @@ import {customerOrderArt} from './customer-order-art.js';
 import {buySharedGroceries} from './shared-groceries.js';
 const groceryOrders={host:0,guest:0};let groceryOrderSerial=0;
 import {coffeeOutput,outputArt} from './station-output.js';
-import {createPhone} from './phone.js?v=multiplayer3';
+import {createPhone} from './phone.js?v=isolated4';
 import {buyMilk} from './groceries.js?v=between-rounds1';
 let phone=null;
 import {steerJoystick} from './joystick-steering.js?v=balanced1';
@@ -463,14 +463,13 @@ function refreshPlanning(){planning.revision++;shop?.setVote(planning.vote,voteL
 function setSharedShop(open){
  planning.open=open;
  syncingPlanning=true;
- if(open){setArrange(true);clearInput();document.body.classList.add('shop-open');if(!shop.active)shop.open(round)}else if(shop.active)shop.close();
+ if(open){if(phone?.active)phone.close();setArrange(true);clearInput();document.body.classList.add('shop-open');if(!shop.active)shop.open(round)}else if(shop.active)shop.close();
  syncingPlanning=false;refreshPlanning();
 }
 function planningCommand(data,role=multiplayer?.role??'host'){
  if(role==='guest'&&multiplayer?.role==='guest'){if(!multiplayer.connected)return{ok:false,message:'Reconnect to your café first.'};multiplayer.send({type:'planning',round:round.number,...data});return{ok:true,pending:true}}
  if(round.phase==='playing'||(data.round!==undefined&&data.round!==round.number))return{ok:false,message:'Shop between rounds.'};
  if(data.command==='grocery-buy'){
-  if(planning.vote)return{ok:false,message:'Finish the upgrade vote first.'};
   const result=buySharedGroceries(groceryOrders,countertops,customers,round,data,role);
   if(result.ok){displayedMoney=customers.money;$('moneyAmount').textContent='$'+customers.money;cafeAudio.purchase();refreshPlanning()}
   return result;
@@ -516,7 +515,7 @@ function applyPlanning(next){
  if(!next||catCustomisation?.active)return;
  if(next.revision!==lastPlanningRevision){
   lastPlanningRevision=next.revision;planning.doneRound=next.doneRound??0;syncingPlanning=true;
-  if(next.open&&!shop.active){setArrange(true);clearInput();document.body.classList.add('shop-open');shop.open(round)}
+  if(next.open&&!shop.active){if(phone?.active)phone.close();setArrange(true);clearInput();document.body.classList.add('shop-open');shop.open(round)}
   if(!next.open&&shop.active)shop.close();
   shop.setTab(next.tab);shop.setVote(next.vote,voteLooks(),'guest');syncingPlanning=false;
  }
@@ -668,7 +667,7 @@ function initialiseMultiplayer(){
  window.addEventListener('pagehide',()=>clearInterval(networkTimer));
 }
 
-phone=createPhone({getState:()=>({round:round.number,phase:round.phase,upgradesDone:planning.doneRound>=2,money:customers.money,stock:countertops.groceryMilk??0,guest:multiplayer?.role==='guest',busy:!!planning.vote||(multiplayer?.role==='guest'&&!multiplayer.connected)||!!shop?.active||!!catCustomisation?.active||!!multiplayer?.active||stationCloseups.active}),onPause:()=>{clearInput();if(document.pointerLockElement)document.exitPointerLock()},onRing:()=>cafeAudio.phoneRing(),onStopRing:()=>cafeAudio.stopPhoneRing(),onBuy:quantity=>{if(multiplayer?.connected)return planningCommand({command:'grocery-buy',id:++groceryOrderSerial,round:round.number,quantity});if(multiplayer?.role==='guest')return{ok:false,message:'Reconnect to your café first.'};const result=buyMilk(countertops,customers,round,quantity);if(result.ok){displayedMoney=customers.money;$('moneyAmount').textContent='$'+customers.money;cafeAudio.purchase()}return result}});
+phone=createPhone({getState:()=>({round:round.number,phase:round.phase,upgradesDone:planning.doneRound>=2,money:customers.money,stock:countertops.groceryMilk??0,guest:multiplayer?.role==='guest',busy:(multiplayer?.role==='guest'&&!multiplayer.connected)||!!shop?.active||!!catCustomisation?.active||!!multiplayer?.active||stationCloseups.active}),onPause:()=>{clearInput();if(document.pointerLockElement)document.exitPointerLock()},onRing:()=>cafeAudio.phoneRing(),onStopRing:()=>cafeAudio.stopPhoneRing(),onBuy:quantity=>{if(multiplayer?.connected)return planningCommand({command:'grocery-buy',id:++groceryOrderSerial,round:round.number,quantity});if(multiplayer?.role==='guest')return{ok:false,message:'Reconnect to your café first.'};const result=buyMilk(countertops,customers,round,quantity);if(result.ok){displayedMoney=customers.money;$('moneyAmount').textContent='$'+customers.money;cafeAudio.purchase()}return result}});
 touchControls=createTouchControls({onAction:performAction,onDash:performDash});
 refreshCups();syncStations();
 initialiseMultiplayer();
