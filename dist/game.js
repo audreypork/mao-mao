@@ -27,7 +27,7 @@ import {createCatBarista,createHumanCustomer} from './character-art.js';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=auto2';
 import {roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=early-rounds90';
 import {initialUpgrades,purchaseUpgrade,UPGRADES} from './upgrades.js?v=prices1';
-import {createShop} from './shop.js?v=multiplayer3';
+import {createShop} from './shop.js?v=vote-stamp1';
 import {createCatCustomisation} from './cat-customisation.js?v=invite-first1';
 let catCustomisation=null,touchControls=null;
 const upgrades=initialUpgrades();let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
@@ -456,7 +456,7 @@ function submitKitchenEdit(edit){
 function voteLooks(){return multiplayer?.role==='guest'?{host:remotePlayer.look,guest:catCustomisation?.look}:{host:catCustomisation?.look,guest:remotePlayer.look}}
 function refreshPlanning(){planning.revision++;shop?.setVote(planning.vote,voteLooks(),multiplayer?.role??'host')}
 function setSharedShop(open){
- planning.open=open;if(!open)planning.vote=null;
+ planning.open=open;
  syncingPlanning=true;
  if(open){setArrange(true);clearInput();document.body.classList.add('shop-open');if(!shop.active)shop.open(round)}else if(shop.active)shop.close();
  syncingPlanning=false;refreshPlanning();
@@ -478,7 +478,6 @@ function planningCommand(data,role=multiplayer?.role??'host'){
  if(data.command==='open'){setSharedShop(true);return}
  if(data.command==='close'){if(data.done)planning.doneRound=round.number;setSharedShop(false);phone?.update();return}
  if(data.command==='tab'&&['Stations','Kitchen','Garden','Character'].includes(data.tab)){planning.tab=data.tab;shop.setTab(data.tab);refreshPlanning();return}
- if(data.command==='cancel'){if(planning.vote?.id===data.id){planning.vote=null;refreshPlanning()}return}
  if(data.command==='propose'){
   if(!planning.open||planning.vote)return{ok:false,message:'Finish the current vote first.'};
   const check=purchaseUpgrade(clone(upgrades),{money:customers.money},data.item,!!spareCounterTile(),availableStationCounters(countertops,layout).length>0,round.number);
@@ -503,7 +502,7 @@ function buyNow(id,event,proposer='host'){
  return result;
 }
 shop=createShop({upgrades,wallet:customers,getRound:()=>round.number,canBuy:id=>id!=='matcha'||upgrades.matcha||availableStationCounters(countertops,layout).length>0,
- onApprove:id=>planningCommand({command:'approve',id}),onCancelVote:id=>planningCommand({command:'cancel',id}),
+ onApprove:id=>planningCommand({command:'approve',id}),
  onBuy:(id,event)=>multiplayer?.connected?planningCommand({command:'propose',item:id}):buyNow(id,event),
  onTab:tab=>{if(!syncingPlanning)planningCommand({command:'tab',tab})},
  onClose:reason=>{document.body.classList.remove('shop-open');setArrange(true);if(!syncingPlanning)planningCommand({command:'close',done:reason==='done'});phone?.update()}

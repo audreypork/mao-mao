@@ -10,7 +10,7 @@ export function catalogueItems(upgrades,tab){
   return true;
  });
 }
-export function createShop({upgrades,wallet,onBuy,onClose,onTab=()=>{},onApprove=()=>{},onCancelVote=()=>{},canBuy=()=>true,getRound=()=>0}){
+export function createShop({upgrades,wallet,onBuy,onClose,onTab=()=>{},onApprove=()=>{},canBuy=()=>true,getRound=()=>0}){
  const root=document.createElement('dialog');root.className='upgrade-shop simple-catalogue';root.setAttribute('aria-labelledby','shop-title');
  root.innerHTML='<header><h2 id="shop-title">Upgrades</h2><div class="money-badge" aria-label="Available money"><span class="coin-icon" aria-hidden="true">$</span><span class="shop-wallet-amount" role="status" aria-live="polite"></span></div></header><nav role="tablist" aria-label="Upgrade categories"></nav><div class="shop-items" id="shop-panel" role="tabpanel"></div><footer><p class="shop-message" role="status"></p><button class="shop-continue">Done</button></footer>';
  document.body.append(root);let tab='Stations',vote=null,looks={},role='host';
@@ -38,8 +38,8 @@ export function createShop({upgrades,wallet,onBuy,onClose,onTab=()=>{},onApprove
    if(!canBuy(item.id)&&status==='buy')button.textContent='Needs an empty counter';
    button.disabled=!canBuy(item.id)||['locked','owned','equipped'].includes(status)||(status==='buy'&&wallet.money<item.price);
    const itemVote=vote?.item===item.id?vote:null;
-   if(itemVote){const voters=document.createElement('div');voters.className='shop-voters';for(const voter of itemVote.votes){const badge=document.createElement('span');badge.className='shop-voter';badge.title=(voter===role?'You':'Friend')+' voted for this upgrade';const avatar=document.createElement('img');avatar.alt=badge.title;try{avatar.src=catPortrait(looks[voter])}catch{avatar.alt=(voter===role?'Your':'Friend’s')+' cat vote';badge.textContent='🐱'}badge.append(avatar);voters.append(badge)}card.querySelector('.shop-portrait').append(voters);button.textContent=itemVote.votes.includes(role)?'Voted · waiting for friend':'Vote to buy';button.disabled=itemVote.votes.includes(role);button.setAttribute('aria-label',button.textContent+' — '+item.title);const cancel=document.createElement('button');cancel.className='cancel-item-vote';cancel.textContent='Cancel vote';cancel.onclick=()=>onCancelVote(itemVote.id);card.querySelector('.shop-card-content').append(cancel)}else if(vote)button.disabled=true;
-   button.onclick=event=>{const result=itemVote?(onApprove(itemVote.id)??{ok:true}):onBuy(item.id,event);render();message.textContent=result.ok?'':result.message;root.querySelector('nav button[aria-selected="true"]').focus()};items.append(card);
+   if(itemVote){const voters=document.createElement('div');voters.className='shop-voters';for(const voter of itemVote.votes){const badge=document.createElement('span');badge.className='shop-voter';badge.title=(voter===role?'You':'Friend')+' voted for this upgrade';const avatar=document.createElement('img');avatar.alt=badge.title;try{avatar.src=catPortrait(looks[voter])}catch{avatar.alt=(voter===role?'Your':'Friend’s')+' cat vote';badge.textContent='🐱'}badge.append(avatar);voters.append(badge)}card.querySelector('.shop-portrait').append(voters);}
+   button.onclick=event=>{if(itemVote?.votes.includes(role))return;const result=itemVote?(onApprove(itemVote.id)??{ok:true}):onBuy(item.id,event);render();message.textContent=result.ok?'':result.message;root.querySelector('nav button[aria-selected="true"]').focus()};items.append(card);
   }
  }
  function close(reason='programmatic'){root.close();onClose(reason)}
