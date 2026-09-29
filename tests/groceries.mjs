@@ -12,7 +12,7 @@ test('milk is locked until after round 2 and insufficient funds never change sto
 });
 test('only prepared milk coffee earns the bonus; plain coffee does not use fridge stock',()=>{
  const kitchen=initialStations(),customers=initialCustomers();customers.money=5;buyMilk(kitchen,customers,{number:3,phase:'finished'});
- for(const drink of ['coffee','latte']){customers.people=[{phase:'waiting',elapsed:0,order:'coffee'}];customers.active=0;kitchen.loose['order-counter']=drink;tickCustomers(customers,kitchen,0)}
+ for(const drink of ['coffee','latte']){customers.people=[{phase:'waiting',elapsed:0,order:drink}];customers.active=0;kitchen.loose['order-counter']=drink;tickCustomers(customers,kitchen,0)}
  assert.equal(customers.money,13);assert.equal(kitchen.groceryMilk,10);
 });
 test('matcha and unaccepted drinks do not consume milk; restocking adds servings',()=>{

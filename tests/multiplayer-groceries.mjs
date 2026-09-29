@@ -24,7 +24,7 @@ test('guest coffee preparation and host milk steaming survive snapshot serializa
  assert.equal(applyStationPatch(host,'coffee',stationPatch(guest,'coffee')),true);tickAutoMilk(host,0);
  assert.equal(host.brew.drink,'latte');assert.equal(host.milk,null);assert.equal(clone(host).brew.drink,'latte');
  useStation(host,{kind:'counter',id:'counter-1'});assert.equal(host.held,'latte');useStation(host,{kind:'order-counter',id:'order-counter'});
- const customers=initialCustomers();tickCustomers(customers,host,1.8);assert.equal(customers.money,7);tickCustomers(customers,host,.1);assert.equal(customers.money,7);assert.equal(host.groceryMilk,0);
+ const customers=initialCustomers();customers.people[0].order='latte';tickCustomers(customers,host,1.8);assert.equal(customers.money,7);tickCustomers(customers,host,.1);assert.equal(customers.money,7);assert.equal(host.groceryMilk,0);
 });
 test('disconnect restores held milk once and preserves LIFO cup recovery separately',()=>{
  const k={groceryMilk:9},p={held:'milk'},queue=[];recoverHeldItem(k,p,queue);recoverHeldItem(k,p,queue);assert.equal(k.groceryMilk,10);assert.deepEqual(queue,[]);p.held='dirty';recoverHeldItem(k,p,queue);assert.deepEqual(queue,['dirty']);
