@@ -56,3 +56,20 @@ test('an automatic brew with a leftover waiting flag starts on the next tick',()
  useStation(s,target('counter-1'));s.brew.waiting=true;
  tickCoffee(s,.1);assert.equal(s.brew.remaining,2.4);assert.equal(s.brew.waiting,false);
 });
+
+test('return counter gives back the newest cup first and preserves earlier cups',()=>{
+ const s=initialStations();
+ // Different cup contents make collection order observable.
+ for(const cup of ['dirty','clean','coffee']){
+  s.held=cup;useStation(s,target('return-counter'));assert.equal(s.held,null);
+ }
+ assert.deepEqual(s.returns,['dirty','clean','coffee']);
+ s.held='matcha';useStation(s,target('return-counter'));
+ assert.equal(s.held,'matcha');assert.equal(s.returns.length,3);
+ s.held=null;
+ for(const cup of ['coffee','clean','dirty']){
+  useStation(s,target('return-counter'));assert.equal(s.held,cup);s.held=null;
+ }
+ assert.deepEqual(s.returns,[]);
+ useStation(s,target('return-counter'));assert.equal(s.held,null);
+});
