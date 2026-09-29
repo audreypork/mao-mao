@@ -3,7 +3,7 @@ import {phoneRingtoneSamples} from './phone-ringtone.js';
 export function createCafeAudio(button){
  let ctx,master,music,fx,noise,muted=false,timer,nextBeat=0,beat=0,previous=null,lastStep=0;
  // Balance sustained textures below brief cues; equal gain does not mean equal loudness.
- const levels={wash:.035,brew:.42,item:.24,voice:.18,slurp:.22,ready:.18,returned:.16,step:.14};
+ const levels={wash:.035,brew:.42,milk:.22,item:.24,voice:.18,slurp:.22,ready:.18,returned:.16,step:.14};
  const loops=new Map();
  let grindNoise,coffeeGeneration=0;
  const coffeeSources=new Set();
@@ -12,7 +12,7 @@ export function createCafeAudio(button){
   if(!grindNoise){const rate=ctx.sampleRate;grindNoise=ctx.createBuffer(1,Math.ceil(rate*.75),rate);const data=grindNoise.getChannelData(0);let grit=0;for(let i=0;i<data.length;i++){const t=i/rate,fade=Math.min(1,t/.035,(.75-t)/.08);grit+=.42*((Math.random()*2-1)-grit);data[i]=fade*(grit*.7+Math.sin(2*Math.PI*145*t)*.24+Math.sin(2*Math.PI*290*t)*.1)*(.8+.2*Math.sin(2*Math.PI*31*t))}}
   const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=grindNoise;gain.gain.value=.65;source.connect(gain);gain.connect(fx);coffeeSources.add(source);source.onended=()=>{coffeeSources.delete(source);source.disconnect();gain.disconnect()};source.start();
  }
- let washNoise,brewNoise,ringBuffer,ringSource,ringGain,ringGeneration=0;
+ let washNoise,brewNoise,milkNoise,ringBuffer,ringSource,ringGain,ringGeneration=0;
  function stopPhoneRing(){ringGeneration++;if(!ringSource)return;const source=ringSource,gain=ringGain;ringSource=ringGain=null;gain.gain.setTargetAtTime(0,ctx.currentTime,.005);source.stop(ctx.currentTime+.025)}
  try{muted=localStorage.getItem('cafe-muted')==='true'}catch{}
  const chords=[[48,55,60],[51,58,63],[46,53,58],[43,50,55]];
@@ -90,6 +90,13 @@ export function createCafeAudio(button){
   }
   return brewNoise;
  }
+ // Airy steam with a low flutter from the wand aerating milk.
+ function steamingBuffer(){
+  if(milkNoise)return milkNoise;
+  const rate=ctx.sampleRate;milkNoise=ctx.createBuffer(1,rate*2,rate);const data=milkNoise.getChannelData(0);let smooth=0;
+  for(let i=0;i<data.length;i++){const t=i/rate,white=Math.random()*2-1;smooth+=.12*(white-smooth);data[i]=(white-smooth)*.65*(.78+.12*Math.sin(2*Math.PI*13*t)+.10*Math.sin(2*Math.PI*23*t))}
+  return milkNoise;
+ }
  // One looping noise source per active machine, faded only when its state changes.
  function machine(name,active){
   const existing=loops.get(name),at=ctx.currentTime;
@@ -97,13 +104,13 @@ export function createCafeAudio(button){
   if(!active||existing)return;
   if(name==='steam'){pop(180,.25);rustle(.16,.12,700)}
   const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),soften=ctx.createBiquadFilter(),gain=ctx.createGain();
-  source.buffer=name==='steam'?brewingBuffer():washingBuffer();source.loop=true;filter.type='highpass';filter.frequency.value=name==='steam'?65:140;filter.Q.value=.55;
-  soften.type='lowpass';soften.frequency.value=name==='steam'?2800:4600;
-  gain.gain.setValueAtTime(0,at);gain.gain.setTargetAtTime(name==='steam'?levels.brew:levels.wash,at,.06);
+  source.buffer=name==='steam'?brewingBuffer():name==='milk'?steamingBuffer():washingBuffer();source.loop=true;filter.type='highpass';filter.frequency.value=name==='steam'?65:name==='milk'?650:140;filter.Q.value=.55;
+  soften.type='lowpass';soften.frequency.value=name==='steam'?2800:name==='milk'?6500:4600;
+  gain.gain.setValueAtTime(0,at);gain.gain.setTargetAtTime(name==='steam'?levels.brew:name==='milk'?levels.milk:levels.wash,at,.06);
   source.connect(filter);filter.connect(soften);soften.connect(gain);gain.connect(fx);source.start(at);
   source.onended=()=>{source.disconnect();filter.disconnect();soften.disconnect();gain.disconnect()};loops.set(name,{source,gain});
  }
- function stopMachines(){stopCoffeeSounds();if(ctx){machine('steam',false);machine('wash',false)}}
+ function stopMachines(){stopCoffeeSounds();if(ctx){machine('steam',false);machine('milk',false);machine('wash',false)}}
  // A brief voiced vowel glide: a happy, wordless "mm-ah", not intelligible speech.
  function happyCustomer(){
   const at=ctx.currentTime,voice=ctx.createOscillator(),envelope=ctx.createGain(),filters=[];
@@ -136,7 +143,7 @@ export function createCafeAudio(button){
  return {stopCoffeeSounds,async coffeeAction(kind){
   const generation=coffeeGeneration;await start();if(!ctx||ctx.state!=='running'||muted||document.hidden||generation!==coffeeGeneration)return;
   if(kind==='grind')grinder();
-  else if(kind==='tamp'){pop(115,.20);rustle(.07,.08,550)}
+  else if(kind==='tamp'){pop(115,.10);rustle(.07,.04,550)}
   else if(kind==='lock'){pop(240,.23);rustle(.08,.09,1900)}
   else if(kind==='place'){pop(170,.13);rustle(.06,.05,1300)}
  },async roundCue(kind){
@@ -159,7 +166,7 @@ export function createCafeAudio(button){
  },update(state,customers,moving,washing,paused){
   const now=ctx?.currentTime??0,current={held:state.held,out:state.loose?.['order-counter'],brew:state.brew?.remaining??null,sink:state.sinkCup,money:customers.money,returns:state.returns.length,phases:customers.people.map(p=>p.phase)};
   const audible=ctx?.state==='running'&&!muted&&!paused;
-  if(ctx){machine('steam',audible&&current.brew>0&&!state.brew?.manual&&!state.brew?.waiting);machine('wash',audible&&washing&&current.sink==='dirty')}
+  if(ctx){machine('milk',audible&&state.milk?.remaining>0);machine('steam',audible&&current.brew>0&&!state.brew?.manual&&!state.brew?.waiting);machine('wash',audible&&washing&&current.sink==='dirty')}
   if(audible&&previous){
    if(current.money>previous.money)happyCustomer();
    const coffeeToOut=['coffee','matcha'].includes(previous.held)&&(current.out===previous.held&&previous.out!==previous.held||current.money>previous.money);

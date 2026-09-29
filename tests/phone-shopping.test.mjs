@@ -9,13 +9,16 @@ test('grocer calls once after round 2 upgrades close and checkout is blocked dur
  dialog.querySelector=selector=>{if(!nodes.has(selector))nodes.set(selector,element());return nodes.get(selector)};
  globalThis.document={getElementById:()=>button,createElement:()=>dialog,body:{append(){}},activeElement:button,hidden:false};
  let rings=0,purchases=0;
- const state={round:1,phase:'finished',money:100,guest:false,busy:false};
+ const state={round:1,phase:'finished',money:100,guest:false,busy:false,upgradesDone:false};
  try{
   const phone=createPhone({getState:()=>state,onBuy:()=>{purchases++;return{ok:true}},onPause(){},onRing(){rings++}});
   phone.update();assert.equal(phone.active,false);assert.equal(button.disabled,true);
   Object.assign(state,{round:2,phase:'playing'});phone.update();assert.equal(rings,0);
   Object.assign(state,{phase:'finished',busy:true});phone.update();assert.equal(rings,0);
-  state.busy=false;phone.update();assert.equal(rings,1);assert.equal(phone.active,true);
+  state.busy=false;phone.update();assert.equal(rings,0);assert.equal(phone.active,false);
+  // Closing temporarily to place a purchase is not Done.
+  state.busy=true;phone.update();state.busy=false;phone.update();assert.equal(rings,0);
+  state.upgradesDone=true;phone.update();assert.equal(rings,1);assert.equal(phone.active,true);
   phone.update();assert.equal(rings,1);
   nodes.get('.phone-close').onclick();phone.update();assert.equal(phone.active,false);assert.equal(rings,1);
   button.onclick();assert.equal(phone.active,true);

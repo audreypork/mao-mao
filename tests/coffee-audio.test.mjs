@@ -27,6 +27,10 @@ test('coffee audio plays on demand, stops on exit, respects mute and starts extr
   const state={held:null,loose:{},brew:{remaining:2.5,manual:false,waiting:false},sinkCup:null,returns:[]},customers={money:0,people:[]};
   audio.update(state,customers,false,false,false);const count=oscillators.length;
   audio.update(state,customers,false,false,false);assert.equal(oscillators.length,count);
+  state.milk={remaining:3};audio.update(state,customers,false,false,false);
+  const steam=sources.find(s=>s.loop&&s.buffer?.getChannelData(0).length===88200);assert.ok(steam?.started);
+  const afterSteam=sources.length;audio.update(state,customers,false,false,false);assert.equal(sources.length,afterSteam);
+  state.milk.remaining=0;audio.update(state,customers,false,false,false);assert.equal(steam.stopped,true);
   buttonHandlers.click();const before=sources.length;await audio.coffeeAction('grind');assert.equal(sources.length,before);
   handlers.pagehide();
  }finally{for(const [key,value] of Object.entries(saved)){if(value===undefined)delete globalThis[key];else globalThis[key]=value}}

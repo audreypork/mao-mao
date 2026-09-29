@@ -1,5 +1,5 @@
 // Only the station being used may be changed by its remote operator.
-export const SESSION_VERSION=2;
+export const SESSION_VERSION=3;
 export const stationKey=type=>type==='milk'?'coffee':type;
 const fields={coffee:['brew'],milk:['brew','milk','milkSupply'],sink:['sinkCup','washRemaining','washDetail'],matcha:['matcha'],fridge:[]};
 export const stationFields=type=>fields[type]??[];
@@ -27,3 +27,9 @@ export function validPose(p){return p&&['x','z','angle'].every(k=>Number.isFinit
 export function validCode(code){return typeof code==='string'&&/^[A-Z0-9]{4,12}$/.test(code)}
 export function makeLease(type,round){return{type,key:stationKey(type),round,token:crypto.randomUUID()}}
 export function acceptsLease(lease,message,round){return !!lease&&message?.token===lease.token&&lease.round===round&&message.round===round}
+// Ingredients return to pantry; cups return through the existing recovery queue.
+export function recoverHeldItem(kitchen,player,queue){
+ if(player.held==='milk')kitchen.groceryMilk=(kitchen.groceryMilk??0)+1;
+ else if(player.held)queue.push(player.held);
+ player.held=null;
+}
