@@ -31,3 +31,13 @@ test('stations can move to empty counters, but cannot replace another station',(
  assert.equal(applyKitchenEdit(layout,kitchen,{type:'station',id:'coffee',counter:'counter-2',rotation:2}).ok,true);
  assert.equal(kitchen.stations[0].counter,'counter-2');assert.equal(kitchen.stations[0].rotation,2);
 });
+
+test('moving a stamp preserves the other player’s choice and buys only on agreement',async()=>{
+ const {moveUpgradeVote,agreedUpgrade,upgradeVoters}=await import('../dist/cooperation.js');
+ let vote=moveUpgradeVote(null,'coffee1','host',2);
+ vote=moveUpgradeVote(vote,'sink1','guest',2);assert.equal(agreedUpgrade(vote),null);
+ assert.deepEqual(upgradeVoters(vote,'coffee1'),['host']);assert.deepEqual(upgradeVoters(vote,'sink1'),['guest']);
+ vote=moveUpgradeVote(vote,'cups','host',2);assert.deepEqual(upgradeVoters(vote,'coffee1'),[]);assert.deepEqual(upgradeVoters(vote,'sink1'),['guest']);
+ vote=moveUpgradeVote(vote,'cups','guest',2);assert.equal(agreedUpgrade(vote),'cups');assert.deepEqual(upgradeVoters(vote,'cups'),['host','guest']);
+ vote=moveUpgradeVote(vote,'coffee1','host',3);assert.deepEqual(vote.choices,{host:'coffee1'});assert.equal(agreedUpgrade(vote),null);
+});

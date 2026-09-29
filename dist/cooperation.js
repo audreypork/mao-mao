@@ -35,3 +35,12 @@ export function createVoteDialog({onApprove,onReject}){
  if(!root.open)root.showModal();
  }};
 }
+
+// Each player has one stamp; changing a choice never moves the other player's stamp.
+export function moveUpgradeVote(current,item,player,round){
+ if(!['host','guest'].includes(player)||typeof item!=='string'||!item)return current;
+ const choices=current?.round===round?{...current.choices}:{};
+ choices[player]=item;return{round,choices};
+}
+export function agreedUpgrade(vote){return vote?.choices?.host&&vote.choices.host===vote.choices.guest?vote.choices.host:null}
+export function upgradeVoters(vote,item){return ['host','guest'].filter(player=>vote?.choices?.[player]===item)}

@@ -8,11 +8,11 @@ import {steerJoystick} from './joystick-steering.js?v=balanced1';
 import {createTouchControls} from './touch.js?v=phone1';
 import {inventoryItems,kitchenReady,storageReason} from './inventory.js?v=store2';
 import {upgradePortrait} from './shop-art.js?v=store2';
-import {applyKitchenEdit,createPurchaseVote,approvePurchase} from './cooperation.js?v=multiplayer3';
+import {applyKitchenEdit,moveUpgradeVote,agreedUpgrade} from './cooperation.js?v=move-vote1';
 import {cupVisualKey} from './network-performance.js?v=auto2';
 import {moveCharacter,clearOfPlayer,findPlayerSpawn} from './player-movement.js';
-import {createMultiplayer} from './multiplayer.js?v=multiplayer3';
-import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease,recoverHeldItem} from './multiplayer-state.js?v=multiplayer3';
+import {createMultiplayer} from './multiplayer.js?v=move-vote4';
+import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease,recoverHeldItem} from './multiplayer-state.js?v=move-vote4';
 import {useStation} from './station-actions.js?v=auto2';
 import {applyCatLook,cleanLook} from './cat-customisation.js?v=invite-first1';
 let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
@@ -27,7 +27,7 @@ import {createCatBarista,createHumanCustomer} from './character-art.js';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=auto2';
 import {roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=early-rounds90';
 import {initialUpgrades,purchaseUpgrade,UPGRADES} from './upgrades.js?v=prices1';
-import {createShop} from './shop.js?v=vote-stamp1';
+import {createShop} from './shop.js?v=move-vote1';
 import {createCatCustomisation} from './cat-customisation.js?v=invite-first1';
 let catCustomisation=null,touchControls=null;
 const upgrades=initialUpgrades();let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
@@ -479,15 +479,15 @@ function planningCommand(data,role=multiplayer?.role??'host'){
  if(data.command==='close'){if(data.done)planning.doneRound=round.number;setSharedShop(false);phone?.update();return}
  if(data.command==='tab'&&['Stations','Kitchen','Garden','Character'].includes(data.tab)){planning.tab=data.tab;shop.setTab(data.tab);refreshPlanning();return}
  if(data.command==='propose'){
-  if(!planning.open||planning.vote)return{ok:false,message:'Finish the current vote first.'};
+  if(!planning.open)return{ok:false,message:'Open upgrades first.'};
   const check=purchaseUpgrade(clone(upgrades),{money:customers.money},data.item,!!spareCounterTile(),availableStationCounters(countertops,layout).length>0,round.number);
   if(!check.ok)return check;
-  planning.vote=createPurchaseVote(++voteSerial,data.item,role,round.number);refreshPlanning();return{ok:true};
+  planning.vote=moveUpgradeVote(planning.vote,data.item,role,round.number);
+  const agreed=agreedUpgrade(planning.vote);
+  if(agreed&&multiplayer?.connected){planning.vote=null;const result=buyNow(agreed,null,role);refreshPlanning();return result}
+  refreshPlanning();return{ok:true};
  }
- if(data.command==='approve'&&planning.open&&multiplayer?.connected&&approvePurchase(planning.vote,data.id,role,round.number)){
-  const vote=planning.vote;planning.vote=null;refreshPlanning();const result=buyNow(vote.item,null,vote.votes[0]);
-  if(!result.ok){multiplayer.notice(result.message);multiplayer.send({type:'notice',text:result.message})}
- }
+
 }
 function buyNow(id,event,proposer='host'){
  if(round.phase==='playing')return{ok:false,message:'Shop between rounds.'};
@@ -502,7 +502,6 @@ function buyNow(id,event,proposer='host'){
  return result;
 }
 shop=createShop({upgrades,wallet:customers,getRound:()=>round.number,canBuy:id=>id!=='matcha'||upgrades.matcha||availableStationCounters(countertops,layout).length>0,
- onApprove:id=>planningCommand({command:'approve',id}),
  onBuy:(id,event)=>multiplayer?.connected?planningCommand({command:'propose',item:id}):buyNow(id,event),
  onTab:tab=>{if(!syncingPlanning)planningCommand({command:'tab',tab})},
  onClose:reason=>{document.body.classList.remove('shop-open');setArrange(true);if(!syncingPlanning)planningCommand({command:'close',done:reason==='done'});phone?.update()}
