@@ -19,3 +19,23 @@ test('milk steams alongside extraction and cannot convert unfinished espresso or
  const s=initialStations();s.groceryMilk=1;s.brew={manual:true,remaining:2.5};takeFridgeMilk(s);useStation(s,coffee);tickAutoMilk(s,3);assert.equal(s.brew.drink,undefined);assert.equal(s.milk.steamed,true);s.brew={manual:false,remaining:0,drink:'latte'};tickAutoMilk(s,1);assert.equal(s.milk.steamed,true);
 });
 test('drink output art shows a jug or mug instead of a check',()=>{for(const kind of ['milk','coffee','latte','matcha']){assert.match(outputArt(kind),/<svg/);assert.doesNotMatch(outputArt(kind),/✓/)}assert.notEqual(outputArt('coffee'),outputArt('latte'))});
+
+test('coffee taken before steaming finishes can be returned and becomes milk coffee automatically',()=>{
+ const s=initialStations();s.brew={remaining:0,manual:false,drink:'coffee'};s.milk={amount:1,remaining:2,steamed:false};
+ useStation(s,coffee);assert.equal(s.held,'coffee');assert.equal(s.brew,null);
+ tickAutoMilk(s,1);useStation(s,coffee);
+ assert.equal(s.held,null);assert.equal(s.brew.drink,'coffee');assert.equal(s.brew.remaining,0);assert.equal(s.milk.remaining,1);
+ tickAutoMilk(s,1);assert.equal(s.brew.drink,'latte');assert.equal(s.milk,null);
+ useStation(s,coffee);assert.equal(s.held,'latte');
+});
+test('one action combines held coffee with ready milk and does not use another serving',()=>{
+ const s=initialStations();s.held='coffee';s.groceryMilk=4;s.milkSupply=true;s.milk={amount:1,remaining:0,steamed:true};
+ useStation(s,coffee);assert.equal(s.held,'latte');assert.equal(s.brew,null);assert.equal(s.milk,null);assert.equal(s.milkSupply,false);assert.equal(s.groceryMilk,4);
+ useStation(s,coffee);assert.equal(s.held,'latte');assert.equal(s.brew,null);
+});
+test('returning coffee preserves occupied machines and allows storage without milk',()=>{
+ const s=initialStations();s.held='coffee';s.brew={remaining:1,manual:false,drink:'coffee'};s.milk={amount:1,remaining:1,steamed:false};
+ const before=JSON.stringify(s);useStation(s,coffee);assert.equal(JSON.stringify(s),before);
+ s.brew=null;s.milk=null;useStation(s,coffee);assert.equal(s.held,null);assert.equal(s.brew.drink,'coffee');assert.equal(s.brew.remaining,0);
+ useStation(s,coffee);assert.equal(s.held,'coffee');assert.equal(s.brew,null);
+});

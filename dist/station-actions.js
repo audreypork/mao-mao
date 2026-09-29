@@ -1,5 +1,5 @@
 import {startAutoMilk,returnFridgeMilk} from './milk.js?v=auto2';
-import {stationAt,interactCup} from './stations.js?v=returns-lifo1';
+import {stationAt,interactCup} from './stations.js?v=return-coffee2';
 // One synchronous transaction, shared by the host's and guest's action requests.
 // Returns the close-up to open, if manual work is needed.
 export function useStation(state,target){
@@ -7,7 +7,7 @@ export function useStation(state,target){
  const station=stationAt(state,target.id);
  if(station?.id==='coffee'){
   if(state.held==='milk'){startAutoMilk(state);return null}
-  if(state.held==='clean'&&!state.brew){interactCup(state,target.id);return null}
+  if((state.held==='clean'||state.held==='coffee')&&!state.brew){interactCup(state,target.id);return null}
   if(state.held)return null;
   if(state.brew?.waiting){state.brew.waiting=false;return state.brew.manual?'coffee':null}
   if(state.brew?.manual)return 'coffee';
