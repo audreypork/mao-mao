@@ -1,5 +1,5 @@
-import {steerJoystick} from './joystick-steering.js';
-import {createTouchControls} from './touch.js?v=steering1';
+import {steerJoystick} from './joystick-steering.js?v=gentle1';
+import {createTouchControls} from './touch.js?v=phone1';
 import {STARTER_ITEMS,inventoryItems,kitchenReady} from './inventory.js';
 import {upgradePortrait} from './shop-art.js?v=portrait-fix1';
 import {applyKitchenEdit,createPurchaseVote,approvePurchase,createVoteDialog} from './cooperation.js?v=returns-lifo1';
@@ -40,7 +40,6 @@ const eyeCamera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.04,100);
 scene.add(eyeCamera);
 let camera=overheadCamera,emotes=null;
 const firstPerson={enabled:true,yaw:0,pitch:-.18};
-const touchHeading={gesture:-1,yaw:0};
 function inFirstPerson(){return firstPerson.enabled&&round.phase==='playing'&&!edit.active}
 function updateViewMode(){
  if(mouseLook.active&&!canMouseLook())releaseMouseLook();
@@ -274,8 +273,7 @@ function updatePlayer(dt){
  }
  dashCooldown=Math.max(0,dashCooldown-dt);dashRemaining=Math.max(0,dashRemaining-dt);let ix=((keys.has('arrowright')||keys.has('d'))?1:0)-((keys.has('arrowleft')||keys.has('a'))?1:0),iz=((keys.has('arrowdown')||keys.has('s'))?1:0)-((keys.has('arrowup')||keys.has('w'))?1:0);ix+=touchControls?.x??0;iz+=touchControls?.y??0;let dx=0,dz=0;const speed=dashRemaining>0?8:4.41,len=Math.hypot(ix,iz);if(len>0){ix/=Math.max(1,len);iz/=Math.max(1,len);const yaw=inFirstPerson()?firstPerson.yaw:view.yaw;dx=Math.cos(yaw)*ix+Math.sin(yaw)*iz;dz=-Math.sin(yaw)*ix+Math.cos(yaw)*iz}
  if(inFirstPerson()&&Math.hypot(touchControls?.x??0,touchControls?.y??0)>0){
-  if(touchHeading.gesture!==touchControls.gesture){touchHeading.gesture=touchControls.gesture;touchHeading.yaw=firstPerson.yaw}
-  const steering=steerJoystick(touchControls.x,touchControls.y,touchHeading.yaw,firstPerson.yaw,dt);
+  const steering=steerJoystick(touchControls.x,touchControls.y,firstPerson.yaw,dt);
   dx=steering.dx;dz=steering.dz;firstPerson.yaw=steering.yaw;
  }
  if(dashRemaining>0){dx=dashX;dz=dashZ;}
