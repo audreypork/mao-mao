@@ -105,3 +105,12 @@ body .round-clock{width:64px;height:64px;padding:0;border:0;border-radius:50%;di
 .customer-order{width:76px;height:78px;grid-template-rows:34px 14px 5px}.customer-order .order-name{grid-row:2;font-size:11px;font-weight:700;white-space:nowrap;color:#4c644a}.customer-order .patience-meter{grid-row:3}
 
 .fridge-stock{position:fixed;z-index:3;transform:translate(-50%,-50%);pointer-events:none;padding:7px 13px;border:1px solid #e4d8c4;border-radius:18px;background:#fffaf0f2;color:#506a4c;font:700 14px/1.2 system-ui,sans-serif;white-space:nowrap;box-shadow:0 3px 12px #453d3518}
+
+.customer-order{width:112px;height:112px;grid-template-rows:52px 20px 6px;gap:6px;padding:8px 10px;border:2px solid #bd9676;background:#fff3e6;border-radius:18px;box-shadow:0 4px 14px #453d3526}
+.customer-order svg{width:56px;height:52px}
+.customer-order .order-name{font-size:15px;line-height:20px;font-weight:800;color:#71472f}
+.customer-order .patience-meter{height:6px}
+.customer-order[data-drink="matcha"]{background:#f0f6df;border-color:#88a463}
+.customer-order[data-drink="matcha"] .order-name{color:#3f662f}
+.customer-order[data-drink="latte"]{background:#fff7e8;border-color:#d4b383}
+.customer-order[data-drink="latte"] .order-name{color:#876033}
