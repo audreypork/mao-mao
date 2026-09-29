@@ -20,3 +20,10 @@ test('matcha and unaccepted drinks do not consume milk; restocking adds servings
  customers.people=[{phase:'waiting',elapsed:0,order:'matcha'}];kitchen.loose['order-counter']='coffee';tickCustomers(customers,kitchen,0);assert.equal(kitchen.groceryMilk,20);
  kitchen.loose['order-counter']='matcha';tickCustomers(customers,kitchen,0);assert.equal(kitchen.groceryMilk,20);assert.equal(customers.money,16);
 });
+test('checkout buys the whole quantity atomically and rejects invalid quantities',()=>{
+ const kitchen=initialStations(),wallet={money:15};
+ assert.equal(buyMilk(kitchen,wallet,3,2).ok,true);assert.equal(wallet.money,5);assert.equal(kitchen.groceryMilk,20);
+ assert.equal(buyMilk(kitchen,wallet,3,2).ok,false);assert.equal(wallet.money,5);assert.equal(kitchen.groceryMilk,20);
+ for(const quantity of [0,-1,1.5,100,NaN,Infinity,'2'])assert.equal(buyMilk(kitchen,wallet,3,quantity).ok,false);
+ assert.equal(wallet.money,5);assert.equal(kitchen.groceryMilk,20);
+});

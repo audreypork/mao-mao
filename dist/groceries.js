@@ -1,9 +1,10 @@
 export const MILK_COST=5;
 export const MILK_SERVINGS=10;
-export function buyMilk(kitchen,wallet,roundNumber){
+export function buyMilk(kitchen,wallet,roundNumber,quantity=1){
  if(roundNumber<3)return{ok:false,message:'The grocery store opens in round 3.'};
- if(wallet.money<MILK_COST)return{ok:false,message:'You need $5 to order milk.'};
- wallet.money-=MILK_COST;kitchen.groceryMilk=(kitchen.groceryMilk??0)+MILK_SERVINGS;
- return{ok:true,message:'Special delivery! 10 milk servings added.'};
+ if(!Number.isInteger(quantity)||quantity<1||quantity>99)return{ok:false,message:'Choose a quantity from 1 to 99.'};
+ if(wallet.money<MILK_COST*quantity)return{ok:false,message:'Not enough cash for this basket.'};
+ wallet.money-=MILK_COST*quantity;kitchen.groceryMilk=(kitchen.groceryMilk??0)+MILK_SERVINGS*quantity;
+ return{ok:true,message:'Order complete.'};
 }
 export function milkBonus(kitchen,drink){return drink==='latte'?1:0}

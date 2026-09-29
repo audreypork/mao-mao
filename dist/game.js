@@ -1,6 +1,6 @@
 import {coffeeOutput,outputArt} from './station-output.js';
-import {createPhone} from './phone.js?v=auto2';
-import {buyMilk} from './groceries.js?v=auto2';
+import {createPhone} from './phone.js?v=cart1';
+import {buyMilk} from './groceries.js?v=cart1';
 let phone=null;
 import {steerJoystick} from './joystick-steering.js?v=balanced1';
 import {createTouchControls} from './touch.js?v=phone1';
@@ -370,6 +370,7 @@ function holdPurchasedUpgrade(id,event){
  updateSelection();updateViewMode();camera.updateMatrixWorld();previewPurchase(drag.x,drag.y);
 }
 let inventorySignature='',inventoryOpen=false;
+window.addEventListener('resize',()=>{$('starterInventory').style.minHeight='';inventorySignature=''});
 function closeInventory(restoreFocus=true){cancelPieceDrag();inventoryOpen=false;updateInventory();if(restoreFocus)$('openInventory').focus()}
 $('openInventory').onclick=()=>{if(inventoryOpen){closeInventory();return}clearInput();inventoryOpen=true;updateInventory()};
 document.addEventListener('pointerdown',event=>{
@@ -417,8 +418,11 @@ function updateInventory(){
  if(panel.hidden)return;
  const pending=inventoryItems(layout,countertops),selected=purchasePlacement?(edit.station??edit.selected):null;
  for(const item of pending)if(![...$('inventoryItems').children].some(button=>button.dataset.item===item.id))addInventoryButton(item);
+ const signature=pending.map(i=>i.id).join(',')+'|'+selected;if(signature===inventorySignature)return;inventorySignature=signature;
+ // Preserve the panel height as items leave, including the final item.
+ panel.style.minHeight=Math.max(panel.offsetHeight,parseFloat(panel.style.minHeight)||0)+'px';
  $('inventoryEmpty').hidden=pending.length!==0;
- panel.classList.toggle('placing',!!selected);const signature=pending.map(i=>i.id).join(',')+'|'+selected;if(signature===inventorySignature)return;inventorySignature=signature;
+ panel.classList.toggle('placing',!!selected);
  for(const button of $('inventoryItems').children){const available=pending.some(i=>i.id===button.dataset.item);button.hidden=!available;button.setAttribute('aria-pressed',String(selected===button.dataset.item))}
 }
 const planning={open:false,tab:'Stations',vote:null,revision:0,purchase:null};
@@ -622,7 +626,7 @@ function initialiseMultiplayer(){
  window.addEventListener('pagehide',()=>clearInterval(networkTimer));
 }
 
-phone=createPhone({getState:()=>({round:round.number,money:customers.money,stock:countertops.groceryMilk??0,guest:multiplayer?.role==='guest',busy:!!shop?.active||!!catCustomisation?.active||!!multiplayer?.active||stationCloseups.active}),onPause:()=>{clearInput();if(document.pointerLockElement)document.exitPointerLock()},onRing:()=>cafeAudio.phoneRing(),onBuy:()=>{if(multiplayer?.role==='guest')return{ok:false,message:'Your café host places grocery orders.'};const result=buyMilk(countertops,customers,round.number);if(result.ok){displayedMoney=customers.money;$('moneyAmount').textContent='$'+customers.money;cafeAudio.purchase()}return result}});
+phone=createPhone({getState:()=>({round:round.number,money:customers.money,stock:countertops.groceryMilk??0,guest:multiplayer?.role==='guest',busy:!!shop?.active||!!catCustomisation?.active||!!multiplayer?.active||stationCloseups.active}),onPause:()=>{clearInput();if(document.pointerLockElement)document.exitPointerLock()},onRing:()=>cafeAudio.phoneRing(),onBuy:quantity=>{if(multiplayer?.role==='guest')return{ok:false,message:'Your café host places grocery orders.'};const result=buyMilk(countertops,customers,round.number,quantity);if(result.ok){displayedMoney=customers.money;$('moneyAmount').textContent='$'+customers.money;cafeAudio.purchase()}return result}});
 touchControls=createTouchControls({onAction:performAction,onDash:performDash});
 refreshCups();syncStations();
 initialiseMultiplayer();
