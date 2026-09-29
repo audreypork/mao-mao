@@ -128,6 +128,8 @@ export function createCafeAudio(button){
    const notes=kind==='start'?[72,76,79,84]:[79,76,72,60];
    notes.forEach((note,i)=>{tone(note,at+i*.15,i===3?.8:.3,.20,fx,'sine');tone(note+12,at+i*.15,.22,.045,fx,'triangle')});
   }catch{/* Round transitions must never depend on audio. */}
+ },async phoneRing(){
+  try{await start();if(!ctx||ctx.state!=='running'||muted)return;const at=ctx.currentTime;[0,.16,.4,.56].forEach((offset,i)=>tone(i%2?88:84,at+offset,.12,.16,fx,'sine'))}catch{}
  },async purchase(){
   try{await start();if(!ctx||ctx.state!=='running'||muted)return;const at=ctx.currentTime;
    rustle(.09,.12,2400);tone(84,at,.14,.22,fx,'triangle');tone(91,at+.10,.42,.25,fx,'sine');tone(96,at+.11,.30,.10,fx,'sine');
