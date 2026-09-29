@@ -1,5 +1,5 @@
 import {movePiece} from './layout.js?v=inventory1';
-import {moveStation,rotateCounterContents} from './stations.js?v=inventory1';
+import {moveStation,rotateCounterContents} from './stations.js?v=autostart2';
 export function applyKitchenEdit(layout,kitchen,edit){
  if(!edit||!Number.isInteger(edit.rotation)||edit.rotation<0||edit.rotation>3)return{ok:false,reason:'Invalid placement.'};
  if(edit.type==='station'){

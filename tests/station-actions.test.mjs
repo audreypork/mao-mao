@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {useStation} from '../dist/station-actions.js';
-import {initialStations,tickCoffee,tickAutoSink} from '../dist/stations.js';
+import {initialStations,interactCup,tickCoffee,tickAutoSink} from '../dist/stations.js';
 import {prepareMatcha} from '../dist/matcha.js';
 const target=id=>({id,kind:'counter'});
 test('manual espresso still waits for a separate preparation press',()=>{
@@ -43,4 +43,16 @@ test('dropping a dirty cup does not open the manual sink',()=>{
  const s={...initialStations(),upgrades:{sink:0},held:'dirty'};
  assert.equal(useStation(s,target('counter-6')),null);assert.equal(s.sinkCup,'dirty');
  assert.equal(useStation(s,target('counter-6')),'sink');
+});
+
+test('direct cup placement initializes automatic brewing without a start action',()=>{
+ const s={...initialStations(),upgrades:{coffee:1},held:'clean'};
+ assert.equal(interactCup(s,'counter-1'),true);
+ assert.equal(s.brew.waiting,false);assert.equal(s.brew.manual,false);
+ tickCoffee(s,.1);assert.equal(s.brew.remaining,2.4);
+});
+test('an automatic brew with a leftover waiting flag starts on the next tick',()=>{
+ const s={...initialStations(),upgrades:{coffee:1},held:'clean'};
+ useStation(s,target('counter-1'));s.brew.waiting=true;
+ tickCoffee(s,.1);assert.equal(s.brew.remaining,2.4);assert.equal(s.brew.waiting,false);
 });
