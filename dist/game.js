@@ -1,4 +1,4 @@
-import {steerJoystick} from './joystick-steering.js?v=gentle1';
+import {steerJoystick} from './joystick-steering.js?v=balanced1';
 import {createTouchControls} from './touch.js?v=phone1';
 import {STARTER_ITEMS,inventoryItems,kitchenReady} from './inventory.js';
 import {upgradePortrait} from './shop-art.js?v=portrait-fix1';

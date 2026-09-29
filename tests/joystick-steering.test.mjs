@@ -10,7 +10,7 @@ test('up and down move forward and backward without turning',()=>{
 test('left and right turn slowly in place at a consistent rate',()=>{
  for(const fps of [30,60,120]){
   let yaw=0;for(let i=0;i<fps;i++){const r=steerJoystick(1,0,yaw,1/fps);yaw=r.yaw;close(r.dx,0);close(r.dz,0)}
-  close(yaw,-.75);
+  close(yaw,-1.05);
  }
  assert.ok(steerJoystick(-1,0,0,.04).yaw>0);
 });
