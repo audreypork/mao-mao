@@ -1,4 +1,5 @@
-import {createTouchControls} from './touch.js?v=mobile1';
+import {steerJoystick} from './joystick-steering.js';
+import {createTouchControls} from './touch.js?v=steering1';
 import {STARTER_ITEMS,inventoryItems,kitchenReady} from './inventory.js';
 import {upgradePortrait} from './shop-art.js?v=portrait-fix1';
 import {applyKitchenEdit,createPurchaseVote,approvePurchase,createVoteDialog} from './cooperation.js?v=returns-lifo1';
@@ -39,6 +40,7 @@ const eyeCamera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.04,100);
 scene.add(eyeCamera);
 let camera=overheadCamera,emotes=null;
 const firstPerson={enabled:true,yaw:0,pitch:-.18};
+const touchHeading={gesture:-1,yaw:0};
 function inFirstPerson(){return firstPerson.enabled&&round.phase==='playing'&&!edit.active}
 function updateViewMode(){
  if(mouseLook.active&&!canMouseLook())releaseMouseLook();
@@ -271,6 +273,11 @@ function updatePlayer(dt){
  firstPerson.yaw-=turn*dt*1.2;
  }
  dashCooldown=Math.max(0,dashCooldown-dt);dashRemaining=Math.max(0,dashRemaining-dt);let ix=((keys.has('arrowright')||keys.has('d'))?1:0)-((keys.has('arrowleft')||keys.has('a'))?1:0),iz=((keys.has('arrowdown')||keys.has('s'))?1:0)-((keys.has('arrowup')||keys.has('w'))?1:0);ix+=touchControls?.x??0;iz+=touchControls?.y??0;let dx=0,dz=0;const speed=dashRemaining>0?8:4.41,len=Math.hypot(ix,iz);if(len>0){ix/=Math.max(1,len);iz/=Math.max(1,len);const yaw=inFirstPerson()?firstPerson.yaw:view.yaw;dx=Math.cos(yaw)*ix+Math.sin(yaw)*iz;dz=-Math.sin(yaw)*ix+Math.cos(yaw)*iz}
+ if(inFirstPerson()&&Math.hypot(touchControls?.x??0,touchControls?.y??0)>0){
+  if(touchHeading.gesture!==touchControls.gesture){touchHeading.gesture=touchControls.gesture;touchHeading.yaw=firstPerson.yaw}
+  const steering=steerJoystick(touchControls.x,touchControls.y,touchHeading.yaw,firstPerson.yaw,dt);
+  dx=steering.dx;dz=steering.dz;firstPerson.yaw=steering.yaw;
+ }
  if(dashRemaining>0){dx=dashX;dz=dashZ;}
  const smooth=1-Math.exp(-dt*(len>0?10.5:12));player.vx=THREE.MathUtils.lerp(player.vx,dx*speed,smooth);player.vz=THREE.MathUtils.lerp(player.vz,dz*speed,smooth);const ox=player.x,oz=player.z;move(player.vx*dt,player.vz*dt);const moved=Math.hypot(player.x-ox,player.z-oz)/Math.max(dt,.001);if(moved>.03){const targetAngle=Math.atan2(player.vx,player.vz);const difference=Math.atan2(Math.sin(targetAngle-player.angle),Math.cos(targetAngle-player.angle));player.angle+=difference*(1-Math.exp(-dt*15));walkTime+=dt*14.5}if(inFirstPerson())player.angle=firstPerson.yaw+Math.PI;actor.position.set(player.x,.10,player.z);actor.rotation.y=player.angle;const intensity=Math.min(1,moved/2);catTail.rotation.y=Math.sin(time*3)*.16+Math.sin(walkTime)*intensity*.12;body.position.y=Math.abs(Math.sin(walkTime))*intensity*.055+Math.sin(time*2.4)*.007*(1-intensity);body.rotation.z=Math.sin(walkTime)*intensity*.025;limbs.leftLeg.rotation.x=Math.sin(walkTime)*.55*intensity;limbs.rightLeg.rotation.x=-Math.sin(walkTime)*.55*intensity;limbs.leftArm.rotation.x=-Math.sin(walkTime)*.46*intensity;limbs.rightArm.rotation.x=Math.sin(walkTime)*.46*intensity;shadow.position.set(player.x,.11,player.z);shadow.scale.setScalar(1+Math.abs(Math.sin(walkTime))*.06*intensity)}
 
