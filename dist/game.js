@@ -46,7 +46,8 @@ const eyeCamera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.04,100);
 scene.add(eyeCamera);
 let camera=overheadCamera,emotes=null;
 const firstPerson={enabled:true,yaw:0,pitch:-.18};
-function inFirstPerson(){return firstPerson.enabled&&round.phase==='playing'&&!edit.active}
+// Reveal the whole cat during an emote, keeping the preferred view for afterwards.
+function inFirstPerson(){return firstPerson.enabled&&round.phase==='playing'&&!edit.active&&!emotes?.active}
 function updateViewMode(){
  if(mouseLook.active&&!canMouseLook())releaseMouseLook();
  const active=inFirstPerson();camera=active?eyeCamera:overheadCamera;roomEnclosure.visible=active;

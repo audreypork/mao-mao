@@ -1,8 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
 import {createEmotes} from '../dist/emotes.js';
 const vector=()=>({x:0,y:0,z:0,set(x,y,z){Object.assign(this,{x,y,z})}});
 const rig=()=>({body:{position:vector(),rotation:vector()},head:{rotation:vector()},limbs:Object.fromEntries(['leftArm','rightArm','leftLeg','rightLeg'].map(k=>[k,{rotation:vector()}])),setExpression(value){this.expression=value}});
+test('first-person emotes reveal the cat and held cup, then restore the preferred view',()=>{
+ const source=fs.readFileSync(new URL('../dist/game.js',import.meta.url),'utf8');
+ for(const enabled of [true,false])for(const kind of ['cheer','flop','wink']){
+  const emotes=createEmotes(rig()),parent=()=>({add(item){item.parent=this}});
+  const eyeCamera={...parent(),position:vector(),rotation:vector(),updateMatrixWorld(){}},actor=parent();
+  const cup={userData:{held:true},position:vector(),rotation:vector()};
+  const context=vm.createContext({firstPerson:{enabled,yaw:.4,pitch:-.18},round:{phase:'playing'},edit:{active:false},emotes,mouseLook:{active:false},eyeCamera,overheadCamera:{},roomEnclosure:{},actor,shadow:{},document:{body:{classList:{toggle(){}}}},player:{x:1,z:2},cupModels:[cup]});
+  vm.runInContext(source.slice(source.indexOf('function inFirstPerson()'),source.indexOf('const view=')),context);
+  const update=()=>vm.runInContext('updateViewMode()',context);
+  update();emotes.start(kind);emotes.update(.9);update();
+  assert.equal(context.actor.visible,true);assert.equal(context.camera,context.overheadCamera);assert.equal(cup.parent,actor);
+  emotes.update(kind==='flop'?3.1:2.1);update();
+  assert.equal(context.actor.visible,!enabled);assert.equal(context.camera,enabled?eyeCamera:context.overheadCamera);assert.equal(cup.parent,enabled?eyeCamera:actor);
+  assert.equal(context.firstPerson.enabled,enabled);assert.equal(context.firstPerson.yaw,.4);
+ }
+});
 test('each emote reproduces its pose remotely and cancels without leaving a stuck pose',()=>{
  for(const kind of ['cheer','flop','wink']){
   const a=rig(),b=rig(),local=createEmotes(a),remote=createEmotes(b);
