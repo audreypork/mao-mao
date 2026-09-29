@@ -5,10 +5,10 @@ export function createEmotes(rig){
  function cancel(){kind=null;elapsed=0;rig.setExpression?.('sparkle');body.position.set(0,0,0);body.rotation.set(0,0,0);head.rotation.set(0,0,0);for(const limb of Object.values(limbs))limb.rotation.set(0,0,0)}
  return {get active(){return kind!==null},get snapshot(){return kind?{kind,elapsed}:null},
  sync(pose){
-  if(!pose||!['cheer','flop','wink'].includes(pose.kind)||!Number.isFinite(pose.elapsed)||pose.elapsed<0||pose.elapsed>=(pose.kind==='flop'?4:3)){if(kind)cancel();return}
+  if(!pose||!['cheer','flop','wink'].includes(pose.kind)||!Number.isFinite(pose.elapsed)||pose.elapsed<0||pose.elapsed>=(pose.kind==='flop'?2:1.5)){if(kind)cancel();return}
   if(kind!==pose.kind)cancel();kind=pose.kind;elapsed=pose.elapsed;
  },start(name){if(kind||!['cheer','flop','wink'].includes(name))return false;cancel();kind=name;return true},cancel,update(dt){
-  if(!kind)return false;elapsed+=dt;const duration=kind==='flop'?4:3;
+  if(!kind)return false;elapsed+=dt;const duration=kind==='flop'?2:1.5;
   if(elapsed>=duration){cancel();return false}
   const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
   const strength=smooth(elapsed/.3)*smooth((duration-elapsed)/.45);

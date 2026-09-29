@@ -16,7 +16,7 @@ import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acce
 import {useStation} from './station-actions.js?v=auto2';
 import {applyCatLook,cleanLook} from './cat-customisation.js?v=invite-first1';
 let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
-import {createEmotes} from './emotes.js?v=shared1';
+import {createEmotes} from './emotes.js?v=short2';
 import {milkCarton,milkJug} from './milk-art.js';
 import {canSteam,tickAutoMilk,takeFridgeMilk} from './milk.js?v=auto2';
 import * as THREE from 'three';

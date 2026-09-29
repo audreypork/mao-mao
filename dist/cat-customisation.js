@@ -1,4 +1,4 @@
-import {createEmotes} from './emotes.js?v=cheer-wink1';
+import {createEmotes} from './emotes.js?v=short2';
 import * as THREE from 'three';
 import {createCatBarista} from './character-art.js';
 export const CAT_COLOURS=[['ginger','Ginger',['#eea34b','#cd8038','#f8cf8c']],['cream','Cream',['#e7d6b5','#c4aa83','#faf0d9']],['grey','Grey',['#9aadb7','#6c7c88','#d8dfe0']],['chocolate','Chocolate',['#976e59','#67483c','#d6b69c']],['black','Black',['#454951','#30333b','#92949b']],['white','White',['#eeeae0','#c9c5bd','#fff8e9']]];

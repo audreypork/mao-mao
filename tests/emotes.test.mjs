@@ -16,7 +16,7 @@ test('first-person emotes reveal the cat and held cup, then restore the preferre
   const update=()=>vm.runInContext('updateViewMode()',context);
   update();emotes.start(kind);emotes.update(.9);update();
   assert.equal(context.actor.visible,true);assert.equal(context.camera,context.overheadCamera);assert.equal(cup.parent,actor);
-  emotes.update(kind==='flop'?3.1:2.1);update();
+  emotes.update(kind==='flop'?1.1:.6);update();
   assert.equal(context.actor.visible,!enabled);assert.equal(context.camera,enabled?eyeCamera:context.overheadCamera);assert.equal(cup.parent,enabled?eyeCamera:actor);
   assert.equal(context.firstPerson.enabled,enabled);assert.equal(context.firstPerson.yaw,.4);
  }
@@ -30,7 +30,7 @@ test('each emote reproduces its pose remotely and cancels without leaving a stuc
  }
 });
 test('remote playback completes naturally and rejects invalid poses',()=>{
- const remote=createEmotes(rig());remote.sync({kind:'flop',elapsed:3.9});remote.update(.2);assert.equal(remote.active,false);
+ const remote=createEmotes(rig());remote.sync({kind:'flop',elapsed:1.9});assert.equal(remote.active,true);remote.update(.2);assert.equal(remote.active,false);
  for(const pose of [{kind:'invalid',elapsed:0},{kind:'wink',elapsed:NaN},{kind:'cheer',elapsed:-1},{kind:'wink',elapsed:4}]){remote.sync(pose);assert.equal(remote.active,false)}
 });
 
@@ -43,8 +43,19 @@ test('repeated and different emotes cannot interrupt or extend an active animati
    assert.equal(local.start(next),false);assert.deepEqual(local.snapshot,original);
   }
   remote.sync(local.snapshot);assert.deepEqual(remote.snapshot,original);
-  local.update((kind==='flop'?4:3)-.9);
+  local.update((kind==='flop'?2:1.5)-.9);
   assert.equal(local.active,false);assert.equal(local.start('wink'),true);
   assert.deepEqual(local.snapshot,{kind:'wink',elapsed:0});
+ }
+});
+
+test('emotes finish at half their original duration locally and remotely',()=>{
+ for(const kind of ['cheer','wink','flop']){
+  const duration=kind==='flop'?2:1.5,local=createEmotes(rig()),remote=createEmotes(rig());
+  local.start(kind);local.update(duration-.01);assert.equal(local.active,true);
+  remote.sync(local.snapshot);assert.equal(remote.active,true);
+  local.update(.02);remote.update(.02);
+  assert.equal(local.active,false);assert.equal(remote.active,false);
+  remote.sync({kind,elapsed:duration});assert.equal(remote.active,false);
  }
 });
