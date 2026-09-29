@@ -1,27 +1,28 @@
-import {createPhone} from './phone.js';
-import {buyMilk} from './groceries.js';
+import {coffeeOutput,outputArt} from './station-output.js';
+import {createPhone} from './phone.js?v=auto2';
+import {buyMilk} from './groceries.js?v=auto2';
 let phone=null;
 import {steerJoystick} from './joystick-steering.js?v=balanced1';
 import {createTouchControls} from './touch.js?v=phone1';
-import {STARTER_ITEMS,inventoryItems,kitchenReady} from './inventory.js';
-import {upgradePortrait} from './shop-art.js?v=portrait-fix1';
-import {applyKitchenEdit,createPurchaseVote,approvePurchase,createVoteDialog} from './cooperation.js?v=returns-lifo1';
-import {cupVisualKey} from './network-performance.js';
+import {inventoryItems,kitchenReady,storageReason} from './inventory.js?v=store2';
+import {upgradePortrait} from './shop-art.js?v=store2';
+import {applyKitchenEdit,createPurchaseVote,approvePurchase,createVoteDialog} from './cooperation.js?v=store2';
+import {cupVisualKey} from './network-performance.js?v=auto2';
 import {moveCharacter,clearOfPlayer,findPlayerSpawn} from './player-movement.js';
 import {createMultiplayer} from './multiplayer.js?v=cooperation1';
-import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease} from './multiplayer-state.js?v=cooperation1';
-import {useStation} from './station-actions.js?v=returns-lifo1';
+import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease} from './multiplayer-state.js?v=auto2';
+import {useStation} from './station-actions.js?v=auto2';
 import {applyCatLook,cleanLook} from './cat-customisation.js?v=invite-first1';
 let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
 import {createEmotes} from './emotes.js?v=shared1';
 import {milkCarton,milkJug} from './milk-art.js';
-import {canSteam} from './milk.js';
+import {canSteam,tickAutoMilk,takeFridgeMilk} from './milk.js?v=auto2';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js';
-import {createStationCloseups} from './closeups.js?v=per-game1';
+import {createStationCloseups} from './closeups.js?v=auto2';
 import {createCafeAudio} from './audio.js?v=phone1';
 import {createCatBarista,createHumanCustomer} from './character-art.js';
-import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=phone1';
+import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=auto2';
 import {ROUND_SECONDS,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=milk1';
 import {initialUpgrades,purchaseUpgrade,UPGRADES} from './upgrades.js?v=prices1';
 import {createShop} from './shop.js?v=cooperation1';
@@ -31,7 +32,7 @@ const upgrades=initialUpgrades();let shop=null,dashRemaining=0,dashCooldown=0,da
 const round=initialRound();
 import {initialStations,rotateCounterContents,availableStationCounters,stationAt,stationPlacement,moveStation,interactCup,tickCoffee,tickWash,tickAutoSink} from './stations.js?v=returns-lifo1';
 import {stationArt} from './station-art.js?v=milk1';
-import {setKitchenExpanded,GRID,FOOTPRINT,CUSTOMER_ENTRY,centerOf,clampedTileAt,initialLayout,validatePlacement,movePiece,rotatePiece,fridgeBlockers,collisionBounds} from './layout.js?v=inventory1';
+import {setKitchenExpanded,GRID,FOOTPRINT,CUSTOMER_ENTRY,centerOf,clampedTileAt,initialLayout,validatePlacement,movePiece,rotatePiece,fridgeBlockers,collisionBounds} from './layout.js?v=store2';
 const $=id=>document.getElementById(id), canvas=$('world');
 const cafeAudio=createCafeAudio($('soundBtn'));
 let renderer;
@@ -220,6 +221,22 @@ function placeSelected(column,row){if(!edit.active||!edit.selected)return false;
 function previewHeldPiece(){const t=edit.candidate;if(!t)return;const candidate=layout.map(p=>p.id===edit.selected?{...p,...t}:p),piece=candidate.find(p=>p.id===edit.selected);const reason=validatePlacement(candidate,edit.selected,t.column,t.row),c=centerOf(t.column,t.row);tileHighlight.visible=true;tileHighlight.position.set(c.x,.116,c.z);tileHighlight.material.color.set(reason?'#b7614a':'#718f67');highlightPlacementConflicts(t.column,t.row,reason);const model=furniture.get(edit.selected);model.visible=true;model.position.set(c.x,.13,c.z);model.rotation.y=t.rotation*Math.PI/2;selectionOutline.position.set(c.x,(piece.kind==='fridge'?1.15:piece.kind==='bin'?.52:.62)+.13,c.z);editMessage(reason||(purchasePlacement?'Click to place in ':'Release to place in ')+String.fromCharCode(65+t.row)+(t.column+1)+'.')}
 
 function cancelPieceDrag(){const heldPointer=inventoryPointer;inventoryPointer=null;if(heldPointer&&$('starterInventory').hasPointerCapture(heldPointer.id))$('starterInventory').releasePointerCapture(heldPointer.id);if(layout.find(p=>p.id===edit.selected)?.stored)edit.selected=null;if(countertops.stations.find(s=>s.id===edit.selectedStation)?.counter===null)edit.selectedStation=null;purchasePlacement=false;edit.stationRotation=null;edit.station=null;edit.dragging=false;edit.candidate=null;tileHighlight.visible=false;syncFurniture();drag=null;editMessage('Drag counters and stations to rearrange your kitchen.')}
+let storageNoticeUntil=0;
+function storeSelectedItem(){
+ if(!edit.active||round.phase==='playing')return;
+ const id=edit.station??edit.selectedStation??edit.selected;if(!id)return;
+ const itemType=edit.station||edit.selectedStation?'station':'piece';
+ const reason=storageReason(layout,countertops,itemType,id);
+ if(reason){$('inventoryShortcutMessage').textContent=reason;storageNoticeUntil=performance.now()+3500;editMessage(reason);return}
+ if(!submitKitchenEdit({type:'store',itemType,id}))return;
+ cancelPieceDrag();edit.selected=null;edit.selectedStation=null;syncFurniture();syncStations();
+ inventoryOpen=true;updateInventory();canvas.focus();
+}
+$('storePiece').onclick=storeSelectedItem;
+function updateInventoryShortcuts(){
+ $('inventoryShortcuts').hidden=!edit.active||!!phone?.active||!!shop?.active||!!catCustomisation?.active||(!edit.dragging&&performance.now()>=storageNoticeUntil);
+ if(performance.now()>=storageNoticeUntil)$('inventoryShortcutMessage').textContent='R to rotate · I to put in inventory';
+}
 function rotateSelected(){if(edit.active&&edit.selectedStation){const station=countertops.stations.find(s=>s.id===edit.selectedStation);if(edit.dragging){edit.stationRotation=((edit.stationRotation??station.rotation??0)+1)%4}else{submitKitchenEdit({type:'station',id:station.id,counter:station.counter,rotation:((station.rotation??0)+1)%4})}syncStations();canvas.focus();return}const p=layout.find(p=>p.id===edit.selected);if(!edit.active||edit.station||!['fridge','counter','bin'].includes(p?.kind))return;if(edit.dragging){const t=edit.candidate||{column:p.column,row:p.row,rotation:p.rotation};edit.candidate={...t,rotation:(t.rotation+1)%4};drag.moved=true;previewHeldPiece();return}if(multiplayer?.role==='guest'){submitKitchenEdit({type:'piece',id:p.id,column:p.column,row:p.row,rotation:(p.rotation+1)%4});return}const result=rotatePiece(layout,p.id);if(!result.ok){editMessage(result.reason);canvas.focus();return}rotateCounterContents(countertops,p.id,1);syncFurniture();syncStations();editMessage('Piece rotated.');canvas.focus()}
 function setArrange(active){if(active&&round.phase==='playing')return;clearInput();edit.station=null;edit.selectedStation=null;edit.active=active;edit.dragging=false;edit.candidate=null;gridOverlay.visible=active;tileHighlight.visible=false;actor.visible=shadow.visible=true;
  $('arrangeMessage').hidden=!active;if(!active)$('kitchenDragHint').hidden=true;
@@ -264,7 +281,7 @@ function performAction(){
  if(remoteLease&&remoteLease.key===key){multiplayer.notice('Your friend is using this station');return}
  const type=useStation(countertops,target);refreshCups();if(type){localStationType=type;stationCloseups.open(type)}
 }
-window.addEventListener('keydown',e=>{if(catCustomisation?.active||phone?.active||shop?.active||purchaseVote.active||multiplayer?.active)return;if(stationCloseups.active){if(e.key==='Escape')stationCloseups.close();return}if(e.key==='Escape'){if(edit.active){if(edit.dragging)cancelPieceDrag();else if(inventoryOpen)closeInventory();return}}if(['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName)||e.target.isContentEditable)return;const k=e.key.toLowerCase();if(emotes.active&&['1','2','3','w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','f',' '].includes(k)){e.preventDefault();return}if(['1','2','3'].includes(k)&&!e.repeat&&!edit.dragging){e.preventDefault();clearInput();emotes.start(k==='1'?'cheer':k==='2'?'flop':'wink');updateViewMode();return}if(k==='v'&&!e.repeat){e.preventDefault();firstPerson.enabled=!firstPerson.enabled;clearInput(true);updateViewMode();captureMouseLook();return}if(edit.active&&k==='r'){e.preventDefault();if(!e.repeat)rotateSelected();return}if(e.code==='Space'){e.preventDefault();if(!e.repeat)performDash();return}if(k==='f'){e.preventDefault();if(round.phase!=='playing')return;keys.add('f');if(!e.repeat)performAction();return}if(['arrowup','arrowleft','arrowdown','arrowright','w','a','s','d','r'].includes(k)){e.preventDefault();if(k==='r'){resetView();return}keys.add(k)}});
+window.addEventListener('keydown',e=>{if(catCustomisation?.active||phone?.active||shop?.active||purchaseVote.active||multiplayer?.active)return;if(stationCloseups.active){if(e.key==='Escape')stationCloseups.close();return}if(e.key==='Escape'){if(edit.active){if(edit.dragging)cancelPieceDrag();else if(inventoryOpen)closeInventory();return}}if(['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName)||e.target.isContentEditable)return;const k=e.key.toLowerCase();if(emotes.active&&['1','2','3','w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','f',' '].includes(k)){e.preventDefault();return}if(['1','2','3'].includes(k)&&!e.repeat&&!edit.dragging){e.preventDefault();clearInput();emotes.start(k==='1'?'cheer':k==='2'?'flop':'wink');updateViewMode();return}if(k==='v'&&!e.repeat){e.preventDefault();firstPerson.enabled=!firstPerson.enabled;clearInput(true);updateViewMode();captureMouseLook();return}if(edit.active&&k==='i'){e.preventDefault();if(!e.repeat)storeSelectedItem();return}if(edit.active&&k==='r'){e.preventDefault();if(!e.repeat)rotateSelected();return}if(e.code==='Space'){e.preventDefault();if(!e.repeat)performDash();return}if(k==='f'){e.preventDefault();if(round.phase!=='playing')return;keys.add('f');if(!e.repeat)performAction();return}if(['arrowup','arrowleft','arrowdown','arrowright','w','a','s','d','r'].includes(k)){e.preventDefault();if(k==='r'){resetView();return}keys.add(k)}});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 function clearInput(preserveEmote=false){touchControls?.reset();if(preserveEmote!==true)emotes?.cancel();releaseMouseLook();if(edit.dragging)cancelPieceDrag();keys.clear();dashRemaining=0;player.vx=player.vz=0;drag=null}window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
 function updatePlayer(dt){
@@ -290,7 +307,7 @@ for(const station of countertops.stations){const model=art.station(station.id);m
 function carriedItem(kind){return kind==='milk'?milkCarton():art.cup(kind==='dirty',['coffee','matcha','latte'].includes(kind),kind)}
 function refreshCups(){for(const m of cupModels){m.removeFromParent();m.traverse(child=>{if(child.isMesh){child.geometry.dispose()}})}cupModels.length=0;
  const holder=countertops.stations.find(s=>s.id==='cups');
- if(countertops.milkSupply){const carton=milkCarton();carton.scale.setScalar(.75);stationModels.get('coffee').add(carton);carton.position.set(.48,.12,-.22);cupModels.push(carton);const jug=milkJug();jug.scale.setScalar(.6);jug.userData.liquid.visible=(countertops.milk?.amount??0)>0;stationModels.get('coffee').add(jug);jug.position.set(.46,.12,.27);cupModels.push(jug)}
+ if(countertops.milkSupply){const jug=milkJug();jug.scale.setScalar(.6);jug.userData.liquid.visible=(countertops.milk?.amount??0)>0;jug.userData.foam.visible=!!countertops.milk?.steamed;stationModels.get('coffee').add(jug);jug.position.set(.46,.12,.27);cupModels.push(jug)}
  for(let i=0;i<holder.cups;i++){const c=art.cup();stationModels.get('cups').add(c);c.position.set(((i%3)-1)*.32,.08,i<3?.18:-.20);c.rotation.y=-Math.PI/2;c.traverse(m=>m.userData.stationId='cups');cupModels.push(c)}
  for(const [id,kind] of Object.entries(countertops.loose)){const c=carriedItem(kind);furniture.get(id).add(c);c.position.set(0,1.145,layout.find(p=>p.id===id).kind==='order-counter'?-.375:0);c.traverse(m=>m.userData.looseCup=true);cupModels.push(c)}
  for(let i=0;i<countertops.returns.length;i++){const kind=countertops.returns[i],c=carriedItem(kind);furniture.get('return-counter').add(c);c.position.set((i-1)*.42,1.145,-.375);c.traverse(m=>m.userData.looseCup=true);cupModels.push(c)}
@@ -314,7 +331,16 @@ const bubbleMaterial=new THREE.MeshPhysicalMaterial({color:'#e5f7ff',transparent
 for(let i=0;i<18;i++){const bubble=new THREE.Mesh(new THREE.SphereGeometry(.025+(i%4)*.009,12,8),bubbleMaterial);washBubbles.add(bubble)}
 function updateWashBubbles(){washBubbles.visible=!edit.active&&countertops.sinkCup==='dirty'&&washingInRange();if(!washBubbles.visible)return;washBubbles.children.forEach((bubble,i)=>{const phase=(time*1.6+i*.173)%1;const angle=i*2.4;bubble.position.set(Math.cos(angle)*(.10+(i%3)*.09),-.055+phase*.21,Math.sin(angle)*(.10+(i%4)*.06));bubble.scale.setScalar(Math.sin(phase*Math.PI)*.8+.25)})}
 function updateWashTimer(){const el=$('washTimer');const ready=countertops.sinkCup==='clean';el.hidden=edit.active||(!ready&&countertops.washRemaining>=2);if(el.hidden)return;el.classList.toggle('complete',ready);el.setAttribute('aria-label',ready?'Clean cup ready':'Washing cup');el.style.setProperty('--progress',(countertops.washRemaining/2*100)+'%');const model=stationModels.get('sink'),v=new THREE.Vector3(model.position.x,inFirstPerson()?1.85:2.25,model.position.z).project(camera);if(inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1)){el.hidden=true;return}el.style.left=Math.max(90,Math.min(innerWidth-90,(v.x+1)*innerWidth/2))+'px';el.style.top=Math.max(70,(1-v.y)*innerHeight/2)+'px'}
-function updateBrewTimer(){const el=$('brewTimer');el.hidden=!countertops.brew||countertops.brew.manual||countertops.brew.waiting||edit.active;if(el.hidden)return;const remaining=countertops.brew.remaining;el.classList.toggle('complete',remaining<=0);el.setAttribute('aria-label',remaining<=0?'Coffee ready':'Making coffee');const model=stationModels.get('coffee'),v=new THREE.Vector3(model.position.x,model.position.y+(inFirstPerson()?.68:1.08),model.position.z).project(camera);if(inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1)){el.hidden=true;return}el.style.left=Math.max(90,Math.min(innerWidth-90,(v.x+1)*innerWidth/2))+'px';el.style.top=Math.max(70,(1-v.y)*innerHeight/2)+'px';el.style.setProperty('--progress',((2.5-remaining)/2.5*100)+'%')}
+function updateBrewTimer(){
+ const el=$('brewTimer'),output=coffeeOutput(countertops),brewing=countertops.brew&&!countertops.brew.manual&&!countertops.brew.waiting&&countertops.brew.remaining>0,steaming=countertops.milk?.remaining>0;
+ el.hidden=edit.active||(!output&&!brewing&&!steaming);if(el.hidden)return;
+ el.classList.remove('complete');el.classList.toggle('station-output',!!output);
+ if(el.dataset.output!==(output??'')){el.dataset.output=output??'';el.innerHTML=output?outputArt(output):''}
+ el.setAttribute('aria-label',output==='milk'?'Steamed milk ready in jug':output==='latte'?'Milk coffee ready':output?'Coffee ready':steaming?'Steaming milk':'Making coffee');
+ const model=stationModels.get('coffee'),v=new THREE.Vector3(model.position.x,model.position.y+(inFirstPerson()?.68:1.08),model.position.z).project(camera);
+ if(inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1)){el.hidden=true;return}
+ el.style.left=Math.max(90,Math.min(innerWidth-90,(v.x+1)*innerWidth/2))+'px';el.style.top=Math.max(70,(1-v.y)*innerHeight/2)+'px';el.style.setProperty('--progress',((steaming?1-countertops.milk.remaining/3:1-(countertops.brew?.remaining??0)/2.5)*100)+'%');
+}
 // Two copies of the same customer alternate at the hatch indefinitely.
 const customers=initialCustomers();
 function performDash(){if(emotes?.active||catCustomisation?.active||!upgrades.dash||dashCooldown>0||round.phase!=='playing'||edit.active||stationCloseups.active||phone?.active||shop?.active)return;dashX=Math.sin(player.angle);dashZ=Math.cos(player.angle);dashRemaining=.22;dashCooldown=3}
@@ -344,9 +370,12 @@ function holdPurchasedUpgrade(id,event){
  updateSelection();updateViewMode();camera.updateMatrixWorld();previewPurchase(drag.x,drag.y);
 }
 let inventorySignature='',inventoryOpen=false;
-function closeInventory(){cancelPieceDrag();inventoryOpen=false;updateInventory();$('openInventory').focus()}
+function closeInventory(restoreFocus=true){cancelPieceDrag();inventoryOpen=false;updateInventory();if(restoreFocus)$('openInventory').focus()}
 $('openInventory').onclick=()=>{if(inventoryOpen){closeInventory();return}clearInput();inventoryOpen=true;updateInventory()};
-$('inventoryClose').onclick=closeInventory;
+document.addEventListener('pointerdown',event=>{
+ if(!inventoryOpen||inventoryPointer||$('starterInventory').contains(event.target)||$('openInventory').contains(event.target))return;
+ closeInventory(false);
+},{capture:true});
 function holdInventoryItem(item,event){
  if(!edit.active||round.phase==='playing'||!inventoryItems(layout,countertops).some(i=>i.id===item.id))return false;
  clearInput();edit.selected=null;edit.selectedStation=null;
@@ -356,7 +385,7 @@ function holdInventoryItem(item,event){
  else edit.selected=item.id;
  updateSelection();updateViewMode();camera.updateMatrixWorld();previewPurchase(event.clientX,event.clientY);canvas.focus();return true;
 }
-for(const item of STARTER_ITEMS){
+function addInventoryButton(item){
  const button=document.createElement('button');button.dataset.item=item.id;button.setAttribute('aria-label','Place '+item.title.toLowerCase());
  const img=document.createElement('img');img.alt='';img.src=upgradePortrait({id:item.art});button.append(img,document.createTextNode(item.title));
  img.draggable=false;button.style.touchAction='none';
@@ -387,6 +416,7 @@ function updateInventory(){
  panel.hidden=!inventoryOpen;$('openInventory').setAttribute('aria-expanded',String(!panel.hidden));
  if(panel.hidden)return;
  const pending=inventoryItems(layout,countertops),selected=purchasePlacement?(edit.station??edit.selected):null;
+ for(const item of pending)if(![...$('inventoryItems').children].some(button=>button.dataset.item===item.id))addInventoryButton(item);
  $('inventoryEmpty').hidden=pending.length!==0;
  panel.classList.toggle('placing',!!selected);const signature=pending.map(i=>i.id).join(',')+'|'+selected;if(signature===inventorySignature)return;inventorySignature=signature;
  for(const button of $('inventoryItems').children){const available=pending.some(i=>i.id===button.dataset.item);button.hidden=!available;button.setAttribute('aria-pressed',String(selected===button.dataset.item))}
@@ -461,9 +491,9 @@ function applyPlanning(next){
 $('openShop').onclick=openUpgradeShop;
 let guestCustomised=false;
 catCustomisation=createCatCustomisation({barista,onOpen:()=>{stationCloseups.close();if(edit.active)setArrange(false);clearInput()},onClose:({firstLaunch})=>{clearInput();if(firstLaunch&&multiplayer?.invited)guestCustomised=true;if(round.phase!=='playing')setArrange(true)},onChange:look=>{upgrades.apron=look.apron}});
-function beginRound(){if(!kitchenReady(layout,countertops)){editMessage('Place all four starter items before opening your café.');return}if(multiplayer?.role==='guest'||purchaseVote.active)return;if(round.phase==='playing')return;if(purchasePlacement){editMessage('Place your upgrade first, or press Escape to keep its original position.');return;}if(edit.dragging)cancelPieceDrag();syncFurniture();setArrange(false);clearInput();if(multiplayer?.connected)placeRemotePlayer();const money=customers.money;Object.assign(customers,initialCustomers(),{money});resetRoundCups(countertops);remotePlayer.held=null;remoteLease=null;recoveredItems.length=0;refreshCups();setSharedShop(false);startRound(round,money);cafeAudio.roundCue('start');updateRoundUI();canvas.focus();if(matchMedia('(pointer:fine)').matches)captureMouseLook()};
+function beginRound(){if(!kitchenReady(layout,countertops)){editMessage('Place your stored items before opening your café.');return}if(multiplayer?.role==='guest'||purchaseVote.active)return;if(round.phase==='playing')return;if(purchasePlacement){editMessage('Place your upgrade first, or press Escape to keep its original position.');return;}if(edit.dragging)cancelPieceDrag();syncFurniture();setArrange(false);clearInput();if(multiplayer?.connected)placeRemotePlayer();const money=customers.money;Object.assign(customers,initialCustomers(),{money});resetRoundCups(countertops);remotePlayer.held=null;remoteLease=null;recoveredItems.length=0;refreshCups();setSharedShop(false);startRound(round,money);cafeAudio.roundCue('start');updateRoundUI();canvas.focus();if(matchMedia('(pointer:fine)').matches)captureMouseLook()};
 $('startRound').onclick=beginRound;
-function updateRoundUI(){phone?.update();updateInventory();const ready=kitchenReady(layout,countertops);$('startRound').disabled=!ready;$('startRound').title=ready?'Start round':'Place your starter items first';$('startRound').classList.toggle('ready-to-play',ready&&round.number===0&&round.phase!=='playing'&&!edit.dragging&&!catCustomisation?.active&&!phone?.active&&!shop?.active&&!purchaseVote.active&&!multiplayer?.active&&multiplayer?.role!=='guest');const playing=round.phase==='playing';$('openShop').hidden=playing||round.number===0||!!phone?.active||!!shop?.active;$('roundPanel').hidden=playing;$('roundClock').hidden=!playing;const seconds=Math.ceil(round.remaining);$('clockHand').setAttribute('transform','rotate('+((1-Math.max(0,Math.min(1,round.remaining/ROUND_SECONDS)))*360)+' 32 32)');$('roundClock').setAttribute('aria-label',seconds+' seconds remaining');$('roundClock').classList.toggle('urgent',seconds<=15);document.body.classList.toggle('between-rounds',!playing)}
+function updateRoundUI(){phone?.update();updateInventory();const ready=kitchenReady(layout,countertops);$('startRound').disabled=!ready;$('startRound').title=ready?'Start round':'Place your stored items first';$('startRound').classList.toggle('ready-to-play',ready&&round.number===0&&round.phase!=='playing'&&!edit.dragging&&!catCustomisation?.active&&!phone?.active&&!shop?.active&&!purchaseVote.active&&!multiplayer?.active&&multiplayer?.role!=='guest');const playing=round.phase==='playing';$('openShop').hidden=playing||round.number===0||!!phone?.active||!!shop?.active;$('roundPanel').hidden=playing;$('roundClock').hidden=!playing;const seconds=Math.ceil(round.remaining);$('clockHand').setAttribute('transform','rotate('+((1-Math.max(0,Math.min(1,round.remaining/ROUND_SECONDS)))*360)+' 32 32)');$('roundClock').setAttribute('aria-label',seconds+' seconds remaining');$('roundClock').classList.toggle('urgent',seconds<=15);document.body.classList.toggle('between-rounds',!playing)}
 const orderBadge=$('customerOrder');orderBadge.removeAttribute('role');orderBadge.insertAdjacentHTML('beforeend','<span class="patience-meter"><i></i></span>');
 const angryBadges=customers.people.map(()=>{const el=document.createElement('div');el.className='customer-angry';el.textContent='😠';el.hidden=true;document.body.append(el);return el});
 let displayedMoney=0,payingCustomer=0;
@@ -530,7 +560,7 @@ function acceptRemoteStation(data){
  if(round.phase!=='playing'||!acceptsLease(remoteLease,data,round.number))return;
  const before=cupVisualKey(countertops);if(!applyStationPatch(countertops,remoteLease.type,data.patch))return;
  // These two gestures can put an item in the operator's hands; no other station may do so.
- if(remoteLease.type==='fridge'&&data.held==='milk')remotePlayer.held='milk';
+ if(remoteLease.type==='fridge'&&data.held==='milk'&&!remotePlayer.held){const view={held:remotePlayer.held,groceryMilk:countertops.groceryMilk};if(takeFridgeMilk(view)){remotePlayer.held=view.held;countertops.groceryMilk=view.groceryMilk}}
  if(remoteLease.type==='matcha'&&data.held==='matcha'&&!countertops.matcha)remotePlayer.held='matcha';
  if(data.release)remoteLease=null;
  if(before!==cupVisualKey(countertops))refreshCups();if(data.release)multiplayer.send({type:'snapshot',state:sharedSnapshot()});
@@ -601,7 +631,7 @@ function tickWorld(dt){
  if(phone?.active)return;
  if(multiplayer?.role==='guest'||round.phase!=='playing')return;
  const step=Math.min(dt,round.remaining);
- if(remoteLease?.key!=='coffee'&&tickCoffee(countertops,step))refreshCups();
+ const coffeeChanged=remoteLease?.key!=='coffee'&&tickCoffee(countertops,step),milkChanged=tickAutoMilk(countertops,step);if(coffeeChanged||milkChanged)refreshCups();
  if(remoteLease?.key!=='sink'&&tickAutoSink(countertops,step))refreshCups();
  if(tickCustomers(customers,countertops,step))refreshCups();
  if(recoveredItems.length&&countertops.returns.length<3){countertops.returns.push(recoveredItems.shift());refreshCups()}
@@ -621,7 +651,7 @@ function frame(now){touchControls.update(round.phase==='playing'&&!edit.active&&
  if(!edit.dragging&&!document.hidden&&!catCustomisation.active){keepPlayersOutOfFurniture();if(!stationCloseups.active&&!phone?.active&&!shop?.active&&!purchaseVote.active&&!multiplayer?.active&&(multiplayer?.role!=='guest'||multiplayer.connected))updatePlayer(dt)}
  if(multiplayer?.connected){/* Network heartbeat advances the host clock, including during close-ups. */}
  else if(!edit.active&&!document.hidden&&!catCustomisation.active)tickWorld(dt);
- cafeAudio.update(countertops,customers,Math.hypot(player.vx,player.vz)>.3,stationCloseups.washing||washingInRange(),edit.active||document.hidden||catCustomisation.active);barista.accessory.update(dt);syncCountertops();syncStations();syncSinkOpening();outlineSelectedStation();updateViewMode();updateRemoteCat(dt);updateBrewTimer();updateWashTimer();updateWashBubbles();updateCustomers();updateMoney();updateRoundUI();renderer.render(scene,camera);positionRotateControl();updateKitchenDragHint();if(!ready){ready=true;$('loading').classList.add('ready');setTimeout(()=>$('loading').hidden=true,600)}requestAnimationFrame(frame)}requestAnimationFrame(frame);
+ cafeAudio.update(countertops,customers,Math.hypot(player.vx,player.vz)>.3,stationCloseups.washing||washingInRange(),edit.active||document.hidden||catCustomisation.active);barista.accessory.update(dt);syncCountertops();syncStations();syncSinkOpening();outlineSelectedStation();updateViewMode();updateRemoteCat(dt);updateBrewTimer();updateWashTimer();updateWashBubbles();updateCustomers();updateMoney();updateRoundUI();renderer.render(scene,camera);positionRotateControl();updateKitchenDragHint();updateInventoryShortcuts();if(!ready){ready=true;$('loading').classList.add('ready');setTimeout(()=>$('loading').hidden=true,600)}requestAnimationFrame(frame)}requestAnimationFrame(frame);
 // Agent tools can inspect state and arrange furniture; character movement requires keyboard input.
 if(document.modelContext?.registerTool){const lifecycle=new AbortController();const register=tool=>{try{Promise.resolve(document.modelContext.registerTool(tool,{signal:lifecycle.signal})).catch(()=>{})}catch{}};register({name:'read_kitchen_state',description:'Read the barista position and current camera angle in the 3D kitchen.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true},execute:()=>({multiplayer:{role:multiplayer?.role,connected:multiplayer?.connected,remote:clone(remotePlayer),station:localStationType,guestLease:guestLease?.type,remoteLease:remoteLease?.type},position:{x:+player.x.toFixed(2),z:+player.z.toFixed(2)},walking:Math.hypot(player.vx,player.vz)>.03,camera:{mode:inFirstPerson()?'first-person':'isometric',yaw:inFirstPerson()?firstPerson.yaw:view.yaw,pitch:inFirstPerson()?firstPerson.pitch:view.pitch,zoom:view.zoom,mouseCaptured:document.pointerLockElement===canvas,mouseLook:mouseLook.active},arranging:edit.active,customerEntry:CUSTOMER_ENTRY,grid:{columns:GRID.columns,rows:GRID.rows},outdoor:{...outdoor},pieces:layout.map(p=>({...p})),countertops:JSON.parse(JSON.stringify(countertops)),customers:{...customers},round:{...round},upgrades:{...upgrades}})});register({name:'set_kitchen_arrange_mode',description:'Enter or leave kitchen arrangement mode. Players can walk while furniture is arranged.',inputSchema:{type:'object',properties:{active:{type:'boolean'}},required:['active'],additionalProperties:false},execute:input=>{if(typeof input?.active!=='boolean')throw Error('Provide a boolean active value.');setArrange(input.active);return{arranging:edit.active}}});
 window.addEventListener('pagehide',()=>lifecycle.abort())}

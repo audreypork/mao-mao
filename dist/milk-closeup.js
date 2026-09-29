@@ -1,7 +1,7 @@
 import {createContextGuidance} from './station-guidance.js?v=per-game1';
 import * as THREE from 'three';
 import {milkCarton,milkJug} from './milk-art.js';
-import {milkState,milkStep,prepareMilk,canSteam,canPourMilk} from './milk.js';
+import {milkState,milkStep,prepareMilk,canSteam,canPourMilk,takeFridgeMilk} from './milk.js?v=auto2';
 export function createMilkCloseup({state,refresh,clearInput,focusGame}){
  const stylesheet=document.createElement('link');stylesheet.rel='stylesheet';stylesheet.href=new URL('./milk.css',import.meta.url).href;document.head.append(stylesheet);
  const root=document.createElement('div');root.className='station-closeup coffee-3d milk-closeup';root.hidden=true;
@@ -31,16 +31,16 @@ export function createMilkCloseup({state,refresh,clearInput,focusGame}){
  function aim(e){const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pointer,camera)}
  function cancelDrag(){const id=drag?.id;drag=null;near=false;if(id!==undefined&&canvas.hasPointerCapture(id))canvas.releasePointerCapture(id)}
  function close(){guidance.hide();active=false;pourMotion=null;cancelDrag();root.hidden=true;cancelAnimationFrame(raf);clearInput();refresh();focusGame()}
- function takeMilk(){if(mode!=='fridge'||state.held)return;guidance.complete();state.held='milk';refresh();close()}
+ function takeMilk(){if(mode!=='fridge'||!takeFridgeMilk(state))return;guidance.complete();refresh();close()}
  select.onclick=takeMilk;exit.onclick=close;
- canvas.addEventListener('pointerdown',e=>{if(!active||e.button!==0||drag||pourMotion)return;aim(e);if(mode==='fridge'){if(ray.intersectObject(carton,true).length)takeMilk();return}
+ canvas.addEventListener('pointerdown',e=>{if(!active||e.button!==0||drag||pourMotion)return;aim(e);if(mode==='fridge'){if(carton.visible&&ray.intersectObject(carton,true).length)takeMilk();return}
  const object=milkStep(state)==='fill'?carton:jug;if(!ray.intersectObject(object,true).length)return;e.preventDefault();const plane=new THREE.Plane().setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()),object.position),hit=ray.ray.intersectPlane(plane,new THREE.Vector3());if(!hit)return;drag={id:e.pointerId,object,plane,offset:object.position.clone().sub(hit)};canvas.setPointerCapture(e.pointerId)});
  canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;aim(e);const hit=ray.ray.intersectPlane(drag.plane,new THREE.Vector3());if(hit)drag.object.position.copy(hit).add(drag.offset)});
  canvas.addEventListener('pointerup',()=>{if(drag&&near&&['fill','pour'].includes(milkStep(state)))pourMotion={object:drag.object,position:drag.object.position.clone(),step:milkStep(state)};cancelDrag()});
  for(const event of ['pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>cancelDrag());window.addEventListener('blur',cancelDrag);window.addEventListener('resize',resize);canvas.addEventListener('contextmenu',e=>e.preventDefault());
  root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}if(e.key==='Tab'){e.preventDefault();const buttons=mode==='fridge'?[exit,select]:[exit];buttons[(buttons.indexOf(document.activeElement)+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus()}});
  function render(now){if(!active)return;const dt=document.hidden?0:Math.min(.05,(now-last)/1000);last=now;elapsed+=dt;scalded=Math.max(0,scalded-dt);const milk=milkState(state),step=milkStep(state);room.visible=mode!=='fridge';fridge.visible=mode==='fridge';select.hidden=mode!=='fridge';gauge.hidden=mode==='fridge'||step==='fill';bar.hidden=mode==='fridge';ring.hidden=mode==='fridge';steam.visible=false;stream.visible=false;
- if(mode==='fridge'){carton.scale.setScalar(1.1);door.rotation.y=-Math.min(1,elapsed/.65)*1.8;carton.position.set(0,1.33,-.07);carton.rotation.set(0,0,0);const at=project(new THREE.Vector3(0,1.17,.5));select.style.left=at.x+'px';select.style.top=at.y+'px';select.disabled=!!state.held}
+ if(mode==='fridge'){carton.scale.setScalar(1.1);door.rotation.y=-Math.min(1,elapsed/.65)*1.8;carton.position.set(0,1.33,-.07);carton.rotation.set(0,0,0);const at=project(new THREE.Vector3(0,1.17,.5));select.style.left=at.x+'px';select.style.top=at.y+'px';select.disabled=!!state.held||(state.groceryMilk??0)<1;select.textContent=(state.groceryMilk??0)>0?'Milk · '+state.groceryMilk+' servings':'No milk · order from your phone';carton.visible=(state.groceryMilk??0)>0}
  else{
   carton.scale.setScalar(1.6);
   if(drag?.object!==carton&&pourMotion?.object!==carton){carton.position.copy(cartonHome);carton.rotation.set(0,0,0)}if(drag?.object!==jug&&pourMotion?.object!==jug){jug.position.copy(jugHome);jug.rotation.set(0,0,0)}
@@ -57,7 +57,7 @@ export function createMilkCloseup({state,refresh,clearInput,focusGame}){
   const pct=step==='fill'?milk.amount:step==='steam'?Math.min((milk.temperature-20)/40,milk.texture/.85):milk.poured;bar.querySelector('i').style.width=Math.min(100,pct*100)+'%';bar.setAttribute('aria-valuenow',String(Math.round(pct*100)));
   gauge.querySelector('i').style.bottom=((milk.temperature-20)/60*100)+'%';gauge.querySelector('output').textContent=Math.round(milk.temperature)+'°';gauge.setAttribute('aria-valuenow',String(Math.round(milk.temperature)));gauge.classList.toggle('good',steaming&&depth>=.25&&depth<=.75);gauge.classList.toggle('hot',milk.temperature>70);
  }
- if(mode==='fridge')guidance.show('Choose regular milk to take a carton.',project(carton.position.clone().add(new THREE.Vector3(0,.38,0))));
+ if(mode==='fridge')guidance.show((state.groceryMilk??0)>0?'Choose milk, then bring it to the coffee machine.':'Order milk from your phone in round 3.',project(carton.position.clone().add(new THREE.Vector3(0,.38,0))));
  else if(pourMotion)guidance.hide();
  else{const step=milkStep(state),source=step==='fill'?carton:jug;guidance.show(step==='fill'?'Drag the carton over the jug to fill it.':step==='steam'?'Hold the jug under the wand. Adjust its height; aim for the green temperature range.':canPourMilk(state)?'Drag the jug over your espresso to pour.':'Milk is ready. Make an espresso, then return here to pour.',project(source.position.clone().add(new THREE.Vector3(0,.35,0))))}
  feedback.textContent=scalded?'↻':mode==='milk'&&milkStep(state)==='pour'&&!canPourMilk(state)?'☕': '';renderer.render(scene,camera);raf=requestAnimationFrame(render)

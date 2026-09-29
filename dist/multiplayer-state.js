@@ -16,7 +16,7 @@ export function applyStationPatch(state,type,patch){
   sinkCup:v=>v===null||['dirty','clean'].includes(v),washRemaining:v=>number(v,0,2),
   washDetail:v=>v===null||(v&&Array.isArray(v.marks)&&v.marks.length===6&&v.marks.every(n=>number(n,0,1))&&number(v.rinse,0,1)&&typeof v.soaped==='boolean'),
   milkSupply:v=>typeof v==='boolean',
-  milk:v=>v===null||(v&&v.type==='regular'&&number(v.amount,0,1)&&number(v.temperature,0,85)&&number(v.texture,0,1)&&number(v.poured,0,1)&&typeof v.steamed==='boolean'),
+  milk:v=>v===null||(v&&v.type==='regular'&&number(v.amount,0,1)&&number(v.temperature,0,85)&&number(v.texture,0,1)&&number(v.poured,0,1)&&typeof v.steamed==='boolean'&&(v.remaining===undefined||number(v.remaining,0,3))),
   matcha:v=>v===null||(v&&number(v.step,0,3)&&number(v.progress,0,1)&&typeof v.ready==='boolean'&&(v.poured===undefined||typeof v.poured==='boolean'))
  };
  if(stationFields(type).some(key=>Object.hasOwn(patch,key)&&!checks[key](patch[key])))return false;

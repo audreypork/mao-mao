@@ -10,10 +10,10 @@ test('milk is locked until round 3 and insufficient funds never change stock or 
  wallet.money=5;assert.equal(buyMilk(kitchen,wallet,3).ok,true);assert.equal(wallet.money,0);assert.equal(kitchen.groceryMilk,10);
  resetRoundCups(kitchen);assert.equal(kitchen.groceryMilk,10);
 });
-test('exactly ten coffee sales receive a $1 milk bonus, then the usual price returns',()=>{
+test('only prepared milk coffee earns the bonus; plain coffee does not use fridge stock',()=>{
  const kitchen=initialStations(),customers=initialCustomers();customers.money=5;buyMilk(kitchen,customers,3);
- for(let n=0;n<11;n++){customers.people=[{phase:'waiting',elapsed:0,order:'coffee'}];customers.active=0;kitchen.loose['order-counter']='coffee';tickCustomers(customers,kitchen,0)}
- assert.equal(customers.money,11*6+10);assert.equal(kitchen.groceryMilk,0);
+ for(const drink of ['coffee','latte']){customers.people=[{phase:'waiting',elapsed:0,order:'coffee'}];customers.active=0;kitchen.loose['order-counter']=drink;tickCustomers(customers,kitchen,0)}
+ assert.equal(customers.money,13);assert.equal(kitchen.groceryMilk,10);
 });
 test('matcha and unaccepted drinks do not consume milk; restocking adds servings',()=>{
  const kitchen=initialStations(),customers=initialCustomers();customers.money=20;buyMilk(kitchen,customers,3);buyMilk(kitchen,customers,4);assert.equal(kitchen.groceryMilk,20);

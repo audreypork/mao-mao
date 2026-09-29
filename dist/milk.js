@@ -19,3 +19,26 @@ export function prepareMilk(state,dt,{filling=false,steaming=false,depth=.5,pour
  }
  return null;
 }
+
+// A fridge pickup reserves one purchased serving; returning it restores stock.
+export function takeFridgeMilk(state){
+ if(state.held||(state.groceryMilk??0)<1)return false;
+ state.groceryMilk--;state.held='milk';return true;
+}
+export function returnFridgeMilk(state){
+ if(state.held!=='milk')return false;
+ state.held=null;state.groceryMilk=(state.groceryMilk??0)+1;return true;
+}
+export function startAutoMilk(state){
+ if(state.held!=='milk'||(state.milk?.amount??0)>0)return false;
+ state.held=null;state.milkSupply=true;state.milk={...freshMilk(),amount:1,remaining:3};return true;
+}
+export function tickAutoMilk(state,dt){
+ const milk=state.milk;if(!milk||milk.amount<=0||milk.remaining===undefined)return false;
+ const wasSteamed=milk.steamed;
+ milk.remaining=Math.max(0,milk.remaining-Math.max(0,dt));
+ milk.temperature=20+(1-milk.remaining/3)*45;milk.texture=1-milk.remaining/3;
+ milk.steamed=milk.remaining<=1e-9;
+ if(milk.steamed&&canPourMilk(state)){state.brew.drink='latte';state.milk=null;state.milkSupply=false;return true}
+ return !wasSteamed&&milk.steamed;
+}

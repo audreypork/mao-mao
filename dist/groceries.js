@@ -6,7 +6,4 @@ export function buyMilk(kitchen,wallet,roundNumber){
  wallet.money-=MILK_COST;kitchen.groceryMilk=(kitchen.groceryMilk??0)+MILK_SERVINGS;
  return{ok:true,message:'Special delivery! 10 milk servings added.'};
 }
-export function milkBonus(kitchen,drink){
- if(!['coffee','latte'].includes(drink)||(kitchen.groceryMilk??0)<=0)return 0;
- kitchen.groceryMilk--;return 1;
-}
+export function milkBonus(kitchen,drink){return drink==='latte'?1:0}

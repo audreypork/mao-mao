@@ -1,6 +1,8 @@
-import {movePiece} from './layout.js?v=inventory1';
+import {storeInventoryItem} from './inventory.js?v=store2';
+import {movePiece} from './layout.js?v=store2';
 import {moveStation,rotateCounterContents} from './stations.js?v=returns-lifo1';
 export function applyKitchenEdit(layout,kitchen,edit){
+ if(edit?.type==='store')return storeInventoryItem(layout,kitchen,edit.itemType,edit.id);
  if(!edit||!Number.isInteger(edit.rotation)||edit.rotation<0||edit.rotation>3)return{ok:false,reason:'Invalid placement.'};
  if(edit.type==='station'){
   const station=kitchen.stations.find(s=>s.id===edit.id);if(!station||!moveStation(kitchen,layout,edit.id,edit.counter))return{ok:false,reason:'That counter is unavailable.'};

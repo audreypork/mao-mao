@@ -4,5 +4,22 @@ export const STARTER_ITEMS=Object.freeze([
  {id:'coffee',type:'station',title:'Coffee machine',art:'coffee1'},
  {id:'sink',type:'station',title:'Sink',art:'sink1'}
 ]);
-export function inventoryItems(layout,kitchen){return STARTER_ITEMS.filter(item=>item.type==='piece'?layout.some(p=>p.id===item.id&&p.stored):kitchen.stations.some(s=>s.id===item.id&&!s.counter))}
+export function inventoryItems(layout,kitchen){
+ const pieces=layout.filter(p=>p.stored&&!p.fixed).map(p=>({id:p.id,type:'piece',title:p.kind==='counter'?'Counter':p.kind==='fridge'?'Fridge':'Bin',art:p.kind}));
+ const stations=kitchen.stations.filter(s=>!s.counter).map(s=>STARTER_ITEMS.find(i=>i.id===s.id)??{id:s.id,type:'station',title:'Matcha station',art:'matcha'});
+ return [...pieces,...stations].sort((a,b)=>{const rank=id=>{const i=STARTER_ITEMS.findIndex(item=>item.id===id);return i<0?STARTER_ITEMS.length:i};return rank(a.id)-rank(b.id)});
+}
+export function storageReason(layout,kitchen,type,id){
+ if(type==='station')return kitchen.stations.some(s=>s.id===id)?null:'Choose a station first.';
+ const piece=layout.find(p=>p.id===id);
+ if(type!=='piece'||!piece||piece.fixed)return 'This fixture stays in place.';
+ if(kitchen.stations.some(s=>s.counter===id)||kitchen.loose[id])return 'Remove the item on top before storing this counter.';
+ return null;
+}
+export function storeInventoryItem(layout,kitchen,type,id){
+ const reason=storageReason(layout,kitchen,type,id);if(reason)return{ok:false,reason};
+ if(type==='station')kitchen.stations.find(s=>s.id===id).counter=null;
+ else layout.find(p=>p.id===id).stored=true;
+ return{ok:true};
+}
 export function kitchenReady(layout,kitchen){return inventoryItems(layout,kitchen).length===0}
