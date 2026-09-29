@@ -103,3 +103,5 @@ body .round-clock{width:64px;height:64px;padding:0;border:0;border-radius:50%;di
 .mouse-look-hint{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);z-index:3;pointer-events:none;padding:8px 14px;border-radius:16px;background:#fffaf0ed;color:#4b6045;font-size:13px;text-align:center;max-width:calc(100vw - 32px);width:max-content}
 
 .customer-order{width:76px;height:78px;grid-template-rows:34px 14px 5px}.customer-order .order-name{grid-row:2;font-size:11px;font-weight:700;white-space:nowrap;color:#4c644a}.customer-order .patience-meter{grid-row:3}
+
+.fridge-stock{position:fixed;z-index:3;transform:translate(-50%,-50%);pointer-events:none;padding:7px 13px;border:1px solid #e4d8c4;border-radius:18px;background:#fffaf0f2;color:#506a4c;font:700 14px/1.2 system-ui,sans-serif;white-space:nowrap;box-shadow:0 3px 12px #453d3518}
