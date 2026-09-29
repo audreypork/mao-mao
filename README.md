@@ -10,6 +10,8 @@ python3 -m http.server 5173 --directory dist
 
 Open `http://localhost:5173`. Use WASD or the arrow keys to move, F to interact, V to switch camera view, and R to rotate selected furniture between rounds.
 
+In first-person view, click the kitchen to capture the mouse for continuous turning. Mouse look requires browser pointer lock; if capture is unavailable in an embedded preview, open the game in a desktop browser. Escape releases captured mouse control.
+
 ## Two-player co-op (first version)
 
 1. Finish choosing your cat, then use the two-person icon at the top left.

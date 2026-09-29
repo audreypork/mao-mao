@@ -10,7 +10,7 @@ export function createCafeAudio(button){
  function stopCoffeeSounds(){coffeeGeneration++;for(const source of coffeeSources){source.stop();source.disconnect()}coffeeSources.clear()}
  function grinder(){
   if(!grindNoise){const rate=ctx.sampleRate;grindNoise=ctx.createBuffer(1,Math.ceil(rate*.75),rate);const data=grindNoise.getChannelData(0);let grit=0;for(let i=0;i<data.length;i++){const t=i/rate,fade=Math.min(1,t/.035,(.75-t)/.08);grit+=.42*((Math.random()*2-1)-grit);data[i]=fade*(grit*.7+Math.sin(2*Math.PI*145*t)*.24+Math.sin(2*Math.PI*290*t)*.1)*(.8+.2*Math.sin(2*Math.PI*31*t))}}
-  const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=grindNoise;gain.gain.value=.65;source.connect(gain);gain.connect(fx);coffeeSources.add(source);source.onended=()=>{coffeeSources.delete(source);source.disconnect();gain.disconnect()};source.start();
+  const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=grindNoise;gain.gain.value=.325;source.connect(gain);gain.connect(fx);coffeeSources.add(source);source.onended=()=>{coffeeSources.delete(source);source.disconnect();gain.disconnect()};source.start();
  }
  let washNoise,brewNoise,milkNoise,ringBuffer,ringSource,ringGain,ringGeneration=0;
  function stopPhoneRing(){ringGeneration++;if(!ringSource)return;const source=ringSource,gain=ringGain;ringSource=ringGain=null;gain.gain.setTargetAtTime(0,ctx.currentTime,.005);source.stop(ctx.currentTime+.025)}
@@ -140,10 +140,12 @@ export function createCafeAudio(button){
  button.addEventListener('click',()=>{muted=!muted;try{localStorage.setItem('cafe-muted',String(muted))}catch{}renderButton();if(muted){stopPhoneRing();stopMachines();ctx?.suspend().catch(()=>{})}else start();document.getElementById('world').focus()});
  window.addEventListener('pointerdown',e=>{if(!button.contains(e.target))start()});window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','f','F'].includes(e.key))start()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPhoneRing();stopMachines();ctx?.suspend().catch(()=>{})}else start()});window.addEventListener('pagehide',()=>{clearInterval(timer);ctx?.close().catch(()=>{})});renderButton();
- return {stopCoffeeSounds,async coffeeAction(kind){
+ return {stopCoffeeSounds,async kitchenPlace(){
+  try{await start();if(!ctx||ctx.state!=='running'||muted||document.hidden)return;pop(95,.10);rustle(.07,.035,220)}catch{/* Placement must never depend on audio. */}
+ },async coffeeAction(kind){
   const generation=coffeeGeneration;await start();if(!ctx||ctx.state!=='running'||muted||document.hidden||generation!==coffeeGeneration)return;
   if(kind==='grind')grinder();
-  else if(kind==='tamp'){pop(115,.10);rustle(.07,.04,550)}
+  else if(kind==='tamp'){pop(115,.15);rustle(.07,.06,550)}
   else if(kind==='lock'){pop(240,.23);rustle(.08,.09,1900)}
   else if(kind==='place'){pop(170,.13);rustle(.06,.05,1300)}
  },async roundCue(kind){

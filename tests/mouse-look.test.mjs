@@ -4,27 +4,41 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 function controls(requestPointerLock){
- const events={},classes=new Set();
+ const events={},classes=new Set(),hint={hidden:true};
  const canvas={requestPointerLock,classList:{add:x=>classes.add(x),remove:x=>classes.delete(x)},addEventListener:(name,fn)=>events[name]=fn};
- const document={hidden:false,pointerLockElement:null,addEventListener:(name,fn)=>events[name]=fn,exitPointerLock(){this.pointerLockElement=null}};
+ const document={hidden:false,pointerLockElement:null,getElementById:()=>hint,addEventListener:(name,fn)=>events[name]=fn,exitPointerLock(){this.pointerLockElement=null}};
  const context=vm.createContext({canvas,document,performance:{now:()=>1000},multiplayer:null,inFirstPerson:()=>true,stationCloseups:{active:false},catCustomisation:null,phone:null,shop:null,firstPerson:{yaw:0,pitch:0},player:{},THREE:{MathUtils:{clamp:(n,a,b)=>Math.max(a,Math.min(b,n))}},emotes:null,clearInput:()=>{},drag:null});
  const source=fs.readFileSync(new URL('../dist/game.js',import.meta.url),'utf8');
  vm.runInContext(source.slice(source.indexOf('let lastLookEscape='),source.indexOf("window.addEventListener('keydown',e=>{if(e.key==='Escape')")),context);
- return{canvas,document,events,classes,context,run:code=>vm.runInContext(code,context),move:x=>events.mousemove({target:canvas,clientX:x,clientY:100,movementX:10,movementY:0})};
+ return{canvas,document,events,classes,hint,context,run:code=>vm.runInContext(code,context),down:x=>vm.runInContext('captureMouseLook()',context),move:(x,buttons=0)=>events.mousemove({target:canvas,buttons,clientX:x,clientY:100,movementX:10,movementY:0})};
 }
-test('uncaptured mouse movement turns without dragging, stays visible and safely re-enters',()=>{
- const c=controls();c.run('captureMouseLook()');c.move(100);c.move(120);
- assert.equal(c.context.firstPerson.yaw,-.05);assert.equal(c.classes.has('mouse-look'),false);
- c.events.mouseleave();c.move(500);assert.equal(c.context.firstPerson.yaw,-.05);
- c.move(520);assert.equal(c.context.firstPerson.yaw,-.1);
- c.run('releaseMouseLook()');c.move(600);assert.equal(c.context.firstPerson.yaw,-.1);
+test('uncaptured movement never rotates, even while holding the mouse',()=>{
+ const c=controls();c.down(100);c.move(100,1);c.move(1000,1);
+ assert.equal(c.context.firstPerson.yaw,0);assert.equal(c.classes.has('mouse-look'),false);
+ assert.equal(c.hint.hidden,false);assert.match(c.hint.textContent,/capture unavailable/);
 });
-test('rejected pointer capture retains mouse-look without hiding the cursor',async()=>{
- const c=controls(()=>Promise.reject(new Error('unavailable')));c.run('captureMouseLook()');await new Promise(resolve=>setImmediate(resolve));
- c.events.pointerlockerror();c.move(100);c.move(120);assert.equal(c.context.firstPerson.yaw,-.05);assert.equal(c.classes.has('mouse-look'),false);
+test('capture rejection is visible and a new click retries',async()=>{
+ let requests=0;const c=controls(()=>{requests++;return Promise.reject(new Error('blocked'))});
+ c.down(100);await new Promise(resolve=>setImmediate(resolve));
+ c.move(200,1);assert.equal(c.context.firstPerson.yaw,0);assert.match(c.hint.textContent,/retry/);
+ c.down(100);await new Promise(resolve=>setImmediate(resolve));assert.equal(requests,2);
 });
-test('successful pointer capture uses relative movement and release stops turning',()=>{
- const c=controls(()=>{});c.run('captureMouseLook()');c.document.pointerLockElement=c.canvas;c.events.pointerlockchange();
- assert.equal(c.classes.has('mouse-look'),true);c.move(100);assert.equal(c.context.firstPerson.yaw,-.025);
- c.document.pointerLockElement=null;c.events.pointerlockchange();c.move(200);assert.equal(c.context.firstPerson.yaw,-.025);assert.equal(c.classes.has('mouse-look'),false);
+test('captured movement can rotate past a full circle without buttons or screen movement',()=>{
+ const c=controls(()=>{});c.down(100);c.document.pointerLockElement=c.canvas;c.events.pointerlockchange();
+ for(let i=0;i<200;i++)c.move(100);
+ assert.ok(Math.abs(c.context.firstPerson.yaw+7.5)<1e-10);
+ assert.equal(c.hint.hidden,true);assert.equal(c.classes.has('mouse-look'),true);
+ c.document.pointerLockElement=null;c.events.pointerlockchange();const yaw=c.context.firstPerson.yaw;c.move(1000,1);
+ assert.equal(c.context.firstPerson.yaw,yaw);assert.match(c.hint.textContent,/resume/);
+});
+test('menus and cancelled requests cannot enable mouse capture',()=>{
+ const c=controls(()=>{});c.down(100);c.context.stationCloseups.active=true;
+ c.document.pointerLockElement=c.canvas;c.events.pointerlockchange();
+ assert.equal(c.document.pointerLockElement,null);assert.equal(c.classes.has('mouse-look'),false);
+ c.context.stationCloseups.active=false;c.down(100);c.run('releaseMouseLook()');
+ c.document.pointerLockElement=c.canvas;c.events.pointerlockchange();assert.equal(c.document.pointerLockElement,null);
+});
+test('Escape cooldown avoids immediate recapture and touch sensitivity stays unchanged',()=>{
+ let requests=0;const c=controls(()=>{requests++});c.run('lastLookEscape=900');c.down(100);assert.equal(requests,0);
+ c.run('lookBy(100,0)');assert.equal(c.context.firstPerson.yaw,-.25);
 });

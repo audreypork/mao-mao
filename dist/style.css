@@ -93,9 +93,11 @@ body .round-clock{width:64px;height:64px;padding:0;border:0;border-radius:50%;di
 
 .money-controls #openInventory,.money-controls #openPhone{border-radius:18px}@media(max-width:600px){.money-controls #openInventory,.money-controls #openPhone{border-radius:14px}}
 
-.actions .hud-icon[aria-label="Play with a friend"],.money-controls #openInventory{border-radius:18px}
-@media(any-pointer:coarse),(max-width:900px){.actions .hud-icon[aria-label="Play with a friend"],.money-controls #openInventory{border-radius:14px}}
+.money-controls #openInventory{border-radius:18px}
+@media(any-pointer:coarse),(max-width:900px){.money-controls #openInventory{border-radius:14px}}
 
 #brewTimer.station-output:is([data-output="coffee"],[data-output="latte"]){width:108px;height:108px;padding:8px;border-width:2px;border-radius:32px}
 
 .milk-timer:after{background:#639baa}
+
+.mouse-look-hint{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);z-index:3;pointer-events:none;padding:8px 14px;border-radius:16px;background:#fffaf0ed;color:#4b6045;font-size:13px;text-align:center;max-width:calc(100vw - 32px);width:max-content}

@@ -23,6 +23,7 @@ test('coffee audio plays on demand, stops on exit, respects mute and starts extr
   const audio=createCafeAudio({classList:{toggle(){}},setAttribute(){},addEventListener:(name,fn)=>buttonHandlers[name]=fn,contains:()=>false});
   await audio.coffeeAction('grind');const grinder=sources.find(s=>s.buffer?.getChannelData(0).length===33075);
   assert.ok(grinder?.started);audio.stopCoffeeSounds();assert.equal(grinder.stopped,true);
+  const beforePlacement=oscillators.length;await audio.kitchenPlace();assert.ok(oscillators.length>beforePlacement);
   for(const action of ['tamp','place','lock']){const before=oscillators.length;await audio.coffeeAction(action);assert.ok(oscillators.length>before)}
   const state={held:null,loose:{},brew:{remaining:2.5,manual:false,waiting:false},sinkCup:null,returns:[]},customers={money:0,people:[]};
   audio.update(state,customers,false,false,false);const count=oscillators.length;
@@ -31,7 +32,7 @@ test('coffee audio plays on demand, stops on exit, respects mute and starts extr
   const steam=sources.find(s=>s.loop&&s.buffer?.getChannelData(0).length===88200);assert.ok(steam?.started);
   const afterSteam=sources.length;audio.update(state,customers,false,false,false);assert.equal(sources.length,afterSteam);
   state.milk.remaining=0;audio.update(state,customers,false,false,false);assert.equal(steam.stopped,true);
-  buttonHandlers.click();const before=sources.length;await audio.coffeeAction('grind');assert.equal(sources.length,before);
+  buttonHandlers.click();const before=sources.length;await audio.coffeeAction('grind');await audio.kitchenPlace();assert.equal(sources.length,before);
   handlers.pagehide();
  }finally{for(const [key,value] of Object.entries(saved)){if(value===undefined)delete globalThis[key];else globalThis[key]=value}}
 });
