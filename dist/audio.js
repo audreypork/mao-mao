@@ -135,7 +135,7 @@ export function createCafeAudio(button){
    nextBeat+=.28;beat++;
   }
  }
- function renderButton(){button.classList.toggle('is-muted',muted);button.setAttribute('aria-label',muted?'Turn sound on':'Mute music and sound effects');button.setAttribute('aria-pressed',String(!muted));button.setAttribute('title',(muted?'Turn sound on':'Mute sound')+' (M)');button.setAttribute('aria-keyshortcuts','M')}
+ function renderButton(){button.classList.toggle('is-muted',muted);button.setAttribute('aria-label',muted?'Turn sound on':'Mute music and sound effects');button.setAttribute('aria-pressed',String(!muted));button.removeAttribute('title');button.setAttribute('aria-keyshortcuts','M')}
  async function start(){try{if(muted||document.hidden)return;if(!ctx){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio){button.hidden=true;return}ctx=new Audio();master=ctx.createGain();master.gain.value=.5;master.connect(ctx.destination);music=ctx.createGain();music.gain.value=1.5;music.connect(master);fx=ctx.createGain();fx.gain.value=.55;fx.connect(master);noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;timer=setInterval(schedule,80)}if(ctx.state!=='running'){await ctx.resume();nextBeat=ctx.currentTime+.08}schedule()}catch{/* Audio must never interrupt play. */}}
  function toggleSound(){muted=!muted;try{localStorage.setItem('cafe-muted',String(muted))}catch{}renderButton();if(muted){stopPhoneRing();stopMachines();ctx?.suspend().catch(()=>{})}else start()}
  button.addEventListener('click',()=>{toggleSound();document.getElementById('world').focus()});

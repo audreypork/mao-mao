@@ -132,12 +132,13 @@ body.inventory-open{--inventory-space:var(--inventory-width)}
 
 /* Keep the round clock above the fullscreen station workbench. */
 body .round-clock{z-index:25}
-.round-clock.paused{color:#557854;background:#f1f5e9}
-.clock-paused-label{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);padding:6px 10px;border:1px solid #dce3d3;border-radius:10px;background:#fffaf0;color:#4b6045;box-shadow:0 3px 12px #453d3512}
-.round-clock .clock-paused-label{font-size:12px;font-weight:600;white-space:nowrap}
 /* First placement guidance stays until the counter has actually been placed. */
 #inventoryCounterHint{margin:2px 0 16px;font-size:14px;line-height:1.4;font-weight:600;color:#354f30;pointer-events:none}
 .inventory-items button.inventory-first-step{border-radius:10px;outline:2px solid #648452;outline-offset:4px;animation:inventory-counter-pulse 1.7s ease-in-out infinite}
 .inventory-items button.inventory-first-step[aria-pressed=true]{animation:none}
 @keyframes inventory-counter-pulse{0%,100%{outline-color:#648452;box-shadow:0 0 0 4px #86a76a00}50%{outline-color:#a2bd79;box-shadow:0 0 0 8px #86a76a33}}
 @media(prefers-reduced-motion:reduce){.inventory-items button.inventory-first-step{animation:none}}
+body .round-clock.paused{background:#fffaf066;box-shadow:none}
+.round-clock.paused>svg{opacity:.3}
+.clock-pause-icon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;pointer-events:none}
+.clock-pause-icon i{width:5px;height:20px;border-radius:2px;background:currentColor}
