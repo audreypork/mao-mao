@@ -30,3 +30,10 @@ test('failed fridge delivery stays on the gift page and can be retried',()=>{
  const h=phoneHarness();let allowed=false,gifts=0;
  try{const ui=h.make({getState:()=>({round:2,phase:'finished',money:0,busy:false}),onPause(){},onRing(){},onBuy(){},onGift(){gifts++;return{ok:allowed,message:'Try again'}}});ui.button.onclick();acceptGift(ui,h);assert.equal(ui.phone.active,true);assert.equal(ui.nodes.get('.gift-notice').textContent,'Try again');allowed=true;ui.nodes.get('.phone-next').onclick();assert.equal(gifts,2);h.advance(2200);assert.equal(ui.phone.active,false)}finally{h.restore()}
 });
+test('grocery quantities retain the new affordability limit and live cash display',()=>{
+ const h=phoneHarness(),state={round:2,phase:'finished',money:10,busy:false,fridgePlaced:true};
+ try{const ui=h.make({getState:()=>state,onPause(){},onRing(){},onBuy:()=>({ok:true})});ui.button.onclick();acceptGift(ui,h);finishConversation(ui,h);
+ ui.nodes.get('.quantity-plus').onclick();ui.nodes.get('.quantity-plus').onclick();ui.nodes.get('.quantity-plus').onclick();assert.equal(ui.nodes.get('.milk-quantity').textContent,'2');assert.equal(ui.nodes.get('.phone-cash').textContent,'$10');
+ state.money=0;ui.phone.update();ui.nodes.get('.quantity-plus').onclick();assert.equal(ui.nodes.get('.milk-quantity').textContent,'2');assert.equal(ui.nodes.get('.checkout-button').disabled,true);ui.nodes.get('.quantity-minus').onclick();assert.equal(ui.nodes.get('.milk-quantity').textContent,'1');
+ }finally{h.restore()}
+});
