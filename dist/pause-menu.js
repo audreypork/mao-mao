@@ -1,8 +1,9 @@
-export function createPauseMenu({canOpen,onPause,onResume,onChange}){
+export function createPauseMenu({canOpen,onPause,onResume,onChange,onSaves}){
  let local=false,remote=false,previousFocus=null;
  const dialog=document.createElement('dialog');dialog.className='pause-settings';dialog.setAttribute('aria-labelledby','pauseTitle');
  dialog.innerHTML='<div class="pause-card"><h1 id="pauseTitle">Settings</h1><button type="button">Resume café</button></div>';
  document.body.append(dialog);const button=dialog.querySelector('button');
+ if(onSaves){const saves=document.createElement('button');saves.textContent='Saved games';saves.onclick=onSaves;dialog.querySelector('.pause-card').append(saves)}
  function sync(){
   if(local||remote){if(!dialog.open){previousFocus=document.activeElement;onPause();dialog.showModal();button.focus()}button.disabled=remote&&!local;}
   else if(dialog.open){dialog.close();onResume();if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true})}
@@ -19,5 +20,5 @@ export function createPauseMenu({canOpen,onPause,onResume,onChange}){
    if(dialog.open)resume();else open();
   }else if(dialog.open){event.stopImmediatePropagation()}
  },true);
- return{open,get active(){return local||remote},setRemote(value){remote=value===true;sync()}};
+ return{open,resume,get active(){return local||remote},setRemote(value){remote=value===true;sync()}};
 }

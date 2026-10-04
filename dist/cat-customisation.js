@@ -7,11 +7,12 @@ export const ACCESSORIES=[['none','None'],['bow','Bow'],['spinner','Rainbow spin
 export const DEFAULT_LOOK={fur:'ginger',shirt:'charcoal',pants:'charcoal',shoes:'cream',apron:'terracotta',accessory:'none'};
 export function cleanLook(value={}){const v=value&&typeof value==='object'?value:{};return Object.fromEntries(Object.entries(DEFAULT_LOOK).map(([key,fallback])=>[key,(key==='fur'?CAT_COLOURS:key==='accessory'?ACCESSORIES:COLOURS).some(c=>c[0]===v[key])?v[key]:fallback]))}
 export function applyCatLook(rig,look){rig.setFurColors(CAT_COLOURS.find(c=>c[0]===look.fur)[2]);rig.setShirtColor(COLOURS.find(c=>c[0]===look.shirt)[2]);rig.setPantsColor(COLOURS.find(c=>c[0]===(look.pants??'charcoal'))[2]);rig.setShoesColor(COLOURS.find(c=>c[0]===(look.shoes??'cream'))[2]);rig.setApronColor(COLOURS.find(c=>c[0]===look.apron)[2]);rig.accessory.set(look.accessory)}
-export function createCatCustomisation({barista,button,onOpen,onClose,onChange}){
+export function createCatCustomisation({barista,button,onOpen,onClose,onChange,initialLook}){
  let onboarding=false,look={...DEFAULT_LOOK},renderer,scene,camera,preview,previewEmotes,drag=null,angle=.18,last=0;const rotationArrows=[],ray=new THREE.Raycaster();
  let activeCategory=null;const cameraAim=new THREE.Vector3(0,.95,0),cameraGoal=new THREE.Vector3();
  const views={overview:{y:.95,z:6.5,lift:1.5},fur:{y:1.25,z:3.5,lift:.28},accessory:{y:1.43,z:2.65,lift:.12},shirt:{y:.78,z:2.15,lift:.12},apron:{y:.65,z:2.05,lift:.12},pants:{y:.28,z:1.85,lift:.18},shoes:{y:.07,z:1.55,lift:.32}};
  try{look=cleanLook(JSON.parse(localStorage.getItem('purr-cat-look-v1')))}catch{}
+ if(initialLook)look=cleanLook(initialLook);
  applyCatLook(barista,look);onChange?.(look);
  const dialog=document.createElement('dialog');dialog.className='cat-customiser';dialog.setAttribute('aria-label','Customise your cat');
  dialog.innerHTML=`<header><button type="button" class="cat-close" aria-label="Close character customisation">✕</button></header><div class="cat-custom-body"><div class="cat-preview"><canvas tabindex="0" aria-label="Your customised cat. Drag, click the curved arrows, or use left and right arrow keys to rotate."></canvas></div><div class="cat-options"></div></div><footer><button type="button" class="cat-done">Done</button></footer>`;

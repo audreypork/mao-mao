@@ -31,3 +31,41 @@
 .shop-portrait{position:relative}.shop-voters{position:absolute;right:10px;bottom:8px;display:flex;gap:6px}.shop-voter{width:52px;height:52px;border:3px solid #fffaf0;border-radius:50%;background:#d2dfbd;box-shadow:0 3px 10px #354b3433;overflow:hidden}.shop-portrait .shop-voter img{width:100%;height:100%;object-fit:contain}
 
 .shop-reopen:disabled{opacity:.45;cursor:default}
+
+/* One catalogue, with persistent section navigation down the left. */
+.upgrade-shop.simple-catalogue{height:min(820px,calc(100dvh - 24px));max-height:calc(100dvh - 24px);overflow:hidden}
+.upgrade-shop.simple-catalogue[open]{display:flex;flex-direction:column}
+.simple-catalogue>header,.simple-catalogue>footer{flex-shrink:0}
+.simple-catalogue .shop-body{display:flex;min-height:0;flex:1}
+.simple-catalogue nav{flex:0 0 150px;display:flex;flex-direction:column;align-self:stretch;gap:5px;margin:0;padding:8px 12px;border:0;border-right:1px solid #d8cbb5}
+.simple-catalogue nav button{flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0;padding:13px 12px;border:0;border-radius:10px;text-align:left;font-size:14px}
+.simple-catalogue nav button[aria-current=location]{background:#e2e8d6;color:#416342;font-weight:700}
+.simple-catalogue nav button.is-locked{color:#887a67}
+.simple-catalogue .section-lock{font-size:12px}
+.simple-catalogue .shop-scroll{flex:1;min-width:0;overflow-y:auto;overscroll-behavior:contain;position:relative;scroll-padding-top:0}
+.simple-catalogue .shop-section{position:relative;padding:12px 22px 28px}
+.simple-catalogue .shop-section+.shop-section{border-top:1px solid #d8cbb5;padding-top:26px}
+.simple-catalogue .shop-section>h2{font-size:25px;margin:0 0 16px}
+.simple-catalogue .shop-items{grid-template-columns:1fr;padding:0;gap:14px}
+.simple-catalogue .shop-card{display:grid;grid-template-columns:minmax(130px,40%) 1fr;overflow:hidden}
+.simple-catalogue .shop-portrait{aspect-ratio:auto;min-height:170px;height:100%}
+.simple-catalogue .shop-card-content{padding:18px;display:flex;flex-direction:column}
+.simple-catalogue .shop-card button{align-self:flex-start;min-width:80px}
+.simple-catalogue .shop-lock{padding:14px;background:#f4ecd9aa;text-align:center;line-height:1.45;font-size:13px}
+.simple-catalogue .shop-lock span{max-width:240px}
+.simple-catalogue .shop-section-notice{padding:12px 14px;margin:0 0 16px;background:#e8decb;border-radius:10px;font-size:13px;line-height:1.5}
+@media(max-width:600px){.simple-catalogue nav{flex-basis:98px;padding:6px}.simple-catalogue nav button{font-size:12px;padding:12px 7px;gap:3px}.simple-catalogue .shop-section{padding:10px 12px 24px}.simple-catalogue .shop-card{grid-template-columns:1fr}.simple-catalogue .shop-portrait{aspect-ratio:2;min-height:120px}.simple-catalogue .shop-card-content{padding:14px}.simple-catalogue>footer{flex-wrap:nowrap}.simple-catalogue .shop-continue{width:auto}}
+@media(max-height:500px){.simple-catalogue>header{padding:12px 20px}.simple-catalogue>footer{padding:10px 20px}}
+
+.simple-catalogue nav{overflow-y:auto}
+.simple-catalogue .shop-section.fully-locked{min-height:100%}
+.shop-locked-section{min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border:1px solid #d8cbb5;border-radius:16px;background:#e8decb99;color:#887a67;text-align:center}
+.shop-locked-section svg{width:44px;height:44px;fill:#f4ecd9;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.shop-locked-section strong{font:500 24px 'Fraunces',Georgia,serif}
+.shop-locked-section p{margin:0;font-size:14px}
+@media(max-width:600px){.simple-catalogue nav{flex-basis:112px}.shop-locked-section{min-height:190px}}
+
+/* Keep the upgrade catalogue open and undivided. */
+.simple-catalogue nav{border-right:0}
+.simple-catalogue .shop-section+.shop-section{border-top:0}
+.simple-catalogue>footer{border-top:0}

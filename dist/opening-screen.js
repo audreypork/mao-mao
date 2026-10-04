@@ -18,6 +18,7 @@ window.maoOpening={
       status.textContent='Your little café is ready.';
       play.disabled=false;
       play.focus({preventScroll:true});
+      if(window.maoOpening.resume)play.click();
     },Math.max(0,1200-(performance.now()-started)));
   }
 };
@@ -31,7 +32,7 @@ play.addEventListener('click',()=>{
   },matchMedia('(prefers-reduced-motion: reduce)').matches?0:350);
 });
 retry.addEventListener('click',()=>location.reload());
-import('./game.js?v=milk-lesson1').catch(error=>{
+import('./game.js?v=saves1').catch(error=>{
   console.error('Unable to open the café',error);
   failed=true;progress.hidden=true;play.hidden=true;retry.hidden=false;
   status.classList.remove('sr-only');

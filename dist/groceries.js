@@ -1,3 +1,4 @@
+import {hasMilk} from './drinks.js';
 export const MILK_COST=5;
 export const MILK_SERVINGS=10;
 export function canOrderGroceries(round){return round?.number>=2&&round.phase==='finished'}
@@ -8,7 +9,7 @@ export function buyMilk(kitchen,wallet,round,quantity=1){
  wallet.money-=MILK_COST*quantity;kitchen.groceryMilk=(kitchen.groceryMilk??0)+MILK_SERVINGS*quantity;
  return{ok:true,message:'Order complete.'};
 }
-export function milkBonus(kitchen,drink){return drink==='latte'?1:0}
+export function milkBonus(kitchen,drink){return hasMilk(drink)?1:0}
 
 export function deliverFridge(layout,round){
  if(!canOrderGroceries(round)||layout.some(p=>p.kind==='fridge'))return false;

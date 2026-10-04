@@ -29,7 +29,7 @@ export function upgradePortrait(item){
  const model=new THREE.Group();scene.add(model);
  function cup(x,y,z){const c=art.cup();c.position.set(x,y,z);model.add(c)}
  function counter(color){const paint=mat('paint',color);box(1.1,.77,.95,paint,0,.41,0,model);box(1.17,.09,1.02,M.cream,0,.84,0,model);for(const y of [.24,.60]){box(.99,.31,.035,paint,0,y,.493,model);box(.37,.035,.045,M.brass,0,y,.526,model)}}
- if(item.id==='matcha'){model.add(art.station('matcha'))}
+ if(item.id==='matcha'||item.id==='matcha-auto'){const station=art.station('matcha');art.setLevel(station,item.id==='matcha-auto'?1:0);model.add(station)}
  else if(item.id==='garden-trees'){for(const x of [-.6,.6]){const t=gardenTree();t.position.x=x;model.add(t)}}
  else if(item.id==='garden-seating'){for(const x of [-.48,.48]){const chair=gardenChair();chair.position.x=x;model.add(chair)}}
  else if(item.id==='kitchen-expand'||item.id==='garden-expand'){
@@ -44,7 +44,7 @@ export function upgradePortrait(item){
   cup(level>=2?-.23:0,.23,.07);if(level>=2)cup(.23,.23,.07);
  }else if(item.id==='cups'){
   box(1.18,.06,.82,M.wood,0,.04,0,model);for(const [x,z] of [[-.38,.21],[0,.21],[.38,.21],[-.19,-.21],[.19,-.21]])cup(x,.08,z);
- }else if(item.id==='fridge'){box(1.05,1.8,.94,M.cream,0,.9,0,model);box(.99,.54,.035,M.cream,0,1.48,.49,model);box(.05,.25,.06,M.brass,-.36,1.44,.53,model);box(.05,.38,.06,M.brass,-.36,.90,.53,model)}
+ }else if(['fridge','freezer'].includes(item.id)){box(1.05,1.8,.94,M.cream,0,.9,0,model);box(.99,.54,.035,M.cream,0,1.48,.49,model);box(.05,.25,.06,M.brass,-.36,1.44,.53,model);box(.05,.38,.06,M.brass,-.36,.90,.53,model);if(item.id==='freezer'){const snow=label('ICE',.35);snow.position.set(0,1.48,.52);model.add(snow)}}
  else if(item.id==='bin'){cylinder(.40,.32,.75,M.olive,0,.39,0,model);const rim=torus(.39,.04,M.black,0,.78,0,model);rim.rotation.x=Math.PI/2}
  else if(['counter','paint','sage'].includes(item.id)){counter(item.color??'#668571')}
  else{
