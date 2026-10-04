@@ -212,6 +212,8 @@ function resetView(){view.zoom=1;resize()}
 function updateCamera(){const camera=overheadCamera,d=20;camera.position.set(Math.sin(view.yaw)*Math.cos(view.pitch)*d,Math.sin(view.pitch)*d,Math.cos(view.yaw)*Math.cos(view.pitch)*d);camera.position.add(view.target);camera.lookAt(view.target)}
 function resize(){const camera=overheadCamera;const rect=canvas.getBoundingClientRect();viewport={width:rect.width,height:rect.height};eyeCamera.aspect=viewport.width/viewport.height;eyeCamera.updateProjectionMatrix();renderer.setSize(viewport.width,viewport.height,false);const aspect=viewport.width/viewport.height;const added=(upgrades.kitchenExpansion?1:0)+(upgrades.gardenExpansion?1:0);view.target.x=-1.25+(upgrades.kitchenExpansion?1.55:0)-(upgrades.gardenExpansion?1.55:0);const half=Math.max(7.3+added*.9,(9.3+added*1.55)/aspect)/view.zoom;camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();updateCamera()}
 resize();window.addEventListener('resize',resize);
+// Keep the renderer and camera matched to the animated inventory layout.
+new ResizeObserver(resize).observe(canvas);
 const raycaster=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.10),pointer=new THREE.Vector2();let drag=null;
 function floorPoint(clientX,clientY){const r=canvas.getBoundingClientRect();pointer.set((clientX-r.left)/r.width*2-1,-(clientY-r.top)/r.height*2+1);raycaster.setFromCamera(pointer,camera);const point=new THREE.Vector3();return raycaster.ray.intersectPlane(plane,point)}
 function pickPiece(clientX,clientY){floorPoint(clientX,clientY);return raycaster.intersectObjects([...furniture.values()].filter(m=>m.visible),true)[0]?.object.userData.pieceId}
@@ -485,7 +487,7 @@ function updateInventory(){
  if(!unavailable&&!inventoryAvailable)inventoryOpen=true;
  inventoryAvailable=!unavailable;
  if(unavailable)inventoryOpen=false;
- panel.hidden=!inventoryOpen;$('openInventory').setAttribute('aria-expanded',String(!panel.hidden));
+ panel.hidden=!inventoryOpen;panel.inert=!inventoryOpen;$('openInventory').setAttribute('aria-expanded',String(!panel.hidden));
  if(document.body.classList.contains('inventory-open')!==inventoryOpen){document.body.classList.toggle('inventory-open',inventoryOpen);resize()}
  $('inventoryCounterHint').hidden=panel.hidden||!guideCounter||edit.dragging;
  if(panel.hidden)return;
