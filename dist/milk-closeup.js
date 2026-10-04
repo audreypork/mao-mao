@@ -57,7 +57,7 @@ export function createMilkCloseup({state,refresh,clearInput,focusGame}){
   const pct=step==='fill'?milk.amount:step==='steam'?Math.min((milk.temperature-20)/40,milk.texture/.85):milk.poured;bar.querySelector('i').style.width=Math.min(100,pct*100)+'%';bar.setAttribute('aria-valuenow',String(Math.round(pct*100)));
   gauge.querySelector('i').style.bottom=((milk.temperature-20)/60*100)+'%';gauge.querySelector('output').textContent=Math.round(milk.temperature)+'°';gauge.setAttribute('aria-valuenow',String(Math.round(milk.temperature)));gauge.classList.toggle('good',steaming&&depth>=.25&&depth<=.75);gauge.classList.toggle('hot',milk.temperature>70);
  }
- if(mode==='fridge')guidance.show((state.groceryMilk??0)>0?'Choose milk, then bring it to the coffee machine.':'Order milk from your phone in round 3.',project(carton.position.clone().add(new THREE.Vector3(0,.38,0))));
+ if(mode==='fridge')guidance.show((state.groceryMilk??0)>0?'Click the milk to pick it up.':'Order milk from your phone in round 3.',project(carton.position.clone().add(new THREE.Vector3(0,.38,0))));
  else if(pourMotion)guidance.hide();
  else{const step=milkStep(state),source=step==='fill'?carton:jug;guidance.show(step==='fill'?'Drag the carton over the jug to fill it.':step==='steam'?'Hold the jug under the wand. Adjust its height; aim for the green temperature range.':canPourMilk(state)?'Drag the jug over your espresso to pour.':'Milk is ready. Make an espresso, then return here to pour.',project(source.position.clone().add(new THREE.Vector3(0,.35,0))))}
  feedback.textContent=scalded?'↻':mode==='milk'&&milkStep(state)==='pour'&&!canPourMilk(state)?'☕': '';renderer.render(scene,camera);raf=requestAnimationFrame(render)

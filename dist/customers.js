@@ -1,3 +1,4 @@
+import {firstMilkOrder} from './milk-onboarding.js?v=milk-lesson1';
 import {milkBonus} from './groceries.js?v=capacity2';
 export const COFFEE_PRICE=5;
 export const CUSTOMER_PATIENCE=45;
@@ -9,7 +10,7 @@ export function chooseCustomerOrder(kitchen={},extraHeld=null,random=Math.random
  if(milkAvailable)menu.push('latte');
  return menu[Math.min(menu.length-1,Math.floor(random()*menu.length))];
 }
-export function initialCustomers(kitchen){return{active:0,nextOrder:1,paidBy:0,served:0,money:0,people:Array.from({length:4},(_,i)=>({phase:i===0?'arriving':'queued',elapsed:0,order:i===0&&kitchen?chooseCustomerOrder(kitchen):'coffee'}))}}
+export function initialCustomers(kitchen){return{active:0,nextOrder:1,paidBy:0,served:0,money:0,people:Array.from({length:4},(_,i)=>({phase:i===0?'arriving':'queued',elapsed:0,order:i===0&&kitchen?(firstMilkOrder(kitchen)?'latte':chooseCustomerOrder(kitchen)):'coffee'}))}}
 export function tickCustomers(customers,kitchen,dt,extraHeld=null){let changed=false;dt=Math.max(0,dt);
  for(let i=0;i<customers.people.length;i++){const p=customers.people[i];p.elapsed+=dt;
   if(p.phase==='arriving'&&p.elapsed>=1.7){p.phase='waiting';p.elapsed=0}
