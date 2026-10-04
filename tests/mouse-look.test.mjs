@@ -7,7 +7,7 @@ function controls(requestPointerLock){
  const events={},classes=new Set(),hint={hidden:true};
  const canvas={requestPointerLock,classList:{add:x=>classes.add(x),remove:x=>classes.delete(x)},addEventListener:(name,fn)=>events[name]=fn};
  const document={hidden:false,pointerLockElement:null,getElementById:()=>hint,addEventListener:(name,fn)=>events[name]=fn,exitPointerLock(){this.pointerLockElement=null}};
- const context=vm.createContext({canvas,document,performance:{now:()=>1000},multiplayer:null,inFirstPerson:()=>true,stationCloseups:{active:false},catCustomisation:null,phone:null,shop:null,firstPerson:{yaw:0,pitch:0},player:{},THREE:{MathUtils:{clamp:(n,a,b)=>Math.max(a,Math.min(b,n))}},emotes:null,clearInput:()=>{},drag:null});
+ const context=vm.createContext({pauseMenu:null,canvas,document,performance:{now:()=>1000},multiplayer:null,inFirstPerson:()=>true,stationCloseups:{active:false},catCustomisation:null,phone:null,shop:null,firstPerson:{yaw:0,pitch:0},player:{},THREE:{MathUtils:{clamp:(n,a,b)=>Math.max(a,Math.min(b,n))}},emotes:null,clearInput:()=>{},drag:null});
  const source=fs.readFileSync(new URL('../dist/game.js',import.meta.url),'utf8');
  vm.runInContext(source.slice(source.indexOf('let lastLookEscape='),source.indexOf("window.addEventListener('keydown',e=>{if(e.key==='Escape')")),context);
  return{canvas,document,events,classes,hint,context,run:code=>vm.runInContext(code,context),down:x=>vm.runInContext('captureMouseLook()',context),move:(x,buttons=0)=>events.mousemove({target:canvas,buttons,clientX:x,clientY:100,movementX:10,movementY:0})};
