@@ -6,12 +6,12 @@ import {customerOrderArt} from './customer-order-art.js?v=capacity2';
 import {buySharedGroceries} from './shared-groceries.js?v=capacity2';
 const groceryOrders={host:0,guest:0};let groceryOrderSerial=0;
 import {outputArt} from './station-output.js?v=capacity2';
-import {createPhone} from './phone.js?v=capacity2';
+import {createPhone} from './phone.js?v=clover3';
 import {buyMilk,canOrderGroceries} from './groceries.js?v=capacity2';
 let phone=null;
 import {steerJoystick} from './joystick-steering.js?v=capacity2';
 import {createTouchControls} from './touch.js?v=capacity2';
-import {inventoryItems,kitchenReady,storageReason} from './inventory.js?v=capacity2';
+import {inventoryItems,kitchenReady,storageReason,createInventoryAutoOpen} from './inventory.js?v=auto-once1';
 import {upgradePortrait} from './shop-art.js?v=capacity2';
 import {applyKitchenEdit,moveUpgradeVote,agreedUpgrade} from './cooperation.js?v=capacity2';
 import {cupVisualKey} from './network-performance.js?v=capacity2';
@@ -27,7 +27,7 @@ import {tickAutoMilk,takeFridgeMilk} from './milk.js?v=capacity2';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=capacity2';
 import {createStationCloseups} from './closeups.js?v=capacity2';
-import {createCafeAudio} from './audio.js?v=capacity2';
+import {createCafeAudio} from './audio.js?v=clover3';
 import {createCatBarista,createHumanCustomer} from './character-art.js?v=apron-contrast1';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=capacity2';
 import {roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=capacity2';
@@ -442,7 +442,8 @@ function holdPurchasedUpgrade(id,event){
  else{edit.selected='counter-extra';edit.selectedStation=null}
  updateSelection();updateViewMode();camera.updateMatrixWorld();previewPurchase(drag.x,drag.y);
 }
-let inventorySignature='',inventoryOpen=false,inventoryAvailable=false,starterCounterPlaced=false;
+let inventorySignature='',inventoryOpen=false,starterCounterPlaced=false;
+const shouldAutoOpenInventory=createInventoryAutoOpen();
 function closeInventory(restoreFocus=true){cancelPieceDrag();inventoryOpen=false;updateInventory();if(restoreFocus)$('openInventory').focus()}
 $('openInventory').onclick=()=>{if(inventoryOpen){closeInventory();return}clearInput();inventoryOpen=true;updateInventory()};
 $('closeInventory').onclick=()=>closeInventory();
@@ -483,16 +484,15 @@ function updateInventory(){
  if(!layout.find(p=>p.id==='counter-2')?.stored)starterCounterPlaced=true;
  const guideCounter=round.number===0&&!starterCounterPlaced;
  const panel=$('starterInventory'),unavailable=!edit.active||round.phase==='playing'||!!catCustomisation?.active||!!phone?.active||!!shop?.active||!!multiplayer?.active;
- $('openInventory').disabled=unavailable;
- // Open once on entering the waiting room, while allowing manual dismissal.
- if(!unavailable&&!inventoryAvailable)inventoryOpen=true;
- inventoryAvailable=!unavailable;
- if(unavailable)inventoryOpen=false;
+ const pending=inventoryItems(layout,countertops);
+ $('openInventory').disabled=unavailable||pending.length===0;
+ if(shouldAutoOpenInventory({number:round.number,phase:round.phase,doneRound:planning.doneRound,available:!unavailable,hasItems:pending.length>0}))inventoryOpen=true;
+ if(unavailable||pending.length===0)inventoryOpen=false;
  panel.hidden=!inventoryOpen;panel.inert=!inventoryOpen;$('openInventory').setAttribute('aria-expanded',String(!panel.hidden));
  if(document.body.classList.contains('inventory-open')!==inventoryOpen){document.body.classList.toggle('inventory-open',inventoryOpen);resize()}
  $('inventoryCounterHint').hidden=panel.hidden||!guideCounter||edit.dragging;
  if(panel.hidden)return;
- const pending=inventoryItems(layout,countertops),selected=purchasePlacement?(edit.station??edit.selected):null;
+ const selected=purchasePlacement?(edit.station??edit.selected):null;
  for(const item of pending)if(![...$('inventoryItems').children].some(button=>button.dataset.item===item.id))addInventoryButton(item);
  const guidedButton=$('inventoryItems').querySelector('[data-item="counter-2"]');
  if(guideCounter&&guidedButton){const rect=guidedButton.getBoundingClientRect();$('inventoryCounterHint').style.top=(rect.top+rect.height/2)+'px'}
@@ -729,7 +729,7 @@ function initialiseMultiplayer(){
  window.addEventListener('pagehide',()=>clearInterval(networkTimer));
 }
 
-phone=createPhone({getState:()=>({round:round.number,phase:round.phase,upgradesDone:planning.doneRound>=2,money:customers.money,stock:countertops.groceryMilk??0,guest:multiplayer?.role==='guest',busy:(multiplayer?.role==='guest'&&!multiplayer.connected)||!!shop?.active||!!catCustomisation?.active||!!multiplayer?.active||stationCloseups.active}),onPause:()=>{clearInput();if(document.pointerLockElement)document.exitPointerLock()},onGift:()=>planningCommand({command:'friend-gift'}),onRing:()=>cafeAudio.phoneRing(),onStopRing:()=>cafeAudio.stopPhoneRing(),onBuy:quantity=>{if(multiplayer?.connected)return planningCommand({command:'grocery-buy',id:++groceryOrderSerial,round:round.number,quantity});if(multiplayer?.role==='guest')return{ok:false,message:'Reconnect to your café first.'};const result=buyMilk(countertops,customers,round,quantity);if(result.ok){displayedMoney=customers.money;$('moneyAmount').textContent='$'+customers.money;cafeAudio.purchase()}return result}});
+phone=createPhone({getState:()=>({round:round.number,phase:round.phase,upgradesDone:planning.doneRound>=2,money:customers.money,stock:countertops.groceryMilk??0,fridgePlaced:layout.some(p=>p.kind==='fridge'&&!p.stored),dragging:edit.dragging,guest:multiplayer?.role==='guest',busy:(multiplayer?.role==='guest'&&!multiplayer.connected)||!!shop?.active||!!catCustomisation?.active||!!multiplayer?.active||!!pauseMenu?.active||stationCloseups.active}),onPause:()=>{clearInput();if(document.pointerLockElement)document.exitPointerLock()},onGift:()=>planningCommand({command:'friend-gift'}),onPlaceFridge:()=>{setArrange(true);inventoryOpen=true;updateInventory()},onSpeak:syllable=>cafeAudio.cloverSpeak(syllable),onStopSpeaking:()=>cafeAudio.stopCloverSpeech(),onCelebrate:()=>cafeAudio.purchase(),onRing:()=>cafeAudio.phoneRing(),onStopRing:()=>cafeAudio.stopPhoneRing(),onBuy:quantity=>{if(multiplayer?.connected)return planningCommand({command:'grocery-buy',id:++groceryOrderSerial,round:round.number,quantity});if(multiplayer?.role==='guest')return{ok:false,message:'Reconnect to your café first.'};const result=buyMilk(countertops,customers,round,quantity);if(result.ok){displayedMoney=customers.money;$('moneyAmount').textContent='$'+customers.money;cafeAudio.purchase()}return result}});
 touchControls=createTouchControls({onAction:performAction,onDash:performDash});
 refreshCups();syncStations();
 pauseMenu=createPauseMenu({

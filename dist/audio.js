@@ -6,7 +6,8 @@ export function createCafeAudio(button){
  const levels={wash:.035,brew:.42,milk:.22,item:.24,voice:.18,slurp:.22,ready:.18,returned:.16,step:.14};
  const loops=new Map();
  let grindNoise,coffeeGeneration=0;
- const coffeeSources=new Set();
+ const coffeeSources=new Set(),cloverSources=new Set();let cloverGeneration=0;
+ function stopCloverSpeech(){cloverGeneration++;for(const source of cloverSources){try{source.stop()}catch{}source.disconnect()}cloverSources.clear()}
  function stopCoffeeSounds(){coffeeGeneration++;for(const source of coffeeSources){source.stop();source.disconnect()}coffeeSources.clear()}
  function grinder(){
   if(!grindNoise){const rate=ctx.sampleRate;grindNoise=ctx.createBuffer(1,Math.ceil(rate*.75),rate);const data=grindNoise.getChannelData(0);let grit=0;for(let i=0;i<data.length;i++){const t=i/rate,fade=Math.min(1,t/.035,(.75-t)/.08);grit+=.42*((Math.random()*2-1)-grit);data[i]=fade*(grit*.7+Math.sin(2*Math.PI*145*t)*.24+Math.sin(2*Math.PI*290*t)*.1)*(.8+.2*Math.sin(2*Math.PI*31*t))}}
@@ -110,7 +111,7 @@ export function createCafeAudio(button){
   source.connect(filter);filter.connect(soften);soften.connect(gain);gain.connect(fx);source.start(at);
   source.onended=()=>{source.disconnect();filter.disconnect();soften.disconnect();gain.disconnect()};loops.set(name,{source,gain});
  }
- function stopMachines(){stopCoffeeSounds();if(ctx){machine('steam',false);machine('milk',false);machine('wash',false)}}
+ function stopMachines(){stopCoffeeSounds();stopCloverSpeech();if(ctx){machine('steam',false);machine('milk',false);machine('wash',false)}}
  // A brief voiced vowel glide: a happy, wordless "mm-ah", not intelligible speech.
  function happyCustomer(){
   const at=ctx.currentTime,voice=ctx.createOscillator(),envelope=ctx.createGain(),filters=[];
@@ -141,7 +142,15 @@ export function createCafeAudio(button){
  button.addEventListener('click',()=>{toggleSound();document.getElementById('world').focus()});
  window.addEventListener('pointerdown',e=>{if(!button.contains(e.target))start()});window.addEventListener('keydown',e=>{if(e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])')||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.toLowerCase()==='m'){if(!e.repeat){e.preventDefault();toggleSound()}return}if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','f','F'].includes(e.key))start()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPhoneRing();stopMachines();ctx?.suspend().catch(()=>{})}else start()});window.addEventListener('pagehide',()=>{clearInterval(timer);ctx?.close().catch(()=>{})});renderButton();
- return {stopCoffeeSounds,async kitchenPlace(){
+ return {stopCoffeeSounds,stopCloverSpeech,async cloverSpeak(syllable=0){
+  // Original short vowel-like dog chatter, pitched per syllable; no sampled voices.
+  const generation=cloverGeneration;try{await start();if(generation!==cloverGeneration||!ctx||ctx.state!=='running'||muted||document.hidden)return;
+   const at=ctx.currentTime,osc=ctx.createOscillator(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+   const pitch=[235,310,265,355,285,245][Math.floor(syllable/2)%6];osc.type='triangle';osc.frequency.setValueAtTime(pitch,at);osc.frequency.exponentialRampToValueAtTime(pitch*.72,at+.065);
+   filter.type='bandpass';filter.frequency.value=[850,1200,1650][syllable%3];filter.Q.value=1.2;gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(.22,at+.009);gain.gain.exponentialRampToValueAtTime(.001,at+.075);
+   osc.connect(filter);filter.connect(gain);gain.connect(fx);cloverSources.add(osc);osc.onended=()=>{cloverSources.delete(osc);osc.disconnect();filter.disconnect();gain.disconnect()};osc.start(at);osc.stop(at+.085);
+  }catch{/* Chatter must never interrupt the conversation. */}
+ },async kitchenPlace(){
   try{await start();if(!ctx||ctx.state!=='running'||muted||document.hidden)return;pop(95,.10);rustle(.07,.035,220)}catch{/* Placement must never depend on audio. */}
  },async coffeeAction(kind){
   const generation=coffeeGeneration;await start();if(!ctx||ctx.state!=='running'||muted||document.hidden||generation!==coffeeGeneration)return;
