@@ -35,7 +35,7 @@ import {milkCarton,milkJug} from './milk-art.js?v=capacity2';
 import {tickAutoMilk,takeFridgeMilk} from './milk.js?v=capacity2';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=capacity2';
-import {createStationCloseups} from './closeups.js?v=milk-lesson1';
+import {createStationCloseups} from './closeups.js?v=milk-center1';
 import {createCafeAudio} from './audio.js?v=quiet-grinder1';
 import {createCatBarista,createHumanCustomer} from './character-art.js?v=apron-contrast1';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=milk-lesson1';
@@ -242,15 +242,8 @@ function updateMilkLessonHint(){
  const hint=$('milkLessonHint'),step=milkLessonHint(countertops);
  hint.hidden=!step||round.phase!=='playing'||edit.active||stationCloseups.active||!!phone?.active||!!shop?.active||!!catCustomisation?.active||!!pauseMenu?.active;
  if(hint.hidden)return;
- const model=step.target==='fridge'?furniture.get(layout.find(p=>p.kind==='fridge'&&!p.stored)?.id):stationModels.get('coffee');
- if(!model?.visible){hint.hidden=true;return}
- model.updateWorldMatrix(true,false);
- const point=model.localToWorld(new THREE.Vector3(0,step.target==='fridge'?2.5:1.05,0)).project(camera),rect=canvas.getBoundingClientRect();
- if(point.z< -1||point.z>1){hint.hidden=true;return}
  hint.textContent=step.text;
- const half=hint.offsetWidth/2+12;
- hint.style.left=Math.max(rect.left+half,Math.min(rect.right-half,rect.left+(point.x+1)*rect.width/2))+'px';
- hint.style.top=Math.max(rect.top+hint.offsetHeight+20,Math.min(rect.bottom-30,rect.top+(1-point.y)*rect.height/2))+'px';
+
 }
 function editMessage(message){$('arrangeMessage').textContent=message}
 function placeSelected(column,row){if(!edit.active||!edit.selected)return false;const candidate=layout.map(p=>p.id===edit.selected?{...p,...edit.candidate}:p);const result=movePiece(candidate,edit.selected,column,row);if(!result.ok){editMessage(result.reason);syncFurniture();return false}const original=layout.find(p=>p.id===edit.selected),placed=candidate.find(p=>p.id===edit.selected);if(multiplayer?.role==='guest'){submitKitchenEdit({type:'piece',id:placed.id,column:placed.column,row:placed.row,rotation:placed.rotation});completeKitchenDrag();return true}rotateCounterContents(countertops,original.id,placed.rotation-original.rotation);Object.assign(original,placed);completeKitchenDrag();syncFurniture();editMessage('Drag counters and stations to rearrange your kitchen.');return true}

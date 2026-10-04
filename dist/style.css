@@ -175,3 +175,6 @@ body.inventory-arrival #world,body.inventory-arrival #starterInventory,body.inve
 @media(max-width:600px){.round-goal{top:max(12px,env(safe-area-inset-top));left:12px;padding:8px 11px;border-radius:14px}.round-goal span{font-size:10px}.round-goal strong{font-size:21px}#roundPanel .round-goal-summary{font-size:12px;max-width:230px}body.round-playing .round-clock{top:max(14px,env(safe-area-inset-top));left:auto;right:12px;transform:none}body.round-playing .money-controls{top:max(90px,calc(env(safe-area-inset-top) + 78px))}}
 
 .round-goal{display:flex;align-items:center;gap:12px;padding:9px 16px 9px 9px}.customer-face{width:44px;height:44px;flex:none}
+
+#milkLessonHint{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);animation:none;width:320px;font-size:16px;padding:14px 20px}
+#milkLessonHint:after{display:none}
