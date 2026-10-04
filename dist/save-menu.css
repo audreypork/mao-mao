@@ -1,0 +1,17 @@
+.save-menu{width:min(660px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;border:1px solid #fff8e8;border-radius:24px;padding:26px;background:#f8f0df;color:#513a32;box-shadow:0 24px 90px #231a2855}
+.save-menu::backdrop{background:#30261e88;backdrop-filter:blur(6px)}
+.save-menu header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.save-menu h2{font:500 32px 'Fraunces',Georgia,serif;margin:0}
+.save-menu .save-note{font-size:14px;line-height:1.5;color:#7d6b5b}
+.save-menu button{border:0;border-radius:10px;padding:11px 16px;background:#557854;color:#fffaf0;font:600 14px 'DM Sans',sans-serif;min-height:44px}
+.save-menu button:disabled{opacity:.45;cursor:default}
+.save-menu .save-close{background:transparent;color:#513a32;font-size:24px}
+.save-slot{padding:18px;margin-top:12px;border:1px solid #dfd4c1;background:#fffaf0;border-radius:15px}
+.save-slot h3{margin:0;font:500 22px 'Fraunces',Georgia,serif}.save-slot p{margin:8px 0 14px;font-size:14px}
+.save-actions{display:flex;gap:8px;flex-wrap:wrap}
+.save-status{color:#416342;font-size:14px}.save-status:empty{display:none}
+.save-confirm{position:sticky;bottom:0;padding:18px;border:1px solid #bda88a;border-radius:12px;background:#fff5e3;box-shadow:0 -5px 25px #513a3230}
+.save-confirm p{margin-top:0}.save-confirm button{margin-right:8px}
+.saved-games-button{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:max(18px,env(safe-area-inset-left));z-index:7;border:1px solid #fffdf3;border-radius:12px;padding:11px 14px;background:#fffaf0ed;color:#4b6545;font:600 13px 'DM Sans',sans-serif}
+.cat-customising .saved-games-button,.shop-open .saved-games-button{display:none}
+@media(max-width:600px){.save-menu{padding:18px}.save-slot{padding:14px}.saved-games-button{bottom:max(84px,calc(env(safe-area-inset-bottom) + 74px));left:12px}}

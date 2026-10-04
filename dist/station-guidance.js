@@ -1,5 +1,7 @@
 // Tutorial completion belongs to this game, not previous games on this browser.
 const learned=new Set();
+export const guidanceSnapshot=()=>[...learned];
+export function restoreGuidance(values){learned.clear();if(Array.isArray(values))for(const value of values)if(typeof value==='string')learned.add(value)}
 export function needsGuidance(kind){return !learned.has(kind)}
 export function finishGuidance(kind){learned.add(kind)}
 

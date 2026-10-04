@@ -1,26 +1,58 @@
-import {firstMilkOrder} from './milk-onboarding.js?v=milk-lesson1';
-import {milkBonus} from './groceries.js?v=capacity2';
+import {baseDrink,chooseTemperature,hasMilk} from './drinks.js';
+import {firstMilkOrder} from './milk-onboarding.js?v=merged-perf2';
+import {milkBonus} from './groceries.js?v=merged-perf2';
 export const COFFEE_PRICE=5;
 export const CUSTOMER_PATIENCE=45;
-export function customerMood(person){const remaining=Math.max(0,CUSTOMER_PATIENCE-(person.phase==='waiting'?person.elapsed:0));const range=remaining>30?'happy':remaining>15?'neutral':remaining>0?'unhappy':'angry';return{remaining,range,price:range==='happy'?6:range==='neutral'?5:range==='unhappy'?4:0}}
+// Freeze the early-game curve after round 5 until later rounds are balanced.
+export function customerDifficulty(roundNumber=1){return [
+ {doubleEvery:5},{doubleEvery:5},{doubleEvery:5},
+ {doubleEvery:4},{doubleEvery:3}
+][Math.max(0,Math.min(4,roundNumber-1))]}
+export function customerMood(person){const patience=person.patience??CUSTOMER_PATIENCE,remaining=Math.max(0,patience-(person.phase==='waiting'?person.elapsed:0));const range=remaining>patience*2/3?'happy':remaining>patience/3?'neutral':remaining>0?'unhappy':'angry';return{remaining,patience,range,price:range==='happy'?6:range==='neutral'?5:range==='unhappy'?4:0}}
+export function milkServings(kitchen={},extraHeld=null){return (kitchen.groceryMilk??0)+(kitchen.milk?.amount??0)+[kitchen.brew?.drink,kitchen.brew2?.drink,kitchen.matcha?.drink,kitchen.held,extraHeld,...Object.values(kitchen.loose??{})].reduce((n,item)=>n+(hasMilk(item)||item==='milk'?1:0),0)}
 export const RETURN_CAPACITY=3;
 export function chooseCustomerOrder(kitchen={},extraHeld=null,random=Math.random){
  const menu=['coffee'];
- const milkAvailable=(kitchen.groceryMilk??0)>0||(kitchen.milk?.amount??0)>0||kitchen.brew?.drink==='latte'||kitchen.brew2?.drink==='latte'||[kitchen.held,extraHeld,...Object.values(kitchen.loose??{})].some(item=>item==='milk'||item==='latte');
+ const milkAvailable=milkServings(kitchen,extraHeld)>0;
  if(milkAvailable)menu.push('latte');
- return menu[Math.min(menu.length-1,Math.floor(random()*menu.length))];
+ return chooseTemperature(menu[Math.min(menu.length-1,Math.floor(random()*menu.length))],kitchen,random);
 }
-export function initialCustomers(kitchen){return{active:0,nextOrder:1,paidBy:0,served:0,money:0,people:Array.from({length:4},(_,i)=>({phase:i===0?'arriving':'queued',elapsed:0,order:i===0&&kitchen?(firstMilkOrder(kitchen)?'latte':chooseCustomerOrder(kitchen)):'coffee'}))}}
+export function chooseMatchaOrder(kitchen,extraHeld=null,random=Math.random){return chooseTemperature(((kitchen.groceryMilk??0)>0||(kitchen.milk?.amount??0)>0||kitchen.matcha?.drink==='matcha-latte'||[kitchen.held,extraHeld,...Object.values(kitchen.loose??{})].some(item=>['milk','matcha-latte'].includes(baseDrink(item))))&&random()<.5?'matcha-latte':'matcha',kitchen,random)}
+export function nextCustomer(customers,kitchen={},extraHeld=null,random=Math.random){
+ const ticket=++customers.nextOrder,difficulty=customerDifficulty(customers.roundNumber),matcha=kitchen.stations?.some(s=>s.id==='matcha'&&s.counter!==null);
+ let milkLeft=milkServings(kitchen,extraHeld);
+ // Keep the opening customer simple, including the first milk lesson.
+ const triple=matcha&&ticket===2&&!customers.tripleIssued;
+ const size=triple?3:ticket>1&&milkLeft>0&&ticket%difficulty.doubleEvery===0?2:1;
+ if(triple)customers.tripleIssued=true;
+ const first=ticket===1&&firstMilkOrder(kitchen)?'latte':matcha&&ticket%2===0?chooseMatchaOrder(kitchen,extraHeld,random):chooseCustomerOrder(kitchen,extraHeld,random);
+ const items=[first];if(hasMilk(first))milkLeft--;
+ for(let n=1;n<size;n++){
+  const menu=['coffee',...(milkLeft>=1?['latte']:[]),...(matcha?['matcha']:[])];
+  const drink=chooseTemperature(menu[Math.min(menu.length-1,Math.floor(random()*menu.length))],kitchen,random);items.push(drink);if(hasMilk(drink))milkLeft--;
+ }
+ return{phase:'arriving',elapsed:0,order:first,...(size>1?{items}:{}),totalItems:size,delivered:0,patience:CUSTOMER_PATIENCE};
+}
+export function initialCustomers(kitchen={},roundNumber=1){
+ const customers={active:0,nextOrder:0,roundNumber,tripleIssued:false,paidBy:0,served:0,money:0,people:[]};
+ customers.people=Array.from({length:4},(_,i)=>i===0?nextCustomer(customers,kitchen):{phase:'queued',elapsed:0,order:'coffee'});return customers;
+}
 export function tickCustomers(customers,kitchen,dt,extraHeld=null){let changed=false;dt=Math.max(0,dt);
- for(let i=0;i<customers.people.length;i++){const p=customers.people[i];p.elapsed+=dt;
+ for(let i=0;i<customers.people.length;i++){const p=customers.people[i];if(Array.isArray(p.delivered)){const delivered=p.delivered;p.items=[...(p.orders??[p.order])];for(const drink of delivered){const at=p.items.indexOf(drink);if(at>=0)p.items.splice(at,1)}p.totalItems=p.orders?.length??1;p.delivered=delivered.length;delete p.orders}p.elapsed+=dt;
   if(p.phase==='arriving'&&p.elapsed>=1.7){p.phase='waiting';p.elapsed=0}
-  if(p.phase==='waiting'&&p.elapsed>=CUSTOMER_PATIENCE){customers.active=-1;p.phase='angry';p.elapsed=0;changed=true}
-  else if(p.phase==='waiting'&&kitchen.loose['order-counter']===(p.order??'coffee')){const bonus=milkBonus(kitchen,kitchen.loose['order-counter']);delete kitchen.loose['order-counter'];customers.money+=customerMood(p).price+bonus;customers.paidBy=i;customers.active=-1;p.phase='walking';p.elapsed=0;changed=true}
+  if(p.phase==='waiting'&&p.elapsed>=(p.patience??CUSTOMER_PATIENCE)){customers.active=-1;p.phase='angry';p.elapsed=0;changed=true}
+  else if(p.phase==='waiting'&&(p.items??[p.order??'coffee']).includes(kitchen.loose['order-counter'])){
+   const drink=kitchen.loose['order-counter'],bonus=milkBonus(kitchen,drink);delete kitchen.loose['order-counter'];
+   customers.money+=customerMood(p).price+bonus;customers.paidBy=i;p.delivered=(p.delivered??0)+1;changed=true;
+   if(p.items){p.items.splice(p.items.indexOf(drink),1);if(p.items.length)p.order=p.items[0]}
+   if(!p.items?.length){customers.served++;customers.active=-1;p.phase='walking';p.elapsed=0}
+  }
   else if(p.phase==='walking'&&p.elapsed>=1.2){p.phase='drinking';p.elapsed=0}
   else if(p.phase==='drinking'&&p.elapsed>=3){p.phase='returning';p.elapsed=0}
-  else if(p.phase==='returning'&&p.elapsed>=1.3&&kitchen.returns.length<RETURN_CAPACITY){kitchen.returns.push('dirty');customers.served++;p.phase='leaving';p.elapsed=0;changed=true}
+  else if(p.phase==='returning'&&p.elapsed>=1.3&&kitchen.returns.length<RETURN_CAPACITY){kitchen.returns.push('dirty');p.returned=(p.returned??0)+1;if(p.returned>=(p.delivered??1)){p.phase='leaving';p.elapsed=0}changed=true}
+  else if(p.phase==='angry'&&(p.returned??0)<(p.delivered??0)){if(kitchen.returns.length<RETURN_CAPACITY){kitchen.returns.push('dirty');p.returned=(p.returned??0)+1;changed=true}}
   else if((p.phase==='leaving'||p.phase==='angry')&&p.elapsed>=1.7){p.phase='queued';p.elapsed=0}
  }
- if(customers.active<0){const next=customers.people.findIndex(p=>p.phase==='queued');if(next>=0){customers.active=next;customers.people[next]={phase:'arriving',elapsed:0,order:kitchen.stations.some(s=>s.id==='matcha')&&(customers.nextOrder++%2===1)?'matcha':chooseCustomerOrder(kitchen,extraHeld)}}}
+ if(customers.active<0){const next=customers.people.findIndex(p=>p.phase==='queued');if(next>=0){customers.active=next;customers.people[next]=nextCustomer(customers,kitchen,extraHeld)}}
  return changed;
 }

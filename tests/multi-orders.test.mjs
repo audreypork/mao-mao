@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {initialCustomers,nextCustomer,tickCustomers,customerMood} from '../dist/customers.js';
+import {initialStations} from '../dist/stations.js';
+import {roundDuration} from '../dist/rounds.js';
+
+function tickets(kitchen,round){const customers=initialCustomers(kitchen,round);return [customers.people[0],...Array.from({length:29},()=>nextCustomer(customers,kitchen,null,()=>.99))]}
+test('rounds 1–5 increase pressure, with equipment-gated larger orders',()=>{
+ for(let round=1;round<=5;round++){
+  const kitchen=initialStations(),single=tickets(kitchen,round);
+  assert(single.every(p=>p.totalItems===1));
+  assert.equal(single[0].patience,45);
+  assert.equal(roundDuration(round),90);
+  kitchen.groceryMilk=100;
+  const stocked=tickets(kitchen,round),every=[5,5,5,4,3][round-1];
+  assert.equal(stocked[0].totalItems,1);
+  stocked.forEach((p,i)=>assert.equal(p.totalItems,(i+1)%every===0?2:1));
+ }
+});
+test('installed matcha gives exactly one triple per round, on the second ticket',()=>{
+ const kitchen=initialStations();kitchen.stations.push({id:'matcha',counter:'counter-2'});
+ for(let round=1;round<=6;round++){
+  const orders=tickets(kitchen,round);
+  assert.equal(orders.filter(p=>p.totalItems===3).length,1);
+  assert.equal(orders[1].totalItems,3);assert(orders[1].items.includes('matcha'));
+  assert.equal(orders[1].patience,45);
+ }
+ kitchen.stations.at(-1).counter=null;
+ assert(tickets(kitchen,5).every(p=>p.totalItems===1));
+});
+test('multi orders never request more milk drinks than available, including guest supply',()=>{
+ const kitchen=initialStations(),customers=initialCustomers(kitchen,5);customers.nextOrder=2;
+ const order=nextCustomer(customers,kitchen,'milk',()=>.99);
+ assert.equal(order.totalItems,2);assert.deepEqual(order.items,['latte','coffee']);
+ customers.nextOrder=5;
+ assert.equal(nextCustomer(customers,kitchen,null,()=>.99).totalItems,1);
+});
+function setup(){
+ const kitchen=initialStations(),customers=initialCustomers(kitchen,5);
+ const person={phase:'waiting',elapsed:0,order:'matcha',items:['matcha','coffee','coffee'],totalItems:3,delivered:0,patience:45};
+ customers.people=[person];return {kitchen,customers,person};
+}
+test('mixed orders accept any requested drink, pay per item and return all three cups under backpressure',()=>{
+ const {kitchen,customers,person}=setup();
+ kitchen.loose['order-counter']='latte';tickCustomers(customers,kitchen,0);assert.equal(customers.money,0);
+ for(const [i,drink] of ['coffee','matcha','coffee'].entries()){
+  kitchen.loose['order-counter']=drink;tickCustomers(customers,kitchen,0);
+  assert.equal(customers.money,(i+1)*6);assert.equal(person.items.length,2-i);
+  assert.equal(person.phase,i===2?'walking':'waiting');
+ }
+ tickCustomers(customers,kitchen,1.2);tickCustomers(customers,kitchen,3);
+ kitchen.returns=['dirty','dirty','dirty'];tickCustomers(customers,kitchen,1.3);
+ assert.equal(person.returned,undefined);
+ for(let i=0;i<3;i++){kitchen.returns.pop();tickCustomers(customers,kitchen,0);assert.equal(kitchen.returns.length,3)}
+ assert.equal(person.returned,3);assert.equal(customers.served,1);assert.equal(person.phase,'leaving');
+});
+test('partial-order timeout returns delivered cups without resetting patience or paying for missing drinks',()=>{
+ const {kitchen,customers,person}=setup();
+ kitchen.loose['order-counter']='coffee';tickCustomers(customers,kitchen,20);
+ assert.equal(person.elapsed,20);assert.equal(customerMood(person).remaining,25);
+ tickCustomers(customers,kitchen,25);assert.equal(person.phase,'angry');assert.equal(customers.money,5);
+ kitchen.returns=['dirty','dirty','dirty'];tickCustomers(customers,kitchen,2);assert.equal(person.phase,'angry');
+ kitchen.returns.pop();tickCustomers(customers,kitchen,0);assert.equal(person.returned,1);assert.equal(kitchen.returns.length,3);
+ tickCustomers(customers,kitchen,0);assert.equal(customers.served,0);assert.equal(customers.people[0].phase,'arriving');
+});

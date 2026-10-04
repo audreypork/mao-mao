@@ -166,6 +166,31 @@ body.inventory-arrival #world,body.inventory-arrival #starterInventory,body.inve
 
 .fridge-stock{display:flex;align-items:center;gap:5px}.fridge-stock svg{width:20px;height:24px;flex:none}.fridge-stock span{font-variant-numeric:tabular-nums}
 
+/* Keep settings accessible alongside the customer goal. */
+.round-goal{position:fixed;top:max(20px,env(safe-area-inset-top));left:max(24px,env(safe-area-inset-left));z-index:6;display:grid;gap:3px;padding:11px 17px;border:1px solid #fffdf3;border-radius:18px;background:#fffaf0ed;color:#4b6548;pointer-events:none;box-shadow:0 4px 18px #453d350c}
+.round-goal span{font-size:11px;font-weight:600}
+.round-goal strong{font-size:24px;line-height:1.15;font-variant-numeric:tabular-nums}
+.round-goal.goal-met{background:#e3efd9;border-color:#acc399}
+#roundPanel .round-goal-summary{margin-right:auto;padding-right:16px;max-width:400px;font-size:14px;text-align:left}
+@media(max-width:600px){.round-goal{top:max(12px,env(safe-area-inset-top));left:12px;padding:8px 11px;border-radius:14px}.round-goal span{font-size:10px}.round-goal strong{font-size:21px}#roundPanel .round-goal-summary{font-size:12px;max-width:230px}body.round-playing .round-clock{top:max(14px,env(safe-area-inset-top));left:auto;right:12px;transform:none}body.round-playing .money-controls{top:max(90px,calc(env(safe-area-inset-top) + 78px))}}
+
+.round-goal{display:flex;align-items:center;gap:12px;padding:9px 16px 9px 9px}.customer-face{width:44px;height:44px;flex:none}
+
+#milkLessonHint{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);animation:none;width:320px;font-size:16px;padding:14px 20px}
+#milkLessonHint:after{display:none}
+
+.order-art{display:flex;align-items:center;justify-content:center}.order-art span{display:flex}.order-art .delivered{opacity:.3}.customer-order.double-order{width:172px;height:108px;grid-template-rows:66px 0 6px}
+
+.customer-order,.customer-order.double-order{height:98px;grid-template-rows:66px 6px;gap:6px}
+.customer-order .order-art{grid-row:1}
+.customer-order .patience-meter{grid-row:2}
+
+.customer-order .order-name{display:none}.customer-order{height:100px;grid-template-rows:66px 6px}.customer-order .patience-meter{grid-row:2}.customer-order .order-items{grid-row:1;display:flex;align-items:center;justify-content:center;gap:3px}.customer-order.multi-order{width:172px}.customer-order.multi-order svg{width:52px;height:60px}
+body:not(.between-rounds) #openPhone,body:not(.between-rounds) #openInventory{display:none}
+body .hud{position:fixed;right:auto;width:max-content;z-index:7}#openSettings{order:-1}
+.shop-round-result{padding:12px 16px;background:#f2ead8;color:#4b6045;font-weight:700;text-align:center}.shop-round-result[data-result="failed"]{color:#994d35}
+
+body .round-goal{left:max(84px,calc(env(safe-area-inset-left) + 64px))}@media(max-width:600px){body .round-goal{left:66px;gap:6px}.round-goal .customer-face{width:34px;height:34px}}
 #milkLessonHint{left:50%;top:50%;bottom:auto;width:max-content;max-width:min(420px,calc(100vw - 40px));transform:translate(-50%,-50%);animation:none;z-index:90;pointer-events:none;text-align:center;font-size:17px;line-height:1.5;padding:16px 24px}
 #milkLessonHint:after{display:none}
 body.milk-training .station-context-hint{left:50%!important;top:50%!important;transform:translate(-50%,-50%);animation:none;pointer-events:none}

@@ -1,4 +1,4 @@
-import {buyMilk} from './groceries.js?v=capacity2';
+import {buyMilk} from './groceries.js?v=merged-perf2';
 // The host serializes purchases. Repeated network packets cannot charge twice.
 export function buySharedGroceries(orders,kitchen,wallet,round,request,role){
  if(!['host','guest'].includes(role)||!Number.isSafeInteger(request.id)||request.id<1)return{ok:false,message:'Invalid grocery order.'};

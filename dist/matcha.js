@@ -6,4 +6,17 @@ export function prepareMatcha(state,action,amount=0){const m=state.matcha;if(!m)
  return false;
 }
 
-export function finishMatcha(state){if(!state.matcha?.poured||state.held)return false;state.held='matcha';state.matcha=null;return true}
+export function finishMatcha(state){if(!state.matcha?.poured||state.held)return false;state.held=state.matcha.drink??'matcha';state.matcha=null;return true}
+
+// A milk serving can be added before or after whisking without changing prep.
+export function addMatchaMilk(state){
+ if(state.held!=='milk'||!state.matcha||state.matcha.drink==='matcha-latte')return false;
+ state.held=null;state.matcha.drink='matcha-latte';return true;
+}
+export function tickAutoMatcha(state,dt){
+ const m=state.matcha;if(!m?.automatic||m.poured)return false;
+ m.remaining=Math.max(0,m.remaining-Math.max(0,dt));
+ m.progress=1-m.remaining/4;
+ if(m.remaining<=1e-9){m.remaining=0;m.progress=1;m.step=3;m.ready=true;m.poured=true;return true}
+ return false;
+}

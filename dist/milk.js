@@ -1,4 +1,4 @@
-import {coffeeSlots} from './stations.js?v=capacity2';
+import {coffeeSlots} from './stations.js?v=merged-perf2';
 // Milk preparation is stored separately so leaving the station preserves your work.
 export function freshMilk(){return{type:'regular',amount:0,temperature:20,texture:0,steamed:false,poured:0}}
 export function milkState(state){return state.milk??=(freshMilk())}
