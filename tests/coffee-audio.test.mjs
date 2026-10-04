@@ -32,7 +32,8 @@ test('coffee audio plays on demand, stops on exit, respects mute and starts extr
   const steam=sources.find(s=>s.loop&&s.buffer?.getChannelData(0).length===88200);assert.ok(steam?.started);
   const afterSteam=sources.length;audio.update(state,customers,false,false,false);assert.equal(sources.length,afterSteam);
   state.milk.remaining=0;audio.update(state,customers,false,false,false);assert.equal(steam.stopped,true);
-  buttonHandlers.click();const before=sources.length;await audio.coffeeAction('grind');await audio.kitchenPlace();assert.equal(sources.length,before);
+  const beforeChatter=oscillators.length;await audio.cloverSpeak(2);assert.ok(oscillators.length>beforeChatter);const chatter=oscillators.at(-1);audio.stopCloverSpeech();assert.equal(chatter.stopped,true);
+  buttonHandlers.click();const mutedSpeech=oscillators.length;await audio.cloverSpeak(4);assert.equal(oscillators.length,mutedSpeech);const before=sources.length;await audio.coffeeAction('grind');await audio.kitchenPlace();assert.equal(sources.length,before);
   assert.equal(attributes['aria-pressed'],'false');
   const muteKey=(extra={})=>handlers.keydown({key:'m',preventDefault(){},...extra});
   muteKey({repeat:true});assert.equal(attributes['aria-pressed'],'false');
