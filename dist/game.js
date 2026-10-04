@@ -395,7 +395,7 @@ function holdPurchasedUpgrade(id,event){
  else{edit.selected='counter-extra';edit.selectedStation=null}
  updateSelection();updateViewMode();camera.updateMatrixWorld();previewPurchase(drag.x,drag.y);
 }
-let inventorySignature='',inventoryOpen=false;
+let inventorySignature='',inventoryOpen=false,starterCounterPlaced=false;
 window.addEventListener('resize',()=>{$('starterInventory').style.minHeight='';inventorySignature=''});
 function closeInventory(restoreFocus=true){cancelPieceDrag();inventoryOpen=false;updateInventory();if(restoreFocus)$('openInventory').focus()}
 $('openInventory').onclick=()=>{if(inventoryOpen){closeInventory();return}clearInput();inventoryOpen=true;updateInventory()};
@@ -437,6 +437,9 @@ $('starterInventory').addEventListener('pointerup',event=>{
 });
 for(const type of ['pointercancel','lostpointercapture'])$('starterInventory').addEventListener(type,event=>{if(event.pointerId===inventoryPointer?.id)cancelPieceDrag()});
 function updateInventory(){
+ if(!layout.find(p=>p.id==='counter-2')?.stored)starterCounterPlaced=true;
+ const guideCounter=round.number===0&&!starterCounterPlaced;
+ $('inventoryCounterHint').hidden=!guideCounter;
  const panel=$('starterInventory'),unavailable=!edit.active||round.phase==='playing'||!!catCustomisation?.active||!!phone?.active||!!shop?.active||!!multiplayer?.active;
  $('openInventory').disabled=unavailable;
  if(unavailable)inventoryOpen=false;
@@ -444,12 +447,12 @@ function updateInventory(){
  if(panel.hidden)return;
  const pending=inventoryItems(layout,countertops),selected=purchasePlacement?(edit.station??edit.selected):null;
  for(const item of pending)if(![...$('inventoryItems').children].some(button=>button.dataset.item===item.id))addInventoryButton(item);
- const signature=pending.map(i=>i.id).join(',')+'|'+selected;if(signature===inventorySignature)return;inventorySignature=signature;
+ const signature=pending.map(i=>i.id).join(',')+'|'+selected+'|'+guideCounter;if(signature===inventorySignature)return;inventorySignature=signature;
  // Preserve the panel height as items leave, including the final item.
  panel.style.minHeight=Math.max(panel.offsetHeight,parseFloat(panel.style.minHeight)||0)+'px';
  $('inventoryEmpty').hidden=pending.length!==0;
  panel.classList.toggle('placing',!!selected);
- for(const button of $('inventoryItems').children){const available=pending.some(i=>i.id===button.dataset.item);button.hidden=!available;button.setAttribute('aria-pressed',String(selected===button.dataset.item))}
+ for(const button of $('inventoryItems').children){const available=pending.some(i=>i.id===button.dataset.item);button.hidden=!available;const guided=guideCounter&&button.dataset.item==='counter-2';button.classList.toggle('inventory-first-step',guided);if(guided)button.setAttribute('aria-describedby','inventoryCounterHint');else button.removeAttribute('aria-describedby');button.setAttribute('aria-pressed',String(selected===button.dataset.item))}
 }
 const planning={open:false,doneRound:0,tab:'Stations',vote:null,revision:0,purchase:null};
 let syncingPlanning=false,lastPlanningRevision=-1,purchaseSerial=0,lastPurchaseSerial=0,voteSerial=0;
