@@ -5,7 +5,7 @@ export function customerMood(person){const remaining=Math.max(0,CUSTOMER_PATIENC
 export const RETURN_CAPACITY=3;
 export function chooseCustomerOrder(kitchen={},extraHeld=null,random=Math.random){
  const menu=['coffee'];
- const milkAvailable=(kitchen.groceryMilk??0)>0||(kitchen.milk?.amount??0)>0||kitchen.brew?.drink==='latte'||[kitchen.held,extraHeld,...Object.values(kitchen.loose??{})].some(item=>item==='milk'||item==='latte');
+ const milkAvailable=(kitchen.groceryMilk??0)>0||(kitchen.milk?.amount??0)>0||kitchen.brew?.drink==='latte'||kitchen.brew2?.drink==='latte'||[kitchen.held,extraHeld,...Object.values(kitchen.loose??{})].some(item=>item==='milk'||item==='latte');
  if(milkAvailable)menu.push('latte');
  return menu[Math.min(menu.length-1,Math.floor(random()*menu.length))];
 }

@@ -1,7 +1,7 @@
-import {upgradeVoters} from './cooperation.js?v=move-vote1';
+import {upgradeVoters} from './cooperation.js?v=capacity1';
 import {catPortrait} from './cat-portrait.js';
-import {UPGRADES,upgradeStatus} from './upgrades.js?v=prices1';
-import {upgradePortrait} from './shop-art.js?v=portrait-fix1';
+import {UPGRADES,upgradeStatus} from './upgrades.js?v=capacity1';
+import {upgradePortrait} from './shop-art.js?v=capacity1';
 export function catalogueItems(upgrades,tab){
  const all=UPGRADES.filter(x=>x.tab===tab&&!x.id.startsWith('apron-'));
  return all.filter(item=>{
@@ -32,7 +32,7 @@ export function createShop({upgrades,wallet,onBuy,onClose,onTab=()=>{},canBuy=()
    // A failed preview must never prevent purchases or the next round.
    try{img.src=upgradePortrait(item)}catch(error){img.hidden=true;console.error('Could not render upgrade preview:',item.id,error)}
    const stars=card.querySelector('.shop-stars');stars.hidden=!item.key;
-   if(item.key){const level=Math.min(5,upgrades[item.key]);stars.setAttribute('aria-label',level+' of 5 upgrades');for(let i=0;i<5;i++){const star=document.createElement('span');star.textContent='★';star.className=i<level?'earned':'';star.setAttribute('aria-hidden','true');stars.append(star)}}
+   if(item.key){const total=Math.max(...UPGRADES.filter(x=>x.key===item.key).map(x=>x.level))+1,level=Math.min(total,upgrades[item.key]+1);stars.setAttribute('aria-label','Tier '+level+' of '+total);for(let i=0;i<total;i++){const star=document.createElement('span');star.textContent='★';star.className=i<level?'earned':'';star.setAttribute('aria-hidden','true');stars.append(star)}}
    card.querySelector('.shop-description').textContent=item.description;
    const button=card.querySelector('button');button.textContent=status==='owned'||status==='equipped'?'✓':status==='equip'?'Equip':'$'+item.price;
    button.setAttribute('aria-label',(status==='locked'?'Unlocks at round '+item.unlockRound:status==='owned'||status==='equipped'?'Owned':status==='equip'?'Equip':'Buy for $'+item.price)+' — '+item.title);

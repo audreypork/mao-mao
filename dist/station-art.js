@@ -19,7 +19,7 @@ export function stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label}){
  return g}
 
  function tray(g){box(1.12,.04,.94,steel,0,.025,0,g);for(const x of [-.55,.55])box(.025,.045,.94,steel,x,.065,0,g);for(const z of [-.46,.46])box(1.12,.045,.025,steel,0,.065,z,g)}
- function station(id){const g=group();if(id==='coffee'){box(.98,.10,.90,steel,0,.07,0,g);box(.84,.62,.34,M.red,0,.43,-.23,g);cylinder(.26,.26,.47,M.red,0,.58,-.22,g);box(.82,.08,.78,M.redDark,0,.14,.02,g);box(.63,.025,.38,steel,0,.20,.22,g);for(let x=-.24;x<.3;x+=.08)box(.015,.007,.30,dark,x,.217,.22,g);cylinder(.12,.12,.13,steel,-.12,.44,.06,g);box(.08,.065,.35,M.black,-.12,.40,.24,g);pipe([[.30,.56,-.02],[.40,.44,.13],[.40,.25,.23]],.022,steel,g);const gauge=cylinder(.077,.077,.025,M.cream,.23,.66,-.04,g);gauge.rotation.x=Math.PI/2;box(.012,.06,.012,M.black,.23,.68,-.02,g)}
+ function station(id){const g=group();if(id==='coffee'){box(.98,.10,.90,steel,0,.07,0,g);box(.84,.62,.34,M.red,0,.43,-.23,g);cylinder(.26,.26,.47,M.red,0,.58,-.22,g);box(.82,.08,.78,M.redDark,0,.14,.02,g);box(.63,.025,.38,steel,0,.20,.22,g);for(let x=-.24;x<.3;x+=.08)box(.015,.007,.30,dark,x,.217,.22,g);cylinder(.12,.12,.13,steel,-.12,.44,.06,g);g.userData.manualHandle=box(.08,.065,.35,M.black,-.12,.40,.24,g);pipe([[.30,.56,-.02],[.40,.44,.13],[.40,.25,.23]],.022,steel,g);const gauge=cylinder(.077,.077,.025,M.cream,.23,.66,-.04,g);gauge.rotation.x=Math.PI/2;box(.012,.06,.012,M.black,.23,.68,-.02,g)}
  if(id==='coffee'){box(.24,.035,.37,steel,-.61,.025,-.14,g);box(.21,.40,.23,M.olive,-.61,.24,-.23,g);cylinder(.115,.075,.20,steel,-.61,.54,-.23,g);cylinder(.12,.12,.025,M.black,-.61,.65,-.23,g);box(.10,.10,.12,steel,-.61,.35,-.075,g);box(.11,.025,.17,M.black,-.61,.15,-.055,g)}
  if(id==='cups'){box(1.05,.07,.70,M.wood,0,.04,0,g)}
  if(id==='matcha'){tray(g);box(.39,.065,.39,M.cream,-.27,.095,.12,g);box(.17,.01,.075,dark,-.27,.131,.25,g);cylinder(.18,.115,.14,M.oliveLight,-.27,.205,.10,g);cylinder(.16,.16,.008,M.green,-.27,.279,.10,g);cylinder(.14,.14,.29,M.olive,.28,.205,-.22,g);cylinder(.15,.15,.04,M.brass,.28,.37,-.22,g);const sign=label('MATCHA',.26);sign.position.set(.28,.22,-.071);g.add(sign);cylinder(.04,.045,.18,M.wood,.29,.15,.21,g);for(let i=0;i<10;i++){const a=i*Math.PI/5;pipe([[.29,.22,.21],[.29+Math.cos(a)*.11,.33,.21+Math.sin(a)*.11],[.29+Math.cos(a)*.065,.40,.21+Math.sin(a)*.065]],.008,M.cream,g)}}
@@ -34,6 +34,22 @@ export function stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label}){
  water.transparent=true;water.opacity=.48;water.depthWrite=false;box(.875,.012,.875,water,0,-.065,0,g);
  cylinder(.06,.06,.035,steel,0,.033,-.51,g);
  pipe([[0,.045,-.51],[0,.43,-.51],[0,.54,-.43],[0,.54,-.13],[0,.43,.01]],.026,steel,g);
- }return g}
- return{cup,station};
+ }
+ if(id==='coffee'||id==='sink'){
+  const automatic=group(),dual=group();g.add(automatic,dual);g.userData.automatic=automatic;g.userData.dual=dual;automatic.visible=dual.visible=false;
+  if(id==='coffee'){
+   box(.48,.18,.045,M.black,0,.66,-.03,automatic);for(let i=0;i<3;i++)box(.075,.035,.012,M.oliveLight,-.12+i*.12,.66,0,automatic);
+   pipe([[-.60,.31,-.08],[-.48,.50,.08],[-.13,.50,.08]],.032,M.brass,automatic);
+   cylinder(.10,.10,.13,steel,.22,.44,.06,dual);box(.09,.04,.12,M.black,.22,.355,.12,dual);
+  }else{
+   box(.27,.32,.21,M.olive,-.35,.18,-.55,automatic);box(.17,.07,.015,M.oliveLight,-.35,.24,-.437,automatic);
+   pipe([[-.35,.32,-.49],[-.35,.43,-.22],[-.23,.43,.04],[-.23,.22,.04]],.035,M.brass,automatic);
+   box(.035,.27,.88,steel,0,-.135,0,dual);
+   pipe([[-.35,.32,-.49],[.23,.43,-.22],[.23,.43,.04],[.23,.22,.04]],.035,M.brass,dual);
+   for(const x of [-.23,.23]){box(.32,.025,.52,steel,x,-.26,0,dual);for(let z=-.2;z<=.2;z+=.1)box(.28,.012,.018,dark,x,-.242,z,dual)}
+  }
+ }
+ return g}
+ function setLevel(model,level=0){if(model.userData.automatic)model.userData.automatic.visible=level>=1;if(model.userData.dual)model.userData.dual.visible=level>=2;if(model.userData.manualHandle)model.userData.manualHandle.visible=level<1}
+ return{cup,station,setLevel};
 }

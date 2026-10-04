@@ -1,5 +1,5 @@
-import {shouldSkipRealtime} from './network-performance.js';
-import {SESSION_VERSION,validCode} from './multiplayer-state.js?v=move-vote4';
+import {shouldSkipRealtime} from './network-performance.js?v=capacity1';
+import {SESSION_VERSION,validCode} from './multiplayer-state.js?v=capacity1';
 const peerLibrary=()=>window.Peer?Promise.resolve():new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=new URL('./vendor/peerjs.min.js',import.meta.url);script.onload=resolve;script.onerror=()=>reject(Error('Could not load multiplayer. Please try again.'));document.head.append(script)});
 export function createMultiplayer(hooks){
  let peer=null,connection=null,role='solo',joined=false,roomCode='',roomID='',lastMessage=0,timer=null,attempt=0;

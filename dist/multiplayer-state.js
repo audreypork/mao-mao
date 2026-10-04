@@ -1,7 +1,7 @@
 // Only the station being used may be changed by its remote operator.
-export const SESSION_VERSION=4;
+export const SESSION_VERSION=5;
 export const stationKey=type=>type==='milk'?'coffee':type;
-const fields={coffee:['brew'],milk:['brew','milk','milkSupply'],sink:['sinkCup','washRemaining','washDetail'],matcha:['matcha'],fridge:[]};
+const fields={coffee:['brew','brew2'],milk:['brew','brew2','milk','milkSupply'],sink:['sinkCup','sinkCup2','washRemaining','washRemaining2','washDetail'],matcha:['matcha'],fridge:[]};
 export const stationFields=type=>fields[type]??[];
 export const clone=value=>value===undefined?null:JSON.parse(JSON.stringify(value));
 export function stationPatch(state,type){return Object.fromEntries(stationFields(type).map(key=>[key,clone(state[key])]))}
@@ -19,6 +19,7 @@ export function applyStationPatch(state,type,patch){
   milk:v=>v===null||(v&&v.type==='regular'&&number(v.amount,0,1)&&number(v.temperature,0,85)&&number(v.texture,0,1)&&number(v.poured,0,1)&&typeof v.steamed==='boolean'&&(v.remaining===undefined||number(v.remaining,0,3))),
   matcha:v=>v===null||(v&&number(v.step,0,3)&&number(v.progress,0,1)&&typeof v.ready==='boolean'&&(v.poured===undefined||typeof v.poured==='boolean'))
  };
+ checks.brew2=checks.brew;checks.sinkCup2=checks.sinkCup;checks.washRemaining2=v=>v===null||number(v,0,2);
  if(stationFields(type).some(key=>Object.hasOwn(patch,key)&&!checks[key](patch[key])))return false;
  for(const key of stationFields(type))if(Object.hasOwn(patch,key))state[key]=clone(patch[key]);
  return true;

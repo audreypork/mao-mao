@@ -121,3 +121,5 @@ body .round-clock{width:64px;height:64px;padding:0;border:0;border-radius:50%;di
 .inventory-items button.inventory-first-step[aria-pressed=true]{animation:none}
 @keyframes inventory-counter-pulse{0%,100%{outline-color:#648452;box-shadow:0 0 0 4px #86a76a00}50%{outline-color:#a2bd79;box-shadow:0 0 0 8px #86a76a33}}
 @media(prefers-reduced-motion:reduce){.inventory-items button.inventory-first-step{animation:none}}
+
+#brewTimer.dual-output.station-output,#brewTimer2.dual-output.station-output{width:54px;height:54px;padding:4px;border-width:1px;border-radius:16px}

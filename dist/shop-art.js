@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js';
-import {stationArt} from './station-art.js';
+import {stationArt} from './station-art.js?v=capacity1';
 
 // Render the café's own models into still product portraits, sharing one renderer.
 const portraits=new Map();
@@ -36,15 +36,12 @@ export function upgradePortrait(item){
   const garden=item.id==='garden-expand';for(let x=0;x<4;x++)for(let z=0;z<3;z++)box(.48,.10,.48,mat('tile'+x+z,garden?(x<2?'#9db372':'#668571'):(x<2?'#f5e9cb':'#cba66a')),(x-1.5)*.5,0,(z-1)*.5,model);
   if(garden){const t=gardenTree();t.scale.setScalar(.45);t.position.set(-.7,.05,-.35);model.add(t)}else{box(2,.6,.06,M.cream,0,.30,-.76,model);box(.06,.6,1.5,M.cream,-1,.30,0,model)}
  }else if(item.id.startsWith('coffee')){
-  const machine=art.station('coffee');machine.position.y=.05;model.add(machine);cup(-.12,.26,.25);
-  {box(.48,.18,.045,M.black,0,.66,-.03,model);for(let i=0;i<3;i++)box(.075,.035,.012,mat('screen','#b1d4a0'),-.12+i*.12,.66,0,model);pipe([[-.60,.31,-.08],[-.48,.50,.08],[-.13,.50,.08]],.032,M.brass,model)}
+  const level=item.level??(item.id==='coffee2'?2:item.id==='coffee0'?0:1),machine=art.station('coffee');art.setLevel(machine,level);machine.position.y=.05;model.add(machine);cup(-.12,.27,.20);if(level>=2)cup(.22,.27,.20);
  }else if(item.id.startsWith('sink')){
-  // A flush inset basin with a visible automation attachment.
-  const sink=art.station('sink');sink.position.y=.48;model.add(sink);
+  const level=item.level??(item.id==='sink2'?2:item.id==='sink0'?0:1),sink=art.station('sink');art.setLevel(sink,level);sink.position.y=.48;model.add(sink);
   for(const x of [-.66,.66])box(.20,.10,1.25,M.cream,x,.43,0,model);
   for(const z of [-.63,.63])box(1.12,.10,.14,M.cream,0,.43,z,model);
-  cup(-.17,.23,.07);box(.21,.09,.18,M.brass,.27,.53,-.54,model);
-  if(item.id==='sink1'||item.id==='sink2'){box(.28,.31,.22,M.olive,-.36,.68,-.55,model);pipe([[-.36,.82,-.42],[-.36,.83,.02],[-.36,.63,.02]],.035,M.brass,model);for(let i=0;i<7;i++)mesh(new THREE.SphereGeometry(.04,12,12),M.cream,-.25+(i%3)*.08,.49+(i%2)*.04,.04+Math.floor(i/3)*.07,model)}
+  cup(level>=2?-.23:0,.23,.07);if(level>=2)cup(.23,.23,.07);
  }else if(item.id==='cups'){
   box(1.18,.06,.82,M.wood,0,.04,0,model);for(const [x,z] of [[-.38,.21],[0,.21],[.38,.21],[-.19,-.21],[.19,-.21]])cup(x,.08,z);
  }else if(item.id==='fridge'){box(1.05,1.8,.94,M.cream,0,.9,0,model);box(.99,.54,.035,M.cream,0,1.48,.49,model);box(.05,.25,.06,M.brass,-.36,1.44,.53,model);box(.05,.38,.06,M.brass,-.36,.90,.53,model)}
