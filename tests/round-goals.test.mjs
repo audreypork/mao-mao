@@ -38,6 +38,6 @@ test('HUD follows shared round state, reports success and restores between-round
  const update=()=>vm.runInContext('updateRoundGoal()',c);
  update();assert.equal(node('roundGoalCount').textContent,'2 / 6');assert.equal(node('roundGoal').hidden,false);assert.ok(classes.has('round-playing'));
  customers.served=6;update();assert.equal(node('roundGoal')['aria-label'],'6 of 6 customers served');
- round.phase='finished';update();assert.equal(node('roundGoal').hidden,true);assert.equal(classes.has('round-playing'),false);assert.match(node('roundGoalSummary').textContent,/Goal met! Next goal: 7/);
+ round.phase='finished';update();assert.equal(node('roundGoal').hidden,true);assert.equal(classes.has('round-playing'),false);assert.equal(node('roundGoalSummary').textContent,'Serve 7 customers');
  round.number=3;round.phase='playing';customers.served=0;update();assert.equal(node('roundGoalCount').textContent,'0 / 7');
 });

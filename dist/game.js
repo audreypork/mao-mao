@@ -619,9 +619,7 @@ function updateRoundGoal(){
  $('roundGoal').classList.toggle('goal-met',met);
  $('roundGoal').setAttribute('aria-label',served+' of '+goal+' customers served');
  setText('roundGoalCount',served+' / '+goal);
- setText('roundGoalSummary',round.phase==='finished'
-  ?'Round '+round.number+': '+served+' / '+goal+' served · '+(met?'Goal met!':'Try for the next goal!')+' Next goal: '+roundCustomerGoal(round.number+1)+'.'
-  :'Serve '+roundCustomerGoal(1)+' customers this round.');
+ setText('roundGoalSummary','Serve '+roundCustomerGoal(round.number+1)+' customers');
  document.body.classList.toggle('round-playing',playing);
 }
 function updateRoundUI(){updateRoundGoal();phone?.update();updateInventory();const ready=kitchenReady(layout,countertops);$('startRound').disabled=!ready;$('startRound').title=ready?'Start round':'Place your stored items first';$('startRound').classList.toggle('ready-to-play',ready&&round.number===0&&round.phase!=='playing'&&!edit.dragging&&!catCustomisation?.active&&!phone?.active&&!shop?.active&&!planning.vote&&!multiplayer?.active&&multiplayer?.role!=='guest');const playing=round.phase==='playing';$('openShop').hidden=round.number===0||(round.number===1&&playing);$('openShop').disabled=playing||!!phone?.active||!!shop?.active;$('openShop').title=playing?'Upgrades · shop between rounds':'Upgrades';$('roundPanel').hidden=playing;$('roundClock').hidden=!playing;const seconds=Math.ceil(round.remaining);$('clockHand').setAttribute('transform','rotate('+((1-Math.max(0,Math.min(1,round.remaining/roundDuration(round.number))))*360)+' 32 32)');const paused=onboardingPaused();$('roundClock').setAttribute('aria-label',(paused?'Paused for station onboarding. ':'')+seconds+' seconds remaining');$('roundClock').classList.toggle('urgent',seconds<=15&&!paused);$('roundClock').classList.toggle('paused',paused);$('roundClockPaused').hidden=!paused;$('trainingSign').hidden=!paused;document.body.classList.toggle('between-rounds',!playing)}
