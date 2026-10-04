@@ -447,7 +447,6 @@ for(const type of ['pointercancel','lostpointercapture'])$('starterInventory').a
 function updateInventory(){
  if(!layout.find(p=>p.id==='counter-2')?.stored)starterCounterPlaced=true;
  const guideCounter=round.number===0&&!starterCounterPlaced;
- $('inventoryCounterHint').hidden=!guideCounter;
  const panel=$('starterInventory'),unavailable=!edit.active||round.phase==='playing'||!!catCustomisation?.active||!!phone?.active||!!shop?.active||!!multiplayer?.active;
  $('openInventory').disabled=unavailable;
  // Open once on entering the waiting room, while allowing manual dismissal.
@@ -456,9 +455,12 @@ function updateInventory(){
  if(unavailable)inventoryOpen=false;
  panel.hidden=!inventoryOpen;$('openInventory').setAttribute('aria-expanded',String(!panel.hidden));
  if(document.body.classList.contains('inventory-open')!==inventoryOpen){document.body.classList.toggle('inventory-open',inventoryOpen);resize()}
+ $('inventoryCounterHint').hidden=panel.hidden||!guideCounter||edit.dragging;
  if(panel.hidden)return;
  const pending=inventoryItems(layout,countertops),selected=purchasePlacement?(edit.station??edit.selected):null;
  for(const item of pending)if(![...$('inventoryItems').children].some(button=>button.dataset.item===item.id))addInventoryButton(item);
+ const guidedButton=$('inventoryItems').querySelector('[data-item="counter-2"]');
+ if(guideCounter&&guidedButton){const rect=guidedButton.getBoundingClientRect();$('inventoryCounterHint').style.top=(rect.top+rect.height/2)+'px'}
  const signature=pending.map(i=>i.id).join(',')+'|'+selected+'|'+guideCounter;if(signature===inventorySignature)return;inventorySignature=signature;
  $('inventoryEmpty').hidden=pending.length!==0;
  panel.classList.toggle('placing',!!selected);
