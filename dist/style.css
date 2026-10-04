@@ -145,3 +145,5 @@ body .round-clock.paused{background:#fffaf066;box-shadow:none}
 .round-clock.paused>svg{opacity:.3}
 .clock-pause-icon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;pointer-events:none}
 .clock-pause-icon i{width:5px;height:20px;border-radius:2px;background:currentColor}
+
+#brewTimer.dual-output.station-output,#brewTimer2.dual-output.station-output{width:54px;height:54px;padding:4px;border-width:1px;border-radius:16px}

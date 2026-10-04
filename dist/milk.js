@@ -1,9 +1,11 @@
+import {coffeeSlots} from './stations.js?v=capacity2';
 // Milk preparation is stored separately so leaving the station preserves your work.
 export function freshMilk(){return{type:'regular',amount:0,temperature:20,texture:0,steamed:false,poured:0}}
 export function milkState(state){return state.milk??=(freshMilk())}
 export function milkStep(state){const milk=milkState(state);return milk.steamed?'pour':milk.amount>=1?'steam':'fill'}
 export function canSteam(state){return !state.brew||(!state.brew.manual&&state.brew.remaining<=0)}
-export function canPourMilk(state){return !!state.brew&&!state.brew.manual&&state.brew.remaining<=0&&state.brew.drink!=='latte'}
+export function milkCoffeeTarget(state){return coffeeSlots(state).map(key=>state[key]).find(brew=>brew&&!brew.manual&&brew.remaining<=0&&brew.drink!=='latte')}
+export function canPourMilk(state){return !!milkCoffeeTarget(state)}
 export function prepareMilk(state,dt,{filling=false,steaming=false,depth=.5,pouring=false}={}){
  const milk=milkState(state);dt=Math.max(0,Math.min(.1,dt));const step=milkStep(state);
  if(step==='fill'&&filling&&state.milkSupply)milk.amount=Math.min(1,milk.amount+dt*.7);
@@ -15,7 +17,7 @@ export function prepareMilk(state,dt,{filling=false,steaming=false,depth=.5,pour
  }
  if(step==='pour'&&pouring&&canPourMilk(state)){
   milk.poured=Math.min(1,milk.poured+dt*.8);
-  if(milk.poured>=1){state.brew.drink='latte';state.milk=freshMilk();return'done'}
+  if(milk.poured>=1){milkCoffeeTarget(state).drink='latte';state.milk=freshMilk();return'done'}
  }
  return null;
 }
@@ -39,6 +41,6 @@ export function tickAutoMilk(state,dt){
  milk.remaining=Math.max(0,milk.remaining-Math.max(0,dt));
  milk.temperature=20+(1-milk.remaining/3)*45;milk.texture=1-milk.remaining/3;
  milk.steamed=milk.remaining<=1e-9;
- if(milk.steamed&&canPourMilk(state)){state.brew.drink='latte';state.milk=null;state.milkSupply=false;return true}
+ if(milk.steamed&&canPourMilk(state)){milkCoffeeTarget(state).drink='latte';state.milk=null;state.milkSupply=false;return true}
  return !wasSteamed&&milk.steamed;
 }
