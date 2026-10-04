@@ -1,5 +1,5 @@
 import {storeInventoryItem} from './inventory.js?v=store2';
-import {movePiece} from './layout.js?v=fridge-unlock1';
+import {movePiece} from './layout.js?v=free-inventory1';
 import {moveStation,rotateCounterContents} from './stations.js?v=returns-lifo1';
 export function applyKitchenEdit(layout,kitchen,edit){
  if(edit?.type==='store')return storeInventoryItem(layout,kitchen,edit.itemType,edit.id);

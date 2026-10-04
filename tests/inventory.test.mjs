@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {initialLayout,occupied,collisionBounds,rotatePiece,validatePlacement} from '../dist/layout.js';
+import {GRID,kitchenTileAt,setKitchenExpanded,initialLayout,occupied,collisionBounds,rotatePiece,validatePlacement} from '../dist/layout.js';
 import {initialStations,stationPlacement} from '../dist/stations.js';
 import {applyKitchenEdit} from '../dist/cooperation.js';
 import {deliverFridge} from '../dist/groceries.js';
@@ -83,4 +83,16 @@ test('fridge arrives once with the grocery unlock and can be placed away from an
  assert.equal(kitchenReady(layout,kitchen),true);
  assert.equal(deliverFridge(layout,{number:3,phase:'finished'}),false);
  assert.equal(layout.filter(p=>p.kind==='fridge').length,1);
+});
+
+test('inventory snapping only targets tiles inside the current kitchen bounds',()=>{
+ const {minX,minZ,size}=GRID;
+ assert.deepEqual(kitchenTileAt(minX,minZ),{column:0,row:0});
+ assert.equal(kitchenTileAt(minX-.01,minZ),null);
+ assert.equal(kitchenTileAt(minX,minZ-.01),null);
+ assert.equal(kitchenTileAt(minX+6*size,minZ),null);
+ assert.equal(kitchenTileAt(minX,minZ+5*size),null);
+ assert.deepEqual(kitchenTileAt(minX+6*size-.01,minZ+5*size-.01),{column:5,row:4});
+ setKitchenExpanded(true);
+ try{assert.deepEqual(kitchenTileAt(minX+7*size,minZ),{column:7,row:0});assert.equal(kitchenTileAt(minX+8*size,minZ),null)}finally{setKitchenExpanded(false)}
 });
