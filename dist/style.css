@@ -73,12 +73,27 @@ body .round-clock{top:max(20px,env(safe-area-inset-top));left:50%;transform:tran
 body .round-clock{width:64px;height:64px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;box-shadow:0 3px 12px #453d3512}body .round-clock[hidden]{display:none}.round-clock svg{width:58px;height:58px}.clock-track{fill:none;stroke:#e4ddce;stroke-width:5}.clock-ticks{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.clock-hand{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.clock-centre{fill:currentColor}
 
 /* Starter items are presented as large images with simple labels. */
-.starter-inventory{position:fixed;z-index:5;right:max(24px,env(safe-area-inset-right));top:calc(max(20px,env(safe-area-inset-top)) + 72px);max-height:calc(100dvh - 110px);overflow-y:auto;transform-origin:top right;min-height:110px;width:min(480px,calc(100vw - 48px));padding:10px 20px 16px;border:1px solid #fffdf3;border-radius:20px;background:#fffaf0f5;box-shadow:0 8px 28px #453d3522;color:#4b6045}
-.inventory-items{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:0}.inventory-items button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#4b6045;font-size:12px;font-weight:600;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.inventory-items img{width:100%;height:auto;aspect-ratio:12 / 7;max-height:80px;object-fit:contain;object-position:center;-webkit-user-drag:none}.inventory-items button:hover,.inventory-items button[aria-pressed=true]{background:transparent;color:#354f30}.inventory-items button:focus-visible{outline:2px solid #557854;outline-offset:4px;border-radius:8px}.inventory-items:empty{display:none}#startRound:disabled{opacity:.4;cursor:default}
-@media(max-width:600px){.starter-inventory{right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 62px);width:calc(100vw - 24px);padding:8px 16px 14px}.inventory-items{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.inventory-items img{max-height:80px}}
-@media(max-height:560px){.starter-inventory{width:min(440px,calc(100vw - 24px));padding:12px}.inventory-items{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:0}.inventory-items img{max-height:64px}}
+/* Reserve real layout space so the kitchen stays beside the inventory. */
+:root{--inventory-width:clamp(240px,27vw,360px);--inventory-space:0px}
+body.inventory-open{--inventory-space:var(--inventory-width)}
+#world{width:calc(100% - var(--inventory-space))}
+.inventory-open .vignette{right:var(--inventory-space)}
+.inventory-open .hud{right:calc(var(--inventory-space) + 24px)}
+.inventory-open .round-panel,.inventory-open .inventory-shortcuts{left:calc((100% - var(--inventory-space))/2)}
+.starter-inventory{position:fixed;z-index:6;inset:0 0 0 auto;width:var(--inventory-width);height:100dvh;overflow-y:auto;padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) 20px;border-left:1px solid #fffdf3;background:#fffaf0;box-shadow:-8px 0 28px #453d3512;color:#4b6045}
+.inventory-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.inventory-header h2{margin:0;font:600 26px 'Fraunces',Georgia,serif}
+.inventory-header button{display:grid;place-items:center;width:34px;height:34px;flex-shrink:0;border:1px solid #dce3d3;border-radius:50%;background:#edf1e5;color:#4b6045;font-size:24px}
+.inventory-help{margin:12px 0 28px;font-size:12px;line-height:1.5;color:#7b806c}
+.inventory-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}
+.inventory-items button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0;border:0;background:transparent;color:#4b6045;font-size:12px;font-weight:600;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.inventory-items img{width:100%;height:auto;aspect-ratio:12 / 7;max-height:100px;object-fit:contain;object-position:center;-webkit-user-drag:none}
+.inventory-items button:hover,.inventory-items button[aria-pressed=true]{color:#354f30}
+.inventory-items button:focus-visible{outline:2px solid #557854;outline-offset:4px;border-radius:8px}
+.inventory-items:empty{display:none}#startRound:disabled{opacity:.4;cursor:default}
+@media(max-width:600px){:root{--inventory-width:38vw}.starter-inventory{padding:16px 12px}.inventory-header{gap:4px}.inventory-header h2{font-size:18px}.inventory-header button{width:28px;height:28px}.inventory-items{grid-template-columns:1fr;gap:20px}.inventory-help{margin-bottom:20px}.inventory-open .inventory-shortcuts{max-width:calc(100% - var(--inventory-space) - 16px);flex-wrap:wrap}.inventory-open .money-controls{gap:4px;flex-wrap:wrap;max-width:calc(100% - var(--inventory-space) - 24px)}}
 .inventory-items button[aria-pressed=true]{opacity:.3;cursor:grabbing}
-#inventoryEmpty{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:0;text-align:center;font-size:12px;color:#7b806c}
+#inventoryEmpty{margin:40px 0;padding:0;text-align:center;font-size:12px;color:#7b806c}
 #openInventory{pointer-events:auto;align-self:stretch;width:58px;border:1px solid #fffdf3;border-radius:50%;background:#fffaf0ed;color:#4b6045;box-shadow:0 4px 18px #453d3517}#openInventory svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#openInventory:hover,#openInventory[aria-expanded=true]{background:#e4eddb}#openInventory:disabled{opacity:.45;cursor:default}@media(max-width:600px){#openInventory{width:48px}}
 .starter-inventory.placing{cursor:grabbing;touch-action:none}
 
@@ -114,3 +129,9 @@ body .round-clock{width:64px;height:64px;padding:0;border:0;border-radius:50%;di
 .customer-order[data-drink="matcha"] .order-name{color:#3f662f}
 .customer-order[data-drink="latte"]{background:#fff7e8;border-color:#d4b383}
 .customer-order[data-drink="latte"] .order-name{color:#876033}
+
+/* Keep the round clock above the fullscreen station workbench. */
+body .round-clock{z-index:25}
+.round-clock.paused{color:#557854;background:#f1f5e9}
+.clock-paused-label{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);padding:6px 10px;border:1px solid #dce3d3;border-radius:10px;background:#fffaf0;color:#4b6045;box-shadow:0 3px 12px #453d3512}
+.round-clock .clock-paused-label{font-size:12px;font-weight:600;white-space:nowrap}
