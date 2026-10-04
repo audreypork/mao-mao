@@ -58,7 +58,7 @@ export function createShop({upgrades,wallet,onBuy,onClose,onTab=()=>{},canBuy=()
    if(locked){const notice=document.createElement('p');notice.className='shop-section-notice';notice.textContent='🔒 '+reason;section.append(notice)}
    const items=document.createElement('div');items.className='shop-items';section.append(items);scroller.append(section);
   for(const item of catalogueItems(upgrades,name)){
-   const status=upgradeStatus(upgrades,item,getRound()),card=document.createElement('article');card.className='shop-card';card.dataset.status=status;card.dataset.item=item.id;card.dataset.slot=item.key??(['paint','sage'].includes(item.id)?'paint':item.id);card.tabIndex=-1;
+   const status=upgradeStatus(upgrades,item,getRound()),card=document.createElement('article');card.className='shop-card';card.dataset.status=status;card.dataset.item=item.id;card.dataset.slot=item.tree??item.key??(['paint','sage'].includes(item.id)?'paint':item.id);card.tabIndex=-1;
    card.innerHTML='<div class="shop-portrait"><img></div><div class="shop-card-content"><div class="shop-card-heading"><h3></h3><p class="shop-stars"></p></div><p class="shop-description"></p><button></button></div>';
    card.querySelector('h3').textContent=item.id==='matcha-auto'?'Matcha station':item.title;
    if(status==='locked'){
@@ -69,8 +69,8 @@ export function createShop({upgrades,wallet,onBuy,onClose,onTab=()=>{},canBuy=()
    const img=card.querySelector('img');img.alt=item.title;img.width=720;img.height=420;
    // A failed preview must never prevent purchases or the next round.
    try{img.src=upgradePortrait(item)}catch(error){img.hidden=true;console.error('Could not render upgrade preview:',item.id,error)}
-   const stars=card.querySelector('.shop-stars');stars.hidden=!item.key&&!item.id.startsWith('matcha');if(item.id.startsWith('matcha')){stars.setAttribute('aria-label',(upgrades.matchaAuto?1:0)+' of 1 upgrades purchased');const star=document.createElement('span');star.textContent='★';star.className=upgrades.matchaAuto?'earned':'';star.setAttribute('aria-hidden','true');stars.append(star)}
-   if(item.key){const total=Math.max(...UPGRADES.filter(x=>x.key===item.key).map(x=>x.level)),level=Math.min(total,upgrades[item.key]);stars.setAttribute('aria-label',level+' of '+total+' upgrades purchased');for(let i=0;i<total;i++){const star=document.createElement('span');star.textContent='★';star.className=i<level?'earned':'';star.setAttribute('aria-hidden','true');stars.append(star)}}
+   const stars=card.querySelector('.shop-stars');stars.hidden=!item.key&&!item.tree;
+   if(item.key||item.tree){const total=item.tree==='matcha'?2:Math.max(...UPGRADES.filter(x=>x.key===item.key).map(x=>x.level)),level=item.tree==='matcha'?(upgrades.matchaAuto?2:upgrades.matcha?1:0):Math.min(total,upgrades[item.key]);stars.setAttribute('aria-label',level+' of '+total+' upgrades purchased');for(let i=0;i<total;i++){const star=document.createElement('span');star.textContent='★';star.className=i<level?'earned':'';star.setAttribute('aria-hidden','true');stars.append(star)}}
    card.querySelector('.shop-description').textContent=item.description;
    const button=card.querySelector('button');button.textContent=status==='owned'||status==='equipped'?'✓':status==='equip'?'Equip':'$'+item.price;
    button.setAttribute('aria-label',(status==='locked'?upgradeLockReason(upgrades,item,getRound()):status==='owned'||status==='equipped'?'Owned':status==='equip'?'Equip':'Buy for $'+item.price)+' — '+item.title);
