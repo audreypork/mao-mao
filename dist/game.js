@@ -6,7 +6,7 @@ import {customerOrderArt} from './customer-order-art.js?v=capacity2';
 import {buySharedGroceries} from './shared-groceries.js?v=capacity2';
 const groceryOrders={host:0,guest:0};let groceryOrderSerial=0;
 import {outputArt} from './station-output.js?v=capacity2';
-import {createPhone} from './phone.js?v=milk-benefit1';
+import {createPhone} from './phone.js?v=fridge-hint1';
 import {buyMilk,canOrderGroceries} from './groceries.js?v=capacity2';
 let phone=null;
 import {steerJoystick} from './joystick-steering.js?v=capacity2';
@@ -485,7 +485,8 @@ $('starterInventory').addEventListener('pointerup',event=>{
 for(const type of ['pointercancel','lostpointercapture'])$('starterInventory').addEventListener(type,event=>{if(event.pointerId===inventoryPointer?.id)cancelPieceDrag()});
 function updateInventory(){
  if(!layout.find(p=>p.id==='counter-2')?.stored)starterCounterPlaced=true;
- const guideCounter=round.number===0&&!starterCounterPlaced;
+ const guideCounter=round.number===0&&!starterCounterPlaced,guideFridge=!!phone?.awaitingPlacement;
+ const guidedItem=guideFridge?'fridge':guideCounter?'counter-2':null;
  const panel=$('starterInventory'),unavailable=!edit.active||round.phase==='playing'||!!catCustomisation?.active||!!phone?.active||!!shop?.active||!!multiplayer?.active;
  const pending=inventoryItems(layout,countertops);
  $('openInventory').disabled=unavailable||pending.length===0;
@@ -493,16 +494,17 @@ function updateInventory(){
  if(unavailable||pending.length===0)inventoryOpen=false;
  panel.hidden=!inventoryOpen;panel.inert=!inventoryOpen;$('openInventory').setAttribute('aria-expanded',String(!panel.hidden));
  if(document.body.classList.contains('inventory-open')!==inventoryOpen){document.body.classList.toggle('inventory-open',inventoryOpen);resize()}
- $('inventoryCounterHint').hidden=panel.hidden||!guideCounter||edit.dragging;
+ $('inventoryCounterHint').textContent=guideFridge?'Place the fridge':'Drag and drop the counter into your kitchen';
+ $('inventoryCounterHint').hidden=panel.hidden||!guidedItem||edit.dragging;
  if(panel.hidden)return;
  const selected=purchasePlacement?(edit.station??edit.selected):null;
  for(const item of pending)if(![...$('inventoryItems').children].some(button=>button.dataset.item===item.id))addInventoryButton(item);
- const guidedButton=$('inventoryItems').querySelector('[data-item="counter-2"]');
- if(guideCounter&&guidedButton){const rect=guidedButton.getBoundingClientRect();$('inventoryCounterHint').style.top=(rect.top+rect.height/2)+'px'}
- const signature=pending.map(i=>i.id).join(',')+'|'+selected+'|'+guideCounter+'|'+upgrades.coffee+'|'+upgrades.sink;if(signature===inventorySignature)return;inventorySignature=signature;
+ const guidedButton=$('inventoryItems').querySelector('[data-item="'+guidedItem+'"]');
+ if(guidedItem&&guidedButton){const rect=guidedButton.getBoundingClientRect();$('inventoryCounterHint').style.top=(rect.top+rect.height/2)+'px'}
+ const signature=pending.map(i=>i.id).join(',')+'|'+selected+'|'+guidedItem+'|'+upgrades.coffee+'|'+upgrades.sink;if(signature===inventorySignature)return;inventorySignature=signature;
  $('inventoryEmpty').hidden=pending.length!==0;
  panel.classList.toggle('placing',!!selected);
- for(const button of $('inventoryItems').children){const available=pending.some(i=>i.id===button.dataset.item);button.hidden=!available;if(['coffee','sink'].includes(button.dataset.item))button.querySelector('img').src=upgradePortrait({id:button.dataset.item+upgrades[button.dataset.item]});const guided=guideCounter&&button.dataset.item==='counter-2';button.classList.toggle('inventory-first-step',guided);if(guided)button.setAttribute('aria-describedby','inventoryCounterHint');else button.removeAttribute('aria-describedby');button.setAttribute('aria-pressed',String(selected===button.dataset.item))}
+ for(const button of $('inventoryItems').children){const available=pending.some(i=>i.id===button.dataset.item);button.hidden=!available;if(['coffee','sink'].includes(button.dataset.item))button.querySelector('img').src=upgradePortrait({id:button.dataset.item+upgrades[button.dataset.item]});const guided=button.dataset.item===guidedItem;button.classList.toggle('inventory-first-step',guided);if(guided)button.setAttribute('aria-describedby','inventoryCounterHint');else button.removeAttribute('aria-describedby');button.setAttribute('aria-pressed',String(selected===button.dataset.item))}
 }
 const planning={open:false,doneRound:0,tab:'Stations',vote:null,revision:0,purchase:null};
 let syncingPlanning=false,lastPlanningRevision=-1,purchaseSerial=0,lastPurchaseSerial=0,voteSerial=0;
