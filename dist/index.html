@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>mao mao — your little cat café</title><meta name="description" content="Step into a tiny 3D café kitchen. A movement playground for Purr & Pour."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%2383453b'/%3E%3Ctext x='6' y='29' font-size='26'%3E☕%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="style.css?v=inventory-guide1"><link rel="stylesheet" href="opening-screen.css?v=2"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>mao mao — your little cat café</title><meta name="description" content="Step into a tiny 3D café kitchen. A movement playground for Purr & Pour."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%2383453b'/%3E%3Ctext x='6' y='29' font-size='26'%3E☕%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="style.css?v=customization-publish1"><link rel="stylesheet" href="opening-screen.css?v=2"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
 <body>
 <link rel="stylesheet" href="closeups.css">
 <link rel="stylesheet" href="mobile.css?v=mobile1"><link rel="stylesheet" href="multiplayer.css?v=cooperation1">
-<link rel="stylesheet" href="phone.css?v=grocery-cart1"><link rel="stylesheet" href="shop.css?v=vote-stamp1">
+<link rel="stylesheet" href="phone.css?v=friend-call1"><link rel="stylesheet" href="shop.css?v=vote-stamp1">
 <link rel="stylesheet" href="cat-customisation.css?v=full-height1">
 <link rel="stylesheet" href="coffee-closeup.css">
 <div class="landscape-hint">Turn sideways for more kitchen space</div>
 <canvas id="world" tabindex="0" aria-label="3D café kitchen. Move using WASD or arrow keys. Press F to interact with stations. Click to capture the mouse in first-person view. Escape releases the mouse; V switches views."></canvas>
 <div id="mouseLookHint" class="mouse-look-hint" hidden>Click the kitchen to look around.</div>
 <div class="vignette"></div>
-<div id="roundClock" class="round-clock" role="timer" aria-label="2 minutes remaining" hidden><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="clock-track" cx="32" cy="32" r="25"/><path class="clock-ticks" d="M32 10v3M54 32h-3M32 54v-3M10 32h3"/><path id="clockHand" class="clock-hand" d="M32 35V17"/><circle class="clock-centre" cx="32" cy="32" r="2.5"/></svg></div>
+<div id="roundClock" class="round-clock" role="timer" aria-label="2 minutes remaining" hidden><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="clock-track" cx="32" cy="32" r="25"/><path class="clock-ticks" d="M32 10v3M54 32h-3M32 54v-3M10 32h3"/><path id="clockHand" class="clock-hand" d="M32 35V17"/><circle class="clock-centre" cx="32" cy="32" r="2.5"/></svg><span id="roundClockPaused" class="clock-paused-label" role="status" hidden>Ⅱ Paused · learning station</span></div>
 <footer id="roundPanel" class="round-panel" aria-label="Round controls"><button id="startRound" aria-label="Start round" title="Start round"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M11 6.5a1.5 1.5 0 0 1 2.3-1.3l15 9.5a1.5 1.5 0 0 1 0 2.6l-15 9.5a1.5 1.5 0 0 1-2.3-1.3z" fill="currentColor"/></svg></button></footer>
 <header class="hud"><div class="actions"><button id="soundBtn" class="hud-icon" aria-label="Mute music and sound effects" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="sound-waves" d="M16 8c2 2 2 6 0 8m3-11c4 4 4 10 0 14"/><path class="sound-muted" d="m17 9 5 6m0-6-5 6"/></svg></button></div></header>
 <button id="rotatePiece" class="piece-rotate" aria-label="Rotate selected furniture (R)" hidden>↻ Rotate <kbd>R</kbd></button>
@@ -25,7 +25,7 @@
 <div id="arrangeMessage" class="sr-only" role="status" aria-live="polite"></div>
 <div id="kitchenDragHint" class="arrange-hint" hidden>Drag counters and stations to rearrange your kitchen.</div>
 
-<section id="starterInventory" class="starter-inventory" aria-label="Inventory" hidden><p id="inventoryCounterHint" hidden>Drag and drop counter into the kitchen</p><div id="inventoryItems" class="inventory-items"></div><p id="inventoryEmpty" hidden>Nothing in inventory</p></section>
+<section id="starterInventory" class="starter-inventory" aria-label="Inventory" hidden><header class="inventory-header"><h2>Inventory</h2><button id="closeInventory" aria-label="Close inventory" title="Close inventory">×</button></header><p class="inventory-help">Drag items into your kitchen.</p><p id="inventoryCounterHint" hidden>Drag and drop counter into the kitchen</p><div id="inventoryItems" class="inventory-items"></div><p id="inventoryEmpty" hidden>Nothing in inventory</p></section>
 <dialog id="loading" aria-labelledby="openingTitle" aria-describedby="openingStatus">
   <div class="opening-content">
     <svg class="opening-cat" viewBox="0 0 180 150" aria-hidden="true">

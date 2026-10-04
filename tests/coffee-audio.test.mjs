@@ -4,7 +4,7 @@ import {createCafeAudio} from '../dist/audio.js';
 
 test('coffee audio plays on demand, stops on exit, respects mute and starts extraction once',async()=>{
  const saved=Object.fromEntries(['window','document','localStorage','setInterval','clearInterval'].map(key=>[key,globalThis[key]]));
- const sources=[],oscillators=[],handlers={},buttonHandlers={};
+ const sources=[],oscillators=[],handlers={},buttonHandlers={},attributes={};
  const param=()=>({value:0,setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){},setTargetAtTime(){},cancelScheduledValues(){}});
  const node=()=>({gain:param(),frequency:param(),Q:param(),connect(){},disconnect(){},start(){this.started=true},stop(){this.stopped=true}});
  class AudioContext{
@@ -20,7 +20,7 @@ test('coffee audio plays on demand, stops on exit, respects mute and starts extr
  globalThis.document={hidden:false,addEventListener(){},getElementById:()=>({focus(){}})};
  globalThis.localStorage={getItem:()=>null,setItem(){}};globalThis.setInterval=()=>0;globalThis.clearInterval=()=>{};
  try{
-  const audio=createCafeAudio({classList:{toggle(){}},setAttribute(){},addEventListener:(name,fn)=>buttonHandlers[name]=fn,contains:()=>false});
+  const audio=createCafeAudio({classList:{toggle(){}},setAttribute:(name,value)=>attributes[name]=value,addEventListener:(name,fn)=>buttonHandlers[name]=fn,contains:()=>false});
   await audio.coffeeAction('grind');const grinder=sources.find(s=>s.buffer?.getChannelData(0).length===33075);
   assert.ok(grinder?.started);audio.stopCoffeeSounds();assert.equal(grinder.stopped,true);
   const beforePlacement=oscillators.length;await audio.kitchenPlace();assert.ok(oscillators.length>beforePlacement);
@@ -33,6 +33,16 @@ test('coffee audio plays on demand, stops on exit, respects mute and starts extr
   const afterSteam=sources.length;audio.update(state,customers,false,false,false);assert.equal(sources.length,afterSteam);
   state.milk.remaining=0;audio.update(state,customers,false,false,false);assert.equal(steam.stopped,true);
   buttonHandlers.click();const before=sources.length;await audio.coffeeAction('grind');await audio.kitchenPlace();assert.equal(sources.length,before);
+  assert.equal(attributes['aria-pressed'],'false');
+  const muteKey=(extra={})=>handlers.keydown({key:'m',preventDefault(){},...extra});
+  muteKey({repeat:true});assert.equal(attributes['aria-pressed'],'false');
+  muteKey({target:{closest:()=>({})}});assert.equal(attributes['aria-pressed'],'false');
+  muteKey({metaKey:true});assert.equal(attributes['aria-pressed'],'false');
+  muteKey();assert.equal(attributes['aria-pressed'],'true');
+  await audio.coffeeAction('grind');assert.ok(sources.length>before);
+  muteKey();assert.equal(attributes['aria-pressed'],'false');
+  const mutedCount=sources.length;await audio.coffeeAction('grind');assert.equal(sources.length,mutedCount);
+  buttonHandlers.click();assert.equal(attributes['aria-pressed'],'true');
   handlers.pagehide();
  }finally{for(const [key,value] of Object.entries(saved)){if(value===undefined)delete globalThis[key];else globalThis[key]=value}}
 });

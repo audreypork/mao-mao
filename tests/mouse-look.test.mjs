@@ -27,7 +27,7 @@ test('captured movement can rotate past a full circle without buttons or screen 
  const c=controls(()=>{});c.down(100);c.document.pointerLockElement=c.canvas;c.events.pointerlockchange();
  for(let i=0;i<200;i++)c.move(100);
  assert.ok(Math.abs(c.context.firstPerson.yaw+7.5)<1e-10);
- assert.equal(c.hint.hidden,true);assert.equal(c.classes.has('mouse-look'),true);
+ assert.equal(c.hint.hidden,false);assert.match(c.hint.textContent,/Esc.*M/);assert.equal(c.classes.has('mouse-look'),true);
  c.document.pointerLockElement=null;c.events.pointerlockchange();const yaw=c.context.firstPerson.yaw;c.move(1000,1);
  assert.equal(c.context.firstPerson.yaw,yaw);assert.match(c.hint.textContent,/resume/);
 });
