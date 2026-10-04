@@ -113,18 +113,15 @@ body.inventory-open{--inventory-space:var(--inventory-width)}
 
 .mouse-look-hint{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);z-index:3;pointer-events:none;padding:8px 14px;border-radius:16px;background:#fffaf0ed;color:#4b6045;font-size:13px;text-align:center;max-width:calc(100vw - 32px);width:max-content}
 
-.customer-order{width:76px;height:78px;grid-template-rows:34px 14px 5px}.customer-order .order-name{grid-row:2;font-size:11px;font-weight:700;white-space:nowrap;color:#4c644a}.customer-order .patience-meter{grid-row:3}
+.customer-order .patience-meter{grid-row:2}
 
 .fridge-stock{position:fixed;z-index:3;transform:translate(-50%,-50%);pointer-events:none;padding:7px 13px;border:1px solid #e4d8c4;border-radius:18px;background:#fffaf0f2;color:#506a4c;font:700 14px/1.2 system-ui,sans-serif;white-space:nowrap;box-shadow:0 3px 12px #453d3518}
 
-.customer-order{width:112px;height:126px;grid-template-rows:66px 20px 6px;gap:6px;padding:8px 10px;border:2px solid #bd9676;background:#fff3e6;border-radius:18px;box-shadow:0 4px 14px #453d3526}
+.customer-order{width:112px;height:100px;grid-template-rows:66px 6px;gap:6px;padding:8px 10px;border:2px solid #bd9676;background:#fff3e6;border-radius:18px;box-shadow:0 4px 14px #453d3526}
 .customer-order svg{width:72px;height:66px}
-.customer-order .order-name{font-size:15px;line-height:20px;font-weight:800;color:#71472f}
 .customer-order .patience-meter{height:6px}
 .customer-order[data-drink="matcha"]{background:#f0f6df;border-color:#88a463}
-.customer-order[data-drink="matcha"] .order-name{color:#3f662f}
 .customer-order[data-drink="latte"]{background:#fff7e8;border-color:#d4b383}
-.customer-order[data-drink="latte"] .order-name{color:#876033}
 
 /* Keep the round clock above the fullscreen station workbench. */
 body .round-clock{z-index:25}
@@ -165,3 +162,15 @@ body .round-clock.paused{background:#fffaf066;box-shadow:none}
 body.inventory-arrival #world,body.inventory-arrival #starterInventory,body.inventory-arrival .vignette,body.inventory-arrival .hud,body.inventory-arrival .round-panel,body.inventory-arrival .inventory-shortcuts{transition:none}
 
 .fridge-stock{display:flex;align-items:center;gap:5px}.fridge-stock svg{width:20px;height:24px;flex:none}.fridge-stock span{font-variant-numeric:tabular-nums}
+
+.customer-order .order-items{grid-row:1;display:flex;align-items:center;justify-content:center;gap:3px}.customer-order.multi-order{width:172px}.customer-order.multi-order svg{width:52px;height:60px}
+
+.round-goal{position:fixed;top:max(94px,calc(env(safe-area-inset-top) + 74px));left:50%;transform:translateX(-50%);z-index:24;width:max-content;max-width:calc(100vw - 32px);padding:8px 14px;border-radius:12px;background:#fff8ebf2;color:#4b6045;text-align:center;font:700 13px/1.4 system-ui,sans-serif;pointer-events:none;box-shadow:0 3px 12px #453d3512}
+.round-goal[hidden],.shop-open .round-goal,.cat-customising .round-goal{display:none}
+.round-goal[data-result="failed"],.shop-round-result[data-result="failed"]{color:#994d35}
+.shop-round-result{margin:0 0 16px;padding:12px 16px;border-radius:12px;background:#f2ead8;color:#4b6045;font-weight:700;text-align:center}
+
+body:not(.between-rounds) #openPhone,body:not(.between-rounds) #openInventory{display:none}
+
+/* Keep kitchen settings anchored independently of the inventory layout. */
+body .hud{position:fixed;right:auto;width:max-content;z-index:7}#openSettings{order:-1}

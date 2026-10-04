@@ -3,8 +3,8 @@ import * as THREE from 'three';
 import {prepareMatcha} from './matcha.js?v=capacity2';
 export function createMatchaCloseup({state,refresh,clearInput,focusGame}){
  const root=document.createElement('div');root.className='station-closeup coffee-3d matcha-closeup';root.hidden=true;
- root.innerHTML='<section class="coffee-focus" role="dialog" aria-modal="true" aria-label="Matcha station"><header><button class="coffee-exit" aria-label="Return to kitchen">×</button></header><div class="coffee-scene"><canvas aria-label="Matcha bowl and bamboo whisk. Drag back and forth over the bowl to whisk."></canvas><div class="coffee-drop" aria-hidden="true"></div></div><footer style="pointer-events:auto;display:grid;gap:10px"><p class="coffee-instruction" role="status"></p><progress aria-label="Matcha whisking progress" max="1" value="0" style="width:100%;accent-color:#74974e"></progress></footer></section>';
- document.body.append(root);const canvas=root.querySelector('canvas'),drop=root.querySelector('.coffee-drop'),exit=root.querySelector('.coffee-exit'),message=root.querySelector('p'),progress=root.querySelector('progress');
+ root.innerHTML='<section class="coffee-focus" tabindex="-1" role="dialog" aria-modal="true" aria-label="Matcha station"><div class="coffee-scene"><canvas aria-label="Matcha bowl and bamboo whisk. Drag back and forth over the bowl to whisk."></canvas><div class="coffee-drop" aria-hidden="true"></div></div><footer style="pointer-events:auto;display:grid;gap:10px"><p class="coffee-instruction" role="status"></p><progress aria-label="Matcha whisking progress" max="1" value="0" style="width:100%;accent-color:#74974e"></progress></footer></section>';
+ document.body.append(root);const canvas=root.querySelector('canvas'),drop=root.querySelector('.coffee-drop'),focusTarget=root.querySelector('section'),message=root.querySelector('p'),progress=root.querySelector('progress');
  message.hidden=true;
  const guidance=createContextGuidance(root.querySelector('.coffee-scene'));
  let active=false,renderer,scene,camera,tea,whisk,powder,cupFill,raf,last=0,drag=null,phase=0,bowlGroup,cupGroup,scoop,jug;
@@ -55,8 +55,8 @@ export function createMatchaCloseup({state,refresh,clearInput,focusGame}){
  canvas.onpointercancel=canvas.onlostpointercapture=()=>{resetDrag();if(active)sync()};
  function stop(){resetDrag();if(active)sync()}window.addEventListener('blur',stop);document.addEventListener('visibilitychange',stop);
  function close(){if(state.matcha?.poured)guidance.complete();guidance.hide();stop();active=false;root.hidden=true;cancelAnimationFrame(raf);clearInput();focusGame()}
- exit.onclick=close;root.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();close()}if(e.key==='Tab'){e.preventDefault();exit.focus()}};
+ root.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();close()}if(e.key==='Tab'){e.preventDefault();focusTarget.focus()}};
  function draw(now){if(!active)return;last=now;const at=project(target());drop.style.left=at.x+'px';drop.style.top=at.y+'px';const object=expected();if(object)guidance.show(message.textContent,project(object.position.clone().add(new THREE.Vector3(0,.18,0))));else guidance.hide();renderer.render(scene,camera);raf=requestAnimationFrame(draw)}
  new ResizeObserver(resize).observe(canvas);
- return{get active(){return active},close,open(){guidance.begin('matcha');clearInput();active=true;root.hidden=false;init();resize();sync();exit.focus();last=performance.now();raf=requestAnimationFrame(draw)}};
+ return{get active(){return active},close,open(){guidance.begin('matcha');clearInput();active=true;root.hidden=false;init();resize();sync();focusTarget.focus();last=performance.now();raf=requestAnimationFrame(draw)}};
 }

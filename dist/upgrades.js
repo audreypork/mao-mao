@@ -1,9 +1,9 @@
 export function initialUpgrades(){return{matcha:false,coffee:0,sink:0,kitchenExpansion:false,gardenExpansion:false,gardenTrees:false,gardenSeating:false,cups:3,extraCounter:false,dash:false,ownedPaint:false,paint:'sage',ownedAprons:[],apron:'terracotta'}}
 export const UPGRADES=[
  {id:'kitchen-expand',tab:'Kitchen',title:'Renovation',description:'Add 10 tiles',price:1000,flag:'kitchenExpansion'},
- {id:'garden-expand',tab:'Garden',unlockRound:5,title:'Bigger garden',description:'Add 10 grass tiles · 2 × 5 → 4 × 5',price:150,flag:'gardenExpansion'},
- {id:'garden-trees',tab:'Garden',unlockRound:5,title:'Garden trees',description:'Plant two leafy trees beside your café',price:60,flag:'gardenTrees'},
- {id:'garden-seating',tab:'Garden',unlockRound:5,title:'Garden seating',description:'Four chairs for customers to sit and sip',price:100,flag:'gardenSeating'},
+ {id:'garden-expand',tab:'Garden',requires:'kitchenExpansion',title:'Bigger garden',description:'Add 10 grass tiles · 2 × 5 → 4 × 5',price:150,flag:'gardenExpansion'},
+ {id:'garden-trees',tab:'Garden',requires:'kitchenExpansion',title:'Garden trees',description:'Plant two leafy trees beside your café',price:60,flag:'gardenTrees'},
+ {id:'garden-seating',tab:'Garden',requires:'kitchenExpansion',title:'Garden seating',description:'Four chairs for customers to sit and sip',price:100,flag:'gardenSeating'},
  {id:'coffee1',tab:'Stations',group:'Coffee machine · 2 / 3',title:'Automatic espresso machine',description:'Automatically grind, tamp and extract',price:25,key:'coffee',level:1},
  {id:'sink1',tab:'Stations',group:'Sink · 2 / 3',title:'Automatic sink',description:'Automatically soap, wash and rinse',price:25,key:'sink',level:1},
  {id:'coffee2',tab:'Stations',group:'Coffee machine · 3 / 3',title:'Double automatic espresso machine',description:'Brew TWO coffees at once',price:75,key:'coffee',level:2},
@@ -19,8 +19,13 @@ export const UPGRADES=[
  {id:'apron-berry',tab:'Character',group:'Apron colour',title:'Berry',description:'A berry-coloured apron for your orange cat.',price:6,color:'#a55473'},
  {id:'apron-blue',tab:'Character',group:'Apron colour',title:'Original blue',description:'Your familiar blue apron.',price:0,color:'#647f9b'}
 ];
+export function upgradeLockReason(u,item,roundNumber=0){
+ if(item.requires&&!u[item.requires])return 'Requires kitchen renovation';
+ if(roundNumber<(item.unlockRound??0))return 'Unlocks at round '+item.unlockRound;
+ return '';
+}
 export function upgradeStatus(u,item,roundNumber=0){
- if(roundNumber<(item.unlockRound??0))return 'locked';
+ if(upgradeLockReason(u,item,roundNumber))return 'locked';
  if(item.flag)return u[item.flag]?'owned':'buy';
  if(item.key)return u[item.key]>=item.level?'owned':u[item.key]!==item.level-1?'locked':'buy';
  if(item.id==='cups')return u.cups===5?'owned':'buy';
@@ -31,7 +36,7 @@ export function upgradeStatus(u,item,roundNumber=0){
 }
 export function purchaseUpgrade(u,wallet,id,canPlaceCounter=true,canPlaceStation=true,roundNumber=0){
  const item=UPGRADES.find(x=>x.id===id);if(!item)return{ok:false,message:'Unknown upgrade.'};
- if(roundNumber<(item.unlockRound??0))return{ok:false,message:'Unlocks at round '+item.unlockRound+'.'};
+ const lockReason=upgradeLockReason(u,item,roundNumber);if(lockReason)return{ok:false,message:lockReason+'.'};
  const status=upgradeStatus(u,item,roundNumber);if(['locked','owned','equipped'].includes(status))return{ok:false,message:status==='locked'?'Buy the previous upgrade first.':'Already owned.'};
  if(id==='matcha'&&!canPlaceStation)return{ok:false,message:'You need an empty counter for the matcha station.'};
  if(id==='counter'&&!canPlaceCounter)return{ok:false,message:'No free counter space. Rearrange your kitchen first.'};
