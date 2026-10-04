@@ -115,13 +115,9 @@ body .round-clock{width:64px;height:64px;padding:0;border:0;border-radius:50%;di
 .customer-order[data-drink="latte"]{background:#fff7e8;border-color:#d4b383}
 .customer-order[data-drink="latte"] .order-name{color:#876033}
 
-/* First-visit setup guidance, above the bottom-center inventory tray. */
-.inventory-guide{text-align:center;margin:2px 0 16px;pointer-events:none}
-.inventory-guide strong{font:600 20px 'Fraunces',Georgia,serif}
-.inventory-guide p{margin:5px 0 0;font-size:13px;line-height:1.4;color:#65745b}
-.inventory-items button.inventory-first-item{border-radius:12px;outline:2px solid #85a66b;outline-offset:3px;animation:inventory-counter-pulse 1.8s ease-in-out infinite}
-@keyframes inventory-counter-pulse{0%,100%{box-shadow:0 0 0 3px #85a66b30}50%{box-shadow:0 0 0 9px #85a66b08}}
-.inventory-visible .arrange-hint{display:none}
-@media(max-width:600px){.inventory-visible .inventory-shortcuts{bottom:22px;max-width:calc(100vw - 110px);left:12px;transform:none;font-size:11px;gap:6px}.inventory-guide strong{font-size:18px}.inventory-guide p{font-size:12px}}
-@media(max-height:560px){.starter-inventory{bottom:88px;max-height:calc(100dvh - 170px)}.inventory-guide{margin-bottom:10px}.inventory-guide strong{font-size:17px}.inventory-guide p{margin-top:3px}.inventory-items img{max-height:48px}}
-@media(prefers-reduced-motion:reduce){.inventory-items button.inventory-first-item{animation:none;box-shadow:0 0 0 4px #85a66b20}}
+/* First placement guidance stays until the counter has actually been placed. */
+#inventoryCounterHint{margin:2px 0 16px;font-size:14px;line-height:1.4;font-weight:600;color:#354f30;pointer-events:none}
+.inventory-items button.inventory-first-step{border-radius:10px;outline:2px solid #648452;outline-offset:4px;animation:inventory-counter-pulse 1.7s ease-in-out infinite}
+.inventory-items button.inventory-first-step[aria-pressed=true]{animation:none}
+@keyframes inventory-counter-pulse{0%,100%{outline-color:#648452;box-shadow:0 0 0 4px #86a76a00}50%{outline-color:#a2bd79;box-shadow:0 0 0 8px #86a76a33}}
+@media(prefers-reduced-motion:reduce){.inventory-items button.inventory-first-step{animation:none}}

@@ -5,9 +5,9 @@ export const FOOTPRINT=1.50;
 export const CUSTOMER_ENTRY=Object.freeze({column:0,row:2,side:'left'});
 export function centerOf(column,row){return{x:GRID.minX+(column+.5)*GRID.size,z:GRID.minZ+(row+.5)*GRID.size}}
 export function tileAt(x,z){return{column:Math.floor((x-GRID.minX)/GRID.size),row:Math.floor((z-GRID.minZ)/GRID.size)}}
+export function kitchenTileAt(x,z){const tile=tileAt(x,z);return tile.column>=0&&tile.column<GRID.columns&&tile.row>=0&&tile.row<GRID.rows?tile:null}
 export function clampedTileAt(x,z){const tile=tileAt(x,z);return{column:Math.max(0,Math.min(GRID.columns-1,tile.column)),row:Math.max(0,Math.min(GRID.rows-1,tile.row))}}
 export function initialLayout({unplaced=false}={}){return[
- {id:'fridge',kind:'fridge',column:1,row:0,rotation:0},
  {id:'counter-1',kind:'counter',column:2,row:0,rotation:0},
  {id:'counter-2',kind:'counter',column:3,row:0,rotation:0,...(unplaced?{stored:true}:{})},
  {id:'counter-3',kind:'counter',column:4,row:0,rotation:0},
