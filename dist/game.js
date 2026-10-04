@@ -19,7 +19,7 @@ import {moveCharacter,clearOfPlayer,findPlayerSpawn} from './player-movement.js'
 import {createMultiplayer} from './multiplayer.js?v=move-vote4';
 import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease,recoverHeldItem} from './multiplayer-state.js?v=move-vote4';
 import {useStation} from './station-actions.js?v=return-coffee2';
-import {applyCatLook,cleanLook} from './cat-customisation.js?v=shoes1';
+import {applyCatLook,cleanLook} from './cat-customisation.js?v=overview-wide1';
 let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
 import {createEmotes} from './emotes.js?v=short2';
 import {milkCarton,milkJug} from './milk-art.js';
@@ -33,7 +33,7 @@ import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './c
 import {roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=onboarding-pause1';
 import {initialUpgrades,purchaseUpgrade,UPGRADES} from './upgrades.js?v=prices1';
 import {createShop} from './shop.js?v=move-vote1';
-import {createCatCustomisation} from './cat-customisation.js?v=shoes1';
+import {createCatCustomisation} from './cat-customisation.js?v=overview-wide1';
 let catCustomisation=null,touchControls=null;
 const upgrades=initialUpgrades();let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
 const round=initialRound();
