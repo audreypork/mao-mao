@@ -250,7 +250,7 @@ function updateItemStorageControl(){
  const control=$('itemStorageControl'),message=$('itemStorageMessage');
  const station=edit.station??edit.selectedStation,id=station??edit.selected;
  const piece=layout.find(p=>p.id===id),model=station?stationModels.get(station):furniture.get(id);
- control.hidden=!edit.active||edit.dragging||!!phone?.active||!!shop?.active||!!catCustomisation?.active||!!pauseMenu?.active||!model?.visible||!!piece?.fixed;
+ control.hidden=!edit.active||!!phone?.active||!!shop?.active||!!catCustomisation?.active||!!pauseMenu?.active||!model?.visible||!!piece?.fixed;
  if(control.hidden)return;
  message.hidden=storageNoticeItem!==id||performance.now()>=storageNoticeUntil;
  // Both actions share one anchor above the selected item's top.
