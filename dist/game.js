@@ -3,7 +3,7 @@ import {buySharedGroceries} from './shared-groceries.js';
 const groceryOrders={host:0,guest:0};let groceryOrderSerial=0;
 import {coffeeOutput,outputArt} from './station-output.js';
 import {createPhone} from './phone.js?v=isolated4';
-import {buyMilk} from './groceries.js?v=between-rounds1';
+import {buyMilk,canOrderGroceries} from './groceries.js?v=between-rounds1';
 let phone=null;
 import {steerJoystick} from './joystick-steering.js?v=balanced1';
 import {createTouchControls} from './touch.js?v=phone1';
@@ -15,7 +15,7 @@ import {moveCharacter,clearOfPlayer,findPlayerSpawn} from './player-movement.js'
 import {createMultiplayer} from './multiplayer.js?v=move-vote4';
 import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease,recoverHeldItem} from './multiplayer-state.js?v=move-vote4';
 import {useStation} from './station-actions.js?v=return-coffee2';
-import {applyCatLook,cleanLook} from './cat-customisation.js?v=invite-first1';
+import {applyCatLook,cleanLook} from './cat-customisation.js?v=shoes1';
 let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
 import {createEmotes} from './emotes.js?v=short2';
 import {milkCarton,milkJug} from './milk-art.js';
@@ -24,12 +24,12 @@ import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js';
 import {createStationCloseups} from './closeups.js?v=coffee-sounds1';
 import {createCafeAudio} from './audio.js?v=balanced-tamp1';
-import {createCatBarista,createHumanCustomer} from './character-art.js';
+import {createCatBarista,createHumanCustomer} from './character-art.js?v=shoes1';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=milk-orders1';
 import {roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=early-rounds90';
 import {initialUpgrades,purchaseUpgrade,UPGRADES} from './upgrades.js?v=prices1';
 import {createShop} from './shop.js?v=move-vote1';
-import {createCatCustomisation} from './cat-customisation.js?v=invite-first1';
+import {createCatCustomisation} from './cat-customisation.js?v=shoes1';
 let catCustomisation=null,touchControls=null;
 const upgrades=initialUpgrades();let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
 const round=initialRound();
@@ -39,7 +39,7 @@ import {setKitchenExpanded,GRID,FOOTPRINT,CUSTOMER_ENTRY,centerOf,clampedTileAt,
 const $=id=>document.getElementById(id), canvas=$('world');
 const cafeAudio=createCafeAudio($('soundBtn'));
 let renderer;
-try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})}catch(e){$('loading').hidden=true;$('webglError').hidden=false;throw e}
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})}catch(e){throw e}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#e6d3ba');scene.fog=new THREE.Fog('#e6d3ba',35,70);
 const overheadCamera=new THREE.OrthographicCamera(-10,10,10,-10,.1,100);
@@ -440,16 +440,19 @@ function updateInventory(){
  const panel=$('starterInventory'),unavailable=!edit.active||round.phase==='playing'||!!catCustomisation?.active||!!phone?.active||!!shop?.active||!!multiplayer?.active;
  $('openInventory').disabled=unavailable;
  if(unavailable)inventoryOpen=false;
- panel.hidden=!inventoryOpen;$('openInventory').setAttribute('aria-expanded',String(!panel.hidden));
+ panel.hidden=!inventoryOpen;document.body.classList.toggle('inventory-visible',!panel.hidden);$('openInventory').setAttribute('aria-expanded',String(!panel.hidden));
  if(panel.hidden)return;
  const pending=inventoryItems(layout,countertops),selected=purchasePlacement?(edit.station??edit.selected):null;
  for(const item of pending)if(![...$('inventoryItems').children].some(button=>button.dataset.item===item.id))addInventoryButton(item);
- const signature=pending.map(i=>i.id).join(',')+'|'+selected;if(signature===inventorySignature)return;inventorySignature=signature;
+ const onboarding=round.number===0&&pending.length>0,counterPending=pending.some(i=>i.id==='counter-2');
+ const signature=pending.map(i=>i.id).join(',')+'|'+selected+'|'+onboarding;if(signature===inventorySignature)return;inventorySignature=signature;
  // Preserve the panel height as items leave, including the final item.
  panel.style.minHeight=Math.max(panel.offsetHeight,parseFloat(panel.style.minHeight)||0)+'px';
  $('inventoryEmpty').hidden=pending.length!==0;
+ $('inventoryGuide').hidden=!onboarding;
+ $('inventoryGuideText').textContent=counterPending?'Drag and drop the counter onto your kitchen floor.':'Drag and drop each station onto a counter.';
  panel.classList.toggle('placing',!!selected);
- for(const button of $('inventoryItems').children){const available=pending.some(i=>i.id===button.dataset.item);button.hidden=!available;button.setAttribute('aria-pressed',String(selected===button.dataset.item))}
+ for(const button of $('inventoryItems').children){const available=pending.some(i=>i.id===button.dataset.item);button.hidden=!available;button.setAttribute('aria-pressed',String(selected===button.dataset.item));const guided=onboarding&&counterPending&&button.dataset.item==='counter-2';button.classList.toggle('inventory-first-item',guided&&!selected);if(guided)button.setAttribute('aria-describedby','inventoryGuideText');else button.removeAttribute('aria-describedby')}
 }
 const planning={open:false,doneRound:0,tab:'Stations',vote:null,revision:0,purchase:null};
 let syncingPlanning=false,lastPlanningRevision=-1,purchaseSerial=0,lastPurchaseSerial=0,voteSerial=0;
@@ -533,7 +536,7 @@ const angryBadges=customers.people.map(()=>{const el=document.createElement('div
 let displayedMoney=0,payingCustomer=0;
 function updateFridgeStock(){
  const badge=$('fridgeStock'),piece=layout.find(p=>p.kind==='fridge'&&!p.stored),model=piece&&furniture.get(piece.id);
- badge.hidden=round.phase==='playing'||!model||!model.visible||!!catCustomisation?.active||!!phone?.active||!!shop?.active||!!multiplayer?.active;
+ badge.hidden=!canOrderGroceries(round)||!model||!model.visible||!!catCustomisation?.active||!!phone?.active||!!shop?.active||!!multiplayer?.active;
  if(badge.hidden)return;
  const count=Math.max(0,Math.floor(countertops.groceryMilk??0)),text=count+' milk';
  if(badge.textContent!==text){badge.textContent=text;badge.setAttribute('aria-label',count+' milk servings in fridge')}
@@ -671,7 +674,7 @@ phone=createPhone({getState:()=>({round:round.number,phase:round.phase,upgradesD
 touchControls=createTouchControls({onAction:performAction,onDash:performDash});
 refreshCups();syncStations();
 initialiseMultiplayer();
-if(multiplayer.invited)multiplayer.initialise();else catCustomisation.open({firstLaunch:true});
+window.maoOpening.onPlay=()=>{clearInput();if(multiplayer.invited)multiplayer.initialise();else catCustomisation.open({firstLaunch:true})};
 function tickWorld(dt){
  if(phone?.active)return;
  if(multiplayer?.role==='guest'||round.phase!=='playing')return;
@@ -696,7 +699,7 @@ function frame(now){touchControls.update(round.phase==='playing'&&!edit.active&&
  if(!edit.dragging&&!document.hidden&&!catCustomisation.active){keepPlayersOutOfFurniture();if(!stationCloseups.active&&!phone?.active&&!shop?.active&&!planning.vote&&!multiplayer?.active&&(multiplayer?.role!=='guest'||multiplayer.connected))updatePlayer(dt)}
  if(multiplayer?.connected){/* Network heartbeat advances the host clock, including during close-ups. */}
  else if(!edit.active&&!document.hidden&&!catCustomisation.active)tickWorld(dt);
- cafeAudio.update(countertops,customers,Math.hypot(player.vx,player.vz)>.3,stationCloseups.washing||washingInRange(),edit.active||document.hidden||catCustomisation.active);barista.accessory.update(dt);syncCountertops();syncStations();syncSinkOpening();outlineSelectedStation();updateViewMode();updateRemoteCat(dt);updateBrewTimer();updateMilkTimer();updateWashTimer();updateWashBubbles();updateCustomers();updateMoney();updateRoundUI();updateFridgeStock();renderer.render(scene,camera);positionRotateControl();updateKitchenDragHint();updateInventoryShortcuts();if(!ready){ready=true;$('loading').classList.add('ready');setTimeout(()=>$('loading').hidden=true,600)}requestAnimationFrame(frame)}requestAnimationFrame(frame);
+ cafeAudio.update(countertops,customers,Math.hypot(player.vx,player.vz)>.3,stationCloseups.washing||washingInRange(),edit.active||document.hidden||catCustomisation.active);barista.accessory.update(dt);syncCountertops();syncStations();syncSinkOpening();outlineSelectedStation();updateViewMode();updateRemoteCat(dt);updateBrewTimer();updateMilkTimer();updateWashTimer();updateWashBubbles();updateCustomers();updateMoney();updateRoundUI();updateFridgeStock();renderer.render(scene,camera);positionRotateControl();updateKitchenDragHint();updateInventoryShortcuts();if(!ready){ready=true;window.maoOpening.ready()}requestAnimationFrame(frame)}requestAnimationFrame(frame);
 // Agent tools can inspect state and arrange furniture; character movement requires keyboard input.
 if(document.modelContext?.registerTool){const lifecycle=new AbortController();const register=tool=>{try{Promise.resolve(document.modelContext.registerTool(tool,{signal:lifecycle.signal})).catch(()=>{})}catch{}};register({name:'read_kitchen_state',description:'Read the barista position and current camera angle in the 3D kitchen.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true},execute:()=>({multiplayer:{role:multiplayer?.role,connected:multiplayer?.connected,remote:clone(remotePlayer),station:localStationType,guestLease:guestLease?.type,remoteLease:remoteLease?.type},position:{x:+player.x.toFixed(2),z:+player.z.toFixed(2)},walking:Math.hypot(player.vx,player.vz)>.03,camera:{mode:inFirstPerson()?'first-person':'isometric',yaw:inFirstPerson()?firstPerson.yaw:view.yaw,pitch:inFirstPerson()?firstPerson.pitch:view.pitch,zoom:view.zoom,mouseCaptured:document.pointerLockElement===canvas,mouseLook:mouseLook.active},arranging:edit.active,customerEntry:CUSTOMER_ENTRY,grid:{columns:GRID.columns,rows:GRID.rows},outdoor:{...outdoor},pieces:layout.map(p=>({...p})),countertops:JSON.parse(JSON.stringify(countertops)),customers:{...customers},round:{...round},upgrades:{...upgrades}})});register({name:'set_kitchen_arrange_mode',description:'Enter or leave kitchen arrangement mode. Players can walk while furniture is arranged.',inputSchema:{type:'object',properties:{active:{type:'boolean'}},required:['active'],additionalProperties:false},execute:input=>{if(typeof input?.active!=='boolean')throw Error('Provide a boolean active value.');setArrange(input.active);return{arranging:edit.active}}});
 window.addEventListener('pagehide',()=>lifecycle.abort())}
