@@ -1,7 +1,7 @@
-import {createSaveStore,consumeGameLaunch,queueGameLaunch,automaticGameLaunch} from './save-games.js?v=saves2';
-import {createSaveMenu} from './save-menu.js?v=saves2';
+import {createSaveStore,consumeGameLaunch,queueGameLaunch} from './save-games.js?v=saves2';
+import {createSaveMenu} from './save-menu.js?v=mainmenu1';
 const saveStore=createSaveStore({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)});
-const launchRequest=consumeGameLaunch({getItem:key=>sessionStorage.getItem(key),removeItem:key=>sessionStorage.removeItem(key)},saveStore)??automaticGameLaunch(saveStore);
+const launchRequest=consumeGameLaunch({getItem:key=>sessionStorage.getItem(key),removeItem:key=>sessionStorage.removeItem(key)},saveStore);
 const savedGame=launchRequest?.game??null;
 let activeSaveSlot=launchRequest?.slot??null,saveMenu=null,gameStarted=false,changingGame=false;
 import {isDrink,drinkColor,drinkName} from './drinks.js';
@@ -756,7 +756,7 @@ function initialiseMultiplayer(){
  remoteRig=createCatBarista();remoteEmotes=createEmotes(remoteRig);remoteRig.model.position.set(remotePlayer.x,.1,remotePlayer.z);remoteRig.model.visible=false;scene.add(remoteRig.model);
  remoteLabel=document.createElement('div');remoteLabel.className='mp-player-label';remoteLabel.textContent='Friend';remoteLabel.hidden=true;document.body.append(remoteLabel);
  multiplayer=createMultiplayer({clearInput,focus:()=>canvas.focus(),snapshot:sharedSnapshot,
-  preparing(role){lastPlanningRevision=-1;lastPurchaseSerial=-1;receivedWorld=false;document.body.classList.toggle('multiplayer-guest',role==='guest');if(role==='guest'){clearInput();setArrange(true)}},
+  preparing(role){if(!gameStarted){gameStarted=true;window.maoOpening.dismiss()}lastPlanningRevision=-1;lastPurchaseSerial=-1;receivedWorld=false;document.body.classList.toggle('multiplayer-guest',role==='guest');if(role==='guest'){clearInput();setArrange(true)}},
   connected(role){if(role==='host'){groceryOrders.guest=0;remotePoseAt=0;remotePlayer.held=null;remoteLease=null;remotePlayer.x=.65;remotePlayer.z=2.53;placeRemotePlayer();}else if(!guestCustomised){catCustomisation.open({firstLaunch:true,doneLabel:'Join café'})}},
   disconnected(role){pauseMenu?.setRemote(false);planning.vote=null;refreshPlanning();if(role==='host'){recoverHeldItem(countertops,remotePlayer,recoveredItems);remoteLease=null}else{guestLease=null;stationCloseups.close();clearInput()}},
   message(data){
@@ -816,13 +816,22 @@ window.addEventListener('pagehide',autoSaveGame);
 window.maoOpening.onPlay=()=>{
  clearInput();
  if(multiplayer.invited){gameStarted=true;multiplayer.initialise();return}
- if(!launchRequest){saveMenu.open({initial:true});return}
+ if(!launchRequest)activeSaveSlot=saveStore.list().find(slot=>!slot.entry&&!slot.error)?.id??null;
  gameStarted=true;
  if(savedGame){restoreGuidance(savedGame.learned);ensureNetworkModels();syncFurniture();syncStations();refreshCups();setArrange(round.phase!=='playing');displayedMoney=customers.money;$('moneyAmount').textContent='$'+customers.money;updateRoundUI();renderScene()}
  else catCustomisation.open({firstLaunch:true});
 };
 
 window.maoOpening.resume=!!launchRequest;
+window.maoOpening.hasSaves=()=>saveStore.list().some(slot=>!!slot.entry);
+window.maoOpening.onSaved=()=>saveMenu.open({initial:true});
+window.maoOpening.onMultiplayer=()=>{multiplayer.open()};
+window.maoOpening.onAudio=()=>{
+ const audio=document.createElement('dialog');audio.className='pause-settings';
+ audio.innerHTML='<div class="pause-card"><button class="audio-toggle"></button><button class="audio-back">Back</button></div>';
+ const toggle=audio.querySelector('.audio-toggle');const sync=()=>{toggle.textContent=$('soundBtn').getAttribute('aria-pressed')==='true'?'Audio: on':'Audio: off'};
+ toggle.onclick=()=>{$('soundBtn').click();sync()};audio.querySelector('.audio-back').onclick=()=>audio.close();audio.onclose=()=>audio.remove();document.body.append(audio);sync();audio.showModal();
+};
 function tickWorld(dt){
  if(pauseMenu?.active||phone?.active||onboardingPaused())return;
  if(!gameStarted||saveMenu?.active)return;

@@ -22,14 +22,14 @@ export function createSaveMenu({store,getGame,canSave,onLaunch,onOpen=()=>{},onC
    const add=(label,fn,disabled=false)=>{const button=document.createElement('button');button.textContent=label;button.disabled=disabled;button.onclick=fn;actions.append(button)};
    if(entry)add('Load',()=>launch('load',id,true));
    if(!startup)add(entry||error?'Overwrite':'Save here',()=>save(id,!!entry||!!error),!canSave());
-   add(entry||error?'New game here':'New game',()=>launch('new',id,!!entry||!!error));
+
    card.append(actions);slots.append(card);
   }
  }
  dialog.querySelector('.save-confirm-yes').onclick=()=>{const action=pending;pending=null;confirmation.hidden=true;if(action)run(action)};
  dialog.querySelector('.save-confirm-no').onclick=()=>{pending=null;confirmation.hidden=true};
- function close(){if(startup)return;dialog.close();onClose();previousFocus?.focus?.()}
+ function close(){dialog.close();onClose();previousFocus?.focus?.()}
  dialog.querySelector('.save-close').onclick=close;
  dialog.addEventListener('cancel',e=>{e.preventDefault();if(pending){pending=null;confirmation.hidden=true}else close()});
- return{get active(){return dialog.open},open({initial=false}={}){startup=initial;previousFocus=document.activeElement;confirmation.hidden=true;pending=null;status.textContent='';dialog.querySelector('.save-close').hidden=startup;onOpen();render();dialog.showModal();slots.querySelector('button')?.focus()}};
+ return{get active(){return dialog.open},open({initial=false}={}){startup=initial;previousFocus=document.activeElement;confirmation.hidden=true;pending=null;status.textContent='';dialog.querySelector('.save-close').hidden=false;onOpen();render();dialog.showModal();slots.querySelector('button')?.focus()}};
 }
