@@ -248,6 +248,7 @@ function storeSelectedItem(){
 $('storePiece').onclick=storeSelectedItem;
 function updateItemStorageControl(){
  const control=$('itemStorageControl'),message=$('itemStorageMessage');
+ control.style.pointerEvents=edit.dragging?'none':'';
  const station=edit.station??edit.selectedStation,id=station??edit.selected;
  const piece=layout.find(p=>p.id===id),model=station?stationModels.get(station):furniture.get(id);
  control.hidden=!edit.active||!!phone?.active||!!shop?.active||!!catCustomisation?.active||!!pauseMenu?.active||!model?.visible||!!piece?.fixed;
