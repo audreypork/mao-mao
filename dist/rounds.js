@@ -1,5 +1,5 @@
 export const ROUND_SECONDS=120;
-export function roundCustomerGoal(number){return Math.min(8,Math.max(1,number)+2)}
+export function roundCustomerGoal(number){return Math.min(8,Math.max(1,number)+4)}
 export function roundDuration(number){return number<=2?90:ROUND_SECONDS}
 export function initialRound(){return{phase:'ready',number:0,remaining:roundDuration(1),startingMoney:0,earned:0}}
 export function startRound(round,money){if(round.phase==='playing')return false;round.number++;round.phase='playing';round.remaining=roundDuration(round.number);round.startingMoney=money;round.earned=0;return true}
