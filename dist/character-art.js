@@ -115,6 +115,11 @@ export function createCatBarista(){const fur='#eea34b',stripe='#cd8038',apron='#
  r.setFurColors=colors=>{for(const entry of palette.values())entry.material.color.set(colors[entry.key==='eea34b'?0:entry.key==='cd8038'?1:2])};
  const shirts=new Set();for(const part of[body.children[0],r.limbs.leftArm,r.limbs.rightArm])part.traverse(mesh=>{if(mesh.material?.color?.getHexString()==='414242'){mesh.material=mesh.material.clone();shirts.add(mesh.material)}});
  r.setShirtColor=color=>shirts.forEach(m=>m.color.set(color));
+ const pants=new Set();for(const leg of[r.limbs.leftLeg,r.limbs.rightLeg])leg.traverse(mesh=>{if(mesh.material?.color?.getHexString()==='414242'){mesh.material=mesh.material.clone();pants.add(mesh.material)}});
+ r.setPantsColor=color=>pants.forEach(m=>m.color.set(color));
+ // Shoes use independent materials so changing fur never recolours footwear.
+ const shoes=new Set();for(const leg of[r.limbs.leftLeg,r.limbs.rightLeg])leg.traverse(mesh=>{if(mesh.material?.color?.getHexString()==='eea34b'){mesh.material=mesh.material.clone();shoes.add(mesh.material)}});
+ r.setShoesColor=color=>shoes.forEach(m=>m.color.set(color));
  r.accessory=createCatAccessories(head);r.tail=tail;r.head=head;return r}
 const people=[{skin:'#ebbd99',hair:'#624032',shirt:'#7b936c',pants:'#454843',style:0},{skin:'#a56f50',hair:'#352b29',shirt:'#d8ae63',pants:'#56506b',style:1},{skin:'#f0ceae',hair:'#ae7350',shirt:'#879cba',pants:'#4c565e',style:2},{skin:'#cd987a',hair:'#494044',shirt:'#bc7d79',pants:'#5a4d46',style:3}];
 export function createHumanCustomer(index=0){const p=people[index%people.length],r=rig(p.skin,p.shirt,p.pants,'#f2dfbf'),head=group(r.body,0,1.27,0);

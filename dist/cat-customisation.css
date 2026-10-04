@@ -13,3 +13,40 @@
 .cat-customiser footer{justify-content:flex-end}
 
 .cat-emotes{display:flex;gap:8px;margin-right:auto}.cat-emotes button{border:1px solid #fff8edaa;background:#fff8ed88;color:#493e34;border-radius:24px;padding:11px 14px;font-size:13px}.cat-customiser footer{flex-wrap:wrap}
+
+/* A single accordion beside the character keeps the preview in view. */
+.cat-custom-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,300px);gap:24px;padding:0 5vw;overflow:hidden}
+.cat-preview{position:relative;inset:auto;min-width:0;min-height:0;width:100%;height:100%}
+.cat-options{position:relative;inset:auto;pointer-events:auto;align-self:center;max-height:100%;overflow-y:auto;padding:8px;display:block;scrollbar-width:thin}
+.cat-options section{border-bottom:1px solid #927c6e30;padding:4px 0}
+.cat-options h3{margin:0;font-size:16px;font-weight:600}
+.cat-category-toggle{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;border:0;border-radius:12px;background:transparent;text-align:left;padding:18px 12px;color:#6d594a}
+.cat-category-toggle:after{content:'+';font-size:22px;font-weight:400}
+.cat-category-toggle[aria-expanded=true]{color:#493e34;background:#fff8ed70}
+.cat-category-toggle[aria-expanded=true]:after{content:'−'}
+.cat-category-toggle:hover{background:#fff8ed55}
+.cat-options .cat-swatches,.cat-options .cat-accessories{padding:20px 8px 22px}
+@media(max-width:620px){
+ .cat-custom-body{grid-template-columns:minmax(0,1fr) 154px;gap:4px;padding:0 10px}
+ .cat-preview{min-height:0;flex:none}
+ .cat-options{padding:5px;align-self:center}
+ .cat-options h3{font-size:13px}
+ .cat-category-toggle{padding:15px 8px}
+ .cat-swatches{grid-template-columns:repeat(3,1fr);gap:12px 2px}
+ .cat-options .cat-swatches,.cat-options .cat-accessories{padding:16px 3px}
+ .cat-swatch:before{width:24px;height:24px}
+ .cat-accessories{gap:3px;min-height:0}
+ .cat-accessory-arrow{width:28px;height:32px}
+ .cat-accessory-name{font-size:10px}
+}
+@media(max-height:570px){.cat-category-toggle{padding:10px 8px}.cat-options .cat-swatches,.cat-options .cat-accessories{padding-top:12px;padding-bottom:12px}.cat-custom-body{gap:12px}}
+
+/* Render close-ups to the screen edges; controls float above the canvas. */
+.cat-custom-body{position:absolute;inset:0}
+.cat-customiser header,.cat-customiser footer{position:absolute;left:0;right:0;pointer-events:none}
+.cat-customiser header{top:0}
+.cat-customiser footer{bottom:0;padding-bottom:max(24px,env(safe-area-inset-bottom))}
+.cat-customiser header button,.cat-customiser footer button{pointer-events:auto}
+.cat-options{max-height:calc(100% - 160px)}
+@media(max-width:620px){.cat-customiser footer{padding-bottom:max(18px,env(safe-area-inset-bottom))}}
+@media(max-height:570px){.cat-options{max-height:calc(100% - 100px)}}
