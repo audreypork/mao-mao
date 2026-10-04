@@ -312,6 +312,7 @@ canvas.addEventListener('pointerup',e=>{if(purchasePlacement)return;if(!drag||dr
  drag=null});
 canvas.addEventListener('pointercancel',()=>{if(edit.active)cancelPieceDrag();else drag=null});canvas.addEventListener('contextmenu',e=>e.preventDefault());canvas.addEventListener('wheel',e=>{e.preventDefault();if(inFirstPerson())return;view.zoom=THREE.MathUtils.clamp(view.zoom-e.deltaY*.0006,.75,1.45);resize()},{passive:false});
 function performAction(){
+ if(onboardingPaused())return;
  if(multiplayer?.role==='guest'&&!multiplayer.connected)return;
  if(emotes?.active||catCustomisation?.active||round.phase!=='playing'||edit.active||stationCloseups.active||phone?.active||shop?.active||!!planning.vote||multiplayer?.active||guestLease)return;
  const target=nearCounter();if(!target)return;
@@ -320,7 +321,7 @@ function performAction(){
  if(remoteLease&&remoteLease.key===key){multiplayer.notice('Your friend is using this station');return}
  const type=useStation(countertops,target);refreshCups();if(type){localStationType=type;stationCloseups.open(type)}
 }
-window.addEventListener('keydown',e=>{if(catCustomisation?.active||phone?.active||shop?.active||!!planning.vote||multiplayer?.active)return;if(stationCloseups.active){if(e.key==='Escape')stationCloseups.close();return}if(e.key==='Escape'){if(edit.active){if(edit.dragging)cancelPieceDrag();else if(inventoryOpen)closeInventory();return}}if(['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName)||e.target.isContentEditable)return;const k=e.key.toLowerCase();if(emotes.active&&['1','2','3','w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','f',' '].includes(k)){e.preventDefault();return}if(['1','2','3'].includes(k)&&!e.repeat&&!edit.dragging){e.preventDefault();clearInput();emotes.start(k==='1'?'cheer':k==='2'?'flop':'wink');updateViewMode();return}if(k==='v'&&!e.repeat){e.preventDefault();firstPerson.enabled=!firstPerson.enabled;clearInput(true);updateViewMode();captureMouseLook();return}if(edit.active&&k==='i'){e.preventDefault();if(!e.repeat)storeSelectedItem();return}if(edit.active&&k==='r'){e.preventDefault();if(!e.repeat)rotateSelected();return}if(e.code==='Space'){e.preventDefault();if(!e.repeat)performDash();return}if(k==='f'){e.preventDefault();if(round.phase!=='playing')return;keys.add('f');if(!e.repeat)performAction();return}if(['arrowup','arrowleft','arrowdown','arrowright','w','a','s','d','r'].includes(k)){e.preventDefault();if(k==='r'){resetView();return}keys.add(k)}});
+window.addEventListener('keydown',e=>{if(catCustomisation?.active||phone?.active||shop?.active||!!planning.vote||multiplayer?.active)return;if(stationCloseups.active){if(e.key==='Escape')stationCloseups.close();return}if(e.key==='Escape'){if(edit.active){if(edit.dragging)cancelPieceDrag();else if(inventoryOpen)closeInventory();return}}if(onboardingPaused())return;if(['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName)||e.target.isContentEditable)return;const k=e.key.toLowerCase();if(emotes.active&&['1','2','3','w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','f',' '].includes(k)){e.preventDefault();return}if(['1','2','3'].includes(k)&&!e.repeat&&!edit.dragging){e.preventDefault();clearInput();emotes.start(k==='1'?'cheer':k==='2'?'flop':'wink');updateViewMode();return}if(k==='v'&&!e.repeat){e.preventDefault();firstPerson.enabled=!firstPerson.enabled;clearInput(true);updateViewMode();captureMouseLook();return}if(edit.active&&k==='i'){e.preventDefault();if(!e.repeat)storeSelectedItem();return}if(edit.active&&k==='r'){e.preventDefault();if(!e.repeat)rotateSelected();return}if(e.code==='Space'){e.preventDefault();if(!e.repeat)performDash();return}if(k==='f'){e.preventDefault();if(round.phase!=='playing')return;keys.add('f');if(!e.repeat)performAction();return}if(['arrowup','arrowleft','arrowdown','arrowright','w','a','s','d','r'].includes(k)){e.preventDefault();if(k==='r'){resetView();return}keys.add(k)}});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 function clearInput(preserveEmote=false){touchControls?.reset();if(preserveEmote!==true)emotes?.cancel();releaseMouseLook();if(edit.dragging)cancelPieceDrag();keys.clear();dashRemaining=0;player.vx=player.vz=0;drag=null}window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
 function updatePlayer(dt){
@@ -405,7 +406,7 @@ function updateMilkTimer(){
 }
 // Two copies of the same customer alternate at the hatch indefinitely.
 const customers=initialCustomers();
-function performDash(){if(emotes?.active||catCustomisation?.active||!upgrades.dash||dashCooldown>0||round.phase!=='playing'||edit.active||stationCloseups.active||phone?.active||shop?.active)return;dashX=Math.sin(player.angle);dashZ=Math.cos(player.angle);dashRemaining=.22;dashCooldown=3}
+function performDash(){if(onboardingPaused()||emotes?.active||catCustomisation?.active||!upgrades.dash||dashCooldown>0||round.phase!=='playing'||edit.active||stationCloseups.active||phone?.active||shop?.active)return;dashX=Math.sin(player.angle);dashZ=Math.cos(player.angle);dashRemaining=.22;dashCooldown=3}
 function spareCounterTile(){const candidate={id:'counter-extra',kind:'counter',rotation:0,column:0,row:0};for(let row=1;row<GRID.rows;row++)for(let column=0;column<GRID.columns;column++){const c=centerOf(column,row);if(Math.hypot(c.x-player.x,c.z-player.z)<1.3)continue;if(!validatePlacement([...layout,candidate],candidate.id,column,row))return{column,row}}return null}
 function applyUpgrade(id){if(id==='kitchen-expand'){expandKitchen();resize()}if(id.startsWith('garden-')){rebuildGarden();resize()}if(id==='counter'){const tile=spareCounterTile(),piece={id:'counter-extra',kind:'counter',rotation:0,...tile};layout.push(piece);const model=buildCounter();model.userData.pieceId=piece.id;model.traverse(child=>child.userData.pieceId=piece.id);furniture.set(piece.id,model);syncFurniture()}counterPaint.main.color.set(upgrades.paint==='terracotta'?'#ba765e':'#668571');counterPaint.dark.color.set(upgrades.paint==='terracotta'?'#8c513f':'#466859');if(id.startsWith('apron-'))catCustomisation.setApron(upgrades.apron);resetRoundCups(countertops);refreshCups()}
 // Purchases attach to the cursor without requiring the shop click to stay held.
@@ -617,7 +618,7 @@ const remotePlayer={x:.65,z:2.53,angle:0,held:null,look:null,moving:false};
 let correctionSerial=0,lastCorrection=0;
 let remoteEmotes=null,remoteRig=null,remoteItem=null,remoteItemKind=null,remoteLabel=null,remoteLook='',remotePoseAt=0,receivedWorld=false;
 const recoveredItems=[];
-function localPose(){return{x:player.x,z:player.z,angle:player.angle,moving:!stationCloseups.active&&!guestLease&&Math.hypot(player.vx,player.vz)>.2,look:catCustomisation.look,emote:emotes.snapshot}}
+function localPose(){return{x:player.x,z:player.z,angle:player.angle,moving:!onboardingPaused()&&!stationCloseups.active&&!guestLease&&Math.hypot(player.vx,player.vz)>.2,look:catCustomisation.look,emote:emotes.snapshot}}
 function sharedSnapshot(){return{round:{...clone(round),onboardingPaused:onboardingPaused()},customers:clone(customers),upgrades:clone(upgrades),layout:clone(layout),kitchen:clone(countertops),host:{...localPose(),held:countertops.held},guest:clone(remotePlayer),lease:clone(remoteLease),planning:clone(planning)}}
 function finishStationVisit(){
  if(multiplayer?.role==='guest'&&guestLease){guestLease.ending=true;sendStationProgress(true)}
@@ -630,6 +631,7 @@ function placeRemotePlayer(){
  const at=findPlayerSpawn(remotePlayer,player,free,candidates);if(at){remotePlayer.x=at.x;remotePlayer.z=at.z;correctRemotePosition()}
 }
 function acceptRemotePose(p){
+ if(onboardingPaused()){remotePlayer.moving=false;correctRemotePosition();return false}
  if(!validPose(p))return false;
  const now=performance.now(),dt=remotePoseAt?Math.min(1,(now-remotePoseAt)/1000):1;
  const distance=Math.hypot(p.x-remotePlayer.x,p.z-remotePlayer.z);
@@ -638,7 +640,7 @@ function acceptRemotePose(p){
  remoteEmotes.sync(p.emote);remotePlayer.emote=remoteEmotes.snapshot;remotePlayer.angle=p.angle;remotePlayer.moving=!!p.moving;remotePlayer.look=cleanLook(p.look);remotePoseAt=now;return true;
 }
 function acceptRemoteAction(data){
- if(round.phase!=='playing'||remoteLease||!acceptRemotePose(data.pose))return;
+ if(onboardingPaused()||round.phase!=='playing'||remoteLease||!acceptRemotePose(data.pose))return;
  const saved={x:player.x,z:player.z,angle:player.angle,held:countertops.held};
  let type=null;
  try{
@@ -659,6 +661,7 @@ function acceptRemoteAction(data){
 }
 function acceptRemoteStation(data){
  if(round.phase!=='playing'||!acceptsLease(remoteLease,data,round.number))return;
+ if(stationCloseups.onboarding&&!remoteLease.onboarding){if(data.release)remoteLease=null;return}
  if(typeof data.onboarding==='boolean')remoteLease.onboarding=data.onboarding;
  const before=cupVisualKey(countertops);if(!applyStationPatch(countertops,remoteLease.type,data.patch))return;
  // These two gestures can put an item in the operator's hands; no other station may do so.
@@ -738,7 +741,7 @@ pauseMenu=createPauseMenu({
 initialiseMultiplayer();
 window.maoOpening.onPlay=()=>{clearInput();if(multiplayer.invited)multiplayer.initialise();else catCustomisation.open({firstLaunch:true})};
 function tickWorld(dt){
- if(pauseMenu?.active||phone?.active)return;
+ if(pauseMenu?.active||phone?.active||onboardingPaused())return;
  if(multiplayer?.role==='guest'||round.phase!=='playing')return;
  const step=Math.min(dt,round.remaining);
  const coffeeChanged=remoteLease?.key!=='coffee'&&tickCoffee(countertops,step),milkChanged=tickAutoMilk(countertops,step);if(coffeeChanged||milkChanged)refreshCups();
@@ -757,8 +760,10 @@ function keepPlayersOutOfFurniture(){
  }
  if(multiplayer?.role==='host'&&multiplayer.connected&&!free(remotePlayer.x,remotePlayer.z))placeRemotePlayer();
 }
-function frame(now){if(pauseMenu?.active){last=now;touchControls.update(false);cafeAudio.update(countertops,customers,false,false,true);requestAnimationFrame(frame);return}touchControls.update(round.phase==='playing'&&!edit.active&&!document.hidden&&!catCustomisation.active&&!stationCloseups.active&&!phone?.active&&!shop?.active&&!planning.vote&&!multiplayer?.active&&!emotes.active);touchControls.setDash(upgrades.dash,dashCooldown);const dt=Math.min(.04,(now-last)/1000);last=now;time+=dt;
- if(!edit.dragging&&!document.hidden&&!catCustomisation.active){keepPlayersOutOfFurniture();if(!stationCloseups.active&&!phone?.active&&!shop?.active&&!planning.vote&&!multiplayer?.active&&(multiplayer?.role!=='guest'||multiplayer.connected))updatePlayer(dt)}
+let trainingPauseActive=false;
+function syncTrainingPause(){const paused=onboardingPaused();if(paused&&!trainingPauseActive){clearInput();if(stationCloseups.active&&!stationCloseups.onboarding)stationCloseups.close()}trainingPauseActive=paused}
+function frame(now){if(pauseMenu?.active){last=now;touchControls.update(false);cafeAudio.update(countertops,customers,false,false,true);requestAnimationFrame(frame);return}syncTrainingPause();touchControls.update(!onboardingPaused()&&round.phase==='playing'&&!edit.active&&!document.hidden&&!catCustomisation.active&&!stationCloseups.active&&!phone?.active&&!shop?.active&&!planning.vote&&!multiplayer?.active&&!emotes.active);touchControls.setDash(upgrades.dash,dashCooldown);const dt=Math.min(.04,(now-last)/1000);last=now;time+=dt;
+ if(!edit.dragging&&!document.hidden&&!catCustomisation.active){keepPlayersOutOfFurniture();if(!onboardingPaused()&&!stationCloseups.active&&!phone?.active&&!shop?.active&&!planning.vote&&!multiplayer?.active&&(multiplayer?.role!=='guest'||multiplayer.connected))updatePlayer(dt)}
  if(multiplayer?.connected){/* Network heartbeat advances the host clock, including during close-ups. */}
  else if(!edit.active&&!document.hidden&&!catCustomisation.active)tickWorld(dt);
  cafeAudio.update(countertops,customers,Math.hypot(player.vx,player.vz)>.3,stationCloseups.washing||washingInRange(),edit.active||document.hidden||catCustomisation.active);barista.accessory.update(dt);syncCountertops();syncStations();syncSinkOpening();outlineSelectedStation();updateViewMode();updateRemoteCat(dt);updateBrewTimer();updateMilkTimer();updateWashTimer();updateWashBubbles();updateCustomers();updateMoney();updateRoundUI();updateFridgeStock();renderer.render(scene,camera);positionRotateControl();updateKitchenDragHint();updateItemStorageControl();if(!ready){ready=true;window.maoOpening.ready()}requestAnimationFrame(frame)}requestAnimationFrame(frame);
