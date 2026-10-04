@@ -31,7 +31,7 @@ play.addEventListener('click',()=>{
   },matchMedia('(prefers-reduced-motion: reduce)').matches?0:350);
 });
 retry.addEventListener('click',()=>location.reload());
-import('./game.js?v=shoes1').catch(error=>{
+import('./game.js?v=pause1').catch(error=>{
   console.error('Unable to open the café',error);
   failed=true;progress.hidden=true;play.hidden=true;retry.hidden=false;
   status.classList.remove('sr-only');
