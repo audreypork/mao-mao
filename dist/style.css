@@ -180,3 +180,7 @@ body.inventory-arrival #world,body.inventory-arrival #starterInventory,body.inve
 #milkLessonHint:after{display:none}
 
 .order-art{display:flex;align-items:center;justify-content:center}.order-art span{display:flex}.order-art .delivered{opacity:.3}.customer-order.double-order{width:172px;height:108px;grid-template-rows:66px 0 6px}
+
+.customer-order,.customer-order.double-order{height:98px;grid-template-rows:66px 6px;gap:6px}
+.customer-order .order-art{grid-row:1}
+.customer-order .patience-meter{grid-row:2}
