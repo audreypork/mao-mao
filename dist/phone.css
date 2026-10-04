@@ -13,12 +13,8 @@
 .grocery-nav{position:absolute;top:203px;left:0;right:0;margin:0;pointer-events:none}
 .grocery-nav>button{pointer-events:auto}
 .grocery-product h3{position:relative;padding:0 28px;font-size:24px;display:flex;align-items:center;justify-content:center;gap:5px;min-height:34px}
-.milk-tip{display:inline-flex;position:relative;font:12px system-ui,sans-serif}
-.milk-info{display:grid;place-items:center;border:1px solid #91a68a;background:transparent;color:#557854;border-radius:50%;width:20px;height:20px;padding:0;font:italic 13px Georgia,serif}
-#milkBenefit{position:absolute;z-index:3;top:calc(100% + 8px);right:-12px;white-space:nowrap;padding:8px 10px;border-radius:8px;background:#344e40;color:#fff9e8;font-size:11px;opacity:0;visibility:hidden;pointer-events:none;box-shadow:0 3px 10px #344e4025}
-.milk-tip:hover #milkBenefit,.milk-tip:focus-within #milkBenefit{opacity:1;visibility:visible}
 .quantity-plus[aria-disabled=true]{opacity:.5}
-@media(max-width:520px){.cafe-phone-dialog[open]{gap:8px}.cafe-phone{width:calc(100vw - 118px);padding-left:12px;padding-right:12px;border-width:6px;border-radius:36px}.phone-wallet{font-size:16px;padding:8px;gap:5px}.phone-wallet .coin-icon{width:23px;height:23px;font-size:14px}.grocery-heading h2{font-size:24px}.grocery-product h3{font-size:20px;padding:0 21px;gap:3px}.grocery-nav>button{width:28px}.milk-info{width:18px;height:18px}.grocery-product{padding-left:0;padding-right:0}}
+@media(max-width:520px){.cafe-phone-dialog[open]{gap:8px}.cafe-phone{width:calc(100vw - 118px);padding-left:12px;padding-right:12px;border-width:6px;border-radius:36px}.phone-wallet{font-size:16px;padding:8px;gap:5px}.phone-wallet .coin-icon{width:23px;height:23px;font-size:14px}.grocery-heading h2{font-size:24px}.grocery-product h3{font-size:20px;padding:0 21px;gap:3px}.grocery-nav>button{width:28px}.grocery-product{padding-left:0;padding-right:0}}
 
 .grocery-product{padding-bottom:8px}
 
@@ -54,3 +50,8 @@
  .phone-wallet{order:-1;align-self:center}
  .cafe-phone-dialog:not(.phone-conversation) .cafe-phone{width:min(360px,calc(50dvh - 40px),calc(100vw - 24px))}
 }
+
+.grocery-product-art{position:relative;padding-bottom:16px}
+.milk-benefit{position:absolute;z-index:1;bottom:5px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:9px 13px;border-radius:12px;background:#344e40;color:#fff9e8;font-size:14px;font-weight:600;line-height:1.25;pointer-events:none;box-shadow:0 4px 12px #344e4025;animation:milk-benefit-float 2.6s ease-in-out infinite}
+@keyframes milk-benefit-float{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-5px)}}
+@media(prefers-reduced-motion:reduce){.milk-benefit{animation:none}}
