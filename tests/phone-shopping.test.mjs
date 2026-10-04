@@ -12,17 +12,17 @@ test('friend call reveals one page, delivers once, waits for placement, then unl
  const state={round:1,phase:'finished',money:100,busy:false,upgradesDone:false,fridgePlaced:false};
  try{
   const ui=h.make({getState:()=>state,onBuy:()=>{purchases++;return{ok:true}},onPause(){},onRing(){rings++},onGift(){gifts++;return{ok:true}},onPlaceFridge(){placementOpened++},onSpeak(){speaks++},onStopSpeaking(){stops++}}),{phone,button,nodes}=ui;
-  phone.update();assert.equal(button.disabled,true);state.round=2;phone.update();assert.equal(phone.active,false);state.upgradesDone=true;phone.update();assert.equal(rings,1);
+  phone.update();assert.equal(button.disabled,true);state.round=2;phone.update();assert.equal(phone.active,false);state.upgradesDone=true;phone.update();assert.equal(rings,1);assert.equal(nodes.get('.phone-close').hidden,true);ui.dialog.listeners.cancel({preventDefault(){}});assert.equal(phone.active,true);
   nodes.get('.phone-answer').onclick();assert.notEqual(nodes.get('.friend-message').textContent,CLOVER_LINES.greeting);h.advance(90);assert.ok(speaks>0);
   nodes.get('.phone-next').onclick();assert.equal(nodes.get('.friend-message').textContent,CLOVER_LINES.greeting);assert.ok(stops>0);
-  nodes.get('.phone-close').onclick();button.onclick();assert.equal(rings,1);assert.equal(nodes.get('.phone-store').hidden,true);
-  // Skip the resumed typewriter, then advance to the second page.
-  nodes.get('.phone-next').onclick();nodes.get('.phone-next').onclick();h.advance(200);nodes.get('.phone-next').onclick();assert.equal(nodes.get('.friend-message').textContent,CLOVER_LINES.gift);
+  assert.equal(nodes.get('.phone-close').hidden,true);nodes.get('.phone-close').onclick();assert.equal(phone.active,true);ui.dialog.listeners.cancel({preventDefault(){}});assert.equal(phone.active,true);button.onclick();assert.equal(rings,1);assert.equal(nodes.get('.phone-store').hidden,true);
+  // Advance to the second page.
+  nodes.get('.phone-next').onclick();h.advance(200);nodes.get('.phone-next').onclick();assert.equal(nodes.get('.friend-message').textContent,CLOVER_LINES.gift);
   nodes.get('.phone-next').onclick();assert.equal(gifts,1);assert.equal(ui.celebration.hidden,false);h.advance(2200);assert.equal(placementOpened,1);assert.equal(phone.active,false);assert.equal(ui.placement.hidden,false);
   nodes.get('.checkout-button').onclick();assert.equal(purchases,0);assert.equal(button.disabled,true);button.onclick();assert.equal(phone.active,false);phone.update();button.onclick();assert.equal(phone.active,false);assert.equal(ui.placement.hidden,false);assert.equal(gifts,1);
   state.fridgePlaced=true;state.dragging=true;phone.update();button.onclick();assert.equal(phone.active,false);assert.equal(button.disabled,true);state.dragging=false;phone.update();assert.equal(phone.active,true);
   nodes.get('.phone-next').onclick();assert.equal(nodes.get('.friend-message').textContent,CLOVER_LINES.ingredients);nodes.get('.phone-next').onclick();h.advance(200);nodes.get('.phone-next').onclick();assert.equal(nodes.get('.friend-message').textContent,CLOVER_LINES.friendship);assert.equal(nodes.get('.phone-next').textContent,'Shop');nodes.get('.phone-next').onclick();h.advance(200);
-  assert.equal(nodes.get('.phone-store').hidden,false);nodes.get('.quantity-plus').onclick();nodes.get('.checkout-button').onclick();nodes.get('.checkout-button').onclick();assert.equal(purchases,1);assert.equal(phone.active,false);
+  assert.equal(nodes.get('.phone-store').hidden,false);assert.equal(nodes.get('.phone-close').hidden,false);ui.dialog.listeners.cancel({preventDefault(){}});assert.equal(phone.active,false);button.onclick();nodes.get('.quantity-plus').onclick();nodes.get('.checkout-button').onclick();nodes.get('.checkout-button').onclick();assert.equal(purchases,1);assert.equal(phone.active,false);
   state.phase='playing';phone.update();button.onclick();assert.equal(phone.active,false);assert.equal(button.disabled,true);assert.equal(gifts,1);
  }finally{h.restore()}
 });

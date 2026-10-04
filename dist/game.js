@@ -32,7 +32,7 @@ import {createCatBarista,createHumanCustomer} from './character-art.js?v=apron-c
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=capacity2';
 import {roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=capacity2';
 import {initialUpgrades,purchaseUpgrade,UPGRADES} from './upgrades.js?v=capacity2';
-import {createShop} from './shop.js?v=capacity2';
+import {createShop} from './shop.js?v=upgrade-stars1';
 import {createCatCustomisation} from './cat-customisation.js?v=apron-contrast1';
 let catCustomisation=null,touchControls=null;
 const upgrades=initialUpgrades();let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
@@ -248,9 +248,10 @@ function storeSelectedItem(){
 $('storePiece').onclick=storeSelectedItem;
 function updateItemStorageControl(){
  const control=$('itemStorageControl'),message=$('itemStorageMessage');
+ control.style.pointerEvents=edit.dragging?'none':'';
  const station=edit.station??edit.selectedStation,id=station??edit.selected;
  const piece=layout.find(p=>p.id===id),model=station?stationModels.get(station):furniture.get(id);
- control.hidden=!edit.active||edit.dragging||!!phone?.active||!!shop?.active||!!catCustomisation?.active||!!pauseMenu?.active||!model?.visible||!!piece?.fixed;
+ control.hidden=!edit.active||!!phone?.active||!!shop?.active||!!catCustomisation?.active||!!pauseMenu?.active||!model?.visible||!!piece?.fixed;
  if(control.hidden)return;
  message.hidden=storageNoticeItem!==id||performance.now()>=storageNoticeUntil;
  // Both actions share one anchor above the selected item's top.
