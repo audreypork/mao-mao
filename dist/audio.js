@@ -11,7 +11,7 @@ export function createCafeAudio(button){
  function stopCoffeeSounds(){coffeeGeneration++;for(const source of coffeeSources){source.stop();source.disconnect()}coffeeSources.clear()}
  function grinder(){
   if(!grindNoise){const rate=ctx.sampleRate;grindNoise=ctx.createBuffer(1,Math.ceil(rate*.75),rate);const data=grindNoise.getChannelData(0);let grit=0;for(let i=0;i<data.length;i++){const t=i/rate,fade=Math.min(1,t/.035,(.75-t)/.08);grit+=.42*((Math.random()*2-1)-grit);data[i]=fade*(grit*.7+Math.sin(2*Math.PI*145*t)*.24+Math.sin(2*Math.PI*290*t)*.1)*(.8+.2*Math.sin(2*Math.PI*31*t))}}
-  const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=grindNoise;gain.gain.value=.325;source.connect(gain);gain.connect(fx);coffeeSources.add(source);source.onended=()=>{coffeeSources.delete(source);source.disconnect();gain.disconnect()};source.start();
+  const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=grindNoise;gain.gain.value=.10;source.connect(gain);gain.connect(fx);coffeeSources.add(source);source.onended=()=>{coffeeSources.delete(source);source.disconnect();gain.disconnect()};source.start();
  }
  let washNoise,brewNoise,milkNoise,ringBuffer,ringSource,ringGain,ringGeneration=0;
  function stopPhoneRing(){ringGeneration++;if(!ringSource)return;const source=ringSource,gain=ringGain;ringSource=ringGain=null;gain.gain.setTargetAtTime(0,ctx.currentTime,.005);source.stop(ctx.currentTime+.025)}
