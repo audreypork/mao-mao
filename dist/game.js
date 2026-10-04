@@ -11,7 +11,7 @@ import {buyMilk,canOrderGroceries} from './groceries.js?v=capacity2';
 let phone=null;
 import {steerJoystick} from './joystick-steering.js?v=capacity2';
 import {createTouchControls} from './touch.js?v=capacity2';
-import {inventoryItems,kitchenReady,storageReason} from './inventory.js?v=capacity2';
+import {inventoryItems,kitchenReady,storageReason,createInventoryAutoOpen} from './inventory.js?v=auto-once1';
 import {upgradePortrait} from './shop-art.js?v=capacity2';
 import {applyKitchenEdit,moveUpgradeVote,agreedUpgrade} from './cooperation.js?v=capacity2';
 import {cupVisualKey} from './network-performance.js?v=capacity2';
@@ -441,7 +441,8 @@ function holdPurchasedUpgrade(id,event){
  else{edit.selected='counter-extra';edit.selectedStation=null}
  updateSelection();updateViewMode();camera.updateMatrixWorld();previewPurchase(drag.x,drag.y);
 }
-let inventorySignature='',inventoryOpen=false,inventoryAvailable=false,starterCounterPlaced=false;
+let inventorySignature='',inventoryOpen=false,starterCounterPlaced=false;
+const shouldAutoOpenInventory=createInventoryAutoOpen();
 function closeInventory(restoreFocus=true){cancelPieceDrag();inventoryOpen=false;updateInventory();if(restoreFocus)$('openInventory').focus()}
 $('openInventory').onclick=()=>{if(inventoryOpen){closeInventory();return}clearInput();inventoryOpen=true;updateInventory()};
 $('closeInventory').onclick=()=>closeInventory();
@@ -482,16 +483,15 @@ function updateInventory(){
  if(!layout.find(p=>p.id==='counter-2')?.stored)starterCounterPlaced=true;
  const guideCounter=round.number===0&&!starterCounterPlaced;
  const panel=$('starterInventory'),unavailable=!edit.active||round.phase==='playing'||!!catCustomisation?.active||!!phone?.active||!!shop?.active||!!multiplayer?.active;
- $('openInventory').disabled=unavailable;
- // Open once on entering the waiting room, while allowing manual dismissal.
- if(!unavailable&&!inventoryAvailable)inventoryOpen=true;
- inventoryAvailable=!unavailable;
- if(unavailable)inventoryOpen=false;
+ const pending=inventoryItems(layout,countertops);
+ $('openInventory').disabled=unavailable||pending.length===0;
+ if(shouldAutoOpenInventory({number:round.number,phase:round.phase,doneRound:planning.doneRound,available:!unavailable,hasItems:pending.length>0}))inventoryOpen=true;
+ if(unavailable||pending.length===0)inventoryOpen=false;
  panel.hidden=!inventoryOpen;panel.inert=!inventoryOpen;$('openInventory').setAttribute('aria-expanded',String(!panel.hidden));
  if(document.body.classList.contains('inventory-open')!==inventoryOpen){document.body.classList.toggle('inventory-open',inventoryOpen);resize()}
  $('inventoryCounterHint').hidden=panel.hidden||!guideCounter||edit.dragging;
  if(panel.hidden)return;
- const pending=inventoryItems(layout,countertops),selected=purchasePlacement?(edit.station??edit.selected):null;
+ const selected=purchasePlacement?(edit.station??edit.selected):null;
  for(const item of pending)if(![...$('inventoryItems').children].some(button=>button.dataset.item===item.id))addInventoryButton(item);
  const guidedButton=$('inventoryItems').querySelector('[data-item="counter-2"]');
  if(guideCounter&&guidedButton){const rect=guidedButton.getBoundingClientRect();$('inventoryCounterHint').style.top=(rect.top+rect.height/2)+'px'}
@@ -578,7 +578,7 @@ function applyPlanning(next){
 }
 $('openShop').onclick=openUpgradeShop;
 let guestCustomised=false;
-catCustomisation=createCatCustomisation({barista,onOpen:()=>{stationCloseups.close();if(edit.active)setArrange(false);clearInput()},onClose:({firstLaunch})=>{clearInput();if(firstLaunch&&multiplayer?.invited)guestCustomised=true;if(round.phase!=='playing')setArrange(true);if(firstLaunch&&round.number===0&&!kitchenReady(layout,countertops)){inventoryOpen=true;updateInventory()}if(firstLaunch){emotes.start('cheer');updateViewMode()}},onChange:look=>{upgrades.apron=look.apron}});
+catCustomisation=createCatCustomisation({barista,onOpen:()=>{stationCloseups.close();if(edit.active)setArrange(false);clearInput()},onClose:({firstLaunch})=>{clearInput();if(firstLaunch&&multiplayer?.invited)guestCustomised=true;if(round.phase!=='playing')setArrange(true);if(firstLaunch){emotes.start('cheer');updateViewMode()}},onChange:look=>{upgrades.apron=look.apron}});
 function beginRound(){if(phone?.active||shop?.active)return;if(!kitchenReady(layout,countertops)){editMessage('Place your stored items before opening your café.');return}if(multiplayer?.role==='guest'||!!planning.vote)return;if(round.phase==='playing')return;if(purchasePlacement){editMessage('Place your upgrade first, or press Escape to keep its original position.');return;}if(edit.dragging)cancelPieceDrag();syncFurniture();setArrange(false);clearInput();if(multiplayer?.connected)placeRemotePlayer();const money=customers.money;resetRoundCups(countertops);Object.assign(customers,initialCustomers(countertops),{money});remotePlayer.held=null;remoteLease=null;recoveredItems.length=0;refreshCups();setSharedShop(false);startRound(round,money);cafeAudio.roundCue('start');updateRoundUI();canvas.focus();if(matchMedia('(pointer:fine)').matches)captureMouseLook()};
 $('startRound').onclick=beginRound;
 function onboardingPaused(){return round.phase==='playing'&&(stationCloseups.onboarding||!!(multiplayer?.role==='guest'?round.onboardingPaused:remoteLease?.onboarding))}

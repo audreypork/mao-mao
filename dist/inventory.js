@@ -23,3 +23,13 @@ export function storeInventoryItem(layout,kitchen,type,id){
  return{ok:true};
 }
 export function kitchenReady(layout,kitchen){return inventoryItems(layout,kitchen).length===0}
+
+// Each completed round gets one automatic opening opportunity, even when empty.
+export function createInventoryAutoOpen(){
+ let handledRound=0;
+ return({number,phase,doneRound,available,hasItems})=>{
+  if(!available||phase!=='finished'||number<=handledRound||doneRound!==number)return false;
+  handledRound=number;
+  return hasItems;
+ };
+}
