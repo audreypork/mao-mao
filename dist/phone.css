@@ -57,3 +57,14 @@
 @keyframes milk-benefit-float{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-5px)}}
 @media(prefers-reduced-motion:reduce){.milk-benefit{animation:none}}
 @media(prefers-reduced-motion:reduce){.cafe-phone-dialog .phone-wallet{animation:none}}
+
+.clover-milk-gift{display:none;text-align:center;color:#46614f;animation:clover-milk-fade 2s ease-in-out both}
+.clover-celebration.milk-gift{background:#f5eedcba;backdrop-filter:blur(2px)}
+.clover-celebration.milk-gift>.clover-gift-hero,.clover-celebration.milk-gift>.clover-confetti,.clover-celebration.milk-gift>h2{display:none}
+.clover-celebration.milk-gift .clover-milk-gift{display:block}
+.clover-milk-art{width:min(150px,30vw);margin:auto}
+.clover-milk-art svg{display:block;width:100%}
+.clover-milk-gift h2{font-size:32px;margin:8px 0}
+.clover-milk-gift p{font-size:14px;margin:10px 0}
+@keyframes clover-milk-fade{0%,100%{opacity:0}22%,75%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.clover-milk-gift{animation:none}}

@@ -1,20 +1,34 @@
 // Stored with the kitchen so the first milk lesson is shared by both players.
 export function firstMilkOrder(kitchen){
  if((kitchen.groceryMilk??0)<1||kitchen.milkLesson?.complete)return false;
- kitchen.milkLesson??={complete:false,coffeeReady:false};
+ kitchen.milkLesson??={complete:false};
+ kitchen.milkLesson.started=false;
  return true;
 }
-export function milkLessonHint(kitchen){
- const lesson=kitchen.milkLesson;if(!lesson||lesson.complete)return null;
- const brews=[kitchen.brew,kitchen.brew2].filter(Boolean);
- if((kitchen.milk?.amount??0)>0||brews.some(brew=>brew.drink==='latte')||kitchen.held==='latte'){
-  lesson.complete=true;return null;
+export function milkLessonPaused(kitchen,customers){
+ const lesson=kitchen.milkLesson;if(!lesson||lesson.complete)return false;
+ const customer=customers.people[0];
+ if(customer?.order==='latte'&&customer.phase==='waiting')lesson.started=true;
+ if(lesson.started&&customer?.phase!=='waiting'){lesson.complete=true;return false}
+ return !!lesson.started;
+}
+export function milkLessonHint(kitchen,{near=null,fridgeOpen=false,extraHeld=null}={}){
+ const lesson=kitchen.milkLesson;if(!lesson?.started||lesson.complete)return null;
+ const held=kitchen.held,brews=[kitchen.brew,kitchen.brew2].filter(Boolean),loose=Object.entries(kitchen.loose??{});
+ const hint=(target,text,action)=>({target,text:near===target&&action? action:text});
+ if(held==='latte')return hint('order-counter','Bring the milk coffee to the customer.','Press F to serve the milk coffee!');
+ if(extraHeld==='latte')return hint('order-counter','Your friend has the milk coffee. Serve it to the customer!');
+ if(brews.some(b=>b.drink==='latte'))return hint('coffee','Your milk coffee is ready! Pick it up from the machine.','Press F to pick up the milk coffee.');
+ const ready=loose.find(([,item])=>item==='latte');if(ready)return hint(ready[0],'Pick up the milk coffee and serve it to the customer.','Press F to pick up the milk coffee.');
+ if(held==='milk')return hint('coffee','Bring the milk to the coffee machine.','Press F to add the milk to the coffee machine.');
+ if(held==='coffee')return hint('coffee','Put the coffee back on the machine to add milk.','Press F to put the coffee back on the machine.');
+ if(held&&held!=='clean')return hint('counter','Put down what you’re holding so you can make milk coffee.');
+ if(!(kitchen.milk?.amount>0)&&extraHeld!=='milk'){
+  if(held==='clean')return hint('coffee','Bring your cup to the coffee machine.','Press F to put your cup in the coffee machine.');
+  if(fridgeOpen)return hint('fridge','Click the milk to pick it up.');
+  return hint('fridge','This customer wants a milk coffee! Open the fridge.','Press F to open the fridge!');
  }
- if(brews.some(brew=>!brew.manual&&brew.remaining<=0)||kitchen.held==='coffee'||Object.values(kitchen.loose??{}).includes('coffee'))lesson.coffeeReady=true;
- if(kitchen.held==='milk')return{target:'coffee',text:'Drop the milk on the coffee machine · F'};
- if(!lesson.coffeeReady)return null;
- if(kitchen.held==='coffee')return{target:'coffee',text:'Put the coffee back on the machine · F'};
- if(kitchen.held)return null;
- if((kitchen.groceryMilk??0)>0)return{target:'fridge',text:'Open the fridge · F'};
- return null;
+ if(brews.length)return hint('coffee','Let the machine finish making your milk coffee.');
+ if(held==='clean')return hint('coffee','Bring your cup to the coffee machine.','Press F to make coffee with your cup.');
+ return hint('cups','Now pick up a clean cup to make the coffee.','Press F to pick up a clean cup.');
 }
