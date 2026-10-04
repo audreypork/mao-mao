@@ -1,3 +1,4 @@
+import {drinkColor,hasMilk} from './drinks.js';
 export function stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label}){
  const steel=mat('stationSteel','#aab8b5',.27,.65),dark=mat('basin','#536b69',.35,.3);
  const matchaGreen=mat('matchaDrink','#90b34d',.65);
@@ -7,7 +8,8 @@ export function stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label}){
  const shell=new THREE.Mesh(new THREE.LatheGeometry(profile,32),cupBlue);shell.castShadow=true;shell.receiveShadow=true;g.add(shell);
  torus(.094,.010,cupBlue,0,.195,0,g).rotation.x=Math.PI/2;
  torus(.056,.015,cupBlue,.118,.11,0,g);
- if(filled){const liquid=cylinder(.083,.083,.006,kind==='matcha'?matchaGreen:kind==='latte'?mat('latte','#bd8b57'):M.coffee,0,.168,0,g);liquid.userData.drinkSurface=true;if(kind==='latte')cylinder(.035,.035,.003,M.cream,0,.174,0,g)}
+ if(filled){const liquid=cylinder(.083,.083,.006,mat('drink-'+kind,drinkColor(kind),.65),0,.168,0,g);liquid.userData.drinkSurface=true;if(hasMilk(kind))cylinder(.035,.035,.003,M.cream,0,.174,0,g)}
+ if(filled&&kind.startsWith('iced-')){for(const [x,z] of [[-.035,.015],[.025,-.025]])box(.045,.025,.045,mat('ice','#d4edf1',.2),x,.185,z,g)}
  else if(dirty){
  // Broad residue stays legible from the isometric gameplay camera.
  torus(.094,.016,cupStain,0,.197,0,g).rotation.x=Math.PI/2;
@@ -23,6 +25,7 @@ export function stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label}){
  if(id==='coffee'){box(.24,.035,.37,steel,-.61,.025,-.14,g);box(.21,.40,.23,M.olive,-.61,.24,-.23,g);cylinder(.115,.075,.20,steel,-.61,.54,-.23,g);cylinder(.12,.12,.025,M.black,-.61,.65,-.23,g);box(.10,.10,.12,steel,-.61,.35,-.075,g);box(.11,.025,.17,M.black,-.61,.15,-.055,g)}
  if(id==='cups'){box(1.05,.07,.70,M.wood,0,.04,0,g)}
  if(id==='matcha'){tray(g);box(.39,.065,.39,M.cream,-.27,.095,.12,g);box(.17,.01,.075,dark,-.27,.131,.25,g);cylinder(.18,.115,.14,M.oliveLight,-.27,.205,.10,g);cylinder(.16,.16,.008,M.green,-.27,.279,.10,g);cylinder(.14,.14,.29,M.olive,.28,.205,-.22,g);cylinder(.15,.15,.04,M.brass,.28,.37,-.22,g);const sign=label('MATCHA',.26);sign.position.set(.28,.22,-.071);g.add(sign);cylinder(.04,.045,.18,M.wood,.29,.15,.21,g);for(let i=0;i<10;i++){const a=i*Math.PI/5;pipe([[.29,.22,.21],[.29+Math.cos(a)*.11,.33,.21+Math.sin(a)*.11],[.29+Math.cos(a)*.065,.40,.21+Math.sin(a)*.065]],.008,M.cream,g)}}
+ if(id==='matcha'){const automatic=group();g.add(automatic);g.userData.automatic=automatic;automatic.visible=false;box(.30,.62,.25,M.olive,-.27,.40,-.26,automatic);box(.36,.10,.58,steel,-.27,.74,-.06,automatic);cylinder(.025,.025,.42,steel,-.27,.50,.10,automatic);const sign=label('AUTO',.23);sign.position.set(-.27,.49,-.12);automatic.add(sign)}
  if(id==='sink'){
  // Thin flush rim with a real basin below countertop height.
  for(const x of [-.505,.505])box(.12,.025,1.13,steel,x,.005,0,g);

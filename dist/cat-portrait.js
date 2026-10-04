@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {createCatBarista} from './character-art.js?v=apron-contrast1';
-import {applyCatLook,cleanLook} from './cat-customisation.js?v=apron-contrast1';
+import {createCatBarista} from './character-art.js?v=merged-release1';
+import {applyCatLook,cleanLook} from './cat-customisation.js?v=merged-release1';
 const cache=new Map();let renderer;
 export function catPortrait(value){
  const look=cleanLook(value),key=JSON.stringify(look);if(cache.has(key))return cache.get(key);
