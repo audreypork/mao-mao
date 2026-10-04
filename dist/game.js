@@ -618,7 +618,7 @@ function updateRoundGoal(){
  const setText=(id,text)=>{if($(id).textContent!==text)$(id).textContent=text};
  $('roundGoal').hidden=!playing;
  $('roundGoal').classList.toggle('goal-met',met);
- setText('roundGoalLabel','Round '+round.number+(met?' · goal met!':' · serve customers'));
+ $('roundGoal').setAttribute('aria-label',served+' of '+goal+' customers served');
  setText('roundGoalCount',served+' / '+goal);
  setText('roundGoalSummary',round.phase==='finished'
   ?'Round '+round.number+': '+served+' / '+goal+' served · '+(met?'Goal met!':'Try for the next goal!')+' Next goal: '+roundCustomerGoal(round.number+1)+'.'
@@ -810,7 +810,6 @@ saveMenu=createSaveMenu({store:saveStore,getGame:gameSnapshot,canSave:canSaveGam
   queueGameLaunch(sessionStorage,type,slot);changingGame=true;location.reload();
  }
 });
-$('settingsBtn').onclick=()=>pauseMenu.open();
 window.addEventListener('pagehide',autoSaveGame);
 window.maoOpening.onPlay=()=>{
  clearInput();
