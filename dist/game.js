@@ -1,4 +1,4 @@
-import {createPauseMenu} from './pause-menu.js?v=1';
+import {createPauseMenu} from './pause-menu.js?v=minimal2';
 let pauseMenu=null;
 import {deliverFriendFridge} from './friend-gift.js';
 import {needsGuidance} from './station-guidance.js?v=per-game1';
