@@ -1,11 +1,11 @@
-import {milkBonus} from './groceries.js?v=auto2';
+import {milkBonus} from './groceries.js?v=capacity2';
 export const COFFEE_PRICE=5;
 export const CUSTOMER_PATIENCE=45;
 export function customerMood(person){const remaining=Math.max(0,CUSTOMER_PATIENCE-(person.phase==='waiting'?person.elapsed:0));const range=remaining>30?'happy':remaining>15?'neutral':remaining>0?'unhappy':'angry';return{remaining,range,price:range==='happy'?6:range==='neutral'?5:range==='unhappy'?4:0}}
 export const RETURN_CAPACITY=3;
 export function chooseCustomerOrder(kitchen={},extraHeld=null,random=Math.random){
  const menu=['coffee'];
- const milkAvailable=(kitchen.groceryMilk??0)>0||(kitchen.milk?.amount??0)>0||kitchen.brew?.drink==='latte'||[kitchen.held,extraHeld,...Object.values(kitchen.loose??{})].some(item=>item==='milk'||item==='latte');
+ const milkAvailable=(kitchen.groceryMilk??0)>0||(kitchen.milk?.amount??0)>0||kitchen.brew?.drink==='latte'||kitchen.brew2?.drink==='latte'||[kitchen.held,extraHeld,...Object.values(kitchen.loose??{})].some(item=>item==='milk'||item==='latte');
  if(milkAvailable)menu.push('latte');
  return menu[Math.min(menu.length-1,Math.floor(random()*menu.length))];
 }

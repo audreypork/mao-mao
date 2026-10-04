@@ -1,6 +1,6 @@
-import {storeInventoryItem} from './inventory.js?v=store2';
-import {movePiece} from './layout.js?v=free-inventory1';
-import {moveStation,rotateCounterContents} from './stations.js?v=returns-lifo1';
+import {storeInventoryItem} from './inventory.js?v=capacity2';
+import {movePiece} from './layout.js?v=capacity2';
+import {moveStation,rotateCounterContents} from './stations.js?v=capacity2';
 export function applyKitchenEdit(layout,kitchen,edit){
  if(edit?.type==='store')return storeInventoryItem(layout,kitchen,edit.itemType,edit.id);
  if(!edit||!Number.isInteger(edit.rotation)||edit.rotation<0||edit.rotation>3)return{ok:false,reason:'Invalid placement.'};

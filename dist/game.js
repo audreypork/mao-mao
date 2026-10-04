@@ -1,45 +1,45 @@
 import {createPauseMenu} from './pause-menu.js?v=minimal2';
 let pauseMenu=null;
-import {deliverFriendFridge} from './friend-gift.js';
-import {needsGuidance} from './station-guidance.js?v=per-game1';
-import {customerOrderArt} from './customer-order-art.js?v=blue-cup1';
-import {buySharedGroceries} from './shared-groceries.js';
+import {deliverFriendFridge} from './friend-gift.js?v=capacity2';
+import {needsGuidance} from './station-guidance.js?v=capacity2';
+import {customerOrderArt} from './customer-order-art.js?v=capacity2';
+import {buySharedGroceries} from './shared-groceries.js?v=capacity2';
 const groceryOrders={host:0,guest:0};let groceryOrderSerial=0;
-import {coffeeOutput,outputArt} from './station-output.js';
-import {createPhone} from './phone.js?v=friend-call1';
-import {buyMilk,canOrderGroceries} from './groceries.js?v=fridge-unlock1';
+import {outputArt} from './station-output.js?v=capacity2';
+import {createPhone} from './phone.js?v=capacity2';
+import {buyMilk,canOrderGroceries} from './groceries.js?v=capacity2';
 let phone=null;
-import {steerJoystick} from './joystick-steering.js?v=balanced1';
-import {createTouchControls} from './touch.js?v=phone1';
-import {inventoryItems,kitchenReady,storageReason} from './inventory.js?v=store2';
-import {upgradePortrait} from './shop-art.js?v=store2';
-import {applyKitchenEdit,moveUpgradeVote,agreedUpgrade} from './cooperation.js?v=free-inventory1';
-import {cupVisualKey} from './network-performance.js?v=auto2';
-import {moveCharacter,clearOfPlayer,findPlayerSpawn} from './player-movement.js';
-import {createMultiplayer} from './multiplayer.js?v=move-vote4';
-import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease,recoverHeldItem} from './multiplayer-state.js?v=move-vote4';
-import {useStation} from './station-actions.js?v=return-coffee2';
-import {applyCatLook,cleanLook} from './cat-customisation.js?v=overview-wide1';
+import {steerJoystick} from './joystick-steering.js?v=capacity2';
+import {createTouchControls} from './touch.js?v=capacity2';
+import {inventoryItems,kitchenReady,storageReason} from './inventory.js?v=capacity2';
+import {upgradePortrait} from './shop-art.js?v=capacity2';
+import {applyKitchenEdit,moveUpgradeVote,agreedUpgrade} from './cooperation.js?v=capacity2';
+import {cupVisualKey} from './network-performance.js?v=capacity2';
+import {moveCharacter,clearOfPlayer,findPlayerSpawn} from './player-movement.js?v=capacity2';
+import {createMultiplayer} from './multiplayer.js?v=capacity2';
+import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease,recoverHeldItem} from './multiplayer-state.js?v=capacity2';
+import {useStation} from './station-actions.js?v=capacity2';
+import {applyCatLook,cleanLook} from './cat-customisation.js?v=capacity2';
 let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
-import {createEmotes} from './emotes.js?v=short2';
-import {milkCarton,milkJug} from './milk-art.js';
-import {canSteam,tickAutoMilk,takeFridgeMilk} from './milk.js?v=auto2';
+import {createEmotes} from './emotes.js?v=capacity2';
+import {milkCarton,milkJug} from './milk-art.js?v=capacity2';
+import {tickAutoMilk,takeFridgeMilk} from './milk.js?v=capacity2';
 import * as THREE from 'three';
-import {gardenTree,gardenChair} from './garden-art.js';
-import {createStationCloseups} from './closeups.js?v=onboarding-pause1';
-import {createCafeAudio} from './audio.js?v=clean-clock1';
-import {createCatBarista,createHumanCustomer} from './character-art.js?v=shoes1';
-import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=milk-orders1';
-import {roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=onboarding-pause1';
-import {initialUpgrades,purchaseUpgrade,UPGRADES} from './upgrades.js?v=prices1';
-import {createShop} from './shop.js?v=move-vote1';
-import {createCatCustomisation} from './cat-customisation.js?v=overview-wide1';
+import {gardenTree,gardenChair} from './garden-art.js?v=capacity2';
+import {createStationCloseups} from './closeups.js?v=capacity2';
+import {createCafeAudio} from './audio.js?v=capacity2';
+import {createCatBarista,createHumanCustomer} from './character-art.js?v=capacity2';
+import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=capacity2';
+import {roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=capacity2';
+import {initialUpgrades,purchaseUpgrade,UPGRADES} from './upgrades.js?v=capacity2';
+import {createShop} from './shop.js?v=capacity2';
+import {createCatCustomisation} from './cat-customisation.js?v=capacity2';
 let catCustomisation=null,touchControls=null;
 const upgrades=initialUpgrades();let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
 const round=initialRound();
-import {initialStations,rotateCounterContents,availableStationCounters,stationAt,stationPlacement,moveStation,interactCup,tickCoffee,tickWash,tickAutoSink} from './stations.js?v=return-coffee2';
-import {stationArt} from './station-art.js?v=milk1';
-import {setKitchenExpanded,GRID,FOOTPRINT,CUSTOMER_ENTRY,centerOf,clampedTileAt,kitchenTileAt,initialLayout,validatePlacement,movePiece,rotatePiece,fridgeBlockers,collisionBounds} from './layout.js?v=gift-fridge2';
+import {coffeeSlots,sinkSlots,washTimerKey,initialStations,rotateCounterContents,availableStationCounters,stationAt,stationPlacement,moveStation,interactCup,tickCoffee,tickWash,tickAutoSink} from './stations.js?v=capacity2';
+import {stationArt} from './station-art.js?v=capacity2';
+import {setKitchenExpanded,GRID,FOOTPRINT,CUSTOMER_ENTRY,centerOf,clampedTileAt,kitchenTileAt,initialLayout,validatePlacement,movePiece,rotatePiece,fridgeBlockers,collisionBounds} from './layout.js?v=capacity2';
 const $=id=>document.getElementById(id), canvas=$('world');
 const cafeAudio=createCafeAudio($('soundBtn'));
 let renderer;
@@ -326,35 +326,48 @@ function refreshCups(){for(const m of cupModels){m.removeFromParent();m.traverse
  for(let i=0;i<holder.cups;i++){const c=art.cup();stationModels.get('cups').add(c);c.position.set(((i%3)-1)*.32,.08,i<3?.18:-.20);c.rotation.y=-Math.PI/2;c.traverse(m=>m.userData.stationId='cups');cupModels.push(c)}
  for(const [id,kind] of Object.entries(countertops.loose)){const c=carriedItem(kind);furniture.get(id).add(c);c.position.set(0,1.145,layout.find(p=>p.id===id).kind==='order-counter'?-.375:0);c.traverse(m=>m.userData.looseCup=true);cupModels.push(c)}
  for(let i=0;i<countertops.returns.length;i++){const kind=countertops.returns[i],c=carriedItem(kind);furniture.get('return-counter').add(c);c.position.set((i-1)*.42,1.145,-.375);c.traverse(m=>m.userData.looseCup=true);cupModels.push(c)}
- if(countertops.brew){const c=art.cup(false,countertops.brew.remaining===0,countertops.brew.drink??'coffee');stationModels.get('coffee').add(c);c.position.set(-.12,.22,.20);c.rotation.y=-Math.PI/2;c.traverse(m=>m.userData.stationId='coffee');cupModels.push(c)}
+ for(const key of coffeeSlots(countertops)){const brew=countertops[key];if(!brew)continue;const c=art.cup(false,brew.remaining===0,brew.drink??'coffee');stationModels.get('coffee').add(c);c.position.set(key==='brew2'?.22:-.12,.22,.20);c.rotation.y=-Math.PI/2;c.traverse(m=>m.userData.stationId='coffee');cupModels.push(c)}
  if(countertops.matcha){const c=art.cup(false,countertops.matcha.poured,'matcha');stationModels.get('matcha').add(c);c.position.set(.34,.07,.30);c.traverse(m=>m.userData.stationId='matcha');cupModels.push(c)}
- if(countertops.sinkCup){const c=art.cup(countertops.sinkCup==='dirty');stationModels.get('sink').add(c);c.position.set(0,-.155,-.12);c.rotation.x=Math.PI/2;c.rotation.z=.30;c.traverse(m=>m.userData.stationId='sink');cupModels.push(c)}
+ for(const key of sinkSlots(countertops)){if(!countertops[key])continue;const c=art.cup(countertops[key]==='dirty');stationModels.get('sink').add(c);c.position.set(upgrades.sink>=2?(key==='sinkCup2'?.23:-.23):0,-.155,-.12);c.rotation.x=Math.PI/2;c.rotation.z=.30;c.traverse(m=>m.userData.stationId='sink');cupModels.push(c)}
  if(countertops.held){const c=carriedItem(countertops.held);actor.add(c);c.userData.held=true;c.position.set(0,.70,.40);cupModels.push(c)}
 }
 // Cut both the stone top and cabinet shell so the water is genuinely recessed.
 function hollowCounterGeometry(width,height,depth,hole){const shape=new THREE.Shape();shape.moveTo(-width/2,-depth/2);shape.lineTo(width/2,-depth/2);shape.lineTo(width/2,depth/2);shape.lineTo(-width/2,depth/2);shape.closePath();const opening=new THREE.Path();opening.moveTo(-hole/2,-hole/2);opening.lineTo(-hole/2,hole/2);opening.lineTo(hole/2,hole/2);opening.lineTo(hole/2,-hole/2);opening.closePath();shape.holes.push(opening);const geometry=new THREE.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false});geometry.rotateX(-Math.PI/2);geometry.translate(0,-height/2,0);return geometry}
 const sinkTopGeometry=hollowCounterGeometry(1.49,.13,1.49,.97),sinkCabinetGeometry=hollowCounterGeometry(1.46,.91,1.40,1.04);
 function syncSinkOpening(){const sink=countertops.stations.find(s=>s.id==='sink');let target=sink?.counter;if(edit.station==='sink'&&edit.candidate)target=stationPlacement(countertops,layout,'sink',edit.candidate.counter)?null:edit.candidate.counter;for(const p of layout){if(p.kind!=='counter')continue;const model=furniture.get(p.id);for(const [key,geometry] of [['top',sinkTopGeometry],['cabinet',sinkCabinetGeometry]]){const mesh=model.userData[key];mesh.userData.solidGeometry??=mesh.geometry;mesh.geometry=p.id===target?geometry:mesh.userData.solidGeometry}}}
-function syncStations(){for(const station of countertops.stations){const model=stationModels.get(station.id);model.visible=!!station.counter||(edit.station===station.id&&(!!edit.candidate||!!freeInventoryPosition));if(!model.visible)continue;stationModels.get(station.id).rotation.y=(edit.station===station.id?(edit.stationRotation??station.rotation??0):(station.rotation??0))*Math.PI/2;if(edit.station===station.id&&(edit.candidate||freeInventoryPosition))continue;const base=furniture.get(station.counter),counter=layout.find(p=>p.id===station.counter);stationModels.get(station.id).rotation.y+=base.rotation.y-(counter.rotation??0)*Math.PI/2;stationModels.get(station.id).position.set(base.position.x,base.position.y+1.145,base.position.z)}}
+function syncStations(){for(const station of countertops.stations){const model=stationModels.get(station.id);art.setLevel(model,upgrades[station.id]??0);model.visible=!!station.counter||(edit.station===station.id&&(!!edit.candidate||!!freeInventoryPosition));if(!model.visible)continue;stationModels.get(station.id).rotation.y=(edit.station===station.id?(edit.stationRotation??station.rotation??0):(station.rotation??0))*Math.PI/2;if(edit.station===station.id&&(edit.candidate||freeInventoryPosition))continue;const base=furniture.get(station.counter),counter=layout.find(p=>p.id===station.counter);stationModels.get(station.id).rotation.y+=base.rotation.y-(counter.rotation??0)*Math.PI/2;stationModels.get(station.id).position.set(base.position.x,base.position.y+1.145,base.position.z)}}
 function outlineSelectedStation(){if(freeInventoryPosition){selectionOutline.visible=false;return}if(!edit.active||!edit.selectedStation)return;const model=stationModels.get(edit.selectedStation);if(!model)return;const height=edit.selectedStation==='coffee'?.87:edit.selectedStation==='sink'?.72:.40;selectionOutline.visible=true;selectionOutline.scale.set(.80,height/1.15,.73);selectionOutline.position.set(model.position.x,model.position.y+height/2,model.position.z)}
 function pickStation(x,y){floorPoint(x,y);const hits=raycaster.intersectObjects([...stationModels.values(),...furniture.values()].filter(m=>m.visible),true);const hit=hits[0]?.object;if(hit?.userData.looseCup){edit.selectedStation=null;edit.selected=null;updateSelection();return true}const id=hit?.userData.stationId;if(!id)return false;edit.station=id;edit.stationRotation=countertops.stations.find(s=>s.id===id).rotation??0;edit.selectedStation=id;edit.selected=null;edit.dragging=true;edit.candidate=null;updateSelection();const model=stationModels.get(id);selectionOutline.visible=true;selectionOutline.scale.set(.78,.70,.70);selectionOutline.position.set(model.position.x,1.55,model.position.z);return true}
 function previewStation(x,y,tile=null){floorPoint(x,y);const hit=raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-1.145),new THREE.Vector3());if(!hit)return;const t=tile??clampedTileAt(hit.x,hit.z),c=centerOf(t.column,t.row),counter=layout.find(p=>!p.stored&&p.column===t.column&&p.row===t.row);edit.candidate={counter:counter?.id};const reason=stationPlacement(countertops,layout,edit.station,counter?.id);clearPlacementConflicts();const model=stationModels.get(edit.station);model.visible=true;model.position.set(c.x,1.28,c.z);if(reason)model.traverse(mesh=>{if(mesh.isMesh){conflictMaterials.set(mesh,mesh.material);mesh.material=conflictMaterial}});selectionOutline.position.set(c.x,1.68,c.z);tileHighlight.visible=true;tileHighlight.position.set(c.x,1.155,c.z);tileHighlight.material.color.set(reason?'#b7614a':'#718f67');editMessage(reason||(purchasePlacement?'Click to place station.':'Release to place station.'))}
 function nearCounter(){let best=null,distance=1.5;for(const p of layout){if(p.stored||!['counter','order-counter','bin','fridge'].includes(p.kind))continue;const c=centerOf(p.column,p.row);if(p.kind==='order-counter')c.x-=.375;const dx=c.x-player.x,dz=c.z-player.z,d=Math.hypot(dx,dz);if(d<distance&&(dx*Math.sin(player.angle)+dz*Math.cos(player.angle))/Math.max(d,.01)>.35){best=p;distance=d}}return best}
-function washingInRange(){if(round.phase==='playing'&&upgrades.sink>=1&&countertops.sinkCup==='dirty'&&(upgrades.sink>=1||countertops.washDetail?.marks.every(n=>n<=0)))return true;if(edit.active||!keys.has('f')||(countertops.sinkCup!=='dirty'||countertops.held)||Math.hypot(player.vx,player.vz)>.15)return false;const sink=countertops.stations.find(s=>s.id==='sink'),target=nearCounter();if(target?.id!==sink.counter)return false;const c=centerOf(target.column,target.row),angle=(sink.rotation??0)*Math.PI/2,dx=player.x-c.x,dz=player.z-c.z;return dx*Math.sin(angle)+dz*Math.cos(angle)>.70&&Math.abs(dx*Math.cos(angle)-dz*Math.sin(angle))<.80}
+function washingInRange(){if(round.phase==='playing'&&upgrades.sink>=1&&sinkSlots(countertops).some(key=>countertops[key]==='dirty'))return true;if(edit.active||!keys.has('f')||(countertops.sinkCup!=='dirty'||countertops.held)||Math.hypot(player.vx,player.vz)>.15)return false;const sink=countertops.stations.find(s=>s.id==='sink'),target=nearCounter();if(target?.id!==sink.counter)return false;const c=centerOf(target.column,target.row),angle=(sink.rotation??0)*Math.PI/2,dx=player.x-c.x,dz=player.z-c.z;return dx*Math.sin(angle)+dz*Math.cos(angle)>.70&&Math.abs(dx*Math.cos(angle)-dz*Math.sin(angle))<.80}
 const washBubbles=group(0,0,0,stationModels.get('sink'));
 const bubbleMaterial=new THREE.MeshPhysicalMaterial({color:'#e5f7ff',transparent:true,opacity:.72,roughness:.16,metalness:0,clearcoat:1,depthWrite:false});
 for(let i=0;i<18;i++){const bubble=new THREE.Mesh(new THREE.SphereGeometry(.025+(i%4)*.009,12,8),bubbleMaterial);washBubbles.add(bubble)}
-function updateWashBubbles(){washBubbles.visible=!edit.active&&countertops.sinkCup==='dirty'&&washingInRange();if(!washBubbles.visible)return;washBubbles.children.forEach((bubble,i)=>{const phase=(time*1.6+i*.173)%1;const angle=i*2.4;bubble.position.set(Math.cos(angle)*(.10+(i%3)*.09),-.055+phase*.21,Math.sin(angle)*(.10+(i%4)*.06));bubble.scale.setScalar(Math.sin(phase*Math.PI)*.8+.25)})}
-function updateWashTimer(){const el=$('washTimer');const ready=countertops.sinkCup==='clean';el.hidden=edit.active||(!ready&&countertops.washRemaining>=2);if(el.hidden)return;el.classList.toggle('complete',ready);el.setAttribute('aria-label',ready?'Clean cup ready':'Washing cup');el.style.setProperty('--progress',(Math.max(0,Math.min(1,1-countertops.washRemaining/2))*100)+'%');const model=stationModels.get('sink'),v=new THREE.Vector3(model.position.x,inFirstPerson()?1.85:2.25,model.position.z).project(camera);if(inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1)){el.hidden=true;return}el.style.left=Math.max(90,Math.min(viewport.width-90,(v.x+1)*viewport.width/2))+'px';el.style.top=Math.max(70,(1-v.y)*innerHeight/2)+'px'}
+function updateWashBubbles(){washBubbles.visible=!edit.active&&sinkSlots(countertops).some(key=>countertops[key]==='dirty')&&washingInRange();if(!washBubbles.visible)return;washBubbles.children.forEach((bubble,i)=>{const phase=(time*1.6+i*.173)%1;const angle=i*2.4;bubble.position.set(Math.cos(angle)*(.10+(i%3)*.09),-.055+phase*.21,Math.sin(angle)*(.10+(i%4)*.06));bubble.scale.setScalar(Math.sin(phase*Math.PI)*.8+.25)})}
+function placeStationTimer(el,id,index,dual,height){
+ const model=stationModels.get(id),v=new THREE.Vector3(model.position.x,model.position.y+height,model.position.z).project(camera);
+ if(v.z>1||v.z< -1){el.hidden=true;return}
+ const offset=dual?(index===0?-34:34):0;
+ el.style.left=Math.max(40,Math.min(viewport.width-40,(v.x+1)*viewport.width/2+offset))+'px';el.style.top=Math.max(80,(1-v.y)*innerHeight/2)+'px';
+}
+function updateWashTimer(){
+ for(const [i,slot] of ['sinkCup','sinkCup2'].entries()){
+  const el=$(i?'washTimer2':'washTimer'),ready=countertops[slot]==='clean',remaining=countertops[washTimerKey(slot)]??2;
+  el.hidden=edit.active||(i===1&&upgrades.sink<2)||!countertops[slot];if(el.hidden)continue;
+  el.classList.toggle('complete',ready);el.setAttribute('aria-label',(upgrades.sink>=2?'Washer '+(i+1)+': ':'')+(ready?'Clean cup ready':'Washing cup'));
+  el.style.setProperty('--progress',(Math.max(0,Math.min(1,1-remaining/2))*100)+'%');placeStationTimer(el,'sink',i,upgrades.sink>=2,1.10);
+ }
+}
 function updateBrewTimer(){
- const el=$('brewTimer'),readyOutput=coffeeOutput(countertops),output=readyOutput==='milk'?null:readyOutput,brewing=countertops.brew&&!countertops.brew.manual&&!countertops.brew.waiting&&countertops.brew.remaining>0;
- el.hidden=edit.active||(!output&&!brewing);if(el.hidden)return;
- el.classList.remove('complete');el.classList.toggle('station-output',!!output);
- if(el.dataset.output!==(output??'')){el.dataset.output=output??'';el.innerHTML=output?outputArt(output):''}
- el.setAttribute('aria-label',output==='milk'?'Steamed milk ready in jug':output==='latte'?'Milk coffee ready':output?'Coffee ready':'Making coffee');
- const model=stationModels.get('coffee'),v=new THREE.Vector3(model.position.x,model.position.y+(inFirstPerson()?.68:1.08),model.position.z).project(camera);
- if(inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1)){el.hidden=true;return}
- el.style.left=Math.max(90,Math.min(viewport.width-90,(v.x+1)*viewport.width/2))+'px';el.style.top=Math.max(output==='coffee'||output==='latte'?120:70,(1-v.y)*innerHeight/2)+'px';el.style.setProperty('--progress',((1-(countertops.brew?.remaining??0)/2.5)*100)+'%');
+ for(const [i,key] of ['brew','brew2'].entries()){
+  const el=$(i?'brewTimer2':'brewTimer'),brew=countertops[key],output=brew&&!brew.manual&&brew.remaining<=0?(brew.drink??'coffee'):null,brewing=brew&&!brew.manual&&!brew.waiting&&brew.remaining>0;
+  el.hidden=edit.active||(i===1&&upgrades.coffee<2)||(!output&&!brewing);if(el.hidden)continue;
+  el.classList.remove('complete');el.classList.toggle('station-output',!!output);el.classList.toggle('dual-output',upgrades.coffee>=2);
+  if(el.dataset.output!==(output??'')){el.dataset.output=output??'';el.innerHTML=output?outputArt(output):''}
+  el.setAttribute('aria-label',(upgrades.coffee>=2?'Coffee '+(i+1)+': ':'')+(output==='latte'?'Milk coffee ready':output?'Coffee ready':'Making coffee'));
+  el.style.setProperty('--progress',((1-(brew?.remaining??0)/2.5)*100)+'%');placeStationTimer(el,'coffee',i,upgrades.coffee>=2,1.08);
+ }
 }
 function updateMilkTimer(){
  const el=$('milkTimer'),milk=countertops.milk,ready=!!milk?.steamed&&milk.amount>0;
@@ -369,7 +382,7 @@ function updateMilkTimer(){
  el.style.left=Math.max(90,Math.min(viewport.width-90,(v.x+1)*viewport.width/2))+'px';
  el.style.top=Math.max(70,(1-v.y)*innerHeight/2)+'px';
  // Keep both progress bars readable when the jug and espresso overlap on screen.
- const coffee=$('brewTimer');if(!coffee.hidden){const a=coffee.getBoundingClientRect(),b=el.getBoundingClientRect();if(b.left<a.right+8&&b.right>a.left-8&&b.top<a.bottom+8&&b.bottom>a.top-8)el.style.top=Math.min(innerHeight-12,a.bottom+b.height+10)+'px'}
+ const coffee=$(! $('brewTimer2').hidden?'brewTimer2':'brewTimer');if(!coffee.hidden){const a=coffee.getBoundingClientRect(),b=el.getBoundingClientRect();if(b.left<a.right+8&&b.right>a.left-8&&b.top<a.bottom+8&&b.bottom>a.top-8)el.style.top=Math.min(innerHeight-12,a.bottom+b.height+10)+'px'}
 }
 // Two copies of the same customer alternate at the hatch indefinitely.
 const customers=initialCustomers();
@@ -424,7 +437,7 @@ function holdInventoryItem(item,event){
 }
 function addInventoryButton(item){
  const button=document.createElement('button');button.dataset.item=item.id;button.setAttribute('aria-label','Place '+item.title.toLowerCase());
- const img=document.createElement('img');img.alt='';img.src=upgradePortrait({id:item.art});button.append(img,document.createTextNode(item.title));
+ const img=document.createElement('img');img.alt='';img.src=upgradePortrait({id:item.type==='station'&&['coffee','sink'].includes(item.id)?item.id+upgrades[item.id]:item.art});button.append(img,document.createTextNode(item.title));
  img.draggable=false;button.style.touchAction='none';
  button.addEventListener('pointerdown',event=>{
   if(event.button!==0||inventoryPointer)return;
@@ -463,10 +476,10 @@ function updateInventory(){
  for(const item of pending)if(![...$('inventoryItems').children].some(button=>button.dataset.item===item.id))addInventoryButton(item);
  const guidedButton=$('inventoryItems').querySelector('[data-item="counter-2"]');
  if(guideCounter&&guidedButton){const rect=guidedButton.getBoundingClientRect();$('inventoryCounterHint').style.top=(rect.top+rect.height/2)+'px'}
- const signature=pending.map(i=>i.id).join(',')+'|'+selected+'|'+guideCounter;if(signature===inventorySignature)return;inventorySignature=signature;
+ const signature=pending.map(i=>i.id).join(',')+'|'+selected+'|'+guideCounter+'|'+upgrades.coffee+'|'+upgrades.sink;if(signature===inventorySignature)return;inventorySignature=signature;
  $('inventoryEmpty').hidden=pending.length!==0;
  panel.classList.toggle('placing',!!selected);
- for(const button of $('inventoryItems').children){const available=pending.some(i=>i.id===button.dataset.item);button.hidden=!available;const guided=guideCounter&&button.dataset.item==='counter-2';button.classList.toggle('inventory-first-step',guided);if(guided)button.setAttribute('aria-describedby','inventoryCounterHint');else button.removeAttribute('aria-describedby');button.setAttribute('aria-pressed',String(selected===button.dataset.item))}
+ for(const button of $('inventoryItems').children){const available=pending.some(i=>i.id===button.dataset.item);button.hidden=!available;if(['coffee','sink'].includes(button.dataset.item))button.querySelector('img').src=upgradePortrait({id:button.dataset.item+upgrades[button.dataset.item]});const guided=guideCounter&&button.dataset.item==='counter-2';button.classList.toggle('inventory-first-step',guided);if(guided)button.setAttribute('aria-describedby','inventoryCounterHint');else button.removeAttribute('aria-describedby');button.setAttribute('aria-pressed',String(selected===button.dataset.item))}
 }
 const planning={open:false,doneRound:0,tab:'Stations',vote:null,revision:0,purchase:null};
 let syncingPlanning=false,lastPlanningRevision=-1,purchaseSerial=0,lastPurchaseSerial=0,voteSerial=0;

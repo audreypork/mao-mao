@@ -1,6 +1,6 @@
-import {createContextGuidance} from './station-guidance.js?v=per-game1';
+import {createContextGuidance} from './station-guidance.js?v=capacity2';
 import * as THREE from 'three';
-import {dropMatches,lockProgress} from './coffee-gestures.js';
+import {dropMatches,lockProgress} from './coffee-gestures.js?v=capacity2';
 export function createCoffeeCloseup({state,refresh,clearInput,focusGame,onCoffeeSound=()=>{},stopCoffeeSounds=()=>{}}){
  const root=document.createElement('div');root.className='station-closeup coffee-3d';root.hidden=true;
  root.innerHTML='<section class="coffee-focus" role="dialog" aria-modal="true" aria-label="Coffee station"><header><button class="coffee-exit" aria-label="Return to kitchen">×</button></header><div class="coffee-scene"><canvas aria-label="3D grinder, portafilter, tamper and espresso machine"></canvas><button class="coffee-hotspot" aria-label="Press grinder button">Grind</button><div class="coffee-drop" aria-hidden="true"></div></div></section>';

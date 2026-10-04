@@ -1,4 +1,4 @@
-import {canOrderGroceries,deliverFridge} from './groceries.js?v=fridge-unlock1';
+import {canOrderGroceries,deliverFridge} from './groceries.js?v=capacity2';
 
 // Both co-op players can accept the call; the café receives only one fridge.
 export function deliverFriendFridge(layout,round){

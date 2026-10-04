@@ -1,5 +1,6 @@
 export function coffeeOutput(state){
  if(state.brew&&!state.brew.manual&&state.brew.remaining<=0)return state.brew.drink==='latte'?'latte':'coffee';
+ if(state.brew2&&!state.brew2.manual&&state.brew2.remaining<=0)return state.brew2.drink==='latte'?'latte':'coffee';
  if(state.milk?.steamed&&state.milk.amount>0)return 'milk';
  return null;
 }
