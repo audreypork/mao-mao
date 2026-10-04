@@ -27,7 +27,7 @@ import {canSteam,tickAutoMilk,takeFridgeMilk} from './milk.js?v=auto2';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js';
 import {createStationCloseups} from './closeups.js?v=onboarding-pause1';
-import {createCafeAudio} from './audio.js?v=midgame-mute1';
+import {createCafeAudio} from './audio.js?v=clean-clock1';
 import {createCatBarista,createHumanCustomer} from './character-art.js?v=shoes1';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=milk-orders1';
 import {roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=onboarding-pause1';
@@ -279,8 +279,8 @@ document.addEventListener('pointerlockerror',()=>{if(mouseLook.pending)failMouse
 document.addEventListener('pointerlockchange',()=>{
  if(document.pointerLockElement===canvas){
   if(!mouseLook.pending||!canMouseLook()){releaseMouseLook();return}
-  mouseLook.pending=false;mouseLook.active=true;drag=null;canvas.classList.add('mouse-look');mouseLookMessage('Esc for buttons · M to toggle sound');
- }else{const escaped=mouseLook.active;releaseMouseLook();if(escaped)pauseMenu?.open();if(!emotes?.active)clearInput();if(canMouseLook())mouseLookMessage('Use the buttons, or click the kitchen to resume looking around.');}
+  mouseLook.pending=false;mouseLook.active=true;drag=null;canvas.classList.add('mouse-look');mouseLookMessage();
+ }else{const escaped=mouseLook.active;releaseMouseLook();if(escaped)pauseMenu?.open();if(!emotes?.active)clearInput();}
 });
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){lastLookEscape=performance.now();releaseMouseLook()}},{capture:true});
 canvas.addEventListener('pointerdown',e=>{if(purchasePlacement){previewPurchase(e.clientX,e.clientY);finishPurchasePlacement();return;}if(inFirstPerson()&&e.pointerType==='mouse'){if(!canMouseLook())return;canvas.focus();if(e.button===0)captureMouseLook();return}if(drag)return;canvas.focus();drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);

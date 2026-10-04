@@ -20,7 +20,7 @@ test('coffee audio plays on demand, stops on exit, respects mute and starts extr
  globalThis.document={hidden:false,addEventListener(){},getElementById:()=>({focus(){}})};
  globalThis.localStorage={getItem:()=>null,setItem(){}};globalThis.setInterval=()=>0;globalThis.clearInterval=()=>{};
  try{
-  const audio=createCafeAudio({classList:{toggle(){}},setAttribute:(name,value)=>attributes[name]=value,addEventListener:(name,fn)=>buttonHandlers[name]=fn,contains:()=>false});
+  const audio=createCafeAudio({classList:{toggle(){}},setAttribute:(name,value)=>attributes[name]=value,removeAttribute:name=>delete attributes[name],addEventListener:(name,fn)=>buttonHandlers[name]=fn,contains:()=>false});
   await audio.coffeeAction('grind');const grinder=sources.find(s=>s.buffer?.getChannelData(0).length===33075);
   assert.ok(grinder?.started);audio.stopCoffeeSounds();assert.equal(grinder.stopped,true);
   const beforePlacement=oscillators.length;await audio.kitchenPlace();assert.ok(oscillators.length>beforePlacement);

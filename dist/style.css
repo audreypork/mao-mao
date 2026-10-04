@@ -133,9 +133,6 @@ body.inventory-open{--inventory-space:var(--inventory-width)}
 
 /* Keep the round clock above the fullscreen station workbench. */
 body .round-clock{z-index:25}
-.round-clock.paused{color:#557854;background:#f1f5e9}
-.clock-paused-label{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);padding:6px 10px;border:1px solid #dce3d3;border-radius:10px;background:#fffaf0;color:#4b6045;box-shadow:0 3px 12px #453d3512}
-.round-clock .clock-paused-label{font-size:12px;font-weight:600;white-space:nowrap}
 /* A gentle halo guides the first placement without filling the panel with text. */
 #inventoryCounterHint{position:fixed;z-index:7;right:calc(var(--inventory-width) + 22px);top:140px;transform:translateY(-50%);width:max-content;max-width:min(210px,calc(100vw - var(--inventory-width) - 44px));margin:0;padding:12px 16px;border:1px solid #ffffffa6;border-radius:16px;background:#fffaf0eb;box-shadow:0 5px 20px #453d3512;font-size:13px;line-height:1.5;color:#4b6045;pointer-events:none}
 #inventoryCounterHint:after{content:'';position:absolute;left:100%;top:calc(50% - 7px);border-width:7px 0 7px 9px;border-style:solid;border-color:transparent transparent transparent #fffaf0eb}
@@ -144,3 +141,7 @@ body .round-clock{z-index:25}
 .inventory-items button.inventory-first-step[aria-pressed=true]:before{display:none}
 @keyframes inventory-counter-pulse{0%{transform:translate(-50%,-50%) scale(.9);opacity:.9;box-shadow:0 0 0 0 #86a76a30}100%{transform:translate(-50%,-50%) scale(1.28);opacity:0;box-shadow:0 0 0 12px #86a76a00}}
 @media(prefers-reduced-motion:reduce){.inventory-items button.inventory-first-step:before{animation:none;transform:translate(-50%,-50%) scale(1.05);opacity:.65}}
+body .round-clock.paused{background:#fffaf066;box-shadow:none}
+.round-clock.paused>svg{opacity:.3}
+.clock-pause-icon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;pointer-events:none}
+.clock-pause-icon i{width:5px;height:20px;border-radius:2px;background:currentColor}
