@@ -6,7 +6,7 @@ import {customerOrderArt} from './customer-order-art.js?v=capacity2';
 import {buySharedGroceries} from './shared-groceries.js?v=capacity2';
 const groceryOrders={host:0,guest:0};let groceryOrderSerial=0;
 import {outputArt} from './station-output.js?v=capacity2';
-import {createPhone} from './phone.js?v=clover3';
+import {createPhone} from './phone.js?v=required-call1';
 import {buyMilk,canOrderGroceries} from './groceries.js?v=capacity2';
 let phone=null;
 import {steerJoystick} from './joystick-steering.js?v=capacity2';
