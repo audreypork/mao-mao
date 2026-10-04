@@ -163,3 +163,6 @@ body .round-clock.paused{background:#fffaf066;box-shadow:none}
 .item-storage-control button{min-height:38px;padding:9px 16px;border:1px solid #fffdf3;border-radius:10px;background:#fffaf0f5;color:inherit;box-shadow:0 3px 14px #453d3529;font-weight:600;white-space:nowrap}
 .item-storage-control button:hover{background:#e4eddb}
 #itemStorageMessage{padding:8px 12px;border:1px solid #fffdf3;border-radius:10px;background:#fffaf0f5;box-shadow:0 3px 14px #453d3522;text-align:center;line-height:1.4;pointer-events:none}
+
+/* The arrival scene is already arranged; later inventory toggles still slide. */
+body.inventory-arrival #world,body.inventory-arrival #starterInventory,body.inventory-arrival .vignette,body.inventory-arrival .hud,body.inventory-arrival .round-panel,body.inventory-arrival .inventory-shortcuts{transition:none}
