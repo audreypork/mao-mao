@@ -4,8 +4,9 @@ export const CLOVER_LINES=Object.freeze({
  ingredients:'Sweet. Now you can order some fresh ingredients for your customers.',
  friendship:"I have a feeling we're going to become best friends"
 });
-export function createCloverStory(){
- let stage='greeting';
+export function createCloverStory(initialStage){
+ if(initialStage==='celebration')initialStage='placement';
+ let stage=['greeting','gift','placement','ingredients','friendship','shop'].includes(initialStage)?initialStage:'greeting';
  return{
   get stage(){return stage},get text(){return CLOVER_LINES[stage]??''},get complete(){return stage==='shop'},
   next(){if(stage==='greeting')stage='gift';else if(stage==='ingredients')stage='friendship';else if(stage==='friendship')stage='shop';return stage},
