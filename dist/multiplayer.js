@@ -1,4 +1,4 @@
-import {shouldSkipRealtime} from './network-performance.js?v=capacity2';
+import {shouldSkipRealtime} from './network-performance.js?v=perf1';
 import {SESSION_VERSION,validCode} from './multiplayer-state.js?v=capacity2';
 const peerLibrary=()=>window.Peer?Promise.resolve():new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=new URL('./vendor/peerjs.min.js',import.meta.url);script.onload=resolve;script.onerror=()=>reject(Error('Could not load multiplayer. Please try again.'));document.head.append(script)});
 export function createMultiplayer(hooks){

@@ -1,4 +1,4 @@
-import {upgradeVoters} from './cooperation.js?v=capacity2';
+import {upgradeVoters} from './cooperation.js?v=perf1';
 import {catPortrait} from './cat-portrait.js?v=capacity2';
 import {UPGRADES,upgradeStatus,catalogueItems} from './upgrades.js?v=stable-catalogue1';
 import {upgradePortrait} from './shop-art.js?v=capacity2';
