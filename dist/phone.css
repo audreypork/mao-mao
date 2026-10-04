@@ -41,7 +41,7 @@
 @media(prefers-reduced-motion:reduce){.call-avatar,.speaking .friend-avatar,.speaking .clover-mouth,.clover-gift-hero,.clover-confetti i{animation:none}.friend-message{transition:none}.clover-confetti i{top:var(--x);transform:rotate(var(--turn))}}
 
 /* Keep the handset's portrait proportions identical throughout the call and shop. */
-.cafe-phone-dialog[open],.cafe-phone-dialog.phone-conversation[open]{display:flex;width:max-content;max-width:calc(100vw - 24px)}
+.cafe-phone-dialog[open],.cafe-phone-dialog.phone-conversation[open]{display:block;width:max-content;max-width:calc(100vw - 24px);overflow:visible}
 .cafe-phone,.phone-conversation .cafe-phone{box-sizing:border-box;flex:none;width:min(360px,calc(50dvh - 12px),calc(100vw - 24px));aspect-ratio:1 / 2;padding:14px 18px 18px;display:flex;flex-direction:column}
 .phone-status,.phone-home{flex:none}
 .phone-call,.phone-intro,.phone-store{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
@@ -49,8 +49,11 @@
 .phone-intro .friend-avatar{flex:none}
 .phone-intro .friend-message{flex:1 0 auto;min-height:0;font-size:22px;line-height:1.45;margin-bottom:20px}
 .phone-next{flex:none}
-@media(max-width:520px){
- .cafe-phone-dialog[open]{flex-direction:column;align-items:center}
- .phone-wallet{order:-1;align-self:center}
- .cafe-phone-dialog:not(.phone-conversation) .cafe-phone{width:min(360px,calc(50dvh - 40px),calc(100vw - 24px))}
+/* The cash badge floats outside the handset without affecting its center. */
+.cafe-phone-dialog .phone-wallet{position:absolute;left:calc(100% + 16px);top:0;margin:0;white-space:nowrap;animation:phone-cash-appear .3s ease-out both}
+@keyframes phone-cash-appear{from{opacity:0}to{opacity:1}}
+@media(max-width:640px){
+ .cafe-phone-dialog .phone-wallet{position:fixed;left:auto;right:12px;top:12px}
+ .cafe-phone,.phone-conversation .cafe-phone{width:min(360px,calc(50dvh - 72px),calc(100vw - 24px))}
 }
+@media(prefers-reduced-motion:reduce){.cafe-phone-dialog .phone-wallet{animation:none}}
