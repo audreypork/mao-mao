@@ -7,3 +7,5 @@
 .pause-settings button{margin-top:14px}
 .pause-settings .settings-sound{display:flex;align-items:center;justify-content:center;gap:12px}
 .pause-settings .settings-sound.is-muted{background:#ad927d}
+
+.pause-settings .settings-resume{background:#567951;color:#fffaf0}

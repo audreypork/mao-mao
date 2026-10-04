@@ -7,7 +7,7 @@ let activeSaveSlot=launchRequest?.slot??null,saveMenu=null,gameStarted=false,cha
 import {isDrink,drinkColor,drinkName} from './drinks.js';
 import {tickAutoMatcha} from './matcha.js?v=matcha-menu1';
 import {milkLessonHint} from './milk-onboarding.js?v=milk-lesson1';
-import {createPauseMenu} from './pause-menu.js?v=settings1';
+import {createPauseMenu} from './pause-menu.js?v=pause3';
 let pauseMenu=null;
 import {deliverFriendFridge} from './friend-gift.js?v=capacity2';
 import {needsGuidance,guidanceSnapshot,restoreGuidance} from './station-guidance.js?v=saves1';
@@ -779,9 +779,8 @@ touchControls=createTouchControls({onAction:performAction,onDash:performDash});
 refreshCups();syncStations();
 pauseMenu=createPauseMenu({
  canOpen:()=>gameStarted&&!saveMenu?.active&&$('loading').hidden&&!catCustomisation.active,
- onSaves:()=>openSavedGames(),
  soundButton:$('soundBtn'),
- onMultiplayer:()=>multiplayer.open(),
+ onExit:()=>{autoSaveGame();sessionStorage.removeItem('purr-game-launch');changingGame=true;const menuURL=new URL(location.href);menuURL.searchParams.delete('room');location.href=menuURL.href},
  onPause:()=>{stationCloseups.close();clearInput();cafeAudio.stopPhoneRing()},
  onResume:()=>{clearInput();last=performance.now()},
  onChange:paused=>{if(multiplayer?.connected)multiplayer.send({type:'pause',paused})}

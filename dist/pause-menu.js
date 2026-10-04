@@ -1,11 +1,10 @@
-export function createPauseMenu({canOpen,onPause,onResume,onChange,onSaves,onMultiplayer,soundButton}){
+export function createPauseMenu({canOpen,onPause,onResume,onChange,onExit,soundButton}){
  let local=false,remote=false,previousFocus=null;
  const dialog=document.createElement('dialog');dialog.className='pause-settings';dialog.setAttribute('aria-labelledby','pauseTitle');
- dialog.innerHTML='<div class="pause-card"><h1 id="pauseTitle">Settings</h1><button type="button">Resume café</button></div>';
+ dialog.innerHTML='<div class="pause-card"><h1 id="pauseTitle">Settings</h1><button type="button" class="settings-resume">Resume</button></div>';
  document.body.append(dialog);const button=dialog.querySelector('button');
  if(soundButton){soundButton.classList.add('settings-sound');const label=document.createElement('span');label.textContent='Sound';soundButton.append(label);dialog.querySelector('.pause-card').append(soundButton)}
- if(onMultiplayer){const friends=document.createElement('button');friends.textContent='Play with a friend';friends.onclick=()=>{resume();onMultiplayer()};dialog.querySelector('.pause-card').append(friends)}
- if(onSaves){const saves=document.createElement('button');saves.textContent='Saved games';saves.onclick=onSaves;dialog.querySelector('.pause-card').append(saves)}
+ if(onExit){const exit=document.createElement('button');exit.textContent='Exit to main menu';exit.onclick=onExit;dialog.querySelector('.pause-card').append(exit)}
  function sync(){
   if(local||remote){if(!dialog.open){previousFocus=document.activeElement;onPause();dialog.showModal();button.focus()}button.disabled=remote&&!local;}
   else if(dialog.open){dialog.close();onResume();if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true})}
