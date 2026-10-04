@@ -596,8 +596,8 @@ function updateFridgeStock(){
  const badge=$('fridgeStock'),piece=layout.find(p=>p.kind==='fridge'&&!p.stored),model=piece&&furniture.get(piece.id);
  badge.hidden=!canOrderGroceries(round)||!model||!model.visible||!!catCustomisation?.active||!!phone?.active||!!shop?.active||!!multiplayer?.active;
  if(badge.hidden)return;
- const count=Math.max(0,Math.floor(countertops.groceryMilk??0)),text=count+' milk';
- if(badge.textContent!==text){badge.textContent=text;badge.setAttribute('aria-label',count+' milk servings in fridge')}
+ const count=Math.max(0,Math.floor(countertops.groceryMilk??0)),text=String(count),countLabel=$('fridgeStockCount');
+ if(countLabel.textContent!==text||!badge.hasAttribute('aria-label')){countLabel.textContent=text;badge.setAttribute('aria-label',count+' milk servings in fridge')}
  const anchor=new THREE.Vector3(model.position.x,model.position.y+1.65,model.position.z).project(camera);
  if(anchor.z>1||anchor.z< -1){badge.hidden=true;return}
  badge.style.left=Math.max(45,Math.min(viewport.width-45,(anchor.x+1)*viewport.width/2))+'px';
