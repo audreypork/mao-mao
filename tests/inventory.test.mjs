@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {initialLayout,occupied,collisionBounds,rotatePiece,validatePlacement} from '../dist/layout.js';
 import {initialStations,stationPlacement} from '../dist/stations.js';
 import {applyKitchenEdit} from '../dist/cooperation.js';
+import {deliverFridge} from '../dist/groceries.js';
 import {inventoryItems,kitchenReady} from '../dist/inventory.js';
 const fresh=()=>({layout:initialLayout({unplaced:true}),kitchen:initialStations({unplaced:true})});
 test('arrival inventory is unplaced, non-colliding and blocks opening until all four are placed',()=>{
@@ -19,6 +20,7 @@ test('arrival inventory is unplaced, non-colliding and blocks opening until all 
 });
 test('unplaced items cannot bypass occupancy or fridge clearance rules',()=>{
  const {layout,kitchen}=fresh();
+ deliverFridge(layout,{number:2,phase:'finished'});layout.find(p=>p.id==='fridge').stored=false;
  assert.ok(stationPlacement(kitchen,layout,'cups','counter-2'));
  for(const [column,row] of [[1,0],[1,1],[-1,0]]){
   assert.ok(validatePlacement(layout,'counter-2',column,row));
@@ -62,8 +64,23 @@ test('stations and empty counters can be stored separately and placed again',()=
 
 test('stored fridges do not reserve floor space or block placement',()=>{
  const layout=initialLayout(),kitchen=initialStations();
+ deliverFridge(layout,{number:2,phase:'finished'});layout.find(p=>p.id==='fridge').stored=false;
  assert.equal(applyKitchenEdit(layout,kitchen,{type:'store',itemType:'piece',id:'fridge'}).ok,true);
  assert.equal(validatePlacement(layout,'counter-2',1,1),null);
  assert.equal(inventoryItems(layout,kitchen).find(i=>i.id==='fridge').art,'fridge');
  assert.equal(applyKitchenEdit(layout,kitchen,{type:'store',itemType:'station',id:'missing'}).ok,false);
+});
+
+test('fridge arrives once with the grocery unlock and can be placed away from an occupied starting tile',()=>{
+ const layout=initialLayout(),kitchen=initialStations();
+ assert.equal(layout.some(p=>p.kind==='fridge'),false);
+ for(const round of [{number:0,phase:'planning'},{number:1,phase:'finished'},{number:2,phase:'playing'}])assert.equal(deliverFridge(layout,round),false);
+ assert.equal(applyKitchenEdit(layout,kitchen,{type:'piece',id:'counter-2',column:1,row:0,rotation:0}).ok,true);
+ assert.equal(deliverFridge(layout,{number:2,phase:'finished'}),true);
+ assert.equal(kitchenReady(layout,kitchen),false);
+ assert.equal(validatePlacement(layout,'fridge',1,0),'That square is already taken.');
+ assert.equal(applyKitchenEdit(layout,kitchen,{type:'piece',id:'fridge',column:3,row:0,rotation:0}).ok,true);
+ assert.equal(kitchenReady(layout,kitchen),true);
+ assert.equal(deliverFridge(layout,{number:3,phase:'finished'}),false);
+ assert.equal(layout.filter(p=>p.kind==='fridge').length,1);
 });
