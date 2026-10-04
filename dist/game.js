@@ -27,7 +27,7 @@ import {tickAutoMilk,takeFridgeMilk} from './milk.js?v=capacity2';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=capacity2';
 import {createStationCloseups} from './closeups.js?v=capacity2';
-import {createCafeAudio} from './audio.js?v=clover3';
+import {createCafeAudio} from './audio.js?v=quiet-grinder1';
 import {createCatBarista,createHumanCustomer} from './character-art.js?v=apron-contrast1';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=capacity2';
 import {roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=capacity2';
