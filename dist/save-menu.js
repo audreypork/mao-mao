@@ -1,6 +1,6 @@
 export function createSaveMenu({store,getGame,canSave,onLaunch,onOpen=()=>{},onClose=()=>{},onSaved=()=>{}}){
  const dialog=document.createElement('dialog');dialog.className='save-menu';dialog.setAttribute('aria-labelledby','save-menu-title');
- dialog.innerHTML='<header><h2 id="save-menu-title">Saved games</h2><button class="save-close" aria-label="Close saved games">×</button></header><p class="save-note">Three cafés, saved in this browser. Choose a game to continue or start a new one.</p><div class="save-slots"></div><p class="save-status" role="status"></p><div class="save-confirm" hidden><p></p><button class="save-confirm-yes">Confirm</button><button class="save-confirm-no">Cancel</button></div>';
+ dialog.innerHTML='<header><h2 id="save-menu-title">Saved games</h2><button class="save-close" aria-label="Close saved games">×</button></header><div class="save-slots"></div><p class="save-status" role="status"></p><div class="save-confirm" hidden><p></p><button class="save-confirm-yes">Confirm</button><button class="save-confirm-no">Cancel</button></div>';
  document.body.append(dialog);const slots=dialog.querySelector('.save-slots'),status=dialog.querySelector('.save-status'),confirmation=dialog.querySelector('.save-confirm');
  let startup=false,pending=null,previousFocus=null;
  function confirm(text,action){pending=action;confirmation.querySelector('p').textContent=text;confirmation.hidden=false;dialog.querySelector('.save-confirm-no').focus()}
@@ -16,8 +16,8 @@ export function createSaveMenu({store,getGame,canSave,onLaunch,onOpen=()=>{},onC
   slots.replaceChildren();
   for(const {id,entry,error} of store.list()){
    const card=document.createElement('section');card.className='save-slot';
-   const title=document.createElement('h3');title.textContent='Game '+(id+1);
-   const detail=document.createElement('p');detail.textContent=error?'Save unavailable':entry?'Round '+Math.max(1,entry.game.round.number)+' · $'+entry.game.customers.money.toLocaleString('en-AU')+(entry.game.round.phase==='playing'?' · In progress':entry.game.round.phase==='finished'?' · Completed':' · Getting ready'):'Empty slot';
+   const title=document.createElement('h3');title.textContent=entry||error?'Game '+(id+1):'Empty slot';
+   const detail=document.createElement('p');detail.textContent=error?'Save unavailable':entry?'Round '+Math.max(1,entry.game.round.number)+' · $'+entry.game.customers.money.toLocaleString('en-AU')+(entry.game.round.phase==='playing'?' · In progress':entry.game.round.phase==='finished'?' · Completed':' · Getting ready'):'';
    card.append(title,detail);const actions=document.createElement('div');actions.className='save-actions';
    const add=(label,fn,disabled=false)=>{const button=document.createElement('button');button.textContent=label;button.disabled=disabled;button.onclick=fn;actions.append(button)};
    if(entry)add('Load',()=>launch('load',id,true));

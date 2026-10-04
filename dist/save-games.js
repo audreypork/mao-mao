@@ -40,3 +40,10 @@ export function queueGameLaunch(storage,type,slot){
  if(!['load','new'].includes(type)||!Number.isInteger(slot)||slot<0||slot>=SAVE_SLOTS)throw Error('Invalid game selection.');
  storage.setItem('purr-game-launch',JSON.stringify({type,slot}));
 }
+
+export function automaticGameLaunch(store){
+ const slots=store.list();
+ if(slots.length!==SAVE_SLOTS||slots.some(slot=>!slot.entry||slot.error))return null;
+ const latest=slots.reduce((a,b)=>(Date.parse(b.entry.savedAt)||0)>(Date.parse(a.entry.savedAt)||0)?b:a);
+ return{type:'load',slot:latest.id,game:store.load(latest.id)};
+}

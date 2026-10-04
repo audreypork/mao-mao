@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createSaveStore,consumeGameLaunch,queueGameLaunch,validGame} from '../dist/save-games.js';
+import {createSaveStore,consumeGameLaunch,queueGameLaunch,validGame,automaticGameLaunch} from '../dist/save-games.js';
 import {initialStations} from '../dist/stations.js';
 import {initialCustomers} from '../dist/customers.js';
 import {initialRound,startRound} from '../dist/rounds.js';
@@ -46,4 +46,17 @@ test('fridge gift resumes placement after a save during its celebration',()=>{
  const story=createCloverStory('celebration');assert.equal(story.stage,'placement');
  assert.equal(story.placed(true),true);assert.equal(story.stage,'ingredients');
  assert.equal(createCloverStory('shop').complete,true);
+});
+
+test('auto-continue only when all three slots are valid, choosing the newest save',()=>{
+ const storage=memory(),store=createSaveStore(storage);
+ assert.equal(automaticGameLaunch(store),null);
+ store.save(0,game());store.save(1,game());
+ assert.equal(automaticGameLaunch(store),null);
+ store.save(2,game());
+ const entry=JSON.parse(storage.getItem('purr-game-v1-1'));entry.savedAt='2099-01-01T00:00:00.000Z';
+ storage.setItem('purr-game-v1-1',JSON.stringify(entry));
+ assert.deepEqual(automaticGameLaunch(store),{type:'load',slot:1,game:store.load(1)});
+ storage.setItem('purr-game-v1-0','broken');
+ assert.equal(automaticGameLaunch(store),null);
 });

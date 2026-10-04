@@ -1,7 +1,7 @@
-import {createSaveStore,consumeGameLaunch,queueGameLaunch} from './save-games.js';
-import {createSaveMenu} from './save-menu.js';
+import {createSaveStore,consumeGameLaunch,queueGameLaunch,automaticGameLaunch} from './save-games.js?v=saves2';
+import {createSaveMenu} from './save-menu.js?v=saves2';
 const saveStore=createSaveStore({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)});
-const launchRequest=consumeGameLaunch({getItem:key=>sessionStorage.getItem(key),removeItem:key=>sessionStorage.removeItem(key)},saveStore);
+const launchRequest=consumeGameLaunch({getItem:key=>sessionStorage.getItem(key),removeItem:key=>sessionStorage.removeItem(key)},saveStore)??automaticGameLaunch(saveStore);
 const savedGame=launchRequest?.game??null;
 let activeSaveSlot=launchRequest?.slot??null,saveMenu=null,gameStarted=false,changingGame=false;
 import {isDrink,drinkColor,drinkName} from './drinks.js';
