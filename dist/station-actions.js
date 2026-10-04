@@ -1,5 +1,5 @@
-import {startAutoMilk,returnFridgeMilk} from './milk.js?v=capacity1';
-import {stationAt,interactCup} from './stations.js?v=capacity1';
+import {startAutoMilk,returnFridgeMilk} from './milk.js?v=capacity2';
+import {stationAt,interactCup} from './stations.js?v=capacity2';
 // One synchronous transaction, shared by the host's and guest's action requests.
 // Returns the close-up to open, if manual work is needed.
 export function useStation(state,target){

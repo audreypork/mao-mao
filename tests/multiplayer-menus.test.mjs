@@ -29,7 +29,7 @@ test('players browse and checkout privately while sharing one cash balance',()=>
   }
   const [host,guest]=phones;
   host.button.onclick();assert.equal(host.phone.active,true);assert.equal(guest.phone.active,false);
-  guest.button.onclick();host.nodes.get('.quantity-plus').onclick();guest.nodes.get('.quantity-plus').onclick();guest.nodes.get('.quantity-plus').onclick();
+  guest.button.onclick();for(const {nodes} of phones){nodes.get('.phone-answer').onclick();nodes.get('.phone-gift').onclick()}host.nodes.get('.quantity-plus').onclick();guest.nodes.get('.quantity-plus').onclick();guest.nodes.get('.quantity-plus').onclick();
   assert.equal(host.nodes.get('.milk-quantity').textContent,'1');assert.equal(guest.nodes.get('.milk-quantity').textContent,'2');
   host.nodes.get('.checkout-button').onclick();host.nodes.get('.checkout-button').onclick();
   assert.equal(host.phone.active,false);assert.equal(guest.phone.active,true);assert.equal(wallet.money,10);assert.equal(kitchen.groceryMilk,10);

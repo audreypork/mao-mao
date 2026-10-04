@@ -1,7 +1,7 @@
-import {upgradeVoters} from './cooperation.js?v=capacity1';
-import {catPortrait} from './cat-portrait.js';
-import {UPGRADES,upgradeStatus} from './upgrades.js?v=capacity1';
-import {upgradePortrait} from './shop-art.js?v=capacity1';
+import {upgradeVoters} from './cooperation.js?v=capacity2';
+import {catPortrait} from './cat-portrait.js?v=capacity2';
+import {UPGRADES,upgradeStatus} from './upgrades.js?v=capacity2';
+import {upgradePortrait} from './shop-art.js?v=capacity2';
 export function catalogueItems(upgrades,tab){
  const all=UPGRADES.filter(x=>x.tab===tab&&!x.id.startsWith('apron-'));
  return all.filter(item=>{

@@ -1,6 +1,6 @@
-import {createContextGuidance} from './station-guidance.js?v=per-game1';
+import {createContextGuidance} from './station-guidance.js?v=capacity2';
 import * as THREE from 'three';
-import {prepareMatcha} from './matcha.js?v=finish2';
+import {prepareMatcha} from './matcha.js?v=capacity2';
 export function createMatchaCloseup({state,refresh,clearInput,focusGame}){
  const root=document.createElement('div');root.className='station-closeup coffee-3d matcha-closeup';root.hidden=true;
  root.innerHTML='<section class="coffee-focus" role="dialog" aria-modal="true" aria-label="Matcha station"><header><button class="coffee-exit" aria-label="Return to kitchen">×</button></header><div class="coffee-scene"><canvas aria-label="Matcha bowl and bamboo whisk. Drag back and forth over the bowl to whisk."></canvas><div class="coffee-drop" aria-hidden="true"></div></div><footer style="pointer-events:auto;display:grid;gap:10px"><p class="coffee-instruction" role="status"></p><progress aria-label="Matcha whisking progress" max="1" value="0" style="width:100%;accent-color:#74974e"></progress></footer></section>';

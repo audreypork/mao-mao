@@ -1,7 +1,7 @@
-import {createContextGuidance} from './station-guidance.js?v=per-game1';
+import {createContextGuidance} from './station-guidance.js?v=capacity2';
 import * as THREE from 'three';
-import {milkCarton,milkJug} from './milk-art.js';
-import {milkState,milkStep,prepareMilk,canSteam,canPourMilk,takeFridgeMilk} from './milk.js?v=capacity1';
+import {milkCarton,milkJug} from './milk-art.js?v=capacity2';
+import {milkState,milkStep,prepareMilk,canSteam,canPourMilk,takeFridgeMilk} from './milk.js?v=capacity2';
 export function createMilkCloseup({state,refresh,clearInput,focusGame}){
  const stylesheet=document.createElement('link');stylesheet.rel='stylesheet';stylesheet.href=new URL('./milk.css',import.meta.url).href;document.head.append(stylesheet);
  const root=document.createElement('div');root.className='station-closeup coffee-3d milk-closeup';root.hidden=true;

@@ -7,7 +7,7 @@ function controls(requestPointerLock){
  const events={},classes=new Set(),hint={hidden:true};
  const canvas={requestPointerLock,classList:{add:x=>classes.add(x),remove:x=>classes.delete(x)},addEventListener:(name,fn)=>events[name]=fn};
  const document={hidden:false,pointerLockElement:null,getElementById:()=>hint,addEventListener:(name,fn)=>events[name]=fn,exitPointerLock(){this.pointerLockElement=null}};
- const context=vm.createContext({canvas,document,performance:{now:()=>1000},multiplayer:null,inFirstPerson:()=>true,stationCloseups:{active:false},catCustomisation:null,phone:null,shop:null,firstPerson:{yaw:0,pitch:0},player:{},THREE:{MathUtils:{clamp:(n,a,b)=>Math.max(a,Math.min(b,n))}},emotes:null,clearInput:()=>{},drag:null});
+ const context=vm.createContext({pauseMenu:null,canvas,document,performance:{now:()=>1000},multiplayer:null,inFirstPerson:()=>true,stationCloseups:{active:false},catCustomisation:null,phone:null,shop:null,firstPerson:{yaw:0,pitch:0},player:{},THREE:{MathUtils:{clamp:(n,a,b)=>Math.max(a,Math.min(b,n))}},emotes:null,clearInput:()=>{},drag:null});
  const source=fs.readFileSync(new URL('../dist/game.js',import.meta.url),'utf8');
  vm.runInContext(source.slice(source.indexOf('let lastLookEscape='),source.indexOf("window.addEventListener('keydown',e=>{if(e.key==='Escape')")),context);
  return{canvas,document,events,classes,hint,context,run:code=>vm.runInContext(code,context),down:x=>vm.runInContext('captureMouseLook()',context),move:(x,buttons=0)=>events.mousemove({target:canvas,buttons,clientX:x,clientY:100,movementX:10,movementY:0})};
@@ -29,7 +29,7 @@ test('captured movement can rotate past a full circle without buttons or screen 
  assert.ok(Math.abs(c.context.firstPerson.yaw+7.5)<1e-10);
  assert.equal(c.hint.hidden,true);assert.equal(c.classes.has('mouse-look'),true);
  c.document.pointerLockElement=null;c.events.pointerlockchange();const yaw=c.context.firstPerson.yaw;c.move(1000,1);
- assert.equal(c.context.firstPerson.yaw,yaw);assert.match(c.hint.textContent,/resume/);
+ assert.equal(c.context.firstPerson.yaw,yaw);assert.equal(c.hint.hidden,true);
 });
 test('menus and cancelled requests cannot enable mouse capture',()=>{
  const c=controls(()=>{});c.down(100);c.context.stationCloseups.active=true;
