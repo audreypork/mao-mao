@@ -17,7 +17,7 @@ test('shared placement validates boundaries, occupied squares and fixed fixtures
  const layout=initialLayout(),kitchen=initialStations(),before=JSON.stringify(layout);
  for(const edit of [
   {type:'piece',id:'counter-1',column:-1,row:2,rotation:0},
-  {type:'piece',id:'counter-1',column:1,row:0,rotation:0},
+  {type:'piece',id:'counter-1',column:3,row:0,rotation:0},
   {type:'piece',id:'order-counter',column:3,row:3,rotation:0},
   {type:'piece',id:'counter-1',column:3,row:3,rotation:NaN},
  ])assert.equal(applyKitchenEdit(layout,kitchen,edit).ok,false);

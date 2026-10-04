@@ -9,3 +9,9 @@ export function buyMilk(kitchen,wallet,round,quantity=1){
  return{ok:true,message:'Order complete.'};
 }
 export function milkBonus(kitchen,drink){return drink==='latte'?1:0}
+
+export function deliverFridge(layout,round){
+ if(!canOrderGroceries(round)||layout.some(p=>p.kind==='fridge'))return false;
+ layout.push({id:'fridge',kind:'fridge',column:1,row:0,rotation:0,stored:true});
+ return true;
+}
