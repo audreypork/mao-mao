@@ -44,3 +44,15 @@ export function purchaseUpgrade(u,wallet,id,canPlaceCounter=true,canPlaceStation
  else {const color=id.slice(6);if(!['blue','terracotta'].includes(color)&&!u.ownedAprons.includes(color))u.ownedAprons.push(color);u.apron=color}
  return{ok:true,cost,message:status==='equip'?'Colour equipped.':item.title+' purchased.'};
 }
+
+// Each upgrade family keeps its first catalogue slot as its next tier unlocks.
+export function catalogueItems(upgrades,tab){
+ const all=UPGRADES.filter(item=>item.tab===tab&&!item.id.startsWith('apron-')),seen=new Set();
+ return all.flatMap(item=>{
+  const slot=item.key??(['paint','sage'].includes(item.id)?'paint':item.id);
+  if(seen.has(slot))return [];seen.add(slot);
+  if(item.key){const chain=all.filter(candidate=>candidate.key===item.key);return [chain.find(candidate=>candidate.level>upgrades[item.key])??chain.at(-1)]}
+  if(slot==='paint')return [all.find(candidate=>candidate.id===(upgrades.paint==='terracotta'?'sage':'paint'))];
+  return [item];
+ });
+}
