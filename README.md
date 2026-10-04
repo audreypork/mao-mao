@@ -16,7 +16,7 @@ In first-person view, click the kitchen to capture the mouse for continuous turn
 
 Choose one of three browser-local slots after opening the café. Each slot displays its round and cash, and stores the character look, kitchen layout, purchases, ingredients, current customers, and preparation progress. Loading an unfinished round resumes its saved clock.
 
-Use **Saved games** in the café or pause menu to save into an empty slot, confirm an overwrite, load a slot, or start a new game. The selected slot autosaves after character setup, at the end of each round, and when leaving the page. Starting or loading another game does not silently overwrite the café you are leaving.
+Use **Saved games** in the café or pause menu to save into an empty slot, confirm an overwrite, load a slot, or start a new game. Progress is saved only when you explicitly choose Save here or confirm Overwrite. Save before leaving to keep your latest changes. Starting or loading another game does not silently overwrite the café you are leaving.
 
 Saves belong to this browser and site; they are not cloud accounts or downloadable files. Clearing site data removes them. Saving and loading are available in solo play; leave a co-op room before managing saves.
 

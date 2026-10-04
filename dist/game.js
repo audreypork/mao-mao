@@ -5,7 +5,7 @@ import {createSaveMenu} from './save-menu.js?v=merged-perf2';
 const saveStore=createSaveStore({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)});
 const launchRequest=consumeGameLaunch({getItem:key=>sessionStorage.getItem(key),removeItem:key=>sessionStorage.removeItem(key)},saveStore);
 const savedGame=launchRequest?.game??null;
-let activeSaveSlot=launchRequest?.slot??null,saveMenu=null,gameStarted=false,changingGame=false;
+let saveMenu=null,gameStarted=false,changingGame=false;
 import {isDrink,drinkColor,drinkName} from './drinks.js';
 import {tickAutoMatcha} from './matcha.js?v=merged-perf2';
 import {milkLessonHint} from './milk-onboarding.js?v=merged-perf2';
@@ -613,7 +613,7 @@ function applyPlanning(next){
 }
 $('openShop').onclick=openUpgradeShop;
 let guestCustomised=false;
-catCustomisation=createCatCustomisation({barista,initialLook:savedGame?.look,onOpen:()=>{stationCloseups.close();if(edit.active)setArrange(false);clearInput()},onClose:({firstLaunch})=>{clearInput();if(firstLaunch&&multiplayer?.invited)guestCustomised=true;if(round.phase!=='playing')setArrange(true);if(firstLaunch&&round.phase!=='playing'){document.body.classList.add('inventory-arrival');inventoryOpen=true;updateInventory();resize();requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.remove('inventory-arrival')))}if(firstLaunch){emotes.start('cheer');updateViewMode();autoSaveGame()}},onChange:look=>{upgrades.apron=look.apron}});
+catCustomisation=createCatCustomisation({barista,initialLook:savedGame?.look,onOpen:()=>{stationCloseups.close();if(edit.active)setArrange(false);clearInput()},onClose:({firstLaunch})=>{clearInput();if(firstLaunch&&multiplayer?.invited)guestCustomised=true;if(round.phase!=='playing')setArrange(true);if(firstLaunch&&round.phase!=='playing'){document.body.classList.add('inventory-arrival');inventoryOpen=true;updateInventory();resize();requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.remove('inventory-arrival')))}if(firstLaunch){emotes.start('cheer');updateViewMode()}},onChange:look=>{upgrades.apron=look.apron}});
 function beginRound(){if(phone?.active||shop?.active)return;if(!kitchenReady(layout,countertops)){editMessage('Place your stored items before opening your café.');return}if(multiplayer?.role==='guest'||!!planning.vote)return;if(round.phase==='playing')return;if(purchasePlacement){editMessage('Place your upgrade first, or press Escape to keep its original position.');return;}if(edit.dragging)cancelPieceDrag();syncFurniture();setArrange(false);clearInput();if(multiplayer?.connected)placeRemotePlayer();const money=customers.money;resetRoundCups(countertops);Object.assign(customers,initialCustomers(countertops,nextRoundNumber(round)),{money});remotePlayer.held=null;remoteLease=null;recoveredItems.length=0;refreshCups();setSharedShop(false);startRound(round,money);round.startingMilk=countertops.groceryMilk??0;cafeAudio.roundCue('start');updateRoundUI();canvas.focus();if(matchMedia('(pointer:fine)').matches)captureMouseLook()};
 $('startRound').onclick=beginRound;
 function onboardingPaused(){return round.phase==='playing'&&(stationCloseups.onboarding||!!(multiplayer?.role==='guest'?round.onboardingPaused:remoteLease?.onboarding))}
@@ -801,11 +801,6 @@ function gameSnapshot(){
  return{round:clone(round),upgrades:clone(upgrades),layout:clone(layout),kitchen,customers:clone(customers),player:{x:player.x,z:player.z,angle:player.angle},camera:{...firstPerson},look:catCustomisation.look,doneRound:planning.doneRound,phone:phone.snapshot,learned:guidanceSnapshot()};
 }
 function canSaveGame(){return gameStarted&&!changingGame&&!multiplayer?.connected&&multiplayer?.role!=='guest'&&!catCustomisation?.active}
-function autoSaveGame(){
- if(activeSaveSlot===null||!canSaveGame())return;
- try{saveStore.save(activeSaveSlot,gameSnapshot(),{overwrite:true});$('saveGameStatus').textContent='Game '+(activeSaveSlot+1)+' saved'}
- catch{$('saveGameStatus').textContent='Could not save. Open Saved games to try again.'}
-}
 function openSavedGames(){
  if(!gameStarted||round.phase==='playing'||catCustomisation?.active||phone?.active||shop?.active||multiplayer?.active)return;
  if(multiplayer?.connected||multiplayer?.role==='guest'){editMessage('Saved games are available in solo play. Leave the co-op room first.');return}
@@ -814,17 +809,14 @@ function openSavedGames(){
 saveMenu=createSaveMenu({store:saveStore,getGame:gameSnapshot,canSave:canSaveGame,
  onOpen:()=>{stationCloseups.close();if(edit.dragging)cancelPieceDrag();clearInput();cafeAudio.stopPhoneRing()},
  onClose:()=>{clearInput();last=performance.now()},
- onSaved:id=>{activeSaveSlot=id},
  onLaunch:(type,slot)=>{
   if(type==='load')saveStore.load(slot);
   queueGameLaunch(sessionStorage,type,slot);changingGame=true;location.reload();
  }
 });
-window.addEventListener('pagehide',autoSaveGame);
 window.maoOpening.onPlay=()=>{
  clearInput();
  if(multiplayer.invited){gameStarted=true;multiplayer.initialise();return}
- if(!launchRequest)activeSaveSlot=saveStore.list().find(slot=>!slot.entry&&!slot.error)?.id??null;
  gameStarted=true;
  if(savedGame){restoreGuidance(savedGame.learned);ensureNetworkModels();syncFurniture();syncStations();refreshCups();setArrange(round.phase!=='playing');displayedMoney=customers.money;$('moneyAmount').textContent='$'+customers.money;updateRoundUI();renderScene()}
  else catCustomisation.open({firstLaunch:true});
@@ -850,7 +842,7 @@ function tickWorld(dt){
  if(remoteLease?.key!=='matcha'&&tickAutoMatcha(countertops,step))refreshCups();
  if(!onboardingPaused()&&tickCustomers(customers,countertops,step,remotePlayer.held))refreshCups();
  if(recoveredItems.length&&countertops.returns.length<3){countertops.returns.push(recoveredItems.shift());refreshCups()}
- if(tickRound(round,dt,customers.money,onboardingPaused(),customers.served)){cafeAudio.roundCue('end');remoteLease=null;stationCloseups.close();clearInput();remotePlayer.held=null;resetRoundCups(countertops);refreshCups();autoSaveGame();openUpgradeShop()}
+ if(tickRound(round,dt,customers.money,onboardingPaused(),customers.served)){cafeAudio.roundCue('end');remoteLease=null;stationCloseups.close();clearInput();remotePlayer.held=null;resetRoundCups(countertops);refreshCups();openUpgradeShop()}
 }
 // Rearranging onto an occupied square should never leave a cat inside a counter.
 function keepPlayersOutOfFurniture(){
