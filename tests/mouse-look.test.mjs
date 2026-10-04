@@ -42,3 +42,15 @@ test('Escape cooldown avoids immediate recapture and touch sensitivity stays unc
  let requests=0;const c=controls(()=>{requests++});c.run('lastLookEscape=900');c.down(100);assert.equal(requests,0);
  c.run('lookBy(100,0)');assert.equal(c.context.firstPerson.yaw,-.25);
 });
+
+test('first click can drag the camera while mouse capture is pending or rejected',()=>{
+ const source=fs.readFileSync(new URL('../dist/game.js',import.meta.url),'utf8');
+ for(const request of [()=>{},()=>Promise.reject(new Error('blocked'))]){
+  const c=controls(request);Object.assign(c.context,{purchasePlacement:false,edit:{active:false},window:{},view:{}});
+  c.canvas.focus=()=>{};c.canvas.setPointerCapture=()=>{};
+  vm.runInContext(source.slice(source.indexOf("canvas.addEventListener('pointerdown',e=>"),source.indexOf("canvas.addEventListener('pointerup',e=>")),c.context);
+  c.events.pointerdown({pointerType:'mouse',button:0,pointerId:1,clientX:100,clientY:100});
+  c.events.pointermove({pointerId:1,clientX:200,clientY:100});
+  assert.equal(c.context.firstPerson.yaw,-.25);
+ }
+});
