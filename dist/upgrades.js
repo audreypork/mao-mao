@@ -13,8 +13,8 @@ export const UPGRADES=[
  {id:'coffee2',tab:'Stations',group:'Coffee machine · 3 / 3',title:'Double automatic espresso machine',description:'Brew TWO coffees at once',price:75,key:'coffee',level:2},
  {id:'sink2',tab:'Stations',group:'Sink · 3 / 3',title:'Double automatic washer',description:'Automatically wash two cups at once',price:75,key:'sink',level:2},
  {id:'cups',tab:'Stations',group:'Cup supply',title:'Five clean cups',description:'Start each round with five clean cups',price:30},
- {id:'matcha',tab:'Stations',title:'Matcha station',description:'Whisk fresh matcha · add milk here for milk matcha · needs an empty counter',price:30,flag:'matcha'},
- {id:'matcha-auto',tab:'Stations',title:'Automatic matcha station',description:'Automatically whisk and pour matcha in 4 seconds',price:50,flag:'matchaAuto',requires:'matcha'},
+ {id:'matcha',tree:'matcha',tab:'Stations',title:'Matcha station',description:'Whisk fresh matcha · add milk here for milk matcha · needs an empty counter',price:30,flag:'matcha'},
+ {id:'matcha-auto',tree:'matcha',tab:'Stations',title:'Automatic matcha station',description:'Automatically whisk and pour matcha in 4 seconds',price:50,flag:'matchaAuto',requires:'matcha'},
  {id:'freezer',tab:'Stations',unlockRound:3,title:'Fridge freezer',description:'Add ice to a prepared drink at the fridge',price:60,flag:'freezer'},
  {id:'counter',tab:'Kitchen',group:'Furniture',title:'Extra counter',description:'Add one more work surface',price:100},
  {id:'paint',unlockRound:10,tab:'Kitchen',group:'Counter colour',title:'Terracotta',description:'Recolour your counters in warm terracotta',price:100,color:'#ba765e'},
@@ -58,8 +58,9 @@ export function purchaseUpgrade(u,wallet,id,canPlaceCounter=true,canPlaceStation
 export function catalogueItems(upgrades,tab){
  const all=UPGRADES.filter(item=>item.tab===tab&&!item.id.startsWith('apron-')),seen=new Set();
  return all.flatMap(item=>{
-  const slot=item.key??(['paint','sage'].includes(item.id)?'paint':item.id);
+  const slot=item.tree??item.key??(['paint','sage'].includes(item.id)?'paint':item.id);
   if(seen.has(slot))return [];seen.add(slot);
+  if(item.tree==='matcha')return [all.find(candidate=>candidate.id===(upgrades.matcha?'matcha-auto':'matcha'))];
   if(item.key){const chain=all.filter(candidate=>candidate.key===item.key);return [chain.find(candidate=>candidate.level>upgrades[item.key])??chain.at(-1)]}
   if(slot==='paint')return [all.find(candidate=>candidate.id===(upgrades.paint==='terracotta'?'sage':'paint'))];
   return [item];

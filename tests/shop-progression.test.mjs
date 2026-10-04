@@ -52,3 +52,16 @@ test('freezer remains accessible before Kitchen and character purchases are remo
  assert.deepEqual(catalogueItems(u,'Character'),[]);
  assert.equal(purchaseUpgrade(u,wallet,'dash',true,true,10).ok,false);
 });
+
+test('matcha and automatic matcha share one stable upgrade-tree slot',()=>{
+ const u=initialUpgrades(),wallet={money:200};
+ const matcha=()=>catalogueItems(u,'Stations').filter(item=>item.tree==='matcha');
+ const index=()=>catalogueItems(u,'Stations').findIndex(item=>item.tree==='matcha');
+ const slot=index();assert.deepEqual(matcha().map(item=>item.id),['matcha']);
+ assert.equal(purchaseUpgrade(u,wallet,'matcha').ok,true);
+ assert.deepEqual(matcha().map(item=>item.id),['matcha-auto']);assert.equal(index(),slot);
+ assert.equal(upgradeStatus(u,matcha()[0]),'buy');
+ assert.equal(purchaseUpgrade(u,wallet,'matcha-auto').ok,true);
+ assert.deepEqual(matcha().map(item=>item.id),['matcha-auto']);assert.equal(index(),slot);
+ assert.equal(upgradeStatus(u,matcha()[0]),'owned');
+});
