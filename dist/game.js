@@ -250,7 +250,7 @@ function updateItemStorageControl(){
  const control=$('itemStorageControl'),message=$('itemStorageMessage');
  const station=edit.station??edit.selectedStation,id=station??edit.selected;
  const piece=layout.find(p=>p.id===id),model=station?stationModels.get(station):furniture.get(id);
- control.hidden=!edit.active||!!phone?.active||!!shop?.active||!!catCustomisation?.active||!!pauseMenu?.active||!model?.visible||!!piece?.fixed;
+ control.hidden=!edit.active||edit.dragging||!!phone?.active||!!shop?.active||!!catCustomisation?.active||!!pauseMenu?.active||!model?.visible||!!piece?.fixed;
  if(control.hidden)return;
  message.hidden=storageNoticeItem!==id||performance.now()>=storageNoticeUntil;
  // Both actions share one anchor above the selected item's top.
@@ -410,7 +410,11 @@ function applyUpgrade(id){if(id==='kitchen-expand'){expandKitchen();resize()}if(
 // Purchases attach to the cursor without requiring the shop click to stay held.
 // The committed position remains a safe fallback for Escape or loss of focus.
 function previewPurchase(x,y){
- const hit=floorPoint(x,y),tile=hit&&kitchenTileAt(hit.x,hit.z);
+ // Stations land on the worktop; floor projection selects a different tile
+ // behind it in the angled camera, even when the cursor is over the counter.
+ let hit=floorPoint(x,y);
+ if(edit.station)hit=raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-1.145),new THREE.Vector3());
+ const tile=hit&&kitchenTileAt(hit.x,hit.z);
  const rotation=freeInventoryPosition?.rotation??edit.candidate?.rotation??layout.find(p=>p.id===edit.selected)?.rotation??0;
  if(inventoryDrag&&!tile){
   edit.candidate=null;freeInventoryPosition={rotation};tileHighlight.visible=false;selectionOutline.visible=false;clearPlacementConflicts();
@@ -474,7 +478,7 @@ $('starterInventory').addEventListener('pointermove',event=>{
 $('starterInventory').addEventListener('pointerup',event=>{
  if(event.pointerId!==inventoryPointer?.id)return;
  event.preventDefault();
- if(inventoryPointer.moved&&document.elementFromPoint(event.clientX,event.clientY)===canvas){previewPurchase(event.clientX,event.clientY);finishPurchasePlacement()}
+ if((inventoryPointer.moved||Math.hypot(event.clientX-inventoryPointer.x,event.clientY-inventoryPointer.y)>7)&&document.elementFromPoint(event.clientX,event.clientY)===canvas){previewPurchase(event.clientX,event.clientY);finishPurchasePlacement()}
  cancelPieceDrag();
 });
 for(const type of ['pointercancel','lostpointercapture'])$('starterInventory').addEventListener(type,event=>{if(event.pointerId===inventoryPointer?.id)cancelPieceDrag()});
