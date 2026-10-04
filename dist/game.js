@@ -1,6 +1,6 @@
 import {deliverFriendFridge} from './friend-gift.js';
 import {needsGuidance} from './station-guidance.js?v=per-game1';
-import {customerOrderArt} from './customer-order-art.js';
+import {customerOrderArt} from './customer-order-art.js?v=blue-cup1';
 import {buySharedGroceries} from './shared-groceries.js';
 const groceryOrders={host:0,guest:0};let groceryOrderSerial=0;
 import {coffeeOutput,outputArt} from './station-output.js';
