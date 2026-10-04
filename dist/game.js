@@ -43,7 +43,7 @@ import {createCatBarista,createHumanCustomer} from './character-art.js?v=merged-
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=merged-perf2';
 import {roundCustomerGoal,customerTarget,nextRoundNumber,roundResultText,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=goals581012';
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=merged-perf2';
-import {createShop} from './shop.js?v=merged-perf2';
+import {createShop} from './shop.js?v=result-pill1';
 import {createCatCustomisation} from './cat-customisation.js?v=merged-perf2';
 let catCustomisation=null,touchControls=null;
 const upgrades={...initialUpgrades(),...savedGame?.upgrades};let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
