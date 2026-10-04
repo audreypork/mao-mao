@@ -147,6 +147,10 @@ body .round-clock.paused{background:#fffaf066;box-shadow:none}
 
 #brewTimer.dual-output.station-output,#brewTimer2.dual-output.station-output{width:54px;height:54px;padding:4px;border-width:1px;border-radius:16px}
 
+/* A little hanging sign celebrates a first visit to a station. */
+.round-clock .training-sign{position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%) rotate(-3deg);display:flex;align-items:center;gap:12px;width:max-content;padding:10px 16px;border:2px solid #79906b;border-radius:12px;background:#fff4cf;color:#4b6548;box-shadow:0 4px 0 #d6bd872e,0 6px 16px #453d351c;white-space:nowrap;pointer-events:none}
+.training-sign:before,.training-sign:after{content:'';position:absolute;top:-17px;width:2px;height:16px;border-radius:2px;background:#79906b}.training-sign:before{left:36%}.training-sign:after{right:36%}
+.round-clock .training-sign strong{display:block;font:600 21px/1.1 'Fraunces',Georgia,serif}.training-sign small{display:block;margin-top:3px;font-size:12px;letter-spacing:.08em}.round-clock .training-star{font-size:18px;color:#b68c39}
 /* Slide the inventory and reframe the kitchen together, including interrupted toggles. */
 #world{transition:width .32s cubic-bezier(.22,.68,0,1)}
 #starterInventory{transform:translateX(0);opacity:1;visibility:visible;transition:transform .32s cubic-bezier(.22,.68,0,1),opacity .24s ease,visibility 0s}
