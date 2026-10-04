@@ -6,7 +6,7 @@ export const UPGRADES=[
  {id:'garden-seating',tab:'Garden',unlockRound:5,title:'Garden seating',description:'Four chairs for customers to sit and sip',price:100,flag:'gardenSeating'},
  {id:'coffee1',tab:'Stations',group:'Coffee machine · 2 / 3',title:'Automatic espresso machine',description:'Automatically grind, tamp and extract',price:25,key:'coffee',level:1},
  {id:'sink1',tab:'Stations',group:'Sink · 2 / 3',title:'Automatic sink',description:'Automatically soap, wash and rinse',price:25,key:'sink',level:1},
- {id:'coffee2',tab:'Stations',group:'Coffee machine · 3 / 3',title:'Double automatic espresso machine',description:'Brew two coffees at once · one milk jug',price:75,key:'coffee',level:2},
+ {id:'coffee2',tab:'Stations',group:'Coffee machine · 3 / 3',title:'Double automatic espresso machine',description:'Brew TWO coffees at once',price:75,key:'coffee',level:2},
  {id:'sink2',tab:'Stations',group:'Sink · 3 / 3',title:'Double automatic washer',description:'Automatically wash two cups at once',price:75,key:'sink',level:2},
  {id:'cups',tab:'Stations',group:'Cup supply',title:'Five clean cups',description:'Start each round with five clean cups',price:30},
  {id:'matcha',tab:'Stations',title:'Matcha station',description:'Whisk fresh matcha · requires an empty counter',price:30,flag:'matcha'},
