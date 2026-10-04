@@ -104,7 +104,7 @@ export function createCatBarista(){const fur='#eea34b',stripe='#cd8038',apron='#
  // Keep fabric, pocket and stitching coordinated when the shop equips an apron colour.
  const fabricMaterials=new Map(),tones={'ac604b':1,'b96c52':1.10,'cc8a6b':1.25,'9c5442':.86};
  body.traverse(mesh=>{const tone=tones[mesh.material?.color?.getHexString()];if(tone!==undefined){if(!fabricMaterials.has(mesh.material))fabricMaterials.set(mesh.material,{material:mesh.material.clone(),tone});mesh.material=fabricMaterials.get(mesh.material).material}});
- r.setApronColor=color=>{for(const entry of fabricMaterials.values())entry.material.color.set(color).multiplyScalar(entry.tone)};
+ r.setApronColor=color=>{for(const entry of fabricMaterials.values())entry.material.color.set(color).multiplyScalar(entry.tone*.72)};
  const head=group(body,0,1.27,0);oval(head,fur,0,0,0,.455,.375,.375).geometry=new THREE.SphereGeometry(1,48,32);furPatch(head,'#f8cf8c',0,-.145,.19,.105);r.setExpression=face(head,fur,true);
  for(const side of [-1,1]){catEar(head,side);for(const y of [-.025,-.105])furPatch(head,stripe,side*.367,y,.049,.018)}
  for(const x of [-.105,0,.105])furPatch(head,stripe,x,.277,.019,.061);
