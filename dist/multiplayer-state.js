@@ -1,5 +1,5 @@
 // Only the station being used may be changed by its remote operator.
-export const SESSION_VERSION=6;
+export const SESSION_VERSION=7;
 export const stationKey=type=>type==='milk'?'coffee':type;
 const fields={coffee:['brew','brew2'],milk:['brew','brew2','milk','milkSupply'],sink:['sinkCup','sinkCup2','washRemaining','washRemaining2','washDetail'],matcha:['matcha'],fridge:[]};
 export const stationFields=type=>fields[type]??[];

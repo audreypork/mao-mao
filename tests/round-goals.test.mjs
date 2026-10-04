@@ -41,3 +41,20 @@ test('HUD follows shared round state, reports success and restores between-round
  round.phase='finished';update();assert.equal(node('roundGoal').hidden,true);assert.equal(classes.has('round-playing'),false);assert.equal(node('roundGoalSummary').textContent,'Serve 7 customers');
  round.number=3;round.phase='playing';customers.served=0;update();assert.equal(node('roundGoalCount').textContent,'0 / 7');
 });
+
+test('round three has one two-drink customer, accepts either order, and returns both cups',()=>{
+ for(const drinks of [['coffee','latte'],['latte','coffee']]){
+  const kitchen=initialStations();kitchen.groceryMilk=4;
+  const customers=initialCustomers(kitchen,3);customers.people[0].phase='waiting';
+  assert.equal(customers.people.filter(p=>p.orders?.length===2).length,1);
+  kitchen.loose['order-counter']=drinks[0];tickCustomers(customers,kitchen,.1);
+  assert.equal(customers.served,0);assert.equal(customers.people[0].phase,'waiting');
+  kitchen.loose['order-counter']=drinks[0];tickCustomers(customers,kitchen,.1);
+  assert.equal(kitchen.loose['order-counter'],drinks[0]);
+  kitchen.loose['order-counter']=drinks[1];tickCustomers(customers,kitchen,.1);
+  assert.equal(customers.served,1);assert.equal(customers.money,13);
+  for(const dt of [1.3,3.1,1.4,.1])tickCustomers(customers,kitchen,dt);
+  assert.equal(kitchen.returns.length,2);assert.equal(customers.served,1);
+ }
+ assert.equal(initialCustomers(initialStations(),2).people.some(p=>p.orders),false);
+});
