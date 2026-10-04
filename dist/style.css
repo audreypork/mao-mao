@@ -163,3 +163,5 @@ body .round-clock.paused{background:#fffaf066;box-shadow:none}
 .item-action-row{display:flex;align-items:center;gap:5px}
 /* The arrival scene is already arranged; later inventory toggles still slide. */
 body.inventory-arrival #world,body.inventory-arrival #starterInventory,body.inventory-arrival .vignette,body.inventory-arrival .hud,body.inventory-arrival .round-panel,body.inventory-arrival .inventory-shortcuts{transition:none}
+
+.fridge-stock{display:flex;align-items:center;gap:5px}.fridge-stock svg{width:20px;height:24px;flex:none}.fridge-stock span{font-variant-numeric:tabular-nums}
