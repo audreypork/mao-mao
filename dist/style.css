@@ -147,3 +147,12 @@ body .round-clock.paused{background:#fffaf066;box-shadow:none}
 .clock-pause-icon i{width:5px;height:20px;border-radius:2px;background:currentColor}
 
 #brewTimer.dual-output.station-output,#brewTimer2.dual-output.station-output{width:54px;height:54px;padding:4px;border-width:1px;border-radius:16px}
+
+/* Slide the inventory and reframe the kitchen together, including interrupted toggles. */
+#world{transition:width .32s cubic-bezier(.22,.68,0,1)}
+#starterInventory{transform:translateX(0);opacity:1;visibility:visible;transition:transform .32s cubic-bezier(.22,.68,0,1),opacity .24s ease,visibility 0s}
+#starterInventory[hidden]{display:block!important;transform:translateX(100%);opacity:0;visibility:hidden;pointer-events:none;transition:transform .32s cubic-bezier(.22,.68,0,1),opacity .24s ease,visibility 0s .32s}
+.vignette{transition:right .32s cubic-bezier(.22,.68,0,1)}
+.hud{transition:right .32s cubic-bezier(.22,.68,0,1)}
+.round-panel,.inventory-shortcuts{transition:left .32s cubic-bezier(.22,.68,0,1)}
+@media(prefers-reduced-motion:reduce){#world,#starterInventory,#starterInventory[hidden],.vignette,.hud,.round-panel,.inventory-shortcuts{transition:none}}
