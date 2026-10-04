@@ -41,7 +41,7 @@ import {createStationCloseups} from './closeups.js?v=merged-perf2';
 import {createCafeAudio} from './audio.js?v=merged-perf2';
 import {createCatBarista,createHumanCustomer} from './character-art.js?v=merged-perf2';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=merged-perf2';
-import {roundCustomerGoal,customerTarget,nextRoundNumber,roundResultText,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=goals581012';
+import {roundCustomerGoal,customerTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=goals581012';
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=merged-perf2';
 import {createShop} from './shop.js?v=result-pill1';
 import {createCatCustomisation} from './cat-customisation.js?v=merged-perf2';
@@ -624,7 +624,7 @@ function updateRoundGoal(){
  $('roundGoal').classList.toggle('goal-met',met);
  $('roundGoal').setAttribute('aria-label',served+' of '+goal+' customers served');
  setText('roundGoalCount',served+' / '+goal);
- setText('roundGoalSummary',(round.result?roundResultText(round)+' · ':'')+'Serve '+roundCustomerGoal(nextRoundNumber(round))+' customers'+(round.retrying||round.result==='failed'?' · Retry round '+round.number:''));
+ setText('roundGoalSummary','Serve '+roundCustomerGoal(nextRoundNumber(round))+' customers');
  document.body.classList.toggle('round-playing',playing);
 }
 function updateRoundUI(){updateRoundGoal();phone?.update();updateInventory();const ready=kitchenReady(layout,countertops);$('startRound').disabled=!ready;const startLabel=(round.result==='failed'||round.retrying?'Retry round ':'Start round ')+nextRoundNumber(round);$('startRound').title=ready?startLabel:'Place your stored items first';$('startRound').setAttribute('aria-label',startLabel);$('startRound').classList.toggle('ready-to-play',ready&&round.number===0&&round.phase!=='playing'&&!edit.dragging&&!catCustomisation?.active&&!phone?.active&&!shop?.active&&!planning.vote&&!multiplayer?.active&&multiplayer?.role!=='guest');const playing=round.phase==='playing';$('openShop').hidden=round.number===0||(round.number===1&&playing);$('openShop').disabled=playing||!!phone?.active||!!shop?.active;$('openShop').title=playing?'Upgrades · shop between rounds':'Upgrades';$('roundPanel').hidden=playing;$('roundClock').hidden=!playing;const seconds=Math.ceil(round.remaining);$('clockHand').setAttribute('transform','rotate('+((1-Math.max(0,Math.min(1,round.remaining/roundDuration(round.number))))*360)+' 32 32)');const paused=onboardingPaused();$('roundClock').setAttribute('aria-label',(paused?'Paused for station onboarding. ':'')+seconds+' seconds remaining');$('roundClock').classList.toggle('urgent',seconds<=15&&!paused);$('roundClock').classList.toggle('paused',paused);$('roundClockPaused').hidden=!paused;$('trainingSign').hidden=!paused;document.body.classList.toggle('between-rounds',!playing)}
