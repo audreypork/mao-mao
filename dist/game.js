@@ -7,7 +7,7 @@ let activeSaveSlot=launchRequest?.slot??null,saveMenu=null,gameStarted=false,cha
 import {isDrink,drinkColor,drinkName} from './drinks.js';
 import {tickAutoMatcha} from './matcha.js?v=matcha-menu1';
 import {milkLessonHint} from './milk-onboarding.js?v=milk-lesson1';
-import {createPauseMenu} from './pause-menu.js?v=saves1';
+import {createPauseMenu} from './pause-menu.js?v=settings1';
 let pauseMenu=null;
 import {deliverFriendFridge} from './friend-gift.js?v=capacity2';
 import {needsGuidance,guidanceSnapshot,restoreGuidance} from './station-guidance.js?v=saves1';
@@ -25,7 +25,7 @@ import {upgradePortrait} from './shop-art.js?v=capacity2';
 import {applyKitchenEdit,moveUpgradeVote,agreedUpgrade} from './cooperation.js?v=capacity2';
 import {cupVisualKey} from './network-performance.js?v=capacity2';
 import {moveCharacter,clearOfPlayer,findPlayerSpawn} from './player-movement.js?v=capacity2';
-import {createMultiplayer} from './multiplayer.js?v=capacity2';
+import {createMultiplayer} from './multiplayer.js?v=settings1';
 import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease,recoverHeldItem} from './multiplayer-state.js?v=capacity2';
 import {useStation} from './station-actions.js?v=capacity2';
 import {applyCatLook,cleanLook} from './cat-customisation.js?v=saves1';
@@ -780,6 +780,8 @@ refreshCups();syncStations();
 pauseMenu=createPauseMenu({
  canOpen:()=>gameStarted&&!saveMenu?.active&&$('loading').hidden&&!catCustomisation.active,
  onSaves:()=>openSavedGames(),
+ soundButton:$('soundBtn'),
+ onMultiplayer:()=>multiplayer.open(),
  onPause:()=>{stationCloseups.close();clearInput();cafeAudio.stopPhoneRing()},
  onResume:()=>{clearInput();last=performance.now()},
  onChange:paused=>{if(multiplayer?.connected)multiplayer.send({type:'pause',paused})}
@@ -809,7 +811,7 @@ saveMenu=createSaveMenu({store:saveStore,getGame:gameSnapshot,canSave:canSaveGam
   queueGameLaunch(sessionStorage,type,slot);changingGame=true;location.reload();
  }
 });
-$('savedGames').onclick=openSavedGames;
+$('settingsBtn').onclick=()=>pauseMenu.open();
 window.addEventListener('pagehide',autoSaveGame);
 window.maoOpening.onPlay=()=>{
  clearInput();

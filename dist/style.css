@@ -166,11 +166,12 @@ body.inventory-arrival #world,body.inventory-arrival #starterInventory,body.inve
 
 .fridge-stock{display:flex;align-items:center;gap:5px}.fridge-stock svg{width:20px;height:24px;flex:none}.fridge-stock span{font-variant-numeric:tabular-nums}
 
-/* Customer goals replace the social and sound controls during service. */
-body.round-playing .hud .actions{display:none}
+/* Keep settings accessible alongside the customer goal. */
 .round-goal{position:fixed;top:max(20px,env(safe-area-inset-top));left:max(24px,env(safe-area-inset-left));z-index:6;display:grid;gap:3px;padding:11px 17px;border:1px solid #fffdf3;border-radius:18px;background:#fffaf0ed;color:#4b6548;pointer-events:none;box-shadow:0 4px 18px #453d350c}
 .round-goal span{font-size:11px;font-weight:600}
 .round-goal strong{font-size:24px;line-height:1.15;font-variant-numeric:tabular-nums}
 .round-goal.goal-met{background:#e3efd9;border-color:#acc399}
 #roundPanel .round-goal-summary{margin-right:auto;padding-right:16px;max-width:400px;font-size:14px;text-align:left}
 @media(max-width:600px){.round-goal{top:max(12px,env(safe-area-inset-top));left:12px;padding:8px 11px;border-radius:14px}.round-goal span{font-size:10px}.round-goal strong{font-size:21px}#roundPanel .round-goal-summary{font-size:12px;max-width:230px}body.round-playing .round-clock{top:max(14px,env(safe-area-inset-top));left:auto;right:12px;transform:none}body.round-playing .money-controls{top:max(90px,calc(env(safe-area-inset-top) + 78px))}}
+
+body.round-playing .round-goal{left:max(84px,calc(env(safe-area-inset-left) + 60px))}

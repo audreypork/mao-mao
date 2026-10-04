@@ -2,3 +2,8 @@
 .pause-settings::backdrop{background:#30291e70;backdrop-filter:blur(8px)}
 .pause-card{padding:36px 30px}.pause-settings h1{font:500 42px 'Fraunces',Georgia,serif;margin:0 0 18px}.pause-settings button{display:block;width:100%;margin-top:30px;padding:15px;border:0;border-radius:30px;background:#754631;color:#fff4df;font:inherit;cursor:pointer}.pause-settings button:disabled{opacity:.5;cursor:default}
 @media(max-height:450px){.pause-card{padding:20px}.pause-settings h1{font-size:32px}.pause-settings button{margin-top:18px}}
+
+.pause-settings{max-height:calc(100dvh - 32px);overflow:auto}
+.pause-settings button{margin-top:14px}
+.pause-settings .settings-sound{display:flex;align-items:center;justify-content:center;gap:12px}
+.pause-settings .settings-sound.is-muted{background:#ad927d}

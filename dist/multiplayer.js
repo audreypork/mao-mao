@@ -4,7 +4,6 @@ const peerLibrary=()=>window.Peer?Promise.resolve():new Promise((resolve,reject)
 export function createMultiplayer(hooks){
  let peer=null,connection=null,role='solo',joined=false,roomCode='',roomID='',lastMessage=0,timer=null,attempt=0;
  const invite=new URL(location.href).searchParams.get('room');
- const button=document.createElement('button');button.className='hud-icon';button.setAttribute('aria-label','Play with a friend');button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M17 4a3 3 0 0 1 0 6m1 3a5 5 0 0 1 3 4v3"/></svg>';document.querySelector('.actions').append(button);
  const status=document.createElement('div');status.className='multiplayer-status';status.hidden=true;status.setAttribute('role','status');document.body.append(status);
  const dialog=document.createElement('dialog');dialog.className='multiplayer-dialog';dialog.setAttribute('aria-labelledby','multiplayer-title');dialog.innerHTML='<button class="mp-close" aria-label="Close">×</button><h2 id="multiplayer-title">Play together</h2><p class="mp-message" role="status"></p><form><label for="mp-code">Game code</label><input id="mp-code" autocomplete="off" maxlength="12" minlength="4" pattern="[A-Za-z0-9]{4,12}" required><button class="mp-submit" type="submit">Create room</button></form><section hidden><label for="mp-link">Invite link</label><input id="mp-link" readonly><div class="mp-share"><button class="mp-copy">Copy link</button><strong class="mp-code-display"></strong></div><p class="mp-note">Share the link and code. Keep this tab open while you play.</p></section><button class="mp-leave" hidden>Leave room</button>';
  document.body.append(dialog);const q=s=>dialog.querySelector(s),form=q('form'),code=q('#mp-code'),share=q('section'),message=q('.mp-message'),submit=q('.mp-submit');
@@ -45,7 +44,7 @@ export function createMultiplayer(hooks){
   }catch(error){tell(error.message);submit.disabled=false}
  }
  form.onsubmit=e=>{e.preventDefault();connect(!invite)};
- button.onclick=open;q('.mp-close').onclick=()=>dialog.close();q('.mp-leave').onclick=leave;
+ q('.mp-close').onclick=()=>dialog.close();q('.mp-leave').onclick=leave;
  q('.mp-copy').onclick=async()=>{try{await navigator.clipboard.writeText(q('#mp-link').value);q('.mp-copy').textContent='Copied';setTimeout(()=>q('.mp-copy').textContent='Copy link',1600)}catch{q('#mp-link').select();tell('Copy the selected link and share your code separately.')}};
  dialog.addEventListener('close',()=>{hooks.clearInput();hooks.focus()});
  if(invite){role='guest';code.value='';submit.textContent='Join café';q('h2').textContent='Join your friend';message.textContent='Enter the game code from your friend, then customise your cat.';q('.mp-leave').hidden=false}
