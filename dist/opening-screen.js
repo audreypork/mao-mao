@@ -16,13 +16,18 @@ window.maoOpening={
   dismiss(){screen.close();screen.hidden=true},
   ready(){
     setTimeout(()=>{
-      if(failed)return;
+      if(failed||leaving)return;
+      if(window.maoOpening.resume&&window.maoOpening.onPlay){
+        leaving=true;
+        window.maoOpening.dismiss();
+        window.maoOpening.onPlay();
+        return;
+      }
       screen.classList.add('is-loaded');
       progress.setAttribute('aria-valuenow','100');
       status.textContent='Your little café is ready.';
       play.disabled=false;play.textContent='New game';choices.hidden=false;document.getElementById('openingSaved').disabled=!window.maoOpening.hasSaves?.();
       play.focus({preventScroll:true});
-      if(window.maoOpening.resume)play.click();
     },Math.max(0,1200-(performance.now()-started)));
   }
 };
