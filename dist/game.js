@@ -7,7 +7,7 @@ let activeSaveSlot=launchRequest?.slot??null,saveMenu=null,gameStarted=false,cha
 import {isDrink,drinkColor,drinkName} from './drinks.js';
 import {tickAutoMatcha} from './matcha.js?v=matcha-menu1';
 import {milkLessonHint} from './milk-onboarding.js?v=milk-lesson1';
-import {createPauseMenu} from './pause-menu.js?v=pause3';
+import {createPauseMenu} from './pause-menu.js?v=kitchen-return1';
 let pauseMenu=null;
 import {deliverFriendFridge} from './friend-gift.js?v=capacity2';
 import {needsGuidance,guidanceSnapshot,restoreGuidance} from './station-guidance.js?v=saves1';
@@ -780,6 +780,13 @@ refreshCups();syncStations();
 pauseMenu=createPauseMenu({
  canOpen:()=>gameStarted&&!saveMenu?.active&&$('loading').hidden&&!catCustomisation.active,
  soundButton:$('soundBtn'),
+ onKitchen:()=>{
+  stationCloseups.close();phone?.close();if(shop?.active)shop.close();if(edit.dragging)cancelPieceDrag();clearInput(true);
+  const candidates=[];for(let row=0;row<GRID.rows;row++)for(let column=0;column<GRID.columns;column++)candidates.push(centerOf(column,row));
+  const at=findPlayerSpawn(centerOf(Math.floor(GRID.columns/2),Math.floor(GRID.rows/2)),multiplayer?.connected?remotePlayer:null,free,candidates);
+  if(at){player.x=at.x;player.z=at.z;player.vx=player.vz=0;actor.position.set(at.x,.1,at.z);shadow.position.set(at.x,.11,at.z)}
+  firstPerson.enabled=false;updateViewMode();resetView();
+ },
  onExit:()=>{autoSaveGame();sessionStorage.removeItem('purr-game-launch');changingGame=true;const menuURL=new URL(location.href);menuURL.searchParams.delete('room');location.href=menuURL.href},
  onPause:()=>{stationCloseups.close();clearInput();cafeAudio.stopPhoneRing()},
  onResume:()=>{clearInput();last=performance.now()},
