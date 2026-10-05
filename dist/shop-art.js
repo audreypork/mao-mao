@@ -29,7 +29,7 @@ export function upgradePortrait(item){
  const model=new THREE.Group();scene.add(model);
  function cup(x,y,z){const c=art.cup();c.position.set(x,y,z);model.add(c)}
  function counter(color){const paint=mat('paint',color);box(1.1,.77,.95,paint,0,.41,0,model);box(1.17,.09,1.02,M.cream,0,.84,0,model);for(const y of [.24,.60]){box(.99,.31,.035,paint,0,y,.493,model);box(.37,.035,.045,M.brass,0,y,.526,model)}}
- if(item.id==='matcha'||item.id==='matcha-auto'){const station=art.station('matcha');art.setLevel(station,item.id==='matcha-auto'?1:0);model.add(station)}
+ if(['matcha','matcha-auto','matcha-speed'].includes(item.id)){const station=art.station('matcha');art.setLevel(station,item.id==='matcha'?0:1);model.add(station)}
  else if(item.id==='garden-trees'){for(const x of [-.6,.6]){const t=gardenTree();t.position.x=x;model.add(t)}}
  else if(item.id==='garden-seating'){for(const x of [-.48,.48]){const chair=gardenChair();chair.position.x=x;model.add(chair)}}
  else if(item.id==='kitchen-expand'||item.id==='garden-expand'){
