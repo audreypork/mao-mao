@@ -1,5 +1,5 @@
 import {nextRoundNumber,restartRound} from './rounds.js?v=goals581012';
-import {initialCustomers} from './customers.js?v=merged-perf2';
+import {initialCustomers} from './customers.js?v=matcha-milk2';
 export const SAVE_SLOTS=3;
 const PREFIX='purr-game-v1-';
 const copy=value=>JSON.parse(JSON.stringify(value));
