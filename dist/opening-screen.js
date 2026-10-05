@@ -1,5 +1,6 @@
 const screen=document.getElementById('loading');
 const play=document.getElementById('openingPlay');
+play.hidden=true;play.disabled=true;play.textContent='New';
 const status=document.getElementById('openingStatus');
 const progress=document.getElementById('openingProgress');
 const retry=document.getElementById('openingRetry');

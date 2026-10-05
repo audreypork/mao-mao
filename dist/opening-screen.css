@@ -31,3 +31,6 @@
 
 #loading #openingPlay{background:#557854;border-color:#557854;box-shadow:0 4px 0 #384f37}
 #loading #openingPlay:not(:disabled):hover{background:#648963}
+
+/* Loading has no start action; reveal it only when the main menu is ready. */
+#loading:not(.is-loaded) #openingPlay{display:none!important}
