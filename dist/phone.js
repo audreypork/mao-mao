@@ -10,7 +10,7 @@ export function createPhone({savedState,getState,onBuy,onPause,onRing,onStopRing
  function stopRing(){onStopRing();ringing=false;clearInterval(ringTimer);button.classList.remove('ringing')}
  const reduced=()=>globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches??false;
  const celebration=document.createElement('div');celebration.className='clover-celebration';celebration.hidden=true;
- celebration.innerHTML=`<div class="clover-confetti" aria-hidden="true">${Array.from({length:40},(_,i)=>`<i style="--x:${(i*37)%100}%;--turn:${i*71}deg;--delay:${(i%7)*.055}s;--color:${['#e6b557','#d7806d','#85a76f','#89b8c0','#be94bd'][i%5]}"></i>`).join('')}</div><div class="clover-gift-hero">${fridgeGiftArt}</div><h2>You got a <strong>fridge</strong>!</h2><div class="clover-milk-gift" role="status"><div class="clover-milk-art">${milkArt}</div><h2>Milk <strong>+3</strong></h2><p>On the house, from Clover</p></div>`;
+ celebration.innerHTML=`<div class="clover-confetti" aria-hidden="true">${Array.from({length:40},(_,i)=>`<i style="--x:${(i*37)%100}%;--turn:${i*71}deg;--delay:${(i%7)*.055}s;--color:${['#e6b557','#d7806d','#85a76f','#89b8c0','#be94bd'][i%5]}"></i>`).join('')}</div><div class="clover-gift-hero">${fridgeGiftArt}<div class="clover-milk-gift"><div class="clover-milk-art">${milkArt}</div><strong>Milk +3</strong></div></div><h2 role="status">You got a <strong>fridge</strong><br>stocked with <strong>3 milks</strong>!</h2>`;
  document.body.append(celebration);
  let typing=false,typeTimer=null,transitionTimer=null,giftTimer=null,charIndex=0,giftBusy=false,giftFlying=false,resumePending=false,disposed=false;
  const hero=()=>celebration.querySelector('.clover-gift-hero');
@@ -35,17 +35,13 @@ export function createPhone({savedState,getState,onBuy,onPause,onRing,onStopRing
   if(call){ringing=true;button.classList.add('ringing');onRing();ringTimer=setInterval(()=>{if(ringing&&!document.hidden)onRing()},2400)}else if(!story.complete)showLine();
   update();find(call?'.phone-answer':story.complete?'.quantity-plus':'.phone-next').focus();
  }
- function finishGiftFlight(){giftFlying=false;celebration.hidden=true;celebration.classList.remove('flying','milk-gift');hero().style.transform='';story.finishCelebration();resumePending=true;update()}
- function showMilkGift(){
-  giftFlying=false;giftBusy=true;celebration.classList.remove('flying');celebration.classList.add('milk-gift');
-  giftTimer=setTimeout(()=>{giftBusy=false;finishGiftFlight()},2000);
- }
+ function finishGiftFlight(){giftFlying=false;celebration.hidden=true;celebration.classList.remove('flying');hero().style.transform='';story.finishCelebration();resumePending=true;update()}
  function flyGift(){
-  giftBusy=false;giftFlying=true;onPlaceFridge();celebration.classList.add('flying');
+  giftBusy=false;giftFlying=true;story.finishCelebration();onPlaceFridge();celebration.classList.add('flying');
   const target=document.querySelector('#inventoryItems [data-item="fridge"]')??button;
   const from=hero().getBoundingClientRect(),to=target.getBoundingClientRect();
   const animation=hero().animate?.([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${to.left+to.width/2-from.left-from.width/2}px,${to.top+to.height/2-from.top-from.height/2}px) scale(.12)`,opacity:0}],{duration:reduced()?1:800,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'});
-  if(animation)animation.finished.then(()=>{if(!disposed)showMilkGift()}).catch(()=>{});else giftTimer=setTimeout(showMilkGift,0);
+  if(animation)animation.finished.then(()=>{if(!disposed)finishGiftFlight()}).catch(()=>{});else giftTimer=setTimeout(finishGiftFlight,0);
  }
  function giveGift(){
   if(story.stage!=='gift')return;

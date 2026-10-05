@@ -19,7 +19,7 @@ import {customerOrderArt} from './customer-order-art.js?v=merged-perf2';
 import {buySharedGroceries} from './shared-groceries.js?v=merged-perf2';
 const groceryOrders={host:0,guest:0};let groceryOrderSerial=0;
 import {outputArt} from './station-output.js?v=merged-perf2';
-import {createPhone} from './phone.js?v=merged-perf2';
+import {createPhone} from './phone.js?v=joint-gift1';
 import {buyMilk,canOrderGroceries} from './groceries.js?v=merged-perf2';
 let phone=null;
 import {steerJoystick} from './joystick-steering.js?v=merged-perf2';
@@ -533,6 +533,7 @@ function updateInventory(){
  const pending=inventoryItems(layout,countertops);
  $('openInventory').disabled=unavailable||pending.length===0;
  if(shouldAutoOpenInventory({number:round.number,phase:round.phase,doneRound:planning.doneRound,available:!unavailable,hasItems:pending.length>0}))inventoryOpen=true;
+ if(guideFridge&&!unavailable&&pending.length>0)inventoryOpen=true;
  if(unavailable||pending.length===0)inventoryOpen=false;
  panel.hidden=!inventoryOpen;panel.inert=!inventoryOpen;$('openInventory').setAttribute('aria-expanded',String(!panel.hidden));
  if(document.body.classList.contains('inventory-open')!==inventoryOpen){document.body.classList.toggle('inventory-open',inventoryOpen);resize()}
