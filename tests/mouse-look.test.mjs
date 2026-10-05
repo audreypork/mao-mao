@@ -12,15 +12,15 @@ function controls(requestPointerLock){
  vm.runInContext(source.slice(source.indexOf('let lastLookEscape='),source.indexOf("window.addEventListener('keydown',e=>{if(e.key==='Escape')")),context);
  return{canvas,document,events,classes,hint,context,run:code=>vm.runInContext(code,context),down:x=>vm.runInContext('captureMouseLook()',context),move:(x,buttons=0)=>events.mousemove({target:canvas,buttons,clientX:x,clientY:100,movementX:10,movementY:0})};
 }
-test('uncaptured movement never rotates, even while holding the mouse',()=>{
- const c=controls();c.down(100);c.move(100,1);c.move(1000,1);
+test('movement before clicking never rotates the camera',()=>{
+ const c=controls();c.move(100,1);c.move(1000,1);
  assert.equal(c.context.firstPerson.yaw,0);assert.equal(c.classes.has('mouse-look'),false);
- assert.equal(c.hint.hidden,false);assert.match(c.hint.textContent,/capture unavailable/);
+ assert.equal(c.hint.hidden,true);
 });
-test('capture rejection is visible and a new click retries',async()=>{
+test('capture rejection enables click-to-look and a new click still retries',async()=>{
  let requests=0;const c=controls(()=>{requests++;return Promise.reject(new Error('blocked'))});
  c.down(100);await new Promise(resolve=>setImmediate(resolve));
- c.move(200,1);assert.equal(c.context.firstPerson.yaw,0);assert.match(c.hint.textContent,/retry/);
+ c.move(100);c.move(200);assert.equal(c.context.firstPerson.yaw,-.375);assert.match(c.hint.textContent,/Move the mouse/);
  c.down(100);await new Promise(resolve=>setImmediate(resolve));assert.equal(requests,2);
 });
 test('captured movement can rotate past a full circle without buttons or screen movement',()=>{
@@ -41,4 +41,16 @@ test('menus and cancelled requests cannot enable mouse capture',()=>{
 test('Escape cooldown avoids immediate recapture and touch sensitivity stays unchanged',()=>{
  let requests=0;const c=controls(()=>{requests++});c.run('lastLookEscape=900');c.down(100);assert.equal(requests,0);
  c.run('lookBy(100,0)');assert.equal(c.context.firstPerson.yaw,-.25);
+});
+
+test('backup turns through a full circle at the edge and releases for menus and Escape',()=>{
+ const c=controls();c.canvas.getBoundingClientRect=()=>({left:0,right:800,top:0,bottom:600});
+ c.down();c.events.mousemove({target:c.canvas,clientX:799,clientY:300});
+ for(let i=0;i<200;i++)c.run('tickCursorLook(.02)');assert.ok(c.context.firstPerson.yaw< -6.28);
+ const yaw=c.context.firstPerson.yaw;c.context.stationCloseups.active=true;c.run('tickCursorLook(1)');c.move(50);assert.equal(c.context.firstPerson.yaw,yaw);
+ c.context.stationCloseups.active=false;c.run('releaseMouseLook()');c.move(700);c.run('tickCursorLook(1)');assert.equal(c.context.firstPerson.yaw,yaw);
+});
+test('failed capture change does not cancel the backup and leaving the canvas stops edge turning',()=>{
+ const c=controls();c.down();c.events.pointerlockchange();assert.equal(c.run('mouseLook.fallback'),true);
+ c.move(799);c.events.mouseleave();assert.equal(c.run('mouseLook.x'),null);
 });

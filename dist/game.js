@@ -65,7 +65,7 @@ const firstPerson={enabled:true,yaw:0,pitch:-.18,...savedGame?.camera};
 // Reveal the whole cat during an emote, keeping the preferred view for afterwards.
 function inFirstPerson(){return firstPerson.enabled&&round.phase==='playing'&&!edit.active&&!emotes?.active}
 function updateViewMode(){
- if(mouseLook.active&&!canMouseLook())releaseMouseLook();
+ if((mouseLook.active||mouseLook.fallback)&&!canMouseLook())releaseMouseLook();
  const active=inFirstPerson();camera=active?eyeCamera:overheadCamera;roomEnclosure.visible=active;
  actor.visible=shadow.visible=!active;
  document.body.classList.toggle('first-person',active);
@@ -292,35 +292,46 @@ function setArrange(active){if(active&&round.phase==='playing')return;clearInput
  if(active){editMessage('Drag counters and stations to rearrange your kitchen.')}else{edit.selected=null;let closest=null;for(let r=0;r<GRID.rows;r++)for(let c=0;c<GRID.columns;c++){const p=centerOf(c,r);if(free(p.x,p.z)){const d=Math.hypot(p.x-player.x,p.z-player.z);if(!closest||d<closest.d)closest={...p,d}}}if(!free(player.x,player.z)&&closest){player.x=closest.x;player.z=closest.z;actor.position.set(player.x,.10,player.z)}}updateSelection();canvas.focus()}
 $('rotatePiece').onclick=rotateSelected;
 let lastLookEscape=-Infinity;
-const mouseLook={active:false,pending:false};
+const mouseLook={active:false,pending:false,fallback:false,x:null,y:null};
 function mouseLookMessage(message=''){
  const hint=document.getElementById('mouseLookHint');hint.textContent=message;hint.hidden=!message;
 }
 function canMouseLook(){return !pauseMenu?.active&&!multiplayer?.active&&inFirstPerson()&&!stationCloseups.active&&!catCustomisation?.active&&!phone?.active&&!shop?.active&&!document.hidden}
-function releaseMouseLook(){mouseLook.active=false;mouseLook.pending=false;canvas.classList.remove('mouse-look');mouseLookMessage();if(document.pointerLockElement===canvas)document.exitPointerLock()}
+function releaseMouseLook(){mouseLook.fallback=false;mouseLook.x=mouseLook.y=null;mouseLook.active=false;mouseLook.pending=false;canvas.classList.remove('mouse-look');mouseLookMessage();if(document.pointerLockElement===canvas)document.exitPointerLock()}
 function failMouseLook(){
  if(document.pointerLockElement===canvas)return;
  mouseLook.pending=false;mouseLook.active=false;canvas.classList.remove('mouse-look');
- if(canMouseLook())mouseLookMessage('Mouse capture unavailable. Click the kitchen to retry, or open the game in a desktop browser.');
+ if(canMouseLook()){mouseLook.fallback=true;mouseLook.x=mouseLook.y=null;mouseLookMessage('Move the mouse to look · edges keep turning · Esc releases the cursor')}
 }
 function captureMouseLook(){
  if(!canMouseLook()||document.pointerLockElement===canvas||mouseLook.pending||performance.now()-lastLookEscape<500)return;
  if(!canvas.requestPointerLock){failMouseLook();return}
  mouseLook.pending=true;
- // Only a confirmed pointer lock enables desktop look. Screen coordinates cannot
- // provide continuous first-person rotation and must never be used as a fallback.
+ // Prefer native capture; retain click-to-look when the browser rejects it.
  try{const request=canvas.requestPointerLock();request?.catch(()=>{if(mouseLook.pending)failMouseLook()})}catch{failMouseLook()}
 }
 function lookBy(dx,dy,sensitivity=.0025){firstPerson.yaw-=dx*sensitivity;firstPerson.pitch=THREE.MathUtils.clamp(firstPerson.pitch-dy*sensitivity,-1.15,.8);player.angle=firstPerson.yaw+Math.PI}
 document.addEventListener('mousemove',e=>{
- if(canMouseLook()&&mouseLook.active&&document.pointerLockElement===canvas)lookBy(e.movementX,e.movementY,.00375);
+ if(!canMouseLook())return;
+ if(mouseLook.active&&document.pointerLockElement===canvas){lookBy(e.movementX,e.movementY,.00375);return}
+ if(mouseLook.fallback&&e.target===canvas){
+  if(mouseLook.x!==null)lookBy(e.clientX-mouseLook.x,e.clientY-mouseLook.y,.00375);
+  mouseLook.x=e.clientX;mouseLook.y=e.clientY;
+ }else if(mouseLook.fallback){mouseLook.x=mouseLook.y=null}
 });
+function tickCursorLook(dt){
+ if(!mouseLook.fallback||!canMouseLook()||mouseLook.x===null)return;
+ const r=canvas.getBoundingClientRect(),edge=32;
+ const turn=(value,min,max)=>value<min+edge?-(1-(value-min)/edge):value>max-edge?1-(max-value)/edge:0;
+ lookBy(turn(mouseLook.x,r.left,r.right)*dt*1.8,turn(mouseLook.y,r.top,r.bottom)*dt*1.3,1);
+}
+canvas.addEventListener('mouseleave',()=>{mouseLook.x=mouseLook.y=null});
 document.addEventListener('pointerlockerror',()=>{if(mouseLook.pending)failMouseLook()});
 document.addEventListener('pointerlockchange',()=>{
  if(document.pointerLockElement===canvas){
   if(!mouseLook.pending||!canMouseLook()){releaseMouseLook();return}
-  mouseLook.pending=false;mouseLook.active=true;drag=null;canvas.classList.add('mouse-look');mouseLookMessage();
- }else{const escaped=mouseLook.active;releaseMouseLook();if(escaped)pauseMenu?.open();if(!emotes?.active)clearInput();}
+  mouseLook.pending=false;mouseLook.fallback=false;mouseLook.x=mouseLook.y=null;mouseLook.active=true;drag=null;canvas.classList.add('mouse-look');mouseLookMessage();
+ }else if(mouseLook.active){releaseMouseLook();pauseMenu?.open();if(!emotes?.active)clearInput();}else if(mouseLook.pending)failMouseLook();
 });
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){lastLookEscape=performance.now();releaseMouseLook()}},{capture:true});
 canvas.addEventListener('pointerdown',e=>{if(purchasePlacement){previewPurchase(e.clientX,e.clientY);finishPurchasePlacement();return;}if(inFirstPerson()&&e.pointerType==='mouse'){if(!canMouseLook())return;canvas.focus();if(e.button===0)captureMouseLook();return}if(drag)return;canvas.focus();drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);
@@ -859,7 +870,7 @@ function keepPlayersOutOfFurniture(){
 }
 let trainingPauseActive=false;
 function syncTrainingPause(){const paused=onboardingPaused();if(paused&&!trainingPauseActive){clearInput();if(stationCloseups.active&&!stationCloseups.onboarding)stationCloseups.close()}trainingPauseActive=paused}
-function frame(now){if(pauseMenu?.active||saveMenu?.active){last=now;touchControls.update(false);cafeAudio.update(countertops,customers,false,false,true);requestAnimationFrame(frame);return}syncTrainingPause();touchControls.update(!onboardingPaused()&&round.phase==='playing'&&!edit.active&&!document.hidden&&!catCustomisation.active&&!stationCloseups.active&&!phone?.active&&!shop?.active&&!planning.vote&&!multiplayer?.active&&!emotes.active);touchControls.setDash(upgrades.dash,dashCooldown);const dt=Math.min(.04,(now-last)/1000);last=now;time+=dt;
+function frame(now){if(pauseMenu?.active||saveMenu?.active){last=now;touchControls.update(false);cafeAudio.update(countertops,customers,false,false,true);requestAnimationFrame(frame);return}syncTrainingPause();touchControls.update(!onboardingPaused()&&round.phase==='playing'&&!edit.active&&!document.hidden&&!catCustomisation.active&&!stationCloseups.active&&!phone?.active&&!shop?.active&&!planning.vote&&!multiplayer?.active&&!emotes.active);touchControls.setDash(upgrades.dash,dashCooldown);const dt=Math.min(.04,(now-last)/1000);last=now;time+=dt;tickCursorLook(dt);
  if(gameStarted&&!edit.dragging&&!document.hidden&&!catCustomisation.active){keepPlayersOutOfFurniture();if(!onboardingPaused()&&!stationCloseups.active&&!phone?.active&&!shop?.active&&!planning.vote&&!multiplayer?.active&&(multiplayer?.role!=='guest'||multiplayer.connected))updatePlayer(dt)}
  if(multiplayer?.connected){/* Network heartbeat advances the host clock, including during close-ups. */}
  else if(!edit.active&&!document.hidden&&!catCustomisation.active)tickWorld(dt);
