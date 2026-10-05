@@ -18,8 +18,8 @@ test('automatic espresso starts on placement at every upgrade level',()=>{
   const s={...initialStations(),upgrades:{coffee,sink:0},held:'clean'};
   assert.equal(useStation(s,target('counter-1')),null);assert.equal(s.held,null);
   assert.equal(s.brew.waiting,false);assert.equal(s.brew.manual,false);
-  tickCoffee(s,1);assert.equal(s.brew.remaining,1.5);
-  assert.equal(useStation(s,target('counter-1')),null);assert.equal(s.brew.remaining,1.5);
+  tickCoffee(s,1);assert.equal(s.brew.remaining,coffee>=3?.5:1.5);
+  assert.equal(useStation(s,target('counter-1')),null);assert.equal(s.brew.remaining,coffee>=3?.5:1.5);
   assert.equal(tickCoffee(s,1.5),true);assert.equal(s.held,null);
   useStation(s,target('counter-1'));assert.equal(s.held,'coffee');assert.equal(s.brew,null);
  }

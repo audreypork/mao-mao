@@ -15,7 +15,7 @@ export function addMatchaMilk(state){
 }
 export function tickAutoMatcha(state,dt){
  const m=state.matcha;if(!m?.automatic||m.poured)return false;
- m.remaining=Math.max(0,m.remaining-Math.max(0,dt));
+ m.remaining=Math.max(0,m.remaining-Math.max(0,dt)*(state.upgrades?.matchaSpeed?2:1));
  m.progress=1-m.remaining/4;
  if(m.remaining<=1e-9){m.remaining=0;m.progress=1;m.step=3;m.ready=true;m.poured=true;return true}
  return false;
