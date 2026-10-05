@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import {startCoffeeLesson,coffeeLessonPaused,coffeeLessonHint} from '../dist/coffee-onboarding.js';
 import {initialStations,interactCup,tickCoffee} from '../dist/stations.js';
 import {initialCustomers,tickCustomers} from '../dist/customers.js';
-import {initialRound,startRound,tickRound} from '../dist/rounds.js';
+import {initialRound,startRound,tickRound,resetRoundCups} from '../dist/rounds.js';
 test('first Play pauses the clock and guides cup, machine, brewing, pickup and serving',()=>{
  const kitchen=initialStations(),customers=initialCustomers(kitchen),round=initialRound();
  assert.equal(coffeeLessonHint(kitchen),null);startRound(round,0);startCoffeeLesson(kitchen,round);
+ assert.equal(kitchen.stations.find(s=>s.id==='cups').cups,2);
+ assert.deepEqual(kitchen.returns,['coffee']);
  assert.equal(coffeeLessonPaused(kitchen,customers),true);tickRound(round,2,0,coffeeLessonPaused(kitchen,customers));assert.equal(round.remaining,90);
  assert.match(coffeeLessonHint(kitchen).text,/WASD/);assert.match(coffeeLessonHint(kitchen,{near:'cups'}).text,/Press F/);
  tickCustomers(customers,kitchen,1.7);interactCup(kitchen,'counter-3');assert.equal(coffeeLessonHint(kitchen).target,'coffee');
@@ -27,7 +29,9 @@ test('first Play pauses the clock and guides cup, machine, brewing, pickup and s
  assert.equal(coffeeLessonHint(kitchen).target,'sink');
  interactCup(kitchen,'counter-6');assert.equal(coffeeLessonPaused(kitchen,customers),true);
  kitchen.sinkCup='clean';assert.equal(coffeeLessonPaused(kitchen,customers),false);assert.equal(coffeeLessonHint(kitchen),null);
- startCoffeeLesson(kitchen,{number:2});assert.equal(coffeeLessonHint(kitchen),null);
+ assert.equal(kitchen.stations.find(s=>s.id==='cups').cups+kitchen.returns.length+Number(!!kitchen.sinkCup),3);
+ resetRoundCups(kitchen);startCoffeeLesson(kitchen,{number:2});assert.equal(coffeeLessonHint(kitchen),null);
+ assert.equal(kitchen.stations.find(s=>s.id==='cups').cups,3);assert.deepEqual(kitchen.returns,[]);
 });
 test('putting a cup down and closing the machine preserve the next instruction',()=>{
  const kitchen=initialStations();startCoffeeLesson(kitchen,{number:1});kitchen.loose['counter-2']='clean';
@@ -65,8 +69,9 @@ test('waiting for the first dirty mug advances its return without draining anoth
 
 test('restarting an unfinished lesson restores one mystery cup; completed lessons do not repeat',()=>{
  const kitchen=initialStations();startCoffeeLesson(kitchen,{number:1});
- kitchen.coffeeLesson.trash='picked';kitchen.returns=[];
+ kitchen.coffeeLesson.trash='picked';resetRoundCups(kitchen);
  startCoffeeLesson(kitchen,{number:1});assert.deepEqual(kitchen.returns,['coffee']);assert.equal(kitchen.coffeeLesson.trash,'waiting');
+ assert.equal(kitchen.stations.find(s=>s.id==='cups').cups+kitchen.returns.length,3);
  kitchen.coffeeLesson.complete=true;kitchen.returns=[];
  startCoffeeLesson(kitchen,{number:1});assert.deepEqual(kitchen.returns,[]);
 });

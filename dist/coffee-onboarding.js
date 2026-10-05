@@ -3,6 +3,9 @@ export function startCoffeeLesson(kitchen,round){
  if(round.number===1&&!kitchen.coffeeLesson?.complete){
   kitchen.coffeeLesson={complete:false,trash:'waiting'};
   kitchen.returns=['coffee'];
+  // The abandoned drink uses one of the café’s starting cups.
+  const holder=kitchen.stations.find(station=>station.id==='cups');
+  if(holder)holder.cups=(kitchen.upgrades?.cups??3)-1;
  }
 }
 export function coffeeLessonPaused(kitchen,customers){
