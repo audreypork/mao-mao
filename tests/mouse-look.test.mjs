@@ -20,7 +20,7 @@ test('movement before clicking never rotates the camera',()=>{
 test('capture rejection enables click-to-look and a new click still retries',async()=>{
  let requests=0;const c=controls(()=>{requests++;return Promise.reject(new Error('blocked'))});
  c.down(100);await new Promise(resolve=>setImmediate(resolve));
- c.move(100);c.move(200);assert.equal(c.context.firstPerson.yaw,-.375);assert.match(c.hint.textContent,/Move the mouse/);
+ c.move(100);c.move(200);assert.equal(c.context.firstPerson.yaw,-.375);assert.equal(c.hint.hidden,true);assert.equal(c.classes.has('mouse-look'),true);
  c.down(100);await new Promise(resolve=>setImmediate(resolve));assert.equal(requests,2);
 });
 test('captured movement can rotate past a full circle without buttons or screen movement',()=>{

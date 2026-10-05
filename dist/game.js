@@ -301,7 +301,7 @@ function releaseMouseLook(){mouseLook.fallback=false;mouseLook.x=mouseLook.y=nul
 function failMouseLook(){
  if(document.pointerLockElement===canvas)return;
  mouseLook.pending=false;mouseLook.active=false;canvas.classList.remove('mouse-look');
- if(canMouseLook()){mouseLook.fallback=true;mouseLook.x=mouseLook.y=null;mouseLookMessage('Move the mouse to look · edges keep turning · Esc releases the cursor')}
+ if(canMouseLook()){canvas.classList.add('mouse-look');mouseLook.fallback=true;mouseLook.x=mouseLook.y=null;mouseLookMessage()}
 }
 function captureMouseLook(){
  if(!canMouseLook()||document.pointerLockElement===canvas||mouseLook.pending||performance.now()-lastLookEscape<500)return;
