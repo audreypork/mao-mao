@@ -5,6 +5,6 @@ export function deliverFriendFridge(layout,round,kitchen){
  if(!canOrderGroceries(round))return{ok:false,message:'Clover will call after round 2.'};
  if(layout.some(piece=>piece.kind==='fridge'))return{ok:true,delivered:false};
  const delivered=deliverFridge(layout,round);
- if(delivered&&kitchen)kitchen.groceryMilk=(kitchen.groceryMilk??0)+3;
+ if(delivered&&kitchen)kitchen.groceryMilk=(kitchen.groceryMilk??0)+10;
  return{ok:true,delivered};
 }

@@ -17,7 +17,7 @@ export function applyStationPatch(state,type,patch){
   washDetail:v=>v===null||(v&&Array.isArray(v.marks)&&v.marks.length===6&&v.marks.every(n=>number(n,0,1))&&number(v.rinse,0,1)&&typeof v.soaped==='boolean'),
   milkSupply:v=>typeof v==='boolean',
   milk:v=>v===null||(v&&v.type==='regular'&&number(v.amount,0,1)&&number(v.temperature,0,85)&&number(v.texture,0,1)&&number(v.poured,0,1)&&typeof v.steamed==='boolean'&&(v.remaining===undefined||number(v.remaining,0,3))),
-  matcha:v=>v===null||(v&&number(v.step,0,3)&&number(v.progress,0,1)&&typeof v.ready==='boolean'&&(v.drink===undefined||['matcha','matcha-latte'].includes(v.drink))&&(v.automatic===undefined||typeof v.automatic==='boolean')&&(v.remaining===undefined||number(v.remaining,0,4))&&(v.poured===undefined||typeof v.poured==='boolean'))
+  matcha:v=>v===null||(v&&number(v.step,0,3)&&number(v.progress,0,1)&&typeof v.ready==='boolean'&&(v.drink===undefined||['matcha','matcha-latte','iced-matcha','iced-matcha-latte'].includes(v.drink))&&(v.automatic===undefined||typeof v.automatic==='boolean')&&(v.remaining===undefined||number(v.remaining,0,4))&&(v.poured===undefined||typeof v.poured==='boolean'))
  };
  checks.brew2=checks.brew;checks.sinkCup2=checks.sinkCup;checks.washRemaining2=v=>v===null||number(v,0,2);
  if(stationFields(type).some(key=>Object.hasOwn(patch,key)&&!checks[key](patch[key])))return false;

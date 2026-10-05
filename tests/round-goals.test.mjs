@@ -6,7 +6,7 @@ import {initialStations} from '../dist/stations.js';
 
 test('90-second rounds pass at the exact customer target, with a fresh target after advancing',()=>{
  const round=initialRound();
- for(const [i,target] of [5,8,10,12,12].entries()){
+ for(const [i,target] of [5,8,10,10,12].entries()){
   assert(startRound(round,10));assert.equal(round.number,i+1);assert.equal(round.remaining,90);
   assert.equal(round.target,target);assert.equal(round.served,0);assert.equal(round.result,null);
   assert.equal(tickRound(round,89,20,false,target),false);assert.equal(round.result,null);

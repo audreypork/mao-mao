@@ -1,4 +1,4 @@
-import {createCloverStory,cloverDogArt,fridgeGiftArt} from './clover-story.js?v=merged-perf2';
+import {createCloverStory,cloverDogArt,fridgeGiftArt} from './clover-story.js?v=starter-milk10';
 import {canOrderGroceries} from './groceries.js?v=merged-perf2';
 const milkArt=`<svg viewBox="0 0 160 180" aria-hidden="true"><ellipse cx="80" cy="162" rx="48" ry="9" fill="#658677" opacity=".12"/><path d="m48 42 17-23h42l14 23v108q-37 17-73 0z" fill="#fffdf3" stroke="#5e8274" stroke-width="3"/><path d="M48 42h73L107 19H65z" fill="#bbd6c1"/><path d="M48 67h73v55H48z" fill="#b6d2bb"/><path d="M65 19v23m42-23L91 42v115" fill="none" stroke="#5e8274" stroke-width="2"/><text x="70" y="87" text-anchor="middle" fill="#446756" font-size="15" font-family="Georgia">milk</text><path d="M69 96c-17 17-11 25 0 25s17-8 0-25" fill="#fffdf3"/><path d="m105 52 7 4" stroke="#91b39b" stroke-width="3"/></svg>`;
 const products=[{id:'milk',name:'Fresh Milk',detail:'10 servings',price:5,art:milkArt},{id:'berries',name:'Berries',art:'<span class="grocery-fruit" aria-hidden="true">🍓</span>',locked:true},{id:'honey',name:'Honey',art:'<span class="grocery-fruit" aria-hidden="true">🍯</span>',locked:true}];
@@ -10,7 +10,7 @@ export function createPhone({savedState,getState,onBuy,onPause,onRing,onStopRing
  function stopRing(){onStopRing();ringing=false;clearInterval(ringTimer);button.classList.remove('ringing')}
  const reduced=()=>globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches??false;
  const celebration=document.createElement('div');celebration.className='clover-celebration';celebration.hidden=true;
- celebration.innerHTML=`<div class="clover-confetti" aria-hidden="true">${Array.from({length:40},(_,i)=>`<i style="--x:${(i*37)%100}%;--turn:${i*71}deg;--delay:${(i%7)*.055}s;--color:${['#e6b557','#d7806d','#85a76f','#89b8c0','#be94bd'][i%5]}"></i>`).join('')}</div><div class="clover-gift-hero">${fridgeGiftArt}<div class="clover-milk-gift"><div class="clover-milk-art">${milkArt}</div><strong>Milk +3</strong></div></div><h2 role="status">You got a <strong>fridge</strong><br>stocked with <strong>3 milks</strong>!</h2>`;
+ celebration.innerHTML=`<div class="clover-confetti" aria-hidden="true">${Array.from({length:40},(_,i)=>`<i style="--x:${(i*37)%100}%;--turn:${i*71}deg;--delay:${(i%7)*.055}s;--color:${['#e6b557','#d7806d','#85a76f','#89b8c0','#be94bd'][i%5]}"></i>`).join('')}</div><div class="clover-gift-hero">${fridgeGiftArt}<div class="clover-milk-gift"><div class="clover-milk-art">${milkArt}</div><strong>Milk +10</strong></div></div><h2 role="status">You got a <strong>fridge</strong><br>stocked with <strong>10 milks</strong>!</h2>`;
  document.body.append(celebration);
  let typing=false,typeTimer=null,transitionTimer=null,giftTimer=null,charIndex=0,giftBusy=false,giftFlying=false,resumePending=false,disposed=false;
  const hero=()=>celebration.querySelector('.clover-gift-hero');

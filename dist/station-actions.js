@@ -2,7 +2,7 @@ import {coffeeLessonHint} from './coffee-onboarding.js?v=dish-training1';
 import {milkLessonHint} from './milk-onboarding.js?v=dish-training1';
 import {iceDrink} from './drinks.js';
 import {startAutoMilk,returnFridgeMilk} from './milk.js?v=merged-perf2';
-import {stationAt,interactCup} from './stations.js?v=merged-perf2';
+import {stationAt,interactCup} from './stations.js?v=matcha-milk2';
 // One synchronous transaction, shared by the host's and guest's action requests.
 // Returns the close-up to open, if manual work is needed.
 export function useStation(state,target,extraHeld=null){
@@ -13,7 +13,7 @@ export function useStation(state,target,extraHeld=null){
  const station=stationAt(state,target.id);
  if(station?.id==='coffee'){
   if(state.held==='milk'){startAutoMilk(state);return null}
-  if(state.held==='clean'||['coffee','matcha','iced-matcha'].includes(state.held)){interactCup(state,target.id);return null}
+  if(state.held==='clean'||state.held==='coffee'){interactCup(state,target.id);return null}
   if(state.held)return null;
   if(state.brew?.waiting){state.brew.waiting=false;return state.brew.manual?'coffee':null}
   if(state.brew?.manual)return 'coffee';
