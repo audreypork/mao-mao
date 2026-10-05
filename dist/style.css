@@ -193,3 +193,8 @@ body .hud{position:fixed;right:auto;width:max-content;z-index:7}#openSettings{or
 body .round-goal{left:max(84px,calc(env(safe-area-inset-left) + 64px))}@media(max-width:600px){body .round-goal{left:66px;gap:6px}.round-goal .customer-face{width:34px;height:34px}}
 #milkLessonHint{left:50%;top:50%;bottom:auto;width:max-content;max-width:min(420px,calc(100vw - 40px));transform:translate(-50%,-50%);animation:none;z-index:90;pointer-events:none;text-align:center;font-size:17px;line-height:1.5;padding:16px 24px}
 #milkLessonHint:after{display:none}
+
+.onboarding-complete-hint{position:absolute;top:calc(100% + 20px);left:50%;transform:translateX(-50%);width:310px;max-width:calc(100vw - 32px);box-sizing:border-box;padding:16px 20px;border:1px solid #d9c7a8;border-radius:16px;background:#fffaf0;box-shadow:0 6px 24px #44392b25;color:#4b6045;text-align:center;pointer-events:none;font:500 15px/1.45 'DM Sans',sans-serif}
+.onboarding-complete-hint::before{content:'';position:absolute;top:-9px;left:50%;width:16px;height:16px;background:#fffaf0;border-top:1px solid #d9c7a8;border-left:1px solid #d9c7a8;transform:translateX(-50%) rotate(45deg)}
+.onboarding-complete-hint b{display:block;font:600 23px/1.25 'Fraunces',Georgia,serif}.onboarding-complete-hint p{margin:6px 0 0}.onboarding-complete-hint[hidden]{display:none!important}
+.round-clock.onboarding-complete{outline:3px solid #a8bf85;outline-offset:5px}
