@@ -4,7 +4,7 @@ const status=document.getElementById('openingStatus');
 const progress=document.getElementById('openingProgress');
 const retry=document.getElementById('openingRetry');
 const choices=document.createElement('div');choices.className='opening-menu';choices.hidden=true;
-for(const [label,handler] of [['Saved game','onSaved'],['Multiplayer','onMultiplayer'],['Settings','onAudio']]){const button=document.createElement('button');button.textContent=label;button.onclick=()=>window.maoOpening[handler]?.();if(handler==='onSaved')button.id='openingSaved';choices.append(button)}
+for(const [label,handler] of [['Load','onSaved'],['Multiplayer','onMultiplayer'],['Settings','onAudio']]){const button=document.createElement('button');button.textContent=label;button.onclick=()=>window.maoOpening[handler]?.();if(handler==='onSaved')button.id='openingSaved';choices.append(button)}
 play.after(choices);
 const started=performance.now();
 let failed=false,leaving=false;
@@ -26,7 +26,7 @@ window.maoOpening={
       screen.classList.add('is-loaded');
       progress.setAttribute('aria-valuenow','100');
       status.textContent='Your little café is ready.';
-      play.disabled=false;play.textContent='New game';choices.hidden=false;document.getElementById('openingSaved').disabled=!window.maoOpening.hasSaves?.();
+      play.disabled=false;play.textContent='New';choices.hidden=false;document.getElementById('openingSaved').disabled=!window.maoOpening.hasSaves?.();
       play.focus({preventScroll:true});
     },Math.max(0,1200-(performance.now()-started)));
   }
