@@ -26,7 +26,7 @@ window.maoOpening={
       screen.classList.add('is-loaded');
       progress.setAttribute('aria-valuenow','100');
       status.textContent='Your little café is ready.';
-      play.disabled=false;play.textContent='New';choices.hidden=false;document.getElementById('openingSaved').disabled=!window.maoOpening.hasSaves?.();
+      play.hidden=false;play.disabled=false;choices.hidden=false;document.getElementById('openingSaved').disabled=!window.maoOpening.hasSaves?.();
       play.focus({preventScroll:true});
     },Math.max(0,1200-(performance.now()-started)));
   }
