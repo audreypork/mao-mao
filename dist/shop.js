@@ -1,12 +1,11 @@
-import {roundResultText} from './rounds.js';
-import {upgradeVoters} from './cooperation.js?v=merged-release1';
-import {catPortrait} from './cat-portrait.js?v=merged-release1';
-import {UPGRADES,upgradeStatus,catalogueItems,SHOP_SECTIONS,LOCKED_SHOP_SECTIONS,kitchenUnlocked,KITCHEN_LOCK_MESSAGE,upgradeLockReason} from './upgrades.js?v=merged-release1';
-import {upgradePortrait} from './shop-art.js?v=merged-release1';
-export {catalogueItems} from './upgrades.js?v=merged-release1';
+import {upgradeVoters} from './cooperation.js?v=merged-perf2';
+import {catPortrait} from './cat-portrait.js?v=merged-perf2';
+import {UPGRADES,upgradeStatus,catalogueItems,SHOP_SECTIONS,LOCKED_SHOP_SECTIONS,kitchenUnlocked,KITCHEN_LOCK_MESSAGE,upgradeLockReason} from './upgrades.js?v=merged-perf2';
+import {upgradePortrait} from './shop-art.js?v=merged-perf2';
+export {catalogueItems} from './upgrades.js?v=merged-perf2';
 export function createShop({upgrades,wallet,onBuy,onClose,onTab=()=>{},canBuy=()=>true,getRound=()=>0}){
  const root=document.createElement('dialog');root.className='upgrade-shop simple-catalogue';root.setAttribute('aria-labelledby','shop-title');
- root.innerHTML='<header><h2 id="shop-title">Upgrades</h2><div class="money-badge" aria-label="Available money"><span class="coin-icon" aria-hidden="true">$</span><span class="shop-wallet-amount" role="status" aria-live="polite"></span></div></header><p class="shop-round-result" role="status" hidden></p><div class="shop-body"><nav aria-label="Upgrade sections"></nav><div class="shop-scroll" tabindex="0" aria-label="All upgrades"></div></div><footer><p class="shop-message" role="status"></p><button class="shop-continue">Done</button></footer>';
+ root.innerHTML='<header><div class="shop-heading"><h2 id="shop-title">Upgrades</h2><p class="shop-round-result" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></svg><strong></strong></p></div><div class="money-badge" aria-label="Available money"><span class="coin-icon" aria-hidden="true">$</span><span class="shop-wallet-amount" role="status" aria-live="polite"></span></div></header><div class="shop-body"><nav aria-label="Upgrade sections"></nav><div class="shop-scroll" tabindex="0" aria-label="All upgrades"></div></div><footer><p class="shop-message" role="status"></p><button class="shop-continue">Done</button></footer>';
  document.body.append(root);let tab='Stations',vote=null,looks={},role='host';
  const nav=root.querySelector('nav'),scroller=root.querySelector('.shop-scroll'),message=root.querySelector('.shop-message');
  const sectionLockReason=name=>LOCKED_SHOP_SECTIONS.includes(name)?'Locked · Not available yet':name==='Kitchen'&&!kitchenUnlocked(upgrades)?KITCHEN_LOCK_MESSAGE:name==='Garden'&&!upgrades.kitchenExpansion?'Requires kitchen renovation':null;
@@ -86,5 +85,5 @@ export function createShop({upgrades,wallet,onBuy,onClose,onTab=()=>{},canBuy=()
  }
  function close(reason='programmatic'){root.close();onClose(reason)}
  root.querySelector('.shop-continue').onclick=()=>close('done');root.addEventListener('cancel',e=>{e.preventDefault();close()});
- return{get active(){return root.open},setVote(next,nextLooks={},nextRole='host'){vote=next;looks=nextLooks;role=nextRole;if(root.open)render()},setTab(next){if(next!==tab)jump(next)},open(round){const result=root.querySelector('.shop-round-result');result.hidden=!round?.result;result.textContent=roundResultText(round??{});result.dataset.result=round?.result??'';message.textContent='';render();root.showModal();jump(tab);nav.querySelector('[aria-current="location"]').focus()},close};
+ return{get active(){return root.open},setVote(next,nextLooks={},nextRole='host'){vote=next;looks=nextLooks;role=nextRole;if(root.open)render()},setTab(next){if(next!==tab)jump(next)},open(round){const result=root.querySelector('.shop-round-result');result.hidden=!round?.result;result.querySelector('strong').textContent=round?.result?round.served+' / '+round.target+' served':'';result.dataset.result=round?.result??'';message.textContent='';render();root.showModal();jump(tab);nav.querySelector('[aria-current="location"]').focus()},close};
 }

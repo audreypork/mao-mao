@@ -1,6 +1,6 @@
 import {iceDrink} from './drinks.js';
-import {startAutoMilk,returnFridgeMilk} from './milk.js?v=merged-release1';
-import {stationAt,interactCup} from './stations.js?v=merged-release1';
+import {startAutoMilk,returnFridgeMilk} from './milk.js?v=merged-perf2';
+import {stationAt,interactCup} from './stations.js?v=merged-perf2';
 // One synchronous transaction, shared by the host's and guest's action requests.
 // Returns the close-up to open, if manual work is needed.
 export function useStation(state,target){

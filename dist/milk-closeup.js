@@ -1,9 +1,9 @@
-import {createContextGuidance} from './station-guidance.js?v=merged-release1';
+import {createContextGuidance} from './station-guidance.js?v=merged-perf2';
 import * as THREE from 'three';
-import {milkCarton,milkJug} from './milk-art.js?v=merged-release1';
-import {milkState,milkStep,prepareMilk,canSteam,canPourMilk,takeFridgeMilk} from './milk.js?v=merged-release1';
+import {milkCarton,milkJug} from './milk-art.js?v=merged-perf2';
+import {milkState,milkStep,prepareMilk,canSteam,canPourMilk,takeFridgeMilk} from './milk.js?v=merged-perf2';
 export function createMilkCloseup({state,refresh,clearInput,focusGame}){
- const stylesheet=document.createElement('link');stylesheet.rel='stylesheet';stylesheet.href=new URL('./milk.css?v=merged-release1',import.meta.url).href;document.head.append(stylesheet);
+ const stylesheet=document.createElement('link');stylesheet.rel='stylesheet';stylesheet.href=new URL('./milk.css?v=merged-perf2',import.meta.url).href;document.head.append(stylesheet);
  const root=document.createElement('div');root.className='station-closeup coffee-3d milk-closeup';root.hidden=true;
  root.innerHTML='<section class="coffee-focus" tabindex="-1" role="dialog" aria-modal="true" aria-label="Milk station"><div class="coffee-scene"><canvas aria-label="Drag the milk carton over the jug, then hold the jug under the steam wand. Move it up and down to texture the milk. Pour steamed milk into espresso."></canvas><button class="milk-select" hidden>Regular milk</button><div class="coffee-drop" aria-hidden="true"></div><div class="milk-gauge" role="meter" aria-label="Milk temperature" aria-valuemin="20" aria-valuemax="80"><div class="milk-scale"><span></span><i></i></div><output>20°</output></div><div class="milk-fill" role="progressbar" aria-label="Milk preparation" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="milk-feedback" role="status"></div></div></section>';
  document.body.append(root);const canvas=root.querySelector('canvas'),area=root.querySelector('.coffee-scene'),focusTarget=root.querySelector('section'),select=root.querySelector('.milk-select'),ring=root.querySelector('.coffee-drop'),gauge=root.querySelector('.milk-gauge'),bar=root.querySelector('.milk-fill'),feedback=root.querySelector('.milk-feedback');

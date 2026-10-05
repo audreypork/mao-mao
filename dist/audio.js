@@ -1,4 +1,4 @@
-import {phoneRingtoneSamples} from './phone-ringtone.js?v=merged-release1';
+import {phoneRingtoneSamples} from './phone-ringtone.js?v=merged-perf2';
 // Original rhythmic café music and synthesized Foley: no audio downloads.
 export function createCafeAudio(button){
  let ctx,master,music,fx,noise,muted=false,timer,nextBeat=0,beat=0,previous=null,lastStep=0;

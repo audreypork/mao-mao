@@ -28,3 +28,6 @@
 #loading.is-loaded .opening-controls{margin:0 auto;width:236px}
 .opening-menu:not([hidden]){display:grid;gap:20px;margin-top:20px}
 #loading.is-loaded button:disabled{cursor:default}
+
+#loading #openingPlay{background:#557854;border-color:#557854;box-shadow:0 4px 0 #384f37}
+#loading #openingPlay:not(:disabled):hover{background:#648963}

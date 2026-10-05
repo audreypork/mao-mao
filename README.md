@@ -44,7 +44,7 @@ From round 3, upgrade an existing fridge with a $60 freezer. Carry a finished co
 ## Checks
 
 ```sh
-node --test tests/milk.test.mjs tests/matcha.mjs tests/multiplayer.test.mjs
+node --test tests/*.mjs
 ```
 
 Production hosting is configured by `.openai/hosting.json`. The GitHub source repository remains private; the playable site can be shared independently.

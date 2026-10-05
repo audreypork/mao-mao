@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {gardenTree,gardenChair} from './garden-art.js?v=merged-release1';
-import {stationArt} from './station-art.js?v=merged-release1';
+import {gardenTree,gardenChair} from './garden-art.js?v=merged-perf2';
+import {stationArt} from './station-art.js?v=merged-perf2';
 
 // Render the café's own models into still product portraits, sharing one renderer.
 const portraits=new Map();

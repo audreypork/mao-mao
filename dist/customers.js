@@ -1,6 +1,6 @@
 import {baseDrink,chooseTemperature,hasMilk} from './drinks.js';
-import {firstMilkOrder} from './milk-onboarding.js?v=merged-release1';
-import {milkBonus} from './groceries.js?v=merged-release1';
+import {firstMilkOrder} from './milk-onboarding.js?v=merged-perf2';
+import {milkBonus} from './groceries.js?v=merged-perf2';
 export const COFFEE_PRICE=5;
 export const CUSTOMER_PATIENCE=45;
 // Freeze the early-game curve after round 5 until later rounds are balanced.

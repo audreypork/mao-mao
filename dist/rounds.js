@@ -1,6 +1,6 @@
 export const ROUND_SECONDS=90;
 export function roundDuration(){return ROUND_SECONDS}
-export function customerTarget(number){return [3,4,4,5,6][Math.max(0,Math.min(4,number-1))]}
+export function customerTarget(number){return [5,8,10,12][Math.max(0,Math.min(3,number-1))]}
 export const roundCustomerGoal=customerTarget;
 export function nextRoundNumber(round){return round.result==='failed'||round.retrying?round.number:round.number+1}
 export function roundResultText(round){return round.result?'Round '+round.number+' '+(round.result==='passed'?'passed!':'failed')+' · '+round.served+' / '+round.target+' customers served':''}

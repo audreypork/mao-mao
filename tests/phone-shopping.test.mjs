@@ -18,7 +18,7 @@ test('friend call reveals one page, delivers once, waits for placement, then unl
   assert.equal(nodes.get('.phone-close').hidden,true);nodes.get('.phone-close').onclick();assert.equal(phone.active,true);ui.dialog.listeners.cancel({preventDefault(){}});assert.equal(phone.active,true);button.onclick();assert.equal(rings,1);assert.equal(nodes.get('.phone-store').hidden,true);
   // Advance to the second page.
   nodes.get('.phone-next').onclick();h.advance(200);nodes.get('.phone-next').onclick();assert.equal(nodes.get('.friend-message').textContent,CLOVER_LINES.gift);
-  nodes.get('.phone-next').onclick();assert.equal(gifts,1);assert.equal(ui.celebration.hidden,false);h.advance(2200);assert.equal(placementOpened,1);assert.equal(phone.active,false);assert.equal(phone.awaitingPlacement,true);
+  nodes.get('.phone-next').onclick();assert.equal(gifts,1);assert.equal(ui.celebration.hidden,false);h.advance(2200);assert.equal(phone.active,true);assert.equal(ui.celebration.hidden,false);assert.equal(phone.awaitingPlacement,false);h.advance(2000);assert.equal(ui.celebration.hidden,true);assert.equal(placementOpened,1);assert.equal(phone.active,false);assert.equal(phone.awaitingPlacement,true);
   nodes.get('.checkout-button').onclick();assert.equal(purchases,0);assert.equal(button.disabled,true);button.onclick();assert.equal(phone.active,false);phone.update();button.onclick();assert.equal(phone.active,false);assert.equal(phone.awaitingPlacement,true);assert.equal(gifts,1);
   state.fridgePlaced=true;state.dragging=true;phone.update();button.onclick();assert.equal(phone.active,false);assert.equal(button.disabled,true);state.dragging=false;phone.update();assert.equal(phone.active,true);assert.equal(phone.awaitingPlacement,false);
   nodes.get('.phone-next').onclick();assert.equal(nodes.get('.friend-message').textContent,CLOVER_LINES.ingredients);nodes.get('.phone-next').onclick();h.advance(200);nodes.get('.phone-next').onclick();assert.equal(nodes.get('.friend-message').textContent,CLOVER_LINES.friendship);assert.equal(nodes.get('.phone-next').textContent,'Shop');nodes.get('.phone-next').onclick();h.advance(200);
@@ -28,7 +28,7 @@ test('friend call reveals one page, delivers once, waits for placement, then unl
 });
 test('failed fridge delivery stays on the gift page and can be retried',()=>{
  const h=phoneHarness();let allowed=false,gifts=0;
- try{const ui=h.make({getState:()=>({round:2,phase:'finished',money:0,busy:false}),onPause(){},onRing(){},onBuy(){},onGift(){gifts++;return{ok:allowed,message:'Try again'}}});ui.button.onclick();acceptGift(ui,h);assert.equal(ui.phone.active,true);assert.equal(ui.nodes.get('.gift-notice').textContent,'Try again');allowed=true;ui.nodes.get('.phone-next').onclick();assert.equal(gifts,2);h.advance(2200);assert.equal(ui.phone.active,false)}finally{h.restore()}
+ try{const ui=h.make({getState:()=>({round:2,phase:'finished',money:0,busy:false}),onPause(){},onRing(){},onBuy(){},onGift(){gifts++;return{ok:allowed,message:'Try again'}}});ui.button.onclick();acceptGift(ui,h);assert.equal(ui.phone.active,true);assert.equal(ui.nodes.get('.gift-notice').textContent,'Try again');allowed=true;ui.nodes.get('.phone-next').onclick();assert.equal(gifts,2);h.advance(4200);assert.equal(ui.phone.active,false)}finally{h.restore()}
 });
 test('grocery quantities retain the new affordability limit and live cash display',()=>{
  const h=phoneHarness(),state={round:2,phase:'finished',money:10,busy:false,fridgePlaced:true};

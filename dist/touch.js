@@ -1,4 +1,4 @@
-import {isPhoneBrowser} from './phone-controls.js?v=merged-release1';
+import {isPhoneBrowser} from './phone-controls.js?v=merged-perf2';
 export function createTouchControls({onAction,onDash}){
  const root=document.createElement('div');root.className='touch-controls';root.hidden=true;
  root.innerHTML='<div class="thumb-pad" aria-label="Move forward/back; left/right to turn"><span class="thumb-knob"></span></div><button class="touch-action" aria-label="Interact with nearby counter">Use</button>';

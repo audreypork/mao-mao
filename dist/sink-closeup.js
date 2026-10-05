@@ -1,4 +1,4 @@
-import {createContextGuidance} from './station-guidance.js?v=merged-release1';
+import {createContextGuidance} from './station-guidance.js?v=merged-perf2';
 import * as THREE from 'three';
 export function createSinkCloseup({state,refresh,clearInput,focusGame}){
  const root=document.createElement('div');root.className='station-closeup coffee-3d';root.hidden=true;
