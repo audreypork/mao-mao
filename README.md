@@ -39,7 +39,7 @@ Buy a matcha station for $30, then its automatic upgrade for $50. The upgrade mi
 
 Milk matcha unlocks with the automatic matcha machine. Take milk from the fridge and press F at the matcha station to add it before or after preparation. If you picked up plain matcha, press F at an empty matcha station to put it back, then bring milk there. The coffee machine cannot add milk to matcha. Milk matcha earns the same $1 milk bonus as milk coffee.
 
-From round 3, upgrade an existing fridge with a $60 freezer. Carry a finished coffee or matcha, with or without milk, to the fridge and press F to add ice. Ice is unlimited. Customers only request iced drinks after the freezer is purchased; orders distinguish hot and iced drinks.
+From round 3, upgrade an existing fridge with a $60 freezer. Carry a finished coffee or matcha, with or without milk, to the fridge and press F to add ice. Ice is unlimited and works from any side of the fridge. The first order after the freezer upgrade is an iced coffee: make the coffee normally, then a one-time prompt explains how to add ice. “Brewster in training” stays active with the timer paused until ice is added. Customers only request iced drinks after the freezer is purchased; orders distinguish hot and iced drinks.
 
 ## Checks
 

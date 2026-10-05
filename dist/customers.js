@@ -1,3 +1,4 @@
+import {firstIceOrder} from './ice-onboarding.js';
 import {baseDrink,chooseTemperature,hasMilk} from './drinks.js';
 import {firstMilkOrder} from './milk-onboarding.js?v=merged-perf2';
 import {milkBonus} from './groceries.js?v=merged-perf2';
@@ -25,7 +26,7 @@ export function nextCustomer(customers,kitchen={},extraHeld=null,random=Math.ran
  const triple=matcha&&ticket===2&&!customers.tripleIssued;
  const size=triple?3:ticket>1&&milkLeft>0&&ticket%difficulty.doubleEvery===0?2:1;
  if(triple)customers.tripleIssued=true;
- const first=ticket===1&&firstMilkOrder(kitchen)?'latte':matcha&&ticket%2===0?chooseMatchaOrder(kitchen,extraHeld,random):chooseCustomerOrder(kitchen,extraHeld,random);
+ const first=ticket===1&&firstIceOrder(kitchen)?'iced-coffee':ticket===1&&firstMilkOrder(kitchen)?'latte':matcha&&ticket%2===0?chooseMatchaOrder(kitchen,extraHeld,random):chooseCustomerOrder(kitchen,extraHeld,random);
  const items=[first];if(hasMilk(first))milkLeft--;
  for(let n=1;n<size;n++){
   const menu=['coffee',...(milkLeft>=1?['latte']:[]),...(matcha?['matcha']:[])];
