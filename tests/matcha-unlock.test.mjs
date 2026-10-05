@@ -26,7 +26,7 @@ test('unlock dialog shows once while open, announces earnings and closes on Cont
 });
 test('matcha earns $10 at every served mood, with the existing milk bonus',()=>{
  for(const drink of ['matcha','iced-matcha','matcha-latte','iced-matcha-latte'])for(const elapsed of [0,20,35]){
-  const kitchen=initialStations(),customers=initialCustomers();
+  const kitchen=initialStations(),customers=initialCustomers();kitchen.upgrades={matchaAuto:true};
   customers.people=[{phase:'waiting',elapsed,order:drink,patience:45}];
   kitchen.loose['order-counter']=drink;tickCustomers(customers,kitchen,0);
   assert.equal(customers.money,drink.includes('latte')?11:10);

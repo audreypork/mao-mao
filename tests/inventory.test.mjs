@@ -6,11 +6,11 @@ import {applyKitchenEdit} from '../dist/cooperation.js';
 import {deliverFridge} from '../dist/groceries.js';
 import {inventoryItems,kitchenReady} from '../dist/inventory.js';
 const fresh=()=>({layout:initialLayout({unplaced:true}),kitchen:initialStations({unplaced:true})});
-test('arrival inventory is unplaced, non-colliding and blocks opening until all four are placed',()=>{
+test('arrival inventory is unplaced, non-colliding and blocks opening until all three stations are placed',()=>{
  const {layout,kitchen}=fresh();
  assert.deepEqual(layout.filter(p=>p.kind==='counter').map(p=>[p.column,p.row]),[[0,0],[1,0],[2,0],[3,0],[4,0]]);
- assert.deepEqual(inventoryItems(layout,kitchen).map(i=>i.id),['cups','coffee','sink','bin']);
- assert.equal(occupied(layout,5,4),undefined);assert.equal(collisionBounds(layout).length,layout.length-1);
+ assert.deepEqual(inventoryItems(layout,kitchen).map(i=>i.id),['cups','coffee','sink']);
+ assert.equal(occupied(layout,0,4)?.id,'bin');assert.equal(collisionBounds(layout).length,layout.length);
  assert.equal(kitchenReady(layout,kitchen),false);
  assert.equal(applyKitchenEdit(layout,kitchen,{type:'piece',id:'bin',column:5,row:4,rotation:1}).ok,true);
  for(const [id,counter] of [['cups','counter-2'],['coffee','counter-1'],['sink','counter-6']]){
@@ -28,7 +28,7 @@ test('unplaced items cannot bypass occupancy or fridge clearance rules',()=>{
   assert.ok(validatePlacement(layout,'counter-2',column,row));
   assert.equal(applyKitchenEdit(layout,kitchen,{type:'piece',id:'counter-2',column,row,rotation:0}).ok,false);
  }
- assert.equal(inventoryItems(layout,kitchen).length,5);
+ assert.equal(inventoryItems(layout,kitchen).length,4);
  assert.equal(applyKitchenEdit(layout,kitchen,{type:'station',id:'coffee',counter:'counter-1',rotation:0}).ok,true);
  assert.equal(applyKitchenEdit(layout,kitchen,{type:'station',id:'sink',counter:'counter-1',rotation:0}).ok,false);
 });

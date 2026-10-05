@@ -37,9 +37,9 @@ The host runs the shared simulation and validates in-range actions. Guests send 
 
 After passing round 3, buy a matcha station for $30, then its automatic upgrade for $50. The upgrade mixes and pours a clean cup in four seconds. Manual stations keep their scoop, water, and whisk steps. Passing round 3 celebrates the matcha unlock before shopping. Matcha sells for $10 per drink, with a $1 milk bonus.
 
-For milk matcha, place a clean cup at the matcha station, take a milk serving from the fridge, and press F at the matcha station to add it before or after preparation. A finished plain matcha can also be combined with a ready steamed milk jug at the coffee machine. Milk matcha earns the same $1 milk bonus as milk coffee.
+Milk matcha unlocks with the automatic matcha machine. Take milk from the fridge and press F at the matcha station to add it before or after preparation. If you picked up plain matcha, press F at an empty matcha station to put it back, then bring milk there. The coffee machine cannot add milk to matcha. Milk matcha earns the same $1 milk bonus as milk coffee.
 
-Before round 5, upgrade an existing fridge with a $60 freezer. Carry a finished coffee or matcha, with or without milk, to the fridge and press F to add ice. Ice is unlimited. Customers only request iced drinks after the freezer is purchased; orders distinguish hot and iced drinks.
+From round 5, upgrade an existing fridge with a $60 freezer. Carry a finished coffee or matcha, with or without milk, to the fridge and press F to add ice. Ice is unlimited and works from any side of the fridge. The first order after the freezer upgrade is an iced coffee: make the coffee normally, then a one-time prompt explains how to add ice. “Brewster in training” stays active with the timer paused until ice is added. Customers only request iced drinks after the freezer is purchased; orders distinguish hot and iced drinks.
 
 ## Checks
 
@@ -62,3 +62,7 @@ Production hosting is configured by `.openai/hosting.json`. The GitHub source re
 Normally milk is first available in round 3, so rounds 1–2 have single-drink orders. Round 3 allows at most one double order. From round 4, an installed matcha station makes the second customer request three drinks, exactly once per round; the opening customer stays a single order for onboarding. All orders retain the original 45 seconds of patience. Drinks can be served in any order and pay individually; all delivered cups return, including after a partially served customer times out. Milk requests are limited to available servings. Later rounds currently reuse round 5’s settings. This is an initial balance pass pending playtesting. At 90 seconds, rounds pass if sales earned during that round meet the target: $25, $40, $60, $80, $100, $115, $130, and $150 for rounds 1–8 ($150 thereafter). Starting cash does not count; purchases happen between rounds and do not reduce a completed result. Reaching the target early lets players continue earning until the timer ends. A customer counts immediately on receiving their final drink, once per order, without waiting for cup returns. The HUD shows progress and the upgrade shop shows the result. Passing unlocks the next round; failing retries the same round, retaining earnings, remaining groceries, and upgrades.
 
 Run all checks with `node --test tests/*.test.mjs tests/*.mjs`.
+
+Third-star station upgrades cost $100 each and double processing speed: coffee brews in 1.25 seconds, the sink washes in 1 second, and automatic matcha takes 2 seconds. Coffee and sink retain both slots. Each requires the previous upgrade.
+
+Matcha unlocks after passing round 3 with a celebration, and pays $10 per drink ($11 with milk). Round 3 allows at most one double order; three-drink orders start in round 4. Freezer purchases unlock before round 5 after passing round 4.

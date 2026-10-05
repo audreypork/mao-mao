@@ -24,7 +24,7 @@ test('matcha, freezer and paint enforce round boundaries without deducting locke
  }
 });
 test('matcha, automation and freezer finish the station upgrades',()=>{
- assert.deepEqual(UPGRADES.filter(x=>x.tab==='Stations').slice(-3).map(x=>x.id),['matcha','matcha-auto','freezer']);
+ assert.deepEqual(UPGRADES.filter(x=>x.tab==='Stations').slice(-4).map(x=>x.id),['matcha','matcha-auto','matcha-speed','freezer']);
 });
 
 test('buying either station tier preserves every catalogue position',()=>{
@@ -81,7 +81,9 @@ test('matcha and automatic matcha share one stable upgrade-tree slot',()=>{
  assert.deepEqual(matcha().map(item=>item.id),['matcha-auto']);assert.equal(index(),slot);
  assert.equal(upgradeStatus(u,matcha()[0]),'buy');
  assert.equal(purchaseUpgrade(u,wallet,'matcha-auto').ok,true);
- assert.deepEqual(matcha().map(item=>item.id),['matcha-auto']);assert.equal(index(),slot);
+ assert.deepEqual(matcha().map(item=>item.id),['matcha-speed']);assert.equal(index(),slot);
+ assert.equal(upgradeStatus(u,matcha()[0]),'buy');
+ assert.equal(purchaseUpgrade(u,wallet,'matcha-speed').ok,true);
  assert.equal(upgradeStatus(u,matcha()[0]),'owned');
 });
 

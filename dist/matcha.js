@@ -8,14 +8,14 @@ export function prepareMatcha(state,action,amount=0){const m=state.matcha;if(!m)
 
 export function finishMatcha(state){if(!state.matcha?.poured||state.held)return false;state.held=state.matcha.drink??'matcha';state.matcha=null;return true}
 
-// A milk serving can be added before or after whisking without changing prep.
+// Only the automatic matcha machine accepts milk; returned drinks stay prepared.
 export function addMatchaMilk(state){
- if(state.held!=='milk'||!state.matcha||state.matcha.drink==='matcha-latte')return false;
- state.held=null;state.matcha.drink='matcha-latte';return true;
+ if(!state.upgrades?.matchaAuto||state.held!=='milk'||!state.matcha||!['matcha','iced-matcha'].includes(state.matcha.drink??'matcha'))return false;
+ state.held=null;state.matcha.drink=state.matcha.drink==='iced-matcha'?'iced-matcha-latte':'matcha-latte';return true;
 }
 export function tickAutoMatcha(state,dt){
  const m=state.matcha;if(!m?.automatic||m.poured)return false;
- m.remaining=Math.max(0,m.remaining-Math.max(0,dt));
+ m.remaining=Math.max(0,m.remaining-Math.max(0,dt)*(state.upgrades?.matchaSpeed?2:1));
  m.progress=1-m.remaining/4;
  if(m.remaining<=1e-9){m.remaining=0;m.progress=1;m.step=3;m.ready=true;m.poured=true;return true}
  return false;
