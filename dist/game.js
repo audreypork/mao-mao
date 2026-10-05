@@ -292,7 +292,7 @@ function setArrange(active){if(active&&round.phase==='playing')return;clearInput
  if(active){editMessage('Drag counters and stations to rearrange your kitchen.')}else{edit.selected=null;let closest=null;for(let r=0;r<GRID.rows;r++)for(let c=0;c<GRID.columns;c++){const p=centerOf(c,r);if(free(p.x,p.z)){const d=Math.hypot(p.x-player.x,p.z-player.z);if(!closest||d<closest.d)closest={...p,d}}}if(!free(player.x,player.z)&&closest){player.x=closest.x;player.z=closest.z;actor.position.set(player.x,.10,player.z)}}updateSelection();canvas.focus()}
 $('rotatePiece').onclick=rotateSelected;
 let lastLookEscape=-Infinity;
-const mouseLook={active:false,pending:false,fallback:false};
+const mouseLook={active:false,pending:false};
 function mouseLookMessage(message=''){
  const hint=document.getElementById('mouseLookHint');hint.textContent=message;hint.hidden=!message;
 }
@@ -301,13 +301,14 @@ function releaseMouseLook(){mouseLook.active=false;mouseLook.pending=false;canva
 function failMouseLook(){
  if(document.pointerLockElement===canvas)return;
  mouseLook.pending=false;mouseLook.active=false;canvas.classList.remove('mouse-look');
- mouseLook.fallback=true;mouseLookMessage();
+ if(canMouseLook())mouseLookMessage('Mouse capture unavailable. Click the kitchen to retry, or open the game in a desktop browser.');
 }
 function captureMouseLook(){
- if(mouseLook.fallback||!canMouseLook()||document.pointerLockElement===canvas||mouseLook.pending||performance.now()-lastLookEscape<500)return;
+ if(!canMouseLook()||document.pointerLockElement===canvas||mouseLook.pending||performance.now()-lastLookEscape<500)return;
  if(!canvas.requestPointerLock){failMouseLook();return}
  mouseLook.pending=true;
- // Embedded browsers may deny pointer lock; fall back to deliberate drag-to-look.
+ // Only a confirmed pointer lock enables desktop look. Screen coordinates cannot
+ // provide continuous first-person rotation and must never be used as a fallback.
  try{const request=canvas.requestPointerLock();request?.catch(()=>{if(mouseLook.pending)failMouseLook()})}catch{failMouseLook()}
 }
 function lookBy(dx,dy,sensitivity=.0025){firstPerson.yaw-=dx*sensitivity;firstPerson.pitch=THREE.MathUtils.clamp(firstPerson.pitch-dy*sensitivity,-1.15,.8);player.angle=firstPerson.yaw+Math.PI}
@@ -322,10 +323,10 @@ document.addEventListener('pointerlockchange',()=>{
  }else{const escaped=mouseLook.active;releaseMouseLook();if(escaped)pauseMenu?.open();if(!emotes?.active)clearInput();}
 });
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){lastLookEscape=performance.now();releaseMouseLook()}},{capture:true});
-canvas.addEventListener('pointerdown',e=>{if(purchasePlacement){previewPurchase(e.clientX,e.clientY);finishPurchasePlacement();return;}if(inFirstPerson()&&e.pointerType==='mouse'){if(!canMouseLook())return;canvas.focus();if(e.button!==0)return;if(!mouseLook.fallback)captureMouseLook();if(document.pointerLockElement===canvas)return}if(drag)return;canvas.focus();drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);
+canvas.addEventListener('pointerdown',e=>{if(purchasePlacement){previewPurchase(e.clientX,e.clientY);finishPurchasePlacement();return;}if(inFirstPerson()&&e.pointerType==='mouse'){if(!canMouseLook())return;canvas.focus();if(e.button===0)captureMouseLook();return}if(drag)return;canvas.focus();drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);
  if(edit.active){if(pickStation(e.clientX,e.clientY))return;edit.selectedStation=null;const id=pickPiece(e.clientX,e.clientY);if(id&&!layout.find(p=>p.id===id).fixed){edit.selected=id;edit.dragging=true;edit.candidate=null;const p=layout.find(p=>p.id===id),c=centerOf(p.column,p.row),hit=floorPoint(e.clientX,e.clientY);edit.offset={x:c.x-hit.x,z:c.z-hit.z};updateSelection()}else{edit.selected=null;updateSelection()}}
 });
-canvas.addEventListener('pointermove',e=>{if(purchasePlacement){previewPurchase(e.clientX,e.clientY);return;}if(!drag||drag.id!==e.pointerId)return;if(canMouseLook()&&document.pointerLockElement!==canvas){lookBy(e.clientX-drag.x,e.clientY-drag.y);drag.x=e.clientX;drag.y=e.clientY;return}if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7)drag.moved=true;
+canvas.addEventListener('pointermove',e=>{if(purchasePlacement){previewPurchase(e.clientX,e.clientY);return;}if(!drag||drag.id!==e.pointerId)return;if(inFirstPerson()&&!stationCloseups.active&&!catCustomisation.active&&!phone?.active&&!shop?.active){lookBy(e.clientX-drag.x,e.clientY-drag.y);drag.x=e.clientX;drag.y=e.clientY;return}if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7)drag.moved=true;
  if(edit.active&&edit.dragging&&drag.moved){if(edit.station){previewStation(e.clientX,e.clientY);return}const hit=floorPoint(e.clientX,e.clientY);if(!hit)return;const t=clampedTileAt(hit.x+edit.offset.x,hit.z+edit.offset.z);edit.candidate={...t,rotation:edit.candidate?.rotation??layout.find(p=>p.id===edit.selected).rotation};previewHeldPiece()}
 });
 canvas.addEventListener('pointerup',e=>{if(purchasePlacement)return;if(!drag||drag.id!==e.pointerId)return;if(edit.active){if(edit.station){if(multiplayer?.role==='guest'){const station=countertops.stations.find(s=>s.id===edit.station);submitKitchenEdit({type:'station',id:station.id,counter:edit.candidate?.counter??station.counter,rotation:edit.stationRotation??station.rotation??0});if(drag.moved&&edit.candidate&&!stationPlacement(countertops,layout,station.id,edit.candidate.counter))completeKitchenDrag();cancelPieceDrag();return}const accepted=!drag.moved||!edit.candidate||moveStation(countertops,layout,edit.station,edit.candidate.counter);if(accepted&&drag.moved&&edit.candidate)completeKitchenDrag();if(accepted&&edit.stationRotation!==null)countertops.stations.find(s=>s.id===edit.station).rotation=edit.stationRotation;cancelPieceDrag();return}if(edit.dragging&&drag.moved&&edit.candidate)placeSelected(edit.candidate.column,edit.candidate.row);cancelPieceDrag();return}

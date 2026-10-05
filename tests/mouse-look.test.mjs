@@ -15,13 +15,13 @@ function controls(requestPointerLock){
 test('uncaptured movement never rotates, even while holding the mouse',()=>{
  const c=controls();c.down(100);c.move(100,1);c.move(1000,1);
  assert.equal(c.context.firstPerson.yaw,0);assert.equal(c.classes.has('mouse-look'),false);
- assert.equal(c.hint.hidden,true);assert.equal(c.run('mouseLook.fallback'),true);
+ assert.equal(c.hint.hidden,false);assert.match(c.hint.textContent,/capture unavailable/);
 });
-test('capture rejection quietly enables drag fallback without repeated requests',async()=>{
+test('capture rejection is visible and a new click retries',async()=>{
  let requests=0;const c=controls(()=>{requests++;return Promise.reject(new Error('blocked'))});
  c.down(100);await new Promise(resolve=>setImmediate(resolve));
- c.move(200,1);assert.equal(c.context.firstPerson.yaw,0);assert.equal(c.hint.hidden,true);assert.equal(c.run('mouseLook.fallback'),true);
- c.down(100);await new Promise(resolve=>setImmediate(resolve));assert.equal(requests,1);
+ c.move(200,1);assert.equal(c.context.firstPerson.yaw,0);assert.match(c.hint.textContent,/retry/);
+ c.down(100);await new Promise(resolve=>setImmediate(resolve));assert.equal(requests,2);
 });
 test('captured movement can rotate past a full circle without buttons or screen movement',()=>{
  const c=controls(()=>{});c.down(100);c.document.pointerLockElement=c.canvas;c.events.pointerlockchange();
@@ -41,16 +41,4 @@ test('menus and cancelled requests cannot enable mouse capture',()=>{
 test('Escape cooldown avoids immediate recapture and touch sensitivity stays unchanged',()=>{
  let requests=0;const c=controls(()=>{requests++});c.run('lastLookEscape=900');c.down(100);assert.equal(requests,0);
  c.run('lookBy(100,0)');assert.equal(c.context.firstPerson.yaw,-.25);
-});
-
-test('first click can drag the camera while mouse capture is pending or rejected',()=>{
- const source=fs.readFileSync(new URL('../dist/game.js',import.meta.url),'utf8');
- for(const request of [()=>{},()=>Promise.reject(new Error('blocked'))]){
-  const c=controls(request);Object.assign(c.context,{purchasePlacement:false,edit:{active:false},window:{},view:{}});
-  c.canvas.focus=()=>{};c.canvas.setPointerCapture=()=>{};
-  vm.runInContext(source.slice(source.indexOf("canvas.addEventListener('pointerdown',e=>"),source.indexOf("canvas.addEventListener('pointerup',e=>")),c.context);
-  c.events.pointerdown({pointerType:'mouse',button:0,pointerId:1,clientX:100,clientY:100});
-  c.events.pointermove({pointerId:1,clientX:200,clientY:100});
-  assert.equal(c.context.firstPerson.yaw,-.25);
- }
 });
