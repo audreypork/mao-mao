@@ -145,7 +145,6 @@ body .round-clock.paused{background:#fffaf066;box-shadow:none}
 
 /* A little hanging sign celebrates a first visit to a station. */
 .round-clock .training-sign{position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%) rotate(-3deg);display:flex;align-items:center;gap:12px;width:max-content;padding:10px 16px;border:2px solid #79906b;border-radius:12px;background:#fff4cf;color:#4b6548;box-shadow:0 4px 0 #d6bd872e,0 6px 16px #453d351c;white-space:nowrap;pointer-events:none}
-.training-sign:before,.training-sign:after{content:'';position:absolute;top:-17px;width:2px;height:16px;border-radius:2px;background:#79906b}.training-sign:before{left:36%}.training-sign:after{right:36%}
 .round-clock .training-sign strong{display:block;font:600 21px/1.1 'Fraunces',Georgia,serif}.training-sign small{display:block;margin-top:3px;font-size:12px;letter-spacing:.08em}.round-clock .training-star{font-size:18px;color:#b68c39}
 /* Slide the inventory and reframe the kitchen together, including interrupted toggles. */
 #world{transition:width .32s cubic-bezier(.22,.68,0,1)}
@@ -202,3 +201,7 @@ body .round-goal{left:max(84px,calc(env(safe-area-inset-left) + 64px))}@media(ma
 .drag-demo-counter{animation:counter-drag-demo 3.4s ease-in-out infinite}
 @keyframes counter-drag-demo{0%,15%,100%{transform:translate(0,0)}30%{transform:translate(0,-9px)}65%{transform:translate(126px,-9px)}78%,90%{transform:translate(126px,0)}}
 @media(prefers-reduced-motion:reduce){.drag-demo-counter{animation:none}}
+.onboarding-complete-hint{position:absolute;top:calc(100% + 20px);left:50%;transform:translateX(-50%);width:310px;max-width:calc(100vw - 32px);box-sizing:border-box;padding:16px 20px;border:1px solid #d9c7a8;border-radius:16px;background:#fffaf0;box-shadow:0 6px 24px #44392b25;color:#4b6045;text-align:center;pointer-events:none;font:500 15px/1.45 'DM Sans',sans-serif}
+.onboarding-complete-hint::before{content:'';position:absolute;top:-9px;left:50%;width:16px;height:16px;background:#fffaf0;border-top:1px solid #d9c7a8;border-left:1px solid #d9c7a8;transform:translateX(-50%) rotate(45deg)}
+.onboarding-complete-hint b{display:block;font:600 23px/1.25 'Fraunces',Georgia,serif}.onboarding-complete-hint p{margin:6px 0 0}.onboarding-complete-hint[hidden]{display:none!important}
+.round-clock.onboarding-complete{outline:3px solid #a8bf85;outline-offset:5px}
