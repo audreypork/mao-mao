@@ -1,3 +1,4 @@
+import {nextRoundNumber} from '../dist/rounds.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {initialUpgrades,UPGRADES,purchaseUpgrade,upgradeStatus,catalogueItems} from '../dist/upgrades.js';
@@ -11,9 +12,9 @@ test('first automation purchase leaves insufficient money for the other',()=>{
   assert.equal(wallet.money,5);
  }
 });
-test('paint enforces round boundaries without deducting locked purchases',()=>{
- for(const id of ['paint']){
-  const item=UPGRADES.find(x=>x.id===id),u={...initialUpgrades(),matcha:true,freezer:true},wallet={money:2000};
+test('matcha, freezer and paint enforce round boundaries without deducting locked purchases',()=>{
+ for(const id of ['paint','matcha','freezer']){
+  const item=UPGRADES.find(x=>x.id===id),u={...initialUpgrades(),matcha:id!=='matcha',freezer:id!=='freezer'},wallet={money:2000};
   assert.equal(upgradeStatus(u,item,item.unlockRound-1),'locked');
   assert.equal(purchaseUpgrade(u,wallet,id,true,true,item.unlockRound-1).ok,false);
   assert.equal(wallet.money,2000);
@@ -48,7 +49,7 @@ test('Kitchen requires both matcha and freezer, including direct purchase reques
 test('freezer remains accessible before Kitchen and character purchases are removed',()=>{
  const u=initialUpgrades(),wallet={money:500};
  assert.equal(UPGRADES.find(x=>x.id==='freezer').tab,'Stations');
- assert.equal(purchaseUpgrade(u,wallet,'freezer',true,true,3).ok,true);
+ assert.equal(purchaseUpgrade(u,wallet,'freezer',true,true,5).ok,true);
  assert.deepEqual(catalogueItems(u,'Character'),[]);
  assert.equal(purchaseUpgrade(u,wallet,'dash',true,true,10).ok,false);
 });
@@ -76,7 +77,7 @@ test('matcha and automatic matcha share one stable upgrade-tree slot',()=>{
  const matcha=()=>catalogueItems(u,'Stations').filter(item=>item.tree==='matcha');
  const index=()=>catalogueItems(u,'Stations').findIndex(item=>item.tree==='matcha');
  const slot=index();assert.deepEqual(matcha().map(item=>item.id),['matcha']);
- assert.equal(purchaseUpgrade(u,wallet,'matcha').ok,true);
+ assert.equal(purchaseUpgrade(u,wallet,'matcha',true,true,4).ok,true);
  assert.deepEqual(matcha().map(item=>item.id),['matcha-auto']);assert.equal(index(),slot);
  assert.equal(upgradeStatus(u,matcha()[0]),'buy');
  assert.equal(purchaseUpgrade(u,wallet,'matcha-auto').ok,true);
@@ -84,4 +85,17 @@ test('matcha and automatic matcha share one stable upgrade-tree slot',()=>{
  assert.equal(upgradeStatus(u,matcha()[0]),'buy');
  assert.equal(purchaseUpgrade(u,wallet,'matcha-speed').ok,true);
  assert.equal(upgradeStatus(u,matcha()[0]),'owned');
+});
+
+test('matcha and freezer unlock only after passing the preceding round',()=>{
+ for(const [id,previous] of [['matcha',3],['freezer',4]]){
+  const item=UPGRADES.find(item=>item.id===id),u=initialUpgrades();
+  for(const round of [{number:previous,result:'failed'},{number:previous,result:null,retrying:true}]){
+   assert.equal(upgradeStatus(u,item,nextRoundNumber(round)),'locked');
+   assert.equal(purchaseUpgrade(u,{money:200},id,true,true,nextRoundNumber(round)).ok,false);
+  }
+  const round={number:previous,result:'passed'};
+  assert.equal(upgradeStatus(u,item,nextRoundNumber(round)),'buy');
+  assert.equal(purchaseUpgrade(u,{money:200},id,true,true,nextRoundNumber(round)).ok,true);
+ }
 });

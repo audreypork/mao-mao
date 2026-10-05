@@ -23,9 +23,10 @@ export function nextCustomer(customers,kitchen={},extraHeld=null,random=Math.ran
  const ticket=++customers.nextOrder,difficulty=customerDifficulty(customers.roundNumber),matcha=kitchen.stations?.some(s=>s.id==='matcha'&&s.counter!==null);
  let milkLeft=milkServings(kitchen,extraHeld);
  // Keep the opening customer simple, including the first milk lesson.
- const triple=matcha&&ticket===2&&!customers.tripleIssued;
- const size=triple?3:ticket>1&&milkLeft>0&&ticket%difficulty.doubleEvery===0?2:1;
+ const triple=customers.roundNumber>=4&&matcha&&ticket===2&&!customers.tripleIssued;
+ const size=triple?3:ticket>1&&milkLeft>0&&ticket%difficulty.doubleEvery===0&&(customers.roundNumber!==3||!customers.doubleIssued)?2:1;
  if(triple)customers.tripleIssued=true;
+ if(size===2)customers.doubleIssued=true;
  const first=ticket===1&&firstIceOrder(kitchen)?'iced-coffee':ticket===1&&firstMilkOrder(kitchen)?'latte':matcha&&ticket%2===0?chooseMatchaOrder(kitchen,extraHeld,random):chooseCustomerOrder(kitchen,extraHeld,random);
  const items=[first];if(hasMilk(first))milkLeft--;
  for(let n=1;n<size;n++){
@@ -35,7 +36,7 @@ export function nextCustomer(customers,kitchen={},extraHeld=null,random=Math.ran
  return{phase:'arriving',elapsed:0,order:first,...(size>1?{items}:{}),totalItems:size,delivered:0,patience:CUSTOMER_PATIENCE};
 }
 export function initialCustomers(kitchen={},roundNumber=1){
- const customers={active:0,nextOrder:0,roundNumber,tripleIssued:false,paidBy:0,served:0,money:0,people:[]};
+ const customers={active:0,nextOrder:0,roundNumber,doubleIssued:false,tripleIssued:false,paidBy:0,served:0,money:0,people:[]};
  customers.people=Array.from({length:4},(_,i)=>i===0?nextCustomer(customers,kitchen):{phase:'queued',elapsed:0,order:'coffee'});return customers;
 }
 export function tickCustomers(customers,kitchen,dt,extraHeld=null,freezePatience=false){let changed=false;dt=Math.max(0,dt);
@@ -44,7 +45,7 @@ export function tickCustomers(customers,kitchen,dt,extraHeld=null,freezePatience
   if(p.phase==='waiting'&&p.elapsed>=(p.patience??CUSTOMER_PATIENCE)){customers.active=-1;p.phase='angry';p.elapsed=0;changed=true}
   else if(p.phase==='waiting'&&(kitchen.upgrades?.matchaAuto||baseDrink(kitchen.loose['order-counter'])!=='matcha-latte')&&(p.items??[p.order??'coffee']).includes(kitchen.loose['order-counter'])){
    const drink=kitchen.loose['order-counter'],bonus=milkBonus(kitchen,drink);delete kitchen.loose['order-counter'];
-   customers.money+=customerMood(p).price+bonus;customers.paidBy=i;p.delivered=(p.delivered??0)+1;changed=true;
+   customers.money+=(baseDrink(drink)?.startsWith('matcha')?10:customerMood(p).price)+bonus;customers.paidBy=i;p.delivered=(p.delivered??0)+1;changed=true;
    if(p.items){p.items.splice(p.items.indexOf(drink),1);if(p.items.length)p.order=p.items[0]}
    if(!p.items?.length){customers.served++;customers.active=-1;p.phase='walking';p.elapsed=0}
   }

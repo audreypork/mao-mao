@@ -35,11 +35,11 @@ The host runs the shared simulation and validates in-range actions. Guests send 
 
 ## Matcha and iced drinks
 
-Buy a matcha station for $30, then its automatic upgrade for $50. The upgrade mixes and pours a clean cup in four seconds. Manual stations keep their scoop, water, and whisk steps.
+After passing round 3, buy a matcha station for $30, then its automatic upgrade for $50. The upgrade mixes and pours a clean cup in four seconds. Manual stations keep their scoop, water, and whisk steps.
 
 Milk matcha unlocks with the automatic matcha machine. Take milk from the fridge and press F at the matcha station to add it before or after preparation. If you picked up plain matcha, press F at an empty matcha station to put it back, then bring milk there. The coffee machine cannot add milk to matcha. Milk matcha earns the same $1 milk bonus as milk coffee.
 
-From round 3, upgrade an existing fridge with a $60 freezer. Carry a finished coffee or matcha, with or without milk, to the fridge and press F to add ice. Ice is unlimited and works from any side of the fridge. The first order after the freezer upgrade is an iced coffee: make the coffee normally, then a one-time prompt explains how to add ice. “Brewster in training” stays active with the timer paused until ice is added. Customers only request iced drinks after the freezer is purchased; orders distinguish hot and iced drinks.
+From round 5, upgrade an existing fridge with a $60 freezer. Carry a finished coffee or matcha, with or without milk, to the fridge and press F to add ice. Ice is unlimited and works from any side of the fridge. The first order after the freezer upgrade is an iced coffee: make the coffee normally, then a one-time prompt explains how to add ice. “Brewster in training” stays active with the timer paused until ice is added. Customers only request iced drinks after the freezer is purchased; orders distinguish hot and iced drinks.
 
 ## Checks
 
@@ -64,3 +64,5 @@ Normally milk is first available in round 3, so rounds 1–2 have single-drink o
 Run all checks with `node --test tests/*.test.mjs tests/*.mjs`.
 
 Third-star station upgrades cost $100 each and double processing speed: coffee brews in 1.25 seconds, the sink washes in 1 second, and automatic matcha takes 2 seconds. Coffee and sink retain both slots. Each requires the previous upgrade.
+
+Matcha unlocks after passing round 3 with a celebration, and pays $10 per drink ($11 with milk). Round 3 allows at most one double order; three-drink orders start in round 4. Freezer purchases unlock before round 5 after passing round 4.

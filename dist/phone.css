@@ -63,3 +63,14 @@
 .clover-milk-art{width:100%;height:min(140px,20dvh)}
 .clover-milk-art svg{display:block;width:100%;height:100%}
 .clover-milk-gift strong{display:block;padding:0 4px 8px;font:700 clamp(14px,3vw,22px)/1.2 Georgia,serif}
+
+.matcha-unlock{border:0;margin:0;padding:24px;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;overflow-y:auto}
+.matcha-unlock:not([open]){display:none}
+.matcha-unlock::backdrop{background:#f5eedc99}
+.matcha-unlock .clover-gift-hero{width:min(560px,80vw);height:min(300px,36dvh);flex-shrink:0}
+.matcha-unlock .clover-gift-hero img{width:100%;height:100%;object-fit:contain}
+.matcha-unlock h2{max-width:720px;margin:12px 0}
+.matcha-unlock p{position:relative;max-width:560px;margin:8px 0;color:#46614f;text-align:center;font:500 clamp(17px,2.5vw,22px)/1.5 Georgia,serif}
+.matcha-unlock .matcha-unlock-shop{font-size:16px}
+.matcha-unlock button{position:relative;margin-top:18px;padding:12px 36px;min-height:44px;border:0;border-radius:24px;background:#46614f;color:#fff7df;font:700 18px Georgia,serif;cursor:pointer}
+@media(max-height:500px){.matcha-unlock{justify-content:flex-start}.matcha-unlock .clover-gift-hero{height:100px}.matcha-unlock h2{font-size:26px}.matcha-unlock button{margin-top:8px}}
