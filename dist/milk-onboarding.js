@@ -15,7 +15,7 @@ export function milkLessonPaused(kitchen,customers){
 export function milkLessonHint(kitchen,{near=null,fridgeOpen=false,extraHeld=null}={}){
  const lesson=kitchen.milkLesson;if(!lesson?.started||lesson.complete)return null;
  const held=kitchen.held,brews=[kitchen.brew,kitchen.brew2].filter(Boolean),loose=Object.entries(kitchen.loose??{});
- const hint=(target,text,action)=>({target,text:near===target&&action? action:text});
+ const hint=(target,text,action)=>({target,canInteract:!!action,text:near===target&&action? action:text});
  if(held==='latte')return hint('order-counter','Bring the milk coffee to the customer.','Press F to serve the milk coffee!');
  if(extraHeld==='latte')return hint('order-counter','Your friend has the milk coffee. Serve it to the customer!');
  if(brews.some(b=>b.drink==='latte'))return hint('coffee','Your milk coffee is ready! Pick it up from the machine.','Press F to pick up the milk coffee.');

@@ -1,4 +1,4 @@
-import {startCoffeeLesson,coffeeLessonPaused,coffeeLessonHint} from './coffee-onboarding.js?v=coffee-training1';
+import {startCoffeeLesson,coffeeLessonPaused,coffeeLessonHint} from './coffee-onboarding.js?v=dish-training1';
 import {createCountertopSync} from './countertop-sync.js?v=merged-perf2';
 import {disposeModel} from './scene-resources.js?v=merged-perf2';
 import {createSaveStore,consumeGameLaunch,queueGameLaunch} from './save-games.js?v=merged-perf2';
@@ -351,7 +351,7 @@ function performAction(){
  if(multiplayer?.role==='guest'){multiplayer.send({type:'action',pose:localPose(),onboarding:['coffee','sink','matcha','milk','fridge'].filter(type=>needsGuidance('context-v1-'+type))});return}
  const key=target.kind==='fridge'?'fridge':stationAt(countertops,target.id)?.id;
  if(remoteLease&&remoteLease.key===key){multiplayer.notice('Your friend is using this station');return}
- const type=useStation(countertops,target);refreshCups();if(type){localStationType=type;stationCloseups.open(type)}
+ const type=useStation(countertops,target,remotePlayer.held);refreshCups();if(type){localStationType=type;stationCloseups.open(type)}
 }
 window.addEventListener('keydown',e=>{if(saveMenu?.active||!gameStarted)return;if(catCustomisation?.active||phone?.active||shop?.active||!!planning.vote||multiplayer?.active)return;if(stationCloseups.active){if(e.key==='Escape')stationCloseups.close();return}if(e.key==='Escape'){if(edit.active){if(edit.dragging)cancelPieceDrag();else if(inventoryOpen)closeInventory();return}}if(onboardingPaused())return;if(['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName)||e.target.isContentEditable)return;const k=e.key.toLowerCase();if(emotes.active&&['1','2','3','w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','f',' '].includes(k)){e.preventDefault();return}if(['1','2','3'].includes(k)&&!e.repeat&&!edit.dragging){e.preventDefault();clearInput();emotes.start(k==='1'?'cheer':k==='2'?'flop':'wink');updateViewMode();return}if(k==='v'&&!e.repeat){e.preventDefault();firstPerson.enabled=!firstPerson.enabled;clearInput(true);updateViewMode();captureMouseLook();return}if(edit.active&&k==='i'){e.preventDefault();if(!e.repeat)storeSelectedItem();return}if(edit.active&&k==='r'){e.preventDefault();if(!e.repeat)rotateSelected();return}if(e.code==='Space'){e.preventDefault();if(!e.repeat)performDash();return}if(k==='f'){e.preventDefault();if(round.phase!=='playing')return;keys.add('f');if(!e.repeat)performAction();return}if(['arrowup','arrowleft','arrowdown','arrowright','w','a','s','d','r'].includes(k)){e.preventDefault();if(k==='r'){resetView();return}keys.add(k)}});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
@@ -398,7 +398,7 @@ function syncStations(){for(const station of countertops.stations){const model=s
 function outlineSelectedStation(){if(freeInventoryPosition){selectionOutline.visible=false;return}if(!edit.active||!edit.selectedStation)return;const model=stationModels.get(edit.selectedStation);if(!model)return;const height=edit.selectedStation==='coffee'?.87:edit.selectedStation==='sink'?.72:.40;selectionOutline.visible=true;selectionOutline.scale.set(.80,height/1.15,.73);selectionOutline.position.set(model.position.x,model.position.y+height/2,model.position.z)}
 function pickStation(x,y){floorPoint(x,y);const hits=raycaster.intersectObjects([...stationModels.values(),...furniture.values()].filter(m=>m.visible),true);const hit=hits[0]?.object;if(hit?.userData.looseCup){edit.selectedStation=null;edit.selected=null;updateSelection();return true}const id=hit?.userData.stationId;if(!id)return false;edit.station=id;edit.stationRotation=countertops.stations.find(s=>s.id===id).rotation??0;edit.selectedStation=id;edit.selected=null;edit.dragging=true;edit.candidate=null;updateSelection();const model=stationModels.get(id);selectionOutline.visible=true;selectionOutline.scale.set(.78,.70,.70);selectionOutline.position.set(model.position.x,1.55,model.position.z);return true}
 function previewStation(x,y,tile=null){floorPoint(x,y);const hit=raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-1.145),new THREE.Vector3());if(!hit)return;const t=tile??clampedTileAt(hit.x,hit.z),c=centerOf(t.column,t.row),counter=layout.find(p=>!p.stored&&p.column===t.column&&p.row===t.row);edit.candidate={counter:counter?.id};const reason=stationPlacement(countertops,layout,edit.station,counter?.id);clearPlacementConflicts();const model=stationModels.get(edit.station);model.visible=true;model.position.set(c.x,1.28,c.z);if(reason)model.traverse(mesh=>{if(mesh.isMesh){conflictMaterials.set(mesh,mesh.material);mesh.material=conflictMaterial}});selectionOutline.position.set(c.x,1.68,c.z);tileHighlight.visible=true;tileHighlight.position.set(c.x,1.155,c.z);tileHighlight.material.color.set(reason?'#b7614a':'#718f67');editMessage(reason||(purchasePlacement?'Click to place station.':'Release to place station.'))}
-function nearCounter(){let best=null,distance=1.5;for(const p of layout){if(p.stored||!['counter','order-counter','bin','fridge'].includes(p.kind))continue;const c=centerOf(p.column,p.row);if(p.kind==='order-counter')c.x-=.375;const dx=c.x-player.x,dz=c.z-player.z,d=Math.hypot(dx,dz);if(d<distance&&(dx*Math.sin(player.angle)+dz*Math.cos(player.angle))/Math.max(d,.01)>.35){best=p;distance=d}}return best}
+function nearCounter(){let best=null,distance=1.5;for(const p of layout){if(p.stored||!['counter','order-counter','return-counter','bin','fridge'].includes(p.kind))continue;const c=centerOf(p.column,p.row);if(p.kind==='order-counter')c.x-=.375;const dx=c.x-player.x,dz=c.z-player.z,d=Math.hypot(dx,dz);if(d<distance&&(dx*Math.sin(player.angle)+dz*Math.cos(player.angle))/Math.max(d,.01)>.35){best=p;distance=d}}return best}
 function washingInRange(){if(round.phase==='playing'&&upgrades.sink>=1&&sinkSlots(countertops).some(key=>countertops[key]==='dirty'))return true;if(edit.active||!keys.has('f')||(countertops.sinkCup!=='dirty'||countertops.held)||Math.hypot(player.vx,player.vz)>.15)return false;const sink=countertops.stations.find(s=>s.id==='sink'),target=nearCounter();if(target?.id!==sink.counter)return false;const c=centerOf(target.column,target.row),angle=(sink.rotation??0)*Math.PI/2,dx=player.x-c.x,dz=player.z-c.z;return dx*Math.sin(angle)+dz*Math.cos(angle)>.70&&Math.abs(dx*Math.cos(angle)-dz*Math.sin(angle))<.80}
 const washBubbles=group(0,0,0,stationModels.get('sink'));
 const bubbleMaterial=new THREE.MeshPhysicalMaterial({color:'#e5f7ff',transparent:true,opacity:.72,roughness:.16,metalness:0,clearcoat:1,depthWrite:false});
@@ -709,7 +709,7 @@ function acceptRemoteAction(data){
   const target=nearCounter();if(!target)return;
   const key=target.kind==='fridge'?'fridge':stationAt(countertops,target.id)?.id;
   if(localStationType&&stationKey(localStationType)===key){multiplayer.send({type:'notice',text:'Your friend is using this station'});return}
-  countertops.held=remotePlayer.held;type=useStation(countertops,target);remotePlayer.held=countertops.held;
+  countertops.held=remotePlayer.held;type=useStation(countertops,target,saved.held);remotePlayer.held=countertops.held;
   if(type){
    remoteLease=makeLease(type,round.number);
    remoteLease.onboarding=Array.isArray(data.onboarding)&&data.onboarding.includes(type);
@@ -854,7 +854,7 @@ function tickWorld(dt){
  const coffeeChanged=remoteLease?.key!=='coffee'&&tickCoffee(countertops,step),milkChanged=tickAutoMilk(countertops,step);if(coffeeChanged||milkChanged)refreshCups();
  if(remoteLease?.key!=='sink'&&tickAutoSink(countertops,step))refreshCups();
  if(remoteLease?.key!=='matcha'&&tickAutoMatcha(countertops,step))refreshCups();
- if(!onboardingPaused()&&tickCustomers(customers,countertops,recipeTrainingPaused()&&customers.people[0]?.phase!=='arriving'?0:step,remotePlayer.held))refreshCups();
+ if(!onboardingPaused()&&tickCustomers(customers,countertops,step,remotePlayer.held,recipeTrainingPaused()))refreshCups();
  if(recoveredItems.length&&countertops.returns.length<3){countertops.returns.push(recoveredItems.shift());refreshCups()}
  if(tickRound(round,dt,customers.money,onboardingPaused()||recipeTrainingPaused(),customers.served)){cafeAudio.roundCue('end');remoteLease=null;stationCloseups.close();clearInput();remotePlayer.held=null;resetRoundCups(countertops);refreshCups();openUpgradeShop()}
 }

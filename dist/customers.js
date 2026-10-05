@@ -37,8 +37,8 @@ export function initialCustomers(kitchen={},roundNumber=1){
  const customers={active:0,nextOrder:0,roundNumber,tripleIssued:false,paidBy:0,served:0,money:0,people:[]};
  customers.people=Array.from({length:4},(_,i)=>i===0?nextCustomer(customers,kitchen):{phase:'queued',elapsed:0,order:'coffee'});return customers;
 }
-export function tickCustomers(customers,kitchen,dt,extraHeld=null){let changed=false;dt=Math.max(0,dt);
- for(let i=0;i<customers.people.length;i++){const p=customers.people[i];if(Array.isArray(p.delivered)){const delivered=p.delivered;p.items=[...(p.orders??[p.order])];for(const drink of delivered){const at=p.items.indexOf(drink);if(at>=0)p.items.splice(at,1)}p.totalItems=p.orders?.length??1;p.delivered=delivered.length;delete p.orders}p.elapsed+=dt;
+export function tickCustomers(customers,kitchen,dt,extraHeld=null,freezePatience=false){let changed=false;dt=Math.max(0,dt);
+ for(let i=0;i<customers.people.length;i++){const p=customers.people[i];if(Array.isArray(p.delivered)){const delivered=p.delivered;p.items=[...(p.orders??[p.order])];for(const drink of delivered){const at=p.items.indexOf(drink);if(at>=0)p.items.splice(at,1)}p.totalItems=p.orders?.length??1;p.delivered=delivered.length;delete p.orders}p.elapsed+=freezePatience&&p.phase==='waiting'?0:dt;
   if(p.phase==='arriving'&&p.elapsed>=1.7){p.phase='waiting';p.elapsed=0}
   if(p.phase==='waiting'&&p.elapsed>=(p.patience??CUSTOMER_PATIENCE)){customers.active=-1;p.phase='angry';p.elapsed=0;changed=true}
   else if(p.phase==='waiting'&&(p.items??[p.order??'coffee']).includes(kitchen.loose['order-counter'])){

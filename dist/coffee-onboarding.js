@@ -4,12 +4,21 @@ export function startCoffeeLesson(kitchen,round){
 }
 export function coffeeLessonPaused(kitchen,customers){
  const lesson=kitchen.coffeeLesson;if(!lesson||lesson.complete)return false;
- if(customers.people[0]?.phase==='walking'||customers.served>0){lesson.complete=true;return false}
+ if(customers.served>0)lesson.washing=true;
+ if(lesson.washing&&kitchen.sinkCup==='dirty')lesson.washStarted=true;
+ if(lesson.washStarted&&kitchen.sinkCup==='clean'){lesson.complete=true;return false}
  return true;
 }
 export function coffeeLessonHint(kitchen,{near=null,extraHeld=null}={}){
  if(!kitchen.coffeeLesson||kitchen.coffeeLesson.complete)return null;
- const hint=(target,text,action)=>({target,text:near===target&&action?action:text});
+ const hint=(target,text,action)=>({target,canInteract:!!action,text:near===target&&action?action:text});
+ if(kitchen.coffeeLesson.washing){
+  if(kitchen.held==='dirty')return hint('sink','Bring the dirty mug to the cleaning station.','Press F to put the dirty mug in the sink.');
+  if(kitchen.sinkCup==='dirty')return hint('sink','Now wash the mug at the cleaning station.','Press F to start washing the mug.');
+  if(extraHeld==='dirty')return hint('sink','Your friend has the dirty mug. Bring it to the cleaning station.');
+  if(kitchen.returns?.includes('dirty'))return hint('return-counter','The customer has returned their mug! Pick up the dirty mug.','Press F to pick up the dirty mug.');
+  return hint(null,'Your customer is enjoying their coffee. Wait for them to return the dirty mug.');
+ }
  if(kitchen.held==='coffee')return hint('order-counter','Bring your first coffee to the customer at the serving counter.','Press F to serve your first coffee!');
  if(kitchen.held==='clean')return hint('coffee','Take your clean cup to the coffee machine.','Press F to put your cup in the coffee machine.');
  if(kitchen.held)return hint('counter','Put down what you’re holding to continue making coffee.');

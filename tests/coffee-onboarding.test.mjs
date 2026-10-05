@@ -14,11 +14,41 @@ test('first Play pauses the clock and guides cup, machine, brewing, pickup and s
  kitchen.brew.manual=false;tickCoffee(kitchen,2.5);assert.match(coffeeLessonHint(kitchen).text,/ready/);
  interactCup(kitchen,'counter-1');assert.equal(coffeeLessonHint(kitchen).target,'order-counter');
  tickCustomers(customers,kitchen,0);assert.equal(customers.people[0].elapsed,0);
- interactCup(kitchen,'order-counter');tickCustomers(customers,kitchen,0);assert.equal(coffeeLessonPaused(kitchen,customers),false);assert.equal(coffeeLessonHint(kitchen),null);
+ interactCup(kitchen,'order-counter');tickCustomers(customers,kitchen,0);assert.equal(coffeeLessonPaused(kitchen,customers),true);assert.equal(coffeeLessonHint(kitchen).target,null);
+ for(const dt of [1.2,3,1.3])tickCustomers(customers,kitchen,dt,null,true);
+ assert.equal(coffeeLessonHint(kitchen).target,'return-counter');
+ interactCup(kitchen,'return-counter');assert.equal(coffeeLessonHint(kitchen).target,'sink');
+ interactCup(kitchen,'counter-6');assert.equal(coffeeLessonPaused(kitchen,customers),true);
+ kitchen.sinkCup='clean';assert.equal(coffeeLessonPaused(kitchen,customers),false);assert.equal(coffeeLessonHint(kitchen),null);
  startCoffeeLesson(kitchen,{number:2});assert.equal(coffeeLessonHint(kitchen),null);
 });
 test('putting a cup down and closing the machine preserve the next instruction',()=>{
  const kitchen=initialStations();startCoffeeLesson(kitchen,{number:1});kitchen.loose['counter-2']='clean';
  assert.equal(coffeeLessonHint(kitchen).target,'counter-2');assert.match(coffeeLessonHint(kitchen,{near:'counter-2'}).text,/Press F/);
  kitchen.loose={};kitchen.brew={manual:true,remaining:2.5};assert.match(coffeeLessonHint(kitchen).text,/prepare your coffee/);
+});
+
+test('tutorial F actions reject unrelated targets and unlock after washing',async()=>{
+ const {useStation}=await import('../dist/station-actions.js');
+ const kitchen=initialStations();kitchen.upgrades={sink:0};startCoffeeLesson(kitchen,{number:1});
+ const cups={id:'counter-3',kind:'counter'},sink={id:'counter-6',kind:'counter'},coffee={id:'counter-1',kind:'counter'},returns={id:'return-counter',kind:'return-counter'};
+ useStation(kitchen,{id:'fridge',kind:'fridge'});assert.equal(kitchen.held,null);
+ useStation(kitchen,cups);assert.equal(kitchen.held,'clean');
+ useStation(kitchen,cups);assert.equal(kitchen.held,'clean');
+ useStation(kitchen,{id:'counter-2',kind:'counter'});assert.equal(kitchen.held,'clean');
+ useStation(kitchen,coffee);assert.equal(kitchen.held,null);
+ kitchen.brew=null;kitchen.coffeeLesson.washing=true;kitchen.returns=['dirty'];
+ useStation(kitchen,cups);assert.equal(kitchen.held,null);
+ useStation(kitchen,returns);assert.equal(kitchen.held,'dirty');
+ useStation(kitchen,coffee);assert.equal(kitchen.held,'dirty');
+ useStation(kitchen,{id:'bin',kind:'bin'});assert.equal(kitchen.held,'dirty');
+ useStation(kitchen,sink);assert.equal(kitchen.sinkCup,'dirty');assert.equal(kitchen.held,null);
+ assert.equal(useStation(kitchen,sink),'sink');
+ coffeeLessonPaused(kitchen,{served:1,people:[]});kitchen.sinkCup='clean';coffeeLessonPaused(kitchen,{served:1,people:[]});
+ useStation(kitchen,sink);assert.equal(kitchen.held,'clean');
+});
+test('waiting for the first dirty mug advances its return without draining another customer’s patience',()=>{
+ const kitchen=initialStations(),customers=initialCustomers(kitchen);customers.people[0]={phase:'walking',elapsed:0,delivered:1};customers.people[1]={phase:'waiting',elapsed:5,order:'coffee'};customers.active=1;
+ for(const dt of [1.2,3,1.3])tickCustomers(customers,kitchen,dt,null,true);
+ assert.deepEqual(kitchen.returns,['dirty']);assert.equal(customers.people[1].elapsed,5);
 });
