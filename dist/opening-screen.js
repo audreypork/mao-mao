@@ -4,7 +4,7 @@ const status=document.getElementById('openingStatus');
 const progress=document.getElementById('openingProgress');
 const retry=document.getElementById('openingRetry');
 const choices=document.createElement('div');choices.className='opening-menu';choices.hidden=true;
-for(const [label,handler] of [['Load','onSaved'],['Multiplayer','onMultiplayer'],['Settings','onAudio']]){const button=document.createElement('button');button.textContent=label;button.onclick=()=>window.maoOpening[handler]?.();if(handler==='onSaved')button.id='openingSaved';choices.append(button)}
+for(const [label,handler] of [['Load game','onSaved'],['Multiplayer','onMultiplayer'],['Settings','onAudio']]){const button=document.createElement('button');button.textContent=label;button.onclick=()=>window.maoOpening[handler]?.();if(handler==='onSaved')button.id='openingSaved';choices.append(button)}
 play.after(choices);
 const started=performance.now();
 let failed=false,leaving=false;
@@ -41,7 +41,7 @@ play.addEventListener('click',()=>{
   },matchMedia('(prefers-reduced-motion: reduce)').matches?0:350);
 });
 retry.addEventListener('click',()=>location.reload());
-import('./game.js?v=manual-saves1').catch(error=>{
+import('./game.js?v=manual-saves2').catch(error=>{
   console.error('Unable to open the café',error);
   failed=true;progress.hidden=true;play.hidden=true;retry.hidden=false;
   status.classList.remove('sr-only');

@@ -1,6 +1,9 @@
 import test from 'node:test';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {createSaveMenu} from '../dist/save-menu.js';
 import assert from 'node:assert/strict';
-import {createSaveStore,consumeGameLaunch,queueGameLaunch,validGame,automaticGameLaunch} from '../dist/save-games.js';
+import {createSaveStore,consumeGameLaunch,queueGameLaunch,validGame,automaticGameLaunch,savedGameLabel} from '../dist/save-games.js';
 import {initialStations} from '../dist/stations.js';
 import {initialCustomers} from '../dist/customers.js';
 import {initialRound,startRound} from '../dist/rounds.js';
@@ -8,7 +11,7 @@ import {initialUpgrades} from '../dist/upgrades.js';
 import {initialLayout} from '../dist/layout.js';
 import {createCloverStory} from '../dist/clover-story.js';
 function memory(){const data=new Map();return{data,getItem:key=>data.get(key)??null,setItem:(key,v)=>data.set(key,v),removeItem:key=>data.delete(key)}}
-function game(){const round=initialRound();startRound(round,47);round.remaining=53;return{round,customers:{...initialCustomers(),money:63},layout:initialLayout(),kitchen:initialStations(),upgrades:initialUpgrades(),player:{x:1,z:2,angle:0},look:{fur:'black',accessory:'frog'},doneRound:2,phone:{stage:'shop',introPrompted:true,answered:true},learned:['context-v1-coffee']}}
+function game(){const round=initialRound();startRound(round,47);round.phase='finished';round.result='passed';round.remaining=0;return{round,customers:{...initialCustomers(),money:63},layout:initialLayout(),kitchen:initialStations(),upgrades:initialUpgrades(),player:{x:1,z:2,angle:0},look:{fur:'black',accessory:'frog'},doneRound:2,phone:{stage:'shop',introPrompted:true,answered:true},learned:['context-v1-coffee']}}
 test('three independent save files retain complete cafe state across a fresh store',()=>{
  const storage=memory(),store=createSaveStore(storage),state=game();
  state.kitchen.matcha={step:2,progress:.6,ready:false,drink:'matcha-latte'};
@@ -59,4 +62,52 @@ test('auto-continue only when all three slots are valid, choosing the newest sav
  assert.deepEqual(automaticGameLaunch(store),{type:'load',slot:1,game:store.load(1)});
  storage.setItem('purr-game-v1-0','broken');
  assert.equal(automaticGameLaunch(store),null);
+});
+
+test('service cannot overwrite a kitchen checkpoint',()=>{
+ const storage=memory(),store=createSaveStore(storage),state=game();store.save(0,state);
+ const before=storage.getItem('purr-game-v1-0');startRound(state.round,state.customers.money);
+ assert.throws(()=>store.save(0,state,{overwrite:true}),/kitchen preparation/);
+ assert.equal(storage.getItem('purr-game-v1-0'),before);
+});
+test('legacy service saves return to kitchen preparation for the same round',()=>{
+ const storage=memory(),store=createSaveStore(storage),state=game();
+ startRound(state.round,63);state.round.startingMilk=8;state.customers.money=81;state.kitchen.groceryMilk=3;state.kitchen.held='coffee';
+ storage.setItem('purr-game-v1-0',JSON.stringify({version:1,game:state}));
+ const loaded=store.load(0);
+ assert.equal(loaded.round.phase,'ready');assert.equal(loaded.round.retrying,true);
+ assert.equal(loaded.customers.money,63);assert.equal(loaded.kitchen.groceryMilk,8);assert.equal(loaded.kitchen.held,null);
+ assert.equal(savedGameLabel(loaded),'Round 2 • $63');
+ startRound(loaded.round,63);assert.equal(loaded.round.number,2);
+});
+test('save cards show the upcoming round without a phase label',()=>{
+ const state=game();state.round=initialRound();state.customers.money=0;
+ assert.equal(savedGameLabel(state),'Round 1 • $0');
+ state.round={...state.round,number:2,phase:'finished',result:'passed'};state.customers.money=120;
+ assert.equal(savedGameLabel(state),'Round 3 • $120');
+ state.round.result='failed';assert.equal(savedGameLabel(state),'Round 2 • $120');
+ state.round.phase='ready';state.round.result=null;state.round.retrying=true;
+ assert.equal(savedGameLabel(state),'Round 2 • $120');
+});
+
+test('manual saving remains restricted to kitchen preparation',()=>{
+ const source=fs.readFileSync(new URL('../dist/game.js',import.meta.url),'utf8');
+ const context=vm.createContext({gameStarted:true,round:{phase:'playing'},changingGame:false,multiplayer:null,catCustomisation:null});
+ vm.runInContext(source.slice(source.indexOf('function canSaveGame()'),source.indexOf('function openSavedGames()')),context);
+ assert.equal(vm.runInContext('canSaveGame()',context),false);
+ for(const phase of ['ready','finished']){context.round.phase=phase;assert.equal(vm.runInContext('canSaveGame()',context),true)}
+});
+test('save and load confirmations recheck kitchen access before changing a game',()=>{
+ const previous=globalThis.document;let dialog,allowed=true,saves=0,loads=0;
+ function node(){const children=[],nodes=new Map();return{children,append(...items){children.push(...items)},replaceChildren(){children.length=0},setAttribute(){},focus(){},addEventListener(){},showModal(){},querySelector(key){if(!nodes.has(key))nodes.set(key,node());return nodes.get(key)}}}
+ try{
+  globalThis.document={createElement:node,body:{append(el){dialog=el}}};
+  const menu=createSaveMenu({store:{list:()=>[{id:0,entry:{game:game()}}],save(){saves++}},getGame:game,canSave:()=>allowed,canLoad:()=>allowed,onLaunch(){loads++}});
+  menu.open();
+  const actions=dialog.querySelector('.save-slots').children[0].children[2].children;
+  actions[0].onclick();allowed=false;dialog.querySelector('.save-confirm-yes').onclick();assert.equal(loads,0);
+  allowed=true;actions[1].onclick();allowed=false;dialog.querySelector('.save-confirm-yes').onclick();assert.equal(saves,0);
+  allowed=true;actions[0].onclick();dialog.querySelector('.save-confirm-yes').onclick();assert.equal(loads,1);
+  actions[1].onclick();dialog.querySelector('.save-confirm-yes').onclick();assert.equal(saves,1);
+ }finally{globalThis.document=previous}
 });

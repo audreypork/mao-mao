@@ -1,8 +1,8 @@
 import {startCoffeeLesson,coffeeLessonPaused,coffeeLessonHint} from './coffee-onboarding.js?v=dish-training1';
 import {createCountertopSync} from './countertop-sync.js?v=merged-perf2';
 import {disposeModel} from './scene-resources.js?v=merged-perf2';
-import {createSaveStore,consumeGameLaunch,queueGameLaunch} from './save-games.js?v=merged-perf2';
-import {createSaveMenu} from './save-menu.js?v=merged-perf2';
+import {createSaveStore,consumeGameLaunch,queueGameLaunch} from './save-games.js?v=kitchen-saves2';
+import {createSaveMenu} from './save-menu.js?v=manual-saves2';
 const saveStore=createSaveStore({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)});
 const launchRequest=consumeGameLaunch({getItem:key=>sessionStorage.getItem(key),removeItem:key=>sessionStorage.removeItem(key)},saveStore);
 const savedGame=launchRequest?.game??null;
@@ -814,16 +814,17 @@ function gameSnapshot(){
  const kitchen=clone(countertops);delete kitchen.upgrades;
  return{round:clone(round),upgrades:clone(upgrades),layout:clone(layout),kitchen,customers:clone(customers),player:{x:player.x,z:player.z,angle:player.angle},camera:{...firstPerson},look:catCustomisation.look,doneRound:planning.doneRound,phone:phone.snapshot,learned:guidanceSnapshot()};
 }
-function canSaveGame(){return gameStarted&&!changingGame&&!multiplayer?.connected&&multiplayer?.role!=='guest'&&!catCustomisation?.active}
+function canSaveGame(){return gameStarted&&round.phase!=='playing'&&!changingGame&&!multiplayer?.connected&&multiplayer?.role!=='guest'&&!catCustomisation?.active}
 function openSavedGames(){
  if(!gameStarted||round.phase==='playing'||catCustomisation?.active||phone?.active||shop?.active||multiplayer?.active)return;
  if(multiplayer?.connected||multiplayer?.role==='guest'){editMessage('Saved games are available in solo play. Leave the co-op room first.');return}
  pauseMenu?.resume();saveMenu.open();
 }
-saveMenu=createSaveMenu({store:saveStore,getGame:gameSnapshot,canSave:canSaveGame,
+saveMenu=createSaveMenu({store:saveStore,getGame:gameSnapshot,canSave:canSaveGame,canLoad:()=>!gameStarted||canSaveGame(),
  onOpen:()=>{stationCloseups.close();if(edit.dragging)cancelPieceDrag();clearInput();cafeAudio.stopPhoneRing()},
  onClose:()=>{clearInput();last=performance.now()},
  onLaunch:(type,slot)=>{
+  if(gameStarted&&!canSaveGame())throw Error('Load your game during kitchen preparation, between rounds.');
   if(type==='load')saveStore.load(slot);
   queueGameLaunch(sessionStorage,type,slot);changingGame=true;location.reload();
  }
