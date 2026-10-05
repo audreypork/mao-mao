@@ -234,11 +234,10 @@ new ResizeObserver(resize).observe(canvas);
 const raycaster=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.10),pointer=new THREE.Vector2();let drag=null;
 function floorPoint(clientX,clientY){const r=canvas.getBoundingClientRect();pointer.set((clientX-r.left)/r.width*2-1,-(clientY-r.top)/r.height*2+1);raycaster.setFromCamera(pointer,camera);const point=new THREE.Vector3();return raycaster.ray.intersectPlane(plane,point)}
 function pickPiece(clientX,clientY){floorPoint(clientX,clientY);return raycaster.intersectObjects([...furniture.values()].filter(m=>m.visible),true)[0]?.object.userData.pieceId}
-let kitchenDragLearned=false;
-try{kitchenDragLearned=localStorage.getItem('purr-kitchen-drag-learned')==='1'}catch{}
-function completeKitchenDrag(){cafeAudio.kitchenPlace();kitchenDragLearned=true;$('kitchenDragHint').hidden=true;try{localStorage.setItem('purr-kitchen-drag-learned','1')}catch{}}
+let kitchenDragLearned=!!savedGame;
+function completeKitchenDrag(){cafeAudio.kitchenPlace();if(!inventoryOpen&&kitchenReady(layout,countertops)){kitchenDragLearned=true;$('kitchenDragHint').hidden=true}}
 function updateKitchenDragHint(){
- const hint=$('kitchenDragHint');hint.hidden=kitchenDragLearned||!kitchenReady(layout,countertops)||!edit.active||!!phone?.active||!!shop?.active||!!catCustomisation?.active;if(hint.hidden)return;
+ const hint=$('kitchenDragHint');hint.hidden=kitchenDragLearned||inventoryOpen||edit.dragging||round.number!==0||!kitchenReady(layout,countertops)||!edit.active||!!phone?.active||!!shop?.active||!!catCustomisation?.active;if(hint.hidden)return;
  const counter=layout.find(p=>p.id==='counter-2'&&!p.stored)??layout.find(p=>p.kind==='counter'&&!p.stored);if(!counter){hint.hidden=true;return}
  const model=furniture.get(counter.id),point=new THREE.Vector3(model.position.x,model.position.y+1.65,model.position.z).project(camera),rect=canvas.getBoundingClientRect();
  if(point.z< -1||point.z>1){hint.hidden=true;return}

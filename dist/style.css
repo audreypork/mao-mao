@@ -193,3 +193,12 @@ body .hud{position:fixed;right:auto;width:max-content;z-index:7}#openSettings{or
 body .round-goal{left:max(84px,calc(env(safe-area-inset-left) + 64px))}@media(max-width:600px){body .round-goal{left:66px;gap:6px}.round-goal .customer-face{width:34px;height:34px}}
 #milkLessonHint{left:50%;top:50%;bottom:auto;width:max-content;max-width:min(420px,calc(100vw - 40px));transform:translate(-50%,-50%);animation:none;z-index:90;pointer-events:none;text-align:center;font-size:17px;line-height:1.5;padding:16px 24px}
 #milkLessonHint:after{display:none}
+
+#kitchenDragHint.kitchen-drag-cloud{width:300px;padding:14px 20px 18px;border-radius:40px;background:#fffaf0;animation:none;box-shadow:0 6px 24px #493e341c}
+.kitchen-drag-cloud svg{display:block;width:220px;height:83px;margin:0 auto 4px}
+.kitchen-drag-cloud strong,.kitchen-drag-cloud span{display:block}
+.kitchen-drag-cloud strong{font-size:16px;margin-bottom:6px}
+.kitchen-drag-cloud span{font-size:13px;line-height:1.45}
+.drag-demo-counter{animation:counter-drag-demo 3.4s ease-in-out infinite}
+@keyframes counter-drag-demo{0%,15%,100%{transform:translate(0,0)}30%{transform:translate(0,-9px)}65%{transform:translate(126px,-9px)}78%,90%{transform:translate(126px,0)}}
+@media(prefers-reduced-motion:reduce){.drag-demo-counter{animation:none}}

@@ -8,12 +8,12 @@ export function tileAt(x,z){return{column:Math.floor((x-GRID.minX)/GRID.size),ro
 export function kitchenTileAt(x,z){const tile=tileAt(x,z);return tile.column>=0&&tile.column<GRID.columns&&tile.row>=0&&tile.row<GRID.rows?tile:null}
 export function clampedTileAt(x,z){const tile=tileAt(x,z);return{column:Math.max(0,Math.min(GRID.columns-1,tile.column)),row:Math.max(0,Math.min(GRID.rows-1,tile.row))}}
 export function initialLayout({unplaced=false}={}){return[
- {id:'counter-1',kind:'counter',column:2,row:0,rotation:0},
- {id:'counter-2',kind:'counter',column:3,row:0,rotation:0,...(unplaced?{stored:true}:{})},
- {id:'counter-3',kind:'counter',column:4,row:0,rotation:0},
- {id:'counter-6',kind:'counter',column:5,row:0,rotation:0},
- {id:'counter-4',kind:'counter',column:0,row:0,rotation:0},
- {id:'bin',kind:'bin',column:5,row:4,rotation:0},
+ {id:'counter-1',kind:'counter',column:unplaced?0:2,row:0,rotation:0},
+ {id:'counter-2',kind:'counter',column:unplaced?1:3,row:0,rotation:0},
+ {id:'counter-3',kind:'counter',column:unplaced?2:4,row:0,rotation:0},
+ {id:'counter-6',kind:'counter',column:unplaced?3:5,row:0,rotation:0},
+ {id:'counter-4',kind:'counter',column:unplaced?4:0,row:0,rotation:0},
+ {id:'bin',kind:'bin',column:5,row:4,rotation:0,...(unplaced?{stored:true}:{})},
  {id:'order-counter',kind:'order-counter',column:0,row:2,rotation:1,fixed:true},
  {id:'return-counter',kind:'order-counter',column:0,row:3,rotation:1,fixed:true}
 ]}

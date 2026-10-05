@@ -8,10 +8,11 @@ import {inventoryItems,kitchenReady} from '../dist/inventory.js';
 const fresh=()=>({layout:initialLayout({unplaced:true}),kitchen:initialStations({unplaced:true})});
 test('arrival inventory is unplaced, non-colliding and blocks opening until all four are placed',()=>{
  const {layout,kitchen}=fresh();
- assert.deepEqual(inventoryItems(layout,kitchen).map(i=>i.id),['counter-2','cups','coffee','sink']);
- assert.equal(occupied(layout,3,0),undefined);assert.equal(collisionBounds(layout).length,layout.length-1);
+ assert.deepEqual(layout.filter(p=>p.kind==='counter').map(p=>[p.column,p.row]),[[0,0],[1,0],[2,0],[3,0],[4,0]]);
+ assert.deepEqual(inventoryItems(layout,kitchen).map(i=>i.id),['cups','coffee','sink','bin']);
+ assert.equal(occupied(layout,5,4),undefined);assert.equal(collisionBounds(layout).length,layout.length-1);
  assert.equal(kitchenReady(layout,kitchen),false);
- assert.equal(applyKitchenEdit(layout,kitchen,{type:'piece',id:'counter-2',column:3,row:2,rotation:1}).ok,true);
+ assert.equal(applyKitchenEdit(layout,kitchen,{type:'piece',id:'bin',column:5,row:4,rotation:1}).ok,true);
  for(const [id,counter] of [['cups','counter-2'],['coffee','counter-1'],['sink','counter-6']]){
   assert.equal(kitchenReady(layout,kitchen),false);
   assert.equal(applyKitchenEdit(layout,kitchen,{type:'station',id,counter,rotation:1}).ok,true);
@@ -20,13 +21,14 @@ test('arrival inventory is unplaced, non-colliding and blocks opening until all 
 });
 test('unplaced items cannot bypass occupancy or fridge clearance rules',()=>{
  const {layout,kitchen}=fresh();
- deliverFridge(layout,{number:2,phase:'finished'});layout.find(p=>p.id==='fridge').stored=false;
+ deliverFridge(layout,{number:2,phase:'finished'});Object.assign(layout.find(p=>p.id==='fridge'),{stored:false,column:5,row:0});
+ layout.find(p=>p.id==='counter-2').stored=true;
  assert.ok(stationPlacement(kitchen,layout,'cups','counter-2'));
- for(const [column,row] of [[1,0],[1,1],[-1,0]]){
+ for(const [column,row] of [[5,0],[5,1],[-1,0]]){
   assert.ok(validatePlacement(layout,'counter-2',column,row));
   assert.equal(applyKitchenEdit(layout,kitchen,{type:'piece',id:'counter-2',column,row,rotation:0}).ok,false);
  }
- assert.equal(inventoryItems(layout,kitchen).length,4);
+ assert.equal(inventoryItems(layout,kitchen).length,5);
  assert.equal(applyKitchenEdit(layout,kitchen,{type:'station',id:'coffee',counter:'counter-1',rotation:0}).ok,true);
  assert.equal(applyKitchenEdit(layout,kitchen,{type:'station',id:'sink',counter:'counter-1',rotation:0}).ok,false);
 });
@@ -64,7 +66,8 @@ test('stations and empty counters can be stored separately and placed again',()=
 
 test('stored fridges do not reserve floor space or block placement',()=>{
  const layout=initialLayout(),kitchen=initialStations();
- deliverFridge(layout,{number:2,phase:'finished'});layout.find(p=>p.id==='fridge').stored=false;
+ deliverFridge(layout,{number:2,phase:'finished'});Object.assign(layout.find(p=>p.id==='fridge'),{stored:false,column:5,row:0});
+ layout.find(p=>p.id==='counter-2').stored=true;
  assert.equal(applyKitchenEdit(layout,kitchen,{type:'store',itemType:'piece',id:'fridge'}).ok,true);
  assert.equal(validatePlacement(layout,'counter-2',1,1),null);
  assert.equal(inventoryItems(layout,kitchen).find(i=>i.id==='fridge').art,'fridge');
