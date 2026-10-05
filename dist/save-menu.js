@@ -1,13 +1,14 @@
-export function createSaveMenu({store,getGame,canSave,onLaunch,onOpen=()=>{},onClose=()=>{},onSaved=()=>{}}){
+import {savedGameLabel} from './save-games.js?v=kitchen-saves1';
+export function createSaveMenu({store,getGame,canSave,canLoad=()=>true,onLaunch,onOpen=()=>{},onClose=()=>{}}){
  const dialog=document.createElement('dialog');dialog.className='save-menu';dialog.setAttribute('aria-labelledby','save-menu-title');
  dialog.innerHTML='<header><h2 id="save-menu-title">Saved games</h2><button class="save-close" aria-label="Close saved games">×</button></header><div class="save-slots"></div><p class="save-status" role="status"></p><div class="save-confirm" hidden><p></p><button class="save-confirm-yes">Confirm</button><button class="save-confirm-no">Cancel</button></div>';
  document.body.append(dialog);const slots=dialog.querySelector('.save-slots'),status=dialog.querySelector('.save-status'),confirmation=dialog.querySelector('.save-confirm');
  let startup=false,pending=null,previousFocus=null;
  function confirm(text,action){pending=action;confirmation.querySelector('p').textContent=text;confirmation.hidden=false;dialog.querySelector('.save-confirm-no').focus()}
  function run(action){try{action()}catch(error){status.textContent=error.message||'Could not save. Check that browser storage is available.'}}
- function save(id,occupied){const action=()=>{store.save(id,getGame(),{overwrite:occupied});onSaved(id);render();status.textContent='Game '+(id+1)+' saved.'};if(occupied)confirm('Overwrite Game '+(id+1)+' with your current café?',action);else run(action)}
+ function save(id,occupied){const action=()=>{if(!canSave())throw Error('Save your game during kitchen preparation, between rounds.');store.save(id,getGame(),{overwrite:occupied});render();status.textContent='Game '+(id+1)+' saved.'};if(occupied)confirm('Overwrite Game '+(id+1)+' with your current café?',action);else run(action)}
  function launch(type,id,occupied){
-  const action=()=>onLaunch(type,id);
+  const action=()=>{if(!canLoad())throw Error('Load your game during kitchen preparation, between rounds.');onLaunch(type,id)};
   if(type==='new'&&occupied)confirm('Replace Game '+(id+1)+' with a new café? The previous save will be overwritten.',action);
   else if(!startup)confirm('Leave your current café and '+(type==='load'?'load Game '+(id+1):'start a new game')+'? Save first if you want to keep your latest changes.',action);
   else run(action);
@@ -17,10 +18,10 @@ export function createSaveMenu({store,getGame,canSave,onLaunch,onOpen=()=>{},onC
   for(const {id,entry,error} of store.list()){
    const card=document.createElement('section');card.className='save-slot';
    const title=document.createElement('h3');title.textContent=entry||error?'Game '+(id+1):'Empty slot';
-   const detail=document.createElement('p');detail.textContent=error?'Save unavailable':entry?'Round '+Math.max(1,entry.game.round.number)+' · $'+entry.game.customers.money.toLocaleString('en-AU')+(entry.game.round.phase==='playing'?' · In progress':entry.game.round.phase==='finished'?' · Completed':' · Getting ready'):'';
+   const detail=document.createElement('p');detail.textContent=error?'Save unavailable':entry?savedGameLabel(entry.game):'';
    card.append(title,detail);const actions=document.createElement('div');actions.className='save-actions';
    const add=(label,fn,disabled=false)=>{const button=document.createElement('button');button.textContent=label;button.disabled=disabled;button.onclick=fn;actions.append(button)};
-   if(entry)add('Load',()=>launch('load',id,true));
+   if(entry)add('Load',()=>launch('load',id,true),!canLoad());
    if(!startup)add(entry||error?'Overwrite':'Save here',()=>save(id,!!entry||!!error),!canSave());
 
    card.append(actions);slots.append(card);
