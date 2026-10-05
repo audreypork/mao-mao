@@ -1,18 +1,30 @@
 // This lesson belongs to the shared café and starts with its very first round.
 export function startCoffeeLesson(kitchen,round){
- if(round.number===1&&!kitchen.coffeeLesson)kitchen.coffeeLesson={complete:false};
+ if(round.number===1&&!kitchen.coffeeLesson?.complete){
+  kitchen.coffeeLesson={complete:false,trash:'waiting'};
+  kitchen.returns=['coffee'];
+ }
 }
 export function coffeeLessonPaused(kitchen,customers){
  const lesson=kitchen.coffeeLesson;if(!lesson||lesson.complete)return false;
  if(customers.served>0)lesson.washing=true;
+ if(lesson.trash==='waiting'&&customers.people?.some(p=>['drinking','returning'].includes(p.phase)))lesson.trash='ready';
  if(lesson.washing&&kitchen.sinkCup==='dirty')lesson.washStarted=true;
- if(lesson.washStarted&&kitchen.sinkCup==='clean'){lesson.complete=true;return false}
+ if(lesson.washStarted&&(!lesson.trash||lesson.trash==='emptied')&&kitchen.sinkCup==='clean'){lesson.complete=true;return false}
  return true;
 }
 export function coffeeLessonHint(kitchen,{near=null,extraHeld=null}={}){
  if(!kitchen.coffeeLesson||kitchen.coffeeLesson.complete)return null;
  const hint=(target,text,action)=>({target,canInteract:!!action,text:near===target&&action?action:text});
  if(kitchen.coffeeLesson.washing){
+  const trash=kitchen.coffeeLesson.trash;
+  if(trash==='waiting')return hint(null,'Your customer is taking their coffee to a table.');
+  if(trash==='ready')return hint('return-counter','Ew, someone left that cup over there and it’s filled with something! Pick it up from the Out counter.','Press F to pick up the mystery drink from the Out counter.');
+  if(trash==='picked'){
+   if(kitchen.held==='coffee')return hint('bin','Take that mystery drink to the bin to empty it. You’ll keep the cup!','Press F to empty the mystery drink into the bin.');
+   if(extraHeld==='coffee')return hint('bin','Your friend has the mystery drink. Take it to the bin to empty it!');
+   return hint('return-counter','Pick up the mystery drink from the Out counter.','Press F to pick up the mystery drink.');
+  }
   if(kitchen.held==='dirty')return hint('sink','Bring the dirty mug to the cleaning station.','Press F to put the dirty mug in the sink.');
   if(kitchen.sinkCup==='dirty')return hint('sink','Now wash the mug at the cleaning station.','Press F to start washing the mug.');
   if(extraHeld==='dirty')return hint('sink','Your friend has the dirty mug. Bring it to the cleaning station.');

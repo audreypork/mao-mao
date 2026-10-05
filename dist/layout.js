@@ -13,7 +13,7 @@ export function initialLayout({unplaced=false}={}){return[
  {id:'counter-3',kind:'counter',column:unplaced?2:4,row:0,rotation:0},
  {id:'counter-6',kind:'counter',column:unplaced?3:5,row:0,rotation:0},
  {id:'counter-4',kind:'counter',column:unplaced?4:0,row:0,rotation:0},
- {id:'bin',kind:'bin',column:5,row:4,rotation:0,...(unplaced?{stored:true}:{})},
+ {id:'bin',kind:'bin',column:0,row:4,rotation:0},
  {id:'order-counter',kind:'order-counter',column:0,row:2,rotation:1,fixed:true},
  {id:'return-counter',kind:'order-counter',column:0,row:3,rotation:1,fixed:true}
 ]}

@@ -49,7 +49,7 @@ export function tickCustomers(customers,kitchen,dt,extraHeld=null,freezePatience
   }
   else if(p.phase==='walking'&&p.elapsed>=1.2){p.phase='drinking';p.elapsed=0}
   else if(p.phase==='drinking'&&p.elapsed>=3){p.phase='returning';p.elapsed=0}
-  else if(p.phase==='returning'&&p.elapsed>=1.3&&kitchen.returns.length<RETURN_CAPACITY){kitchen.returns.push('dirty');p.returned=(p.returned??0)+1;if(p.returned>=(p.delivered??1)){p.phase='leaving';p.elapsed=0}changed=true}
+  else if(p.phase==='returning'&&p.elapsed>=1.3&&!['waiting','ready'].includes(kitchen.coffeeLesson?.trash)&&kitchen.returns.length<RETURN_CAPACITY){kitchen.returns.push('dirty');p.returned=(p.returned??0)+1;if(p.returned>=(p.delivered??1)){p.phase='leaving';p.elapsed=0}changed=true}
   else if(p.phase==='angry'&&(p.returned??0)<(p.delivered??0)){if(kitchen.returns.length<RETURN_CAPACITY){kitchen.returns.push('dirty');p.returned=(p.returned??0)+1;changed=true}}
   else if((p.phase==='leaving'||p.phase==='angry')&&p.elapsed>=1.7){p.phase='queued';p.elapsed=0}
  }
