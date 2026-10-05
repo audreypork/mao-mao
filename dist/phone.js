@@ -10,7 +10,7 @@ export function createPhone({savedState,getState,onBuy,onPause,onRing,onStopRing
  function stopRing(){onStopRing();ringing=false;clearInterval(ringTimer);button.classList.remove('ringing')}
  const reduced=()=>globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches??false;
  const celebration=document.createElement('div');celebration.className='clover-celebration';celebration.hidden=true;
- celebration.innerHTML=`<div class="clover-confetti" aria-hidden="true">${Array.from({length:40},(_,i)=>`<i style="--x:${(i*37)%100}%;--turn:${i*71}deg;--delay:${(i%7)*.055}s;--color:${['#e6b557','#d7806d','#85a76f','#89b8c0','#be94bd'][i%5]}"></i>`).join('')}</div><div class="clover-gift-hero">${fridgeGiftArt}<div class="clover-milk-gift"><div class="clover-milk-art">${milkArt}</div><strong>Milk +3</strong></div></div><h2 role="status">You got a <strong>fridge</strong><br>stocked with <strong>3 milks</strong>!</h2>`;
+ celebration.innerHTML=`<div class="clover-confetti" aria-hidden="true">${Array.from({length:40},(_,i)=>`<i style="--x:${(i*37)%100}%;--turn:${i*71}deg;--delay:${(i%7)*.055}s;--color:${['#e6b557','#d7806d','#85a76f','#89b8c0','#be94bd'][i%5]}"></i>`).join('')}</div><div class="clover-gift-hero">${fridgeGiftArt}<div class="clover-milk-gift"><div class="clover-milk-art">${milkArt}</div><strong>+10 milk</strong></div></div><h2 role="status">You got a <strong>Fridge</strong>!</h2>`;
  document.body.append(celebration);
  let typing=false,typeTimer=null,transitionTimer=null,giftTimer=null,charIndex=0,giftBusy=false,giftFlying=false,resumePending=false,disposed=false;
  const hero=()=>celebration.querySelector('.clover-gift-hero');

@@ -1,6 +1,6 @@
 export const CLOVER_LINES=Object.freeze({
- greeting:'Hey! I heard you’ve opened your café! I’m so excited for you!!!!',
- gift:'To help you get your business going, I’m sending you a fridge!! And I’ve stocked it with 3 milks for free! A gift from me to you!',
+ greeting:'Hey! Heard you’ve opened your café. I’m so excited for you!!!!',
+ gift:'To help get your business going, I’m sending you a fridge! And I’ve stocked it with 10x milk. Free of charge.',
  ingredients:'Sweet. Now you can order some fresh ingredients for your customers.',
  friendship:"I have a feeling we're going to become best friends"
 });

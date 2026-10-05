@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {nextRoundNumber} from '../dist/rounds.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -12,9 +13,9 @@ function setup(){
  const layout=initialLayout(),countertops=initialStations(),upgrades=initialUpgrades();
  const model=()=>({userData:{},traverse(){}});
  const context=vm.createContext({
-  layout,countertops,upgrades,customers:{money:500},round:{phase:'finished',number:1},
+  layout,countertops,upgrades,customers:{money:500},round:{phase:'finished',number:3,result:'passed'},
   planning:{},purchaseSerial:0,displayedMoney:0,dashCooldown:0,inventoryOpen:false,
-  purchaseUpgrade,availableStationCounters,spareCounterTile:()=>({column:1,row:3}),
+  purchaseUpgrade,nextRoundNumber,availableStationCounters,spareCounterTile:()=>({column:1,row:3}),
   art:{station:model},buildCounter:model,stationModels:new Map(),furniture:new Map(),
   counterPaint:{main:{color:{set(){}}},dark:{color:{set(){}}}},
   syncStations(){},syncFurniture(){},resetRoundCups(){},refreshCups(){},clearInput(){},

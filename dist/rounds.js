@@ -1,20 +1,19 @@
 export const ROUND_SECONDS=90;
 export function roundDuration(){return ROUND_SECONDS}
-export function customerTarget(number){return [5,8,10,12][Math.max(0,Math.min(3,number-1))]}
-export const roundCustomerGoal=customerTarget;
+export function earningsTarget(number){return [25,40,60,80,100,115,130,150][Math.max(0,Math.min(7,number-1))]}
 export function nextRoundNumber(round){return round.result==='failed'||round.retrying?round.number:round.number+1}
-export function roundResultText(round){return round.result?'Round '+round.number+' '+(round.result==='passed'?'passed!':'failed')+' · '+round.served+' / '+round.target+' customers served':''}
-export function initialRound(){return{phase:'ready',number:0,remaining:roundDuration(),startingMoney:0,earned:0,target:customerTarget(1),served:0,result:null}}
+export function roundResultText(round){return round.result?'Round '+round.number+' '+(round.result==='passed'?'passed!':'failed')+' · '+'$'+round.earned+' / $'+round.target+' earned · '+round.served+' customers served':''}
+export function initialRound(){return{phase:'ready',number:0,remaining:roundDuration(),startingMoney:0,earned:0,target:earningsTarget(1),served:0,result:null}}
 export function startRound(round,money){
  if(round.phase==='playing')return false;
  round.number=nextRoundNumber(round);round.phase='playing';round.remaining=roundDuration();round.startingMoney=money;round.earned=0;
- round.target=customerTarget(round.number);round.served=0;round.result=null;round.retrying=false;return true;
+ round.target=earningsTarget(round.number);round.served=0;round.result=null;round.retrying=false;return true;
 }
 export function tickRound(round,dt,money,paused=false,served=round.served){
  if(round.phase!=='playing'||paused)return false;
- round.served=served;round.remaining=Math.max(0,round.remaining-Math.max(0,dt));
+ round.served=served;round.earned=Math.max(0,money-round.startingMoney);round.remaining=Math.max(0,round.remaining-Math.max(0,dt));
  if(round.remaining>1e-8)return false;
- round.remaining=0;round.phase='finished';round.earned=money-round.startingMoney;round.result=round.served>=round.target?'passed':'failed';return true;
+ round.remaining=0;round.phase='finished';round.result=round.earned>=round.target?'passed':'failed';return true;
 }
 export function restartRound(round,wallet,kitchen){
  if(round.phase!=='playing')return false;

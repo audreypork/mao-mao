@@ -18,7 +18,7 @@ test('only prepared milk coffee earns the bonus; plain coffee does not use fridg
 test('matcha and unaccepted drinks do not consume milk; restocking adds servings',()=>{
  const kitchen=initialStations(),customers=initialCustomers();customers.money=20;buyMilk(kitchen,customers,{number:3,phase:'finished'});buyMilk(kitchen,customers,{number:4,phase:'finished'});assert.equal(kitchen.groceryMilk,20);
  customers.people=[{phase:'waiting',elapsed:0,order:'matcha'}];kitchen.loose['order-counter']='coffee';tickCustomers(customers,kitchen,0);assert.equal(kitchen.groceryMilk,20);
- kitchen.loose['order-counter']='matcha';tickCustomers(customers,kitchen,0);assert.equal(kitchen.groceryMilk,20);assert.equal(customers.money,16);
+ kitchen.loose['order-counter']='matcha';tickCustomers(customers,kitchen,0);assert.equal(kitchen.groceryMilk,20);assert.equal(customers.money,20);
 });
 test('checkout buys the whole quantity atomically and rejects invalid quantities',()=>{
  const kitchen=initialStations(),wallet={money:15};

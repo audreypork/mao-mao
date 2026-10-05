@@ -18,7 +18,7 @@ function kitchen(auto=false){
 test('automatic upgrade requires a matcha station and charges once',()=>{
  const u=initialUpgrades(),w={money:200};
  assert.equal(purchaseUpgrade(u,w,'matcha-auto').ok,false);assert.equal(w.money,200);
- assert.equal(purchaseUpgrade(u,w,'matcha').ok,true);
+ assert.equal(purchaseUpgrade(u,w,'matcha',true,true,4).ok,true);
  assert.equal(purchaseUpgrade(u,w,'matcha-auto').ok,true);assert.equal(w.money,120);
  assert.equal(purchaseUpgrade(u,w,'matcha-auto').ok,false);assert.equal(w.money,120);
 });
@@ -36,10 +36,10 @@ test('plain automatic matcha works and preserves empty hands while mixing',()=>{
  const s=kitchen(true);s.held='clean';useStation(s,target);
  useStation(s,target);assert.equal(s.held,null);tickAutoMatcha(s,4);useStation(s,target);assert.equal(s.held,'matcha');
 });
-test('freezer unlocks in round three and chills only prepared drinks',()=>{
+test('freezer unlocks in round five and chills only prepared drinks',()=>{
  const s=kitchen(),w={money:100};
- assert.equal(purchaseUpgrade(s.upgrades,w,'freezer',true,true,2).ok,false);
- assert.equal(purchaseUpgrade(s.upgrades,w,'freezer',true,true,3).ok,true);assert.equal(w.money,40);
+ assert.equal(purchaseUpgrade(s.upgrades,w,'freezer',true,true,4).ok,false);
+ assert.equal(purchaseUpgrade(s.upgrades,w,'freezer',true,true,5).ok,true);assert.equal(w.money,40);
  for(const drink of ['coffee','latte','matcha','matcha-latte']){
   s.held=drink;useStation(s,{kind:'fridge'});assert.equal(s.held,'iced-'+drink);assert.equal(iceDrink(s),false);
   assert.equal(interactCup(s,'bin'),true);assert.equal(s.held,'dirty');
@@ -53,7 +53,7 @@ test('orders require milk and freezer availability; milk and ice affect correct 
  s.upgrades.freezer=true;assert.equal(chooseMatchaOrder(s,null,()=>0),'iced-matcha-latte');
  const c=initialCustomers();c.people[0]={phase:'waiting',elapsed:0,order:'iced-matcha-latte'};
  s.loose['order-counter']='matcha-latte';tickCustomers(c,s,.1);assert.equal(c.served,0);
- s.loose['order-counter']='iced-matcha-latte';tickCustomers(c,s,.1);assert.equal(c.served,1);assert.equal(c.money,7);
+ s.loose['order-counter']='iced-matcha-latte';tickCustomers(c,s,.1);assert.equal(c.served,1);assert.equal(c.money,11);
  assert.equal(drinkName('iced-matcha-latte'),'Iced Milk matcha');
 });
 test('co-op patches preserve milk matcha and reject invalid recipes',()=>{

@@ -14,7 +14,7 @@ test('rounds 1–5 increase pressure, with equipment-gated larger orders',()=>{
   kitchen.groceryMilk=100;
   const stocked=tickets(kitchen,round),every=[5,5,5,4,3][round-1];
   assert.equal(stocked[0].totalItems,1);
-  stocked.forEach((p,i)=>assert.equal(p.totalItems,(i+1)%every===0?2:1));
+  stocked.forEach((p,i)=>assert.equal(p.totalItems,(i+1)%every===0&&(round!==3||i===4)?2:1));
  }
 });
 test('installed matcha gives one triple on the second ticket only from round 4',()=>{
@@ -46,7 +46,7 @@ test('mixed orders accept any requested drink, pay per item and return all three
  kitchen.loose['order-counter']='latte';tickCustomers(customers,kitchen,0);assert.equal(customers.money,0);
  for(const [i,drink] of ['coffee','matcha','coffee'].entries()){
   kitchen.loose['order-counter']=drink;tickCustomers(customers,kitchen,0);
-  assert.equal(customers.money,(i+1)*6);assert.equal(person.items.length,2-i);
+  assert.equal(customers.money,[6,16,22][i]);assert.equal(person.items.length,2-i);
   assert.equal(person.phase,i===2?'walking':'waiting');
  }
  tickCustomers(customers,kitchen,1.2);tickCustomers(customers,kitchen,3);
@@ -74,3 +74,12 @@ test('stocked milk and installed matcha cannot generate triples in rounds 1–3'
   assert(orders.some(p=>p.totalItems===2));
  }
 });
+
+ test('round 3 issues at most one double even when milk arrives late, and resets on retry',()=>{
+ const kitchen=initialStations(),customers=initialCustomers(kitchen,3);
+ for(let i=0;i<9;i++)assert.equal(nextCustomer(customers,kitchen).totalItems,1);
+ kitchen.groceryMilk=100;
+ const orders=Array.from({length:30},()=>nextCustomer(customers,kitchen));
+ assert.equal(orders.filter(p=>p.totalItems===2).length,1);
+ assert.equal(tickets(kitchen,3).filter(p=>p.totalItems===2).length,1);
+ });

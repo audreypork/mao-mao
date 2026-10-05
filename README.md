@@ -35,11 +35,11 @@ The host runs the shared simulation and validates in-range actions. Guests send 
 
 ## Matcha and iced drinks
 
-Buy a matcha station for $30, then its automatic upgrade for $50. The upgrade mixes and pours a clean cup in four seconds. Manual stations keep their scoop, water, and whisk steps.
+After passing round 3, buy a matcha station for $30, then its automatic upgrade for $50. The upgrade mixes and pours a clean cup in four seconds. Manual stations keep their scoop, water, and whisk steps. Passing round 3 celebrates the matcha unlock before shopping. Matcha sells for $10 per drink, with a $1 milk bonus.
 
 For milk matcha, place a clean cup at the matcha station, take a milk serving from the fridge, and press F at the matcha station to add it before or after preparation. A finished plain matcha can also be combined with a ready steamed milk jug at the coffee machine. Milk matcha earns the same $1 milk bonus as milk coffee.
 
-From round 3, upgrade an existing fridge with a $60 freezer. Carry a finished coffee or matcha, with or without milk, to the fridge and press F to add ice. Ice is unlimited. Customers only request iced drinks after the freezer is purchased; orders distinguish hot and iced drinks.
+Before round 5, upgrade an existing fridge with a $60 freezer. Carry a finished coffee or matcha, with or without milk, to the fridge and press F to add ice. Ice is unlimited. Customers only request iced drinks after the freezer is purchased; orders distinguish hot and iced drinks.
 
 ## Checks
 
@@ -55,10 +55,10 @@ Production hosting is configured by `.openai/hosting.json`. The GitHub source re
 | --- | --- | --- | --- |
 | 1 | 90 seconds | 45 seconds | Every fifth customer if stocked early |
 | 2 | 90 seconds | 45 seconds | Every fifth customer if stocked early |
-| 3 | 90 seconds | 45 seconds | Every fifth customer |
+| 3 | 90 seconds | 45 seconds | Once, at the first eligible fifth customer |
 | 4 | 90 seconds | 45 seconds | Every fourth customer |
 | 5 | 90 seconds | 45 seconds | Every third customer |
 
-Normally milk is first available in round 3, so rounds 1–2 have single-drink orders. From round 4, an installed matcha station makes the second customer request three drinks, exactly once per round; the opening customer stays a single order for onboarding. All orders retain the original 45 seconds of patience. Drinks can be served in any order and pay individually; all delivered cups return, including after a partially served customer times out. Milk requests are limited to available servings. Later rounds currently reuse round 5’s settings. This is an initial balance pass pending playtesting. At 90 seconds, rounds pass if fully served customers meet the target: 3, 4, 4, 5, and 6 for rounds 1–5 (6 thereafter). A customer counts immediately on receiving their final drink, once per order, without waiting for cup returns. The HUD shows progress and the upgrade shop shows the result. Passing unlocks the next round; failing retries the same round, retaining earnings, remaining groceries, and upgrades.
+Normally milk is first available in round 3, so rounds 1–2 have single-drink orders. Round 3 allows at most one double order. From round 4, an installed matcha station makes the second customer request three drinks, exactly once per round; the opening customer stays a single order for onboarding. All orders retain the original 45 seconds of patience. Drinks can be served in any order and pay individually; all delivered cups return, including after a partially served customer times out. Milk requests are limited to available servings. Later rounds currently reuse round 5’s settings. This is an initial balance pass pending playtesting. At 90 seconds, rounds pass if sales earned during that round meet the target: $25, $40, $60, $80, $100, $115, $130, and $150 for rounds 1–8 ($150 thereafter). Starting cash does not count; purchases happen between rounds and do not reduce a completed result. Reaching the target early lets players continue earning until the timer ends. A customer counts immediately on receiving their final drink, once per order, without waiting for cup returns. The HUD shows progress and the upgrade shop shows the result. Passing unlocks the next round; failing retries the same round, retaining earnings, remaining groceries, and upgrades.
 
 Run all checks with `node --test tests/*.test.mjs tests/*.mjs`.

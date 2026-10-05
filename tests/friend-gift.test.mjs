@@ -26,7 +26,7 @@ test('starter milk is free, additive, and awarded only once across repeated call
  assert.equal(deliverFriendFridge(layout,{number:1,phase:'finished'},kitchen).ok,false);
  assert.equal(kitchen.groceryMilk,2);
  assert.equal(deliverFriendFridge(layout,round,kitchen).delivered,true);
- assert.equal(kitchen.groceryMilk,5);
+ assert.equal(kitchen.groceryMilk,12);
  assert.equal(deliverFriendFridge(layout,round,kitchen).delivered,false);
- assert.equal(kitchen.groceryMilk,5);
+ assert.equal(kitchen.groceryMilk,12);
 });
