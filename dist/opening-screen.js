@@ -53,7 +53,7 @@ import('./game.js?v=startup-fix1').catch(error=>{
 });
 
 // The decorative scene must never prevent the actual game from opening.
-import('./opening-village.js?v=room-village3').then(({createOpeningVillage})=>{
+import('./opening-village.js?v=room-village4').then(({createOpeningVillage})=>{
   if(failed||leaving||screen.classList.contains('is-loaded'))return;
   village=createOpeningVillage(document.getElementById('openingVillage'));
 }).catch(error=>console.warn('Loading miniature unavailable',error));
