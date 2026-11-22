@@ -8,13 +8,14 @@ const choices=document.createElement('div');choices.className='opening-menu';cho
 for(const [label,handler] of [['Load game','onSaved'],['Multiplayer','onMultiplayer'],['Settings','onAudio']]){const button=document.createElement('button');button.textContent=label;button.onclick=()=>window.maoOpening[handler]?.();if(handler==='onSaved')button.id='openingSaved';choices.append(button)}
 play.after(choices);
 const started=performance.now();
-let failed=false,leaving=false;
+let failed=false,leaving=false,village=null;
+const stopVillage=()=>{village?.dispose();village=null};
 screen.showModal();
 screen.addEventListener('cancel',event=>event.preventDefault());
 screen.addEventListener('keydown',event=>event.stopPropagation());
 window.maoOpening={
   onPlay:null,
-  dismiss(){screen.close();screen.hidden=true},
+  dismiss(){stopVillage();screen.close();screen.hidden=true},
   ready(){
     setTimeout(()=>{
       if(failed||leaving)return;
@@ -24,12 +25,13 @@ window.maoOpening={
         window.maoOpening.onPlay();
         return;
       }
+      stopVillage();
       screen.classList.add('is-loaded');
       progress.setAttribute('aria-valuenow','100');
       status.textContent='Your little café is ready.';
       play.hidden=false;play.disabled=false;choices.hidden=false;document.getElementById('openingSaved').disabled=!window.maoOpening.hasSaves?.();
       play.focus({preventScroll:true});
-    },Math.max(0,1200-(performance.now()-started)));
+    },Math.max(0,6500-(performance.now()-started)));
   }
 };
 play.addEventListener('click',()=>{
@@ -44,8 +46,17 @@ play.addEventListener('click',()=>{
 retry.addEventListener('click',()=>location.reload());
 import('./game.js?v=startup-fix1').catch(error=>{
   console.error('Unable to open the café',error);
-  failed=true;progress.hidden=true;play.hidden=true;retry.hidden=false;
+  failed=true;stopVillage();progress.hidden=true;play.hidden=true;retry.hidden=false;
   status.classList.remove('sr-only');
   status.textContent='The kitchen couldn’t open. Please reload, or try a browser with 3D graphics enabled.';
   retry.focus();
 });
+
+// The decorative scene must never prevent the actual game from opening.
+import('./opening-village.js?v=room-village1').then(({createOpeningVillage})=>{
+  if(failed||leaving||screen.classList.contains('is-loaded'))return;
+  village=createOpeningVillage(document.getElementById('openingVillage'));
+}).catch(error=>console.warn('Loading miniature unavailable',error));
+for(const [delay,text] of [[1600,'Stocking the fridge room…'],[3200,'Setting the dining tables…'],[5000,'Making room for your imagination…']]){
+  setTimeout(()=>{if(!failed&&!leaving&&!screen.classList.contains('is-loaded'))status.textContent=text},delay);
+}

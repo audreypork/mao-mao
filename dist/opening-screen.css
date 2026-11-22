@@ -34,3 +34,18 @@
 
 /* Loading has no start action; reveal it only when the main menu is ready. */
 #loading:not(.is-loaded) #openingPlay{display:none!important}
+
+/* The expanding café is the opening screen's hero. */
+#loading .opening-content{width:min(100%,1100px);padding:24px 0}
+#loading #openingTitle{font-size:clamp(54px,7vw,82px)}
+.opening-tagline{font-size:15px;letter-spacing:.4px;margin:14px 0 0;color:#95795d}
+.opening-village{width:100%;height:clamp(210px,44vw,430px);margin:-8px auto -18px;pointer-events:none}
+.opening-village canvas{display:block;width:100%;height:100%}
+.opening-caption{font:italic 20px Georgia,serif;color:#806548;margin:0 0 24px}
+#loading .opening-controls{margin:0 auto;max-width:260px}
+#loading .opening-progress{height:5px;margin-bottom:12px}
+#loading #openingStatus:not(.sr-only){font-size:13px;min-height:22px;margin:12px -32px 0}
+#loading.is-loaded .opening-village,#loading.is-loaded .opening-tagline,#loading.is-loaded .opening-caption{display:none}
+#loading.is-loaded #openingTitle{display:none}
+@media(max-width:600px){.opening-village{height:260px;margin:16px auto 0}.opening-tagline{font-size:13px}.opening-caption{font-size:18px}#loading{padding:20px}}
+@media(max-height:600px) and (min-width:601px){#loading .opening-content{padding:0}#loading #openingTitle{font-size:48px}.opening-tagline{margin:6px 0 0}.opening-village{height:220px;max-width:680px;margin:-12px auto -16px}.opening-caption{margin-bottom:14px;font-size:17px}}
