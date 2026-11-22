@@ -3,9 +3,6 @@
 #loading:not([open]){display:none}
 #loading:before{content:'';position:absolute;inset:16px;border:1px solid #b9905940;border-radius:18px;pointer-events:none}
 .opening-content{width:min(100%,420px);padding:26px 0 42px}
-.opening-cat{display:block;width:156px;height:130px;margin:28px auto 8px;animation:cat-breathe 3s ease-in-out infinite}
-#openingTitle{position:relative;display:inline-block;margin:0;font:600 clamp(62px,12vw,90px)/1.05 'Fraunces',Georgia,serif;letter-spacing:-5px;color:#754631}
-#openingTitle span{position:absolute;right:-23px;top:5px;font:22px Georgia,serif;color:#b58c4e}
 .opening-controls{max-width:236px;margin:36px auto 0}
 .opening-progress{height:7px;margin-bottom:28px;overflow:hidden;background:#e8d7ba;border-radius:8px;position:relative}
 .opening-progress span{display:block;height:100%;width:38%;border-radius:8px;background:#91a077;animation:opening-load 1.5s ease-in-out infinite}
@@ -17,7 +14,6 @@
 #loading button:focus-visible{outline:3px solid #91a077;outline-offset:5px}
 #loading.is-leaving{opacity:0;transform:scale(1.025)}
 @keyframes opening-load{0%{transform:translateX(-110%)}100%{transform:translateX(370%)}}
-@keyframes cat-breathe{50%{transform:translateY(-5px)}}
 @media(max-height:620px){.opening-content{padding:12px 0 22px}.opening-cat{width:110px;height:92px;margin:12px auto 4px}#openingTitle{font-size:60px}.opening-controls{margin-top:28px}}
 @media(max-height:420px){#loading{padding:20px}.opening-content{padding:0}.opening-cat{display:none}#openingTitle{font-size:52px;margin-top:12px}.opening-controls{margin-top:24px}#loading #openingStatus:not(.sr-only){margin:8px 0;min-height:20px}}
 @media(prefers-reduced-motion:reduce){#loading,#loading *{animation:none!important;transition:none!important}.opening-progress span{width:65%;opacity:.65}}
@@ -35,17 +31,13 @@
 /* Loading has no start action; reveal it only when the main menu is ready. */
 #loading:not(.is-loaded) #openingPlay{display:none!important}
 
-/* The expanding café is the opening screen's hero. */
-#loading .opening-content{width:min(100%,1100px);padding:24px 0}
-#loading #openingTitle{font-size:clamp(54px,7vw,82px)}
-.opening-tagline{font-size:15px;letter-spacing:.4px;margin:14px 0 0;color:#95795d}
-.opening-village{width:100%;height:clamp(210px,44vw,430px);margin:-8px auto -18px;pointer-events:none}
+/* Give the softly translucent miniature the whole loading screen. */
+#loading .opening-content{width:min(100%,1400px);padding:0}
+.opening-village{width:100%;height:min(78dvh,720px);margin:0 auto 18px;pointer-events:none;opacity:.84}
 .opening-village canvas{display:block;width:100%;height:100%}
-.opening-caption{font:italic 20px Georgia,serif;color:#806548;margin:0 0 24px}
 #loading .opening-controls{margin:0 auto;max-width:260px}
 #loading .opening-progress{height:5px;margin-bottom:12px}
 #loading #openingStatus:not(.sr-only){font-size:13px;min-height:22px;margin:12px -32px 0}
-#loading.is-loaded .opening-village,#loading.is-loaded .opening-tagline,#loading.is-loaded .opening-caption{display:none}
-#loading.is-loaded #openingTitle{display:none}
-@media(max-width:600px){.opening-village{height:260px;margin:16px auto 0}.opening-tagline{font-size:13px}.opening-caption{font-size:18px}#loading{padding:20px}}
-@media(max-height:600px) and (min-width:601px){#loading .opening-content{padding:0}#loading #openingTitle{font-size:48px}.opening-tagline{margin:6px 0 0}.opening-village{height:220px;max-width:680px;margin:-12px auto -16px}.opening-caption{margin-bottom:14px;font-size:17px}}
+#loading.is-loaded .opening-village{display:none}
+@media(max-width:600px){#loading{padding:20px}.opening-village{height:68dvh;margin-bottom:20px}}
+@media(max-height:450px){#loading{padding:20px}.opening-village{height:75dvh;margin-bottom:10px}}

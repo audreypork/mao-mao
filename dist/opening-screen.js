@@ -31,7 +31,7 @@ window.maoOpening={
       status.textContent='Your little café is ready.';
       play.hidden=false;play.disabled=false;choices.hidden=false;document.getElementById('openingSaved').disabled=!window.maoOpening.hasSaves?.();
       play.focus({preventScroll:true});
-    },Math.max(0,6500-(performance.now()-started)));
+    },Math.max(0,4000-(performance.now()-started)));
   }
 };
 play.addEventListener('click',()=>{
@@ -53,10 +53,10 @@ import('./game.js?v=startup-fix1').catch(error=>{
 });
 
 // The decorative scene must never prevent the actual game from opening.
-import('./opening-village.js?v=room-village1').then(({createOpeningVillage})=>{
+import('./opening-village.js?v=room-village2').then(({createOpeningVillage})=>{
   if(failed||leaving||screen.classList.contains('is-loaded'))return;
   village=createOpeningVillage(document.getElementById('openingVillage'));
 }).catch(error=>console.warn('Loading miniature unavailable',error));
-for(const [delay,text] of [[1600,'Stocking the fridge room…'],[3200,'Setting the dining tables…'],[5000,'Making room for your imagination…']]){
+for(const [delay,text] of [[500,'Stocking the fridge room…'],[1000,'Setting the dining tables…'],[1600,'Making room for your imagination…']]){
   setTimeout(()=>{if(!failed&&!leaving&&!screen.classList.contains('is-loaded'))status.textContent=text},delay);
 }
