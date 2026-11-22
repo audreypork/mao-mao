@@ -39,13 +39,45 @@ export function createOpeningVillage(host){
  for(let i=0;i<3;i++){box(cold,1.4+i*.3,1.33,-1.9,.23,.4,.25,'#f4eed6');box(cold,1.4+i*.3,1.55,-1.9,.23,.07,.25,'#7b9c81')}
  const dining=room(-6,0,'#d9b49b','THE DINING ROOM');
  for(const x of [-1.45,1.4]){cylinder(dining,x,.65,-.65,.11,1.2,'#80634a');cylinder(dining,x,1.22,-.65,.82,.15,'#bc8a5d');cylinder(dining,x,1.37,-.65,.12,.2,'#f4ebd5');for(const z of [-1.8,.55]){box(dining,x,.55,z,.65,.15,.65,'#8c9b72');for(const dx of [-.23,.23])box(dining,x+dx,.27,z,.06,.5,.5,'#8c7050');box(dining,x,1,z+(z<0?-.3:.3),.65,.8,.08,'#8c9b72')}}
+ // Six more room types make the café feel like a growing little world.
+ const bakery=room(0,-6,'#e3bd9b','THE BAKERY');
+ box(bakery,-1.5,.65,-1.8,1.7,1.3,1.2,'#b57d61');box(bakery,-1.5,.7,-1.16,1.25,.7,.06,'#534b43');
+ box(bakery,1,.55,-1.6,2,1.1,1.2,'#c69b74');box(bakery,1,1.15,-1.6,2.1,.14,1.3,'#f0dfbf');
+ for(let i=0;i<4;i++){const loaf=cylinder(bakery,.4+i*.4,1.32,-1.6,.17,.22,'#c78d47');loaf.scale.z=1.5}
+ const pantry=room(6,-6,'#d4c4a2','THE PANTRY');
+ for(const x of [-1.5,1.2]){for(const y of [.3,1,1.7]){box(pantry,x,y,-1.9,1.7,.12,.8,'#ad835c');for(let j=0;j<3;j++){cylinder(pantry,x-.5+j*.5,y+.24,-1.9,.15,.35,['#b87856','#98a375','#d4b16a'][j]);cylinder(pantry,x-.5+j*.5,y+.43,-1.9,.16,.05,'#ede0bd')}}for(const dx of [-.8,.8])box(pantry,x+dx,.95,-1.9,.09,1.9,.8,'#ad835c')}
+ const tea=room(-6,-6,'#bdc9a3','THE MATCHA ROOM');
+ box(tea,0,.55,-1.8,4.4,1.1,1.2,'#82966c');box(tea,0,1.15,-1.8,4.5,.15,1.3,'#eee2be');
+ for(const x of [-1.5,-.5,.5,1.5]){cylinder(tea,x,1.33,-1.65,.22,.25,'#ded6b0');cylinder(tea,x,1.47,-1.65,.18,.02,'#7e9a56')}
+ const garden=room(0,6,'#b5c49c','THE GREENHOUSE');
+ for(const x of [-1.7,0,1.7]){box(garden,x,.25,-1.3,1.1,.5,1.8,'#b18b62');for(const z of [-1.7,-.9])plant(garden,x,z)}
+ const lounge=room(6,6,'#d5b4ad','THE CAT LOUNGE');
+ box(lounge,0,.48,-1.4,3.6,.65,1.2,'#b68776');box(lounge,0,1,-1.95,3.6,1.2,.3,'#b68776');
+ for(const x of [-1.7,1.7])box(lounge,x,.8,-1.4,.3,.7,1.3,'#b68776');
+ for(const x of [-.95,0,.95])box(lounge,x,.85,-1.35,.84,.15,.8,'#dbc2ab');
+ cylinder(lounge,0,.52,.1,.6,.15,'#b99570');cylinder(lounge,0,.24,.1,.12,.5,'#b99570');
+ const library=room(-6,6,'#c3bdcc','THE READING ROOM');
+ for(const y of [.3,1,1.7]){box(library,0,y,-2,4.2,.12,.65,'#ab8665');for(let j=0;j<12;j++)box(library,-1.85+j*.33,y+.28,-2,.22,.42+(j%3)*.05,.4,['#8e9c81','#be9577','#9d9baa','#d0ba86'][j%4])}
+ for(const x of [-2,2])box(library,x,.95,-2,.12,1.9,.7,'#ab8665');
+ cylinder(library,-1.1,.4,-.2,.55,.55,'#aca0af');cylinder(library,1.1,.4,-.2,.55,.55,'#aca0af');
  const cats=Array.from({length:3},(_,i)=>{const rig=createCatBarista();rig.model.scale.setScalar(.78);rig.setExpression('happy');if(i===1)rig.setFurColors(['#d7d1c4','#9b968c','#f4ead5']);if(i===2)rig.setFurColors(['#715649','#493d36','#dac5a1']);rig.setApronColor(['#b57053','#7e9775','#7894a0'][i]);scene.add(rig.model);return rig});
  const start=performance.now();let frame,disposed=false;
- function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);const aspect=w/h;const halfWidth=Math.max(11.8,5.6*aspect);camera.left=-halfWidth;camera.right=halfWidth;camera.top=halfWidth/aspect;camera.bottom=-halfWidth/aspect;camera.updateProjectionMatrix()}
+ function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);const aspect=w/h;const halfWidth=Math.max(13,10.5*aspect);camera.left=-halfWidth;camera.right=halfWidth;camera.top=halfWidth/aspect;camera.bottom=-halfWidth/aspect;camera.updateProjectionMatrix()}
  const observer=new ResizeObserver(resize);observer.observe(host);resize();
  function tick(now){if(disposed)return;const t=(now-start)/1000;
-  rooms.forEach((g,i)=>{const p=Math.max(0,Math.min(1,(t-i*.5)/.42));g.visible=reduced||p>0;g.position.y=reduced?0:-2*(1-p)**3;g.scale.setScalar(reduced?1:Math.max(.001,1-(1-p)**3))});
-  cats.forEach((rig,i)=>{const extent=t<.92?1.8:7.6;const left=t<1.42?-1.8:-7.6;const span=extent-left;const travel=(t*2.5+i*span*.62)%(span*2);const forward=travel<span;rig.model.position.set(reduced?[-1,5,-5][i]:left+(forward?travel:2*span-travel),.08+(reduced?0:Math.abs(Math.sin(t*12+i))*.065),1+i*.3);rig.model.rotation.y=forward?Math.PI/2:-Math.PI/2;for(const [key,limb] of Object.entries(rig.limbs))limb.rotation.x=reduced?0:Math.sin(t*12+i+(key.startsWith('left')?0:Math.PI))*.55;rig.tail.rotation.z=reduced?0:Math.sin(t*7+i)*.15});
+  rooms.forEach((g,i)=>{const p=Math.max(0,Math.min(1,(t-i*.28)/.35));g.visible=reduced||p>0;g.position.y=reduced?0:-2*(1-p)**3;g.scale.setScalar(reduced?1:Math.max(.001,1-(1-p)**3))});
+  cats.forEach((rig,i)=>{
+   // Each row gets a runner once its first room has landed. The route expands
+   // only after adjoining floors arrive, so cats never run across empty space.
+   const rowStart=i*3*.28,localTime=t-rowStart;
+   rig.model.visible=reduced||localTime>=.35;
+   const extent=localTime<.63?1.8:7.6,left=localTime<.91?-1.8:-7.6;
+   const span=extent-left,travel=(Math.max(0,localTime)*3.2+i*2)%(span*2),forward=travel<span;
+   rig.model.position.set(reduced?[-1,5,-5][i]:left+(forward?travel:2*span-travel),.08+(reduced?0:Math.abs(Math.sin(t*12+i))*.065),[0,-6,6][i]+1.35);
+   rig.model.rotation.y=forward?Math.PI/2:-Math.PI/2;
+   for(const [key,limb] of Object.entries(rig.limbs))limb.rotation.x=reduced?0:Math.sin(t*12+i+(key.startsWith('left')?0:Math.PI))*.55;
+   rig.tail.rotation.z=reduced?0:Math.sin(t*7+i)*.15;
+  });
   renderer.render(scene,camera);frame=requestAnimationFrame(tick);
  }
  frame=requestAnimationFrame(tick);
