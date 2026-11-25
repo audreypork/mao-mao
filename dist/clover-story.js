@@ -1,7 +1,7 @@
 export const CLOVER_LINES=Object.freeze({
  greeting:'Hey! Heard you’ve opened your café. I’m so excited for you!!!!',
- gift:'To help get your business going, I’m sending you a fridge! It has all the milk and ice you need. A little gift from me to you.',
- welcome:'It looks perfect in your café! You can always grab milk or add ice to a drink at the fridge.',
+ gift:'To help get your business going, I’m sending you a fridge! It has all the milk you need. A little gift from me to you.',
+ welcome:'It looks perfect in your café! You can always grab milk or add cold milk to a drink at the fridge.',
  friendship:"I have a feeling we're going to become best friends"
 });
 export function createCloverStory(initialStage){

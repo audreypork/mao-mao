@@ -6,7 +6,7 @@ import {initialStations} from '../dist/stations.js';
 test('milk and iced orders unlock with the placed fridge regardless of held ingredients',()=>{
  const kitchen=initialStations();
  for(const roll of [0,.5,.99])assert.equal(chooseCustomerOrder(kitchen,null,()=>roll),'coffee');
- kitchen.fridgePlaced=true;assert.equal(chooseCustomerOrder(kitchen,null,()=>.99),'latte');assert.equal(chooseCustomerOrder(kitchen,null,()=>0),'iced-coffee');
+ kitchen.fridgePlaced=true;kitchen.iceDispenserPlaced=true;assert.equal(chooseCustomerOrder(kitchen,null,()=>.99),'latte');assert.equal(chooseCustomerOrder(kitchen,null,()=>0),'iced-coffee');
  assert.equal(chooseCustomerOrder({...kitchen,fridgePlaced:false},'milk',()=>.99),'coffee');
 });
 test('customers accept only their requested drink and milk coffee earns the extra dollar',()=>{

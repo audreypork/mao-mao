@@ -4,11 +4,9 @@ import {createMatchaUnlock,isMatchaUnlock} from '../dist/matcha-unlock.js';
 import {initialStations} from '../dist/stations.js';
 import {initialCustomers,tickCustomers} from '../dist/customers.js';
 
-test('matcha celebration requires passing round 3, never failure or another round',()=>{
- for(const number of [1,2,3,4,5])for(const result of ['passed','failed',null]){
-  assert.equal(isMatchaUnlock({number,result,phase:'finished'}),number===3&&result==='passed');
- }
- assert.equal(isMatchaUnlock({number:3,result:'passed',phase:'playing'}),false);
+test('matcha celebration uses a $60 profit shift regardless of day or goal result',()=>{
+ for(const number of [1,3,10])for(const earned of [59,60,100])assert.equal(isMatchaUnlock({number,earned,phase:'finished'}),earned>=60);
+ assert.equal(isMatchaUnlock({earned:100,phase:'playing'}),false);
 });
 test('unlock dialog shows once while open, announces earnings and closes on Continue',()=>{
  const old=globalThis.document,button={},img={};let celebrations=0;
@@ -17,7 +15,7 @@ test('unlock dialog shows once while open, announces earnings and closes on Cont
  try{
   const ui=createMatchaUnlock({portrait:()=>'/matcha.png',onCelebrate:()=>celebrations++});
   assert.equal(ui.show({number:3,result:'failed',phase:'finished'}),false);
-  const passed={number:3,result:'passed',phase:'finished'};
+  const passed={number:3,result:'passed',phase:'finished',earned:60};
   assert.equal(ui.show(passed),true);assert.equal(ui.active,true);assert.equal(img.src,'/matcha.png');
   assert.match(dialog.innerHTML,/Matcha sells for <strong>\$10/);
   assert.equal(ui.show(passed),false);assert.equal(celebrations,1);

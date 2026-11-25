@@ -65,3 +65,9 @@ export function tickAutoMilk(state,dt){
 }
 
 function addMilkToTarget(state){const target=milkCoffeeTarget(state);target.drink=addIngredient(target.drink??'coffee','milk')}
+
+export function addFridgeMilk(state){
+ if(!fridgeAvailable(state))return false;
+ const drink=addIngredient(state.held,'milk');if(!drink)return false;
+ state.held=drink;return true;
+}

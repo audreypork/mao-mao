@@ -35,11 +35,11 @@ The host runs the shared simulation and validates in-range actions. Guests send 
 
 ## Matcha and iced drinks
 
-After passing round 3, buy a matcha station for $30, then its automatic upgrade for $50. The upgrade mixes and pours a clean cup in four seconds. Manual stations keep their scoop, water, and whisk steps. Passing round 3 celebrates the matcha unlock before shopping. Matcha sells for $10 per drink, with a $1 milk bonus.
+After making $60 profit in one shift, buy a matcha station for $30. Its $40 automatic upgrade unlocks at $80 shift profit. The upgrade mixes and pours a clean cup in four seconds. Manual stations keep their scoop, water, and whisk steps. Reaching the matcha profit target celebrates the unlock before shopping. Matcha sells for $10 per drink, with a $1 milk bonus.
 
 Milk matcha unlocks with the automatic matcha machine. Take milk from the fridge and press F at the matcha station to add it before or after preparation. If you picked up plain matcha, press F at an empty matcha station to put it back, then bring milk there. The coffee machine cannot add milk to matcha. Milk matcha earns the same $1 milk bonus as milk coffee.
 
-The fridge is delivered directly to inventory after shift 2; Clover’s call is temporarily disabled. Once placed, the fridge supplies unlimited milk and ice. Carry a prepared drink to any side of the fridge and press F to add ice. There is no freezer purchase, grocery checkout, ingredient balance, or stock display. The first ice lesson still pauses the shift until ice is added; milk preparation and its lesson remain in place. Customers can request milk and iced drinks once the fridge is placed.
+The fridge is delivered directly to inventory after a $25-profit shift; Clover’s call is temporarily disabled. Once placed, the fridge supplies unlimited milk. Carry coffee or matcha to it and press F to add cold milk. The separate ice dispenser arrives in inventory after an $80-profit shift and supplies unlimited ice once placed. There is no freezer purchase, grocery checkout, ingredient balance, or stock display. The first ice lesson still pauses the shift until ice is added; milk preparation and its lesson remain in place. Milk drinks require the fridge; iced drinks additionally require the placed ice dispenser.
 
 ## Checks
 
@@ -65,7 +65,7 @@ Run all checks with `node --test tests/*.test.mjs tests/*.mjs`.
 
 Machines now have four levels: manual with one slot, automatic with one slot, automatic with two slots, and automatic with three slots. Upgrades belong to the selected machine and cost $25, $75, and $100. An additional manual machine costs $30 and needs a free counter; matcha still requires its existing unlock. Older saves retain purchased speed bonuses on their original machines.
 
-Matcha unlocks after passing round 3 with a celebration, and pays $10 per drink ($11 with milk). Round 3 allows at most one double order; three-drink orders start in round 4.
+Matcha unlocks after a $60-profit shift with a celebration, and pays $10 per drink ($11 with milk). Round 3 allows at most one double order; three-drink orders start in round 4.
 
 
 ## Machine architecture
@@ -87,23 +87,25 @@ Follow-up verification: run a real two-browser multiplayer playthrough, includin
 
 `dist/recipes.js` is the source of truth for the nine orderable recipes. Cups carry immutable ingredient sets in a compact string format: established combinations keep their legacy save/network keys, while unfinished combinations use ingredient keys such as `coffee+matcha`. Always use `ingredients`, `containsIngredient`, `addIngredient`, and `recipeForCup` rather than parsing names. Milk cartons remain a separate inventory item. Production slots retain the incoming cup as `inputCup` metadata and the resulting ingredient set as `drink`; moving a cup clears its previous inventory location.
 
-Coffee and matcha machines accept compatible partially filled cups. Dirty matcha can start at either machine; milk and ice are preserved across transfers. To make a matcha latte with manual equipment, prepare the milk in the coffee machine's jug, then bring the matcha cup to that machine. Automatic matcha machines also retain their direct milk addition interaction. There is no mixing counter or merging of filled cups. Milk and ice remain unlimited from a placed fridge. Customers order only complete recipes supported by placed equipment; legacy iced-matcha tickets can still be served, but new tickets use the nine-recipe menu.
+Coffee and matcha machines accept compatible partially filled cups. Dirty matcha can start at either machine; milk and ice are preserved across transfers. To make a matcha latte with manual equipment, prepare the milk in the coffee machine's jug, then bring the matcha cup to that machine. Automatic matcha machines also retain their direct milk addition interaction. There is no mixing counter or merging of filled cups. Milk is unlimited from a placed fridge; ice is unlimited from a placed ice dispenser. Customers order only complete recipes supported by placed equipment; legacy iced-matcha tickets can still be served, but new tickets use the nine-recipe menu.
 
-`missingIngredients(cup, recipe)` and `nextStations(cup, recipe)` expose planning information for future automation without implementing employee behavior. Machine levels and shift duration are unchanged. Save keys remain compatible; multiplayer protocol 11 requires both players to reload. Run `node --test tests/*.mjs` for recipe, cup lifecycle, machine, save, multiplayer patch and existing regression coverage.
+`missingIngredients(cup, recipe)` and `nextStations(cup, recipe)` expose planning information for future automation without implementing employee behavior. Machine levels and shift duration are unchanged. Save keys remain compatible; multiplayer protocol 12 requires both players to reload. Run `node --test tests/*.mjs` for recipe, cup lifecycle, machine, save, multiplayer patch and existing regression coverage.
 
 
 ## Fridge and hiring phone
 
-The fridge supplies unlimited milk and ice after placement. It is delivered automatically after shift 2 while Clover’s phone storyline is disabled. The old story module remains dormant for a later return; saved story progress and existing fridges are retained.
+The fridge supplies unlimited milk after placement. It is delivered automatically after a $25-profit shift while Clover’s phone storyline is disabled. The old story module remains dormant for a later return; saved story progress and existing fridges are retained.
 
-The phone now hires one waitress. Hiring unlocks after a completed shift earns at least $100, independently of wallet balance. Best shift earnings persist in saves and multiplayer snapshots. The waitress costs $20 at the beginning of each worked shift, with no upfront fee. If there is insufficient cash, she sits that shift out without debt. Her wage is deducted before the shift’s revenue baseline is set.
+The phone now hires one waitress. Hiring unlocks after a completed shift makes at least $100 profit, independently of wallet balance. Best shift earnings persist in saves and multiplayer snapshots. The waitress costs $20 at the beginning of each worked shift, with no upfront fee. If there is insufficient cash, she sits that shift out without debt. Her wage is deducted before the shift’s revenue baseline is set.
 
 This quick version uses a visible assistant at the service hatch and one automatic action every three seconds: serve a matching completed drink from a counter or unleased machine, or move a returned dirty cup into an empty sink. She does not make drinks or manually wash cups. Customer payouts and machine production still run through the existing systems. Staff work pauses with gameplay and onboarding. The host owns hiring, payroll, and service actions in multiplayer.
 
-Automatic matcha costs $40, and a newly bought matcha station cannot be upgraded until the following numbered shift. Existing saved machines without a purchase-shift record remain upgradeable. Ice additions play a short clinking sound and respect mute.
+Automatic matcha costs $40, and its automatic upgrade unlocks at $80 profit in one shift. Existing saved machines without a purchase-shift record remain upgradeable. Ice additions play a short clinking sound and respect mute.
 
 Run all tests with `node --test tests/*.mjs`. Future staff polish includes walking, carrying animations, and additional employees; this first version intentionally uses timed assistance.
 
 Player-facing text uses shifts. `round` remains an internal compatibility key for difficulty, saves and multiplayer. `shiftsCompleted` counts every finished shift, including missed targets; abandoned/restarted shifts do not count. Legacy saves infer completed days from their saved number because historical retries were not recorded.
 
-For an iced latte, leave finished coffee in its machine, fetch fridge milk, and choose **Pour cold milk**. Pick up the latte and add ice at the fridge. **Steam milk** keeps the hot-latte flow. Closing the choice keeps the cold milk at that machine until the player returns; cold pouring works on manual and automatic machines and never starts a brew or heating timer.
+For an iced latte, leave finished coffee in its machine, fetch fridge milk, and choose **Pour cold milk**. Pick up the latte and add ice at the ice dispenser. **Steam milk** keeps the hot-latte flow. Closing the choice keeps the cold milk at that machine until the player returns; cold pouring works on manual and automatic machines and never starts a brew or heating timer.
+
+The primary iced-latte flow is coffee → fridge (cold milk) → ice dispenser. Profit is sales minus that shift’s wages; wallet balance and day number do not unlock equipment. Thresholds: fridge $25, matcha $60, ice dispenser and matcha automation $80, hiring $100. Existing equipment is preserved. Older saves without profit history use their recorded best earnings as a migration estimate; future shifts record net profit.

@@ -1,9 +1,9 @@
 import {containsIngredient} from './recipes.js';
-import {fridgeAvailable} from './fridge.js';
+import {iceAvailable} from './ice-dispenser.js';
 import {isDrink} from './drinks.js';
 // Shared kitchen progress survives retries, saves and co-op snapshots.
 export function firstIceOrder(kitchen){
- if(!fridgeAvailable(kitchen)||kitchen.iceLesson?.complete)return false;
+ if(!iceAvailable(kitchen)||kitchen.iceLesson?.complete)return false;
  kitchen.iceLesson={complete:false,started:false};
  return true;
 }
@@ -14,5 +14,5 @@ export function iceLessonPaused(kitchen,customers){
 }
 export function iceLessonHint(kitchen,{near=null}={}){
  if(!kitchen.iceLesson?.started||kitchen.iceLesson.complete||!isDrink(kitchen.held)||containsIngredient(kitchen.held,'ice'))return null;
- return{target:'fridge',canInteract:true,text:near==='fridge'?'Press F to add ice to your drink!':'Bring your drink to any side of the fridge and press F to add ice.'};
+ return{target:'ice-dispenser',canInteract:true,text:near==='ice-dispenser'?'Press F to add ice to your drink!':'Bring your drink to the ice dispenser and press F to add ice.'};
 }

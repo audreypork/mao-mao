@@ -6,7 +6,7 @@ export const STARTER_ITEMS=Object.freeze([
  {id:'sink',type:'station',title:'Sink',art:'sink1'}
 ]);
 export function inventoryItems(layout,kitchen){
- const pieces=layout.filter(p=>p.stored&&!p.fixed).map(p=>({id:p.id,type:'piece',title:p.kind==='counter'?'Counter':p.kind==='fridge'?'Fridge':'Bin',art:p.kind}));
+ const pieces=layout.filter(p=>p.stored&&!p.fixed).map(p=>({id:p.id,type:'piece',title:p.kind==='counter'?'Counter':p.kind==='fridge'?'Fridge':p.kind==='ice-dispenser'?'Ice dispenser':'Bin',art:p.kind}));
  const stations=kitchen.stations.filter(s=>!s.counter).map(s=>STARTER_ITEMS.find(i=>i.id===s.id)??{id:s.id,type:'station',title:({coffee:'Coffee machine',sink:'Sink',matcha:'Matcha station'})[s.type]??'Matcha station',art:s.type==='matcha'?'matcha':(s.type??'matcha')+'1'});
  return [...pieces,...stations].sort((a,b)=>{const rank=id=>{const i=STARTER_ITEMS.findIndex(item=>item.id===id);return i<0?STARTER_ITEMS.length:i};return rank(a.id)-rank(b.id)});
 }

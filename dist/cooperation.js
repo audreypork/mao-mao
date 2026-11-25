@@ -11,7 +11,7 @@ export function applyKitchenEdit(layout,kitchen,edit){
  }
  if(edit.type!=='piece')return{ok:false,reason:'Invalid placement.'};
  const piece=layout.find(p=>p.id===edit.id);if(!piece||piece.fixed)return{ok:false,reason:'This fixture stays in place.'};
- if(!['counter','fridge','bin'].includes(piece.kind)&&edit.rotation!==piece.rotation)return{ok:false,reason:'This piece does not rotate.'};
+ if(!['counter','fridge','ice-dispenser','bin'].includes(piece.kind)&&edit.rotation!==piece.rotation)return{ok:false,reason:'This piece does not rotate.'};
  const next=layout.map(p=>p.id===edit.id?{...p,rotation:edit.rotation}:p),result=movePiece(next,edit.id,edit.column,edit.row);
  if(!result.ok)return result;
  rotateCounterContents(kitchen,piece.id,edit.rotation-piece.rotation);Object.assign(piece,next.find(p=>p.id===edit.id));syncFridgeState(kitchen,layout);return{ok:true};

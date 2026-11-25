@@ -26,9 +26,9 @@ export function canAddIngredient(cup,ingredient){const list=ingredients(cup);ret
 export function addIngredient(cup,ingredient){return canAddIngredient(cup,ingredient)?cupFromIngredients([...ingredients(cup),ingredient]):null}
 export function recipeForCup(cup){const list=ingredients(cup);return list?Object.keys(RECIPES).find(k=>RECIPES[k].length===list.length&&RECIPES[k].every(i=>list.includes(i)))??null:null}
 export function missingIngredients(cup,recipe){const list=ingredients(cup),target=RECIPES[recipe];return list&&target&&list.every(i=>target.includes(i))?target.filter(i=>!list.includes(i)):null}
-export const ingredientStations={coffee:'coffee',matcha:'matcha',milk:'coffee',ice:'fridge'};
+export const ingredientStations={coffee:'coffee',matcha:'matcha',milk:'fridge',ice:'ice-dispenser'};
 export function nextStations(cup,recipe){return [...new Set((missingIngredients(cup,recipe)??[]).map(i=>ingredientStations[i]))]}
 export function availableRecipes(kitchen={}){
  const placed=type=>kitchen.stations===undefined?type==='coffee':kitchen.stations.some(s=>(s.type??s.id)===type&&s.counter!=null);
- return Object.keys(RECIPES).filter(key=>RECIPES[key].every(i=>i==='milk'?kitchen.fridgePlaced===true&&placed('coffee'):i==='ice'?kitchen.fridgePlaced===true:placed(i)));
+ return Object.keys(RECIPES).filter(key=>RECIPES[key].every(i=>i==='milk'?kitchen.fridgePlaced===true:i==='ice'?kitchen.iceDispenserPlaced===true:placed(i)));
 }

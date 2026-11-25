@@ -5,11 +5,11 @@ import {initialCustomers,tickCustomers} from '../dist/customers.js';
 import {iceLessonHint,iceLessonPaused} from '../dist/ice-onboarding.js';
 import {useStation} from '../dist/station-actions.js';
 import {initialRound,startRound,tickRound} from '../dist/rounds.js';
-import {nearbyIceFridge} from '../dist/fridge-interaction.js';
+import {nearbyDrinkFixture} from '../dist/fridge-interaction.js';
 import {centerOf} from '../dist/layout.js';
 
 test('freezer lesson only guides ice and pauses time until ice is added',()=>{
- const kitchen=initialStations();kitchen.fridgePlaced=true;
+ const kitchen=initialStations();kitchen.iceDispenserPlaced=true;
  const customers=initialCustomers(kitchen,4),round=initialRound();startRound(round,0);
  assert.equal(customers.people[0].order,'iced-coffee');assert.equal(iceLessonHint(kitchen),null);
  tickCustomers(customers,kitchen,1.7);assert.equal(iceLessonPaused(kitchen,customers),true);
@@ -17,32 +17,32 @@ test('freezer lesson only guides ice and pauses time until ice is added',()=>{
  useStation(kitchen,{id:'counter-3',kind:'counter'});assert.equal(kitchen.held,'clean');
  useStation(kitchen,{id:'counter-1',kind:'counter'});kitchen.brew.manual=false;tickCoffee(kitchen,3);
  useStation(kitchen,{id:'counter-1',kind:'counter'});assert.equal(kitchen.held,'coffee');
- assert.match(iceLessonHint(kitchen,{near:'fridge'}).text,/Press F to add ice/);
+ assert.match(iceLessonHint(kitchen,{near:'ice-dispenser'}).text,/Press F to add ice/);
  
  tickRound(round,300,0,iceLessonPaused(kitchen,customers));tickCustomers(customers,kitchen,300,null,true);
  assert.equal(round.remaining,90);assert.equal(customers.people[0].elapsed,0);
- useStation(kitchen,{id:'fridge',kind:'fridge'});assert.equal(kitchen.held,'iced-coffee');assert.equal(iceLessonPaused(kitchen,customers),false);
+ useStation(kitchen,{id:'ice-dispenser',kind:'ice-dispenser'});assert.equal(kitchen.held,'iced-coffee');assert.equal(iceLessonPaused(kitchen,customers),false);
  useStation(kitchen,{id:'order-counter',kind:'order-counter'});tickCustomers(customers,kitchen,0);
  assert.equal(iceLessonPaused(kitchen,customers),false);assert.equal(iceLessonHint(kitchen),null);
  const saved=JSON.parse(JSON.stringify(kitchen));initialCustomers(saved,5);assert.equal(saved.iceLesson.complete,true);assert.equal(iceLessonHint(saved),null);
 });
 test('incomplete training retries and only prompts the player holding a drink',()=>{
- const kitchen=initialStations();kitchen.fridgePlaced=true;
+ const kitchen=initialStations();kitchen.iceDispenserPlaced=true;
  let customers=initialCustomers(kitchen,4);tickCustomers(customers,kitchen,1.7);iceLessonPaused(kitchen,customers);
  assert.equal(iceLessonHint(kitchen,{extraHeld:'coffee'}),null);
- kitchen.held='coffee';assert.match(iceLessonHint(kitchen).text,/fridge.*press F/);
+ kitchen.held='coffee';assert.match(iceLessonHint(kitchen).text,/ice dispenser.*press F/);
  customers=initialCustomers(kitchen,4);assert.equal(customers.people[0].order,'iced-coffee');assert.equal(kitchen.iceLesson.started,false);
 });
 test('every fridge side and corner accepts every hot drink regardless of facing or rotation',()=>{
- const fridge={id:'fridge',kind:'fridge',column:2,row:2,rotation:0},c=centerOf(2,2);
+ const fridge={id:'ice-dispenser',kind:'ice-dispenser',column:2,row:2,rotation:0},c=centerOf(2,2);
  for(const held of ['coffee','latte','matcha','matcha-latte'])for(let rotation=0;rotation<4;rotation++)for(const [x,z] of [[1.2,0],[-1.2,0],[0,1.2],[0,-1.2],[1.1,1.1],[-1.1,-1.1]]){
-  fridge.rotation=rotation;const kitchen=initialStations();kitchen.fridgePlaced=true;kitchen.held=held;
-  const target=nearbyIceFridge([fridge],{x:c.x+x,z:c.z+z,angle:rotation*Math.PI/2},kitchen);
+  fridge.rotation=rotation;const kitchen=initialStations();kitchen.iceDispenserPlaced=true;kitchen.held=held;
+  const target=nearbyDrinkFixture([fridge],{x:c.x+x,z:c.z+z,angle:rotation*Math.PI/2},kitchen);
   assert.equal(target,fridge);useStation(kitchen,target);assert.equal(kitchen.held,'iced-'+held);
  }
- const kitchen={fridgePlaced:true,held:'coffee'},player={...c,angle:0};
- assert.equal(nearbyIceFridge([{...fridge,stored:true}],player,kitchen),null);
- assert.equal(nearbyIceFridge([fridge],{x:c.x+3,z:c.z},kitchen),null);
- for(const held of [null,'clean','milk','iced-coffee'])assert.equal(nearbyIceFridge([fridge],player,{...kitchen,held}),null);
- assert.equal(nearbyIceFridge([fridge],player,{...kitchen,fridgePlaced:false}),fridge);
+ const kitchen={iceDispenserPlaced:true,held:'coffee'},player={...c,angle:0};
+ assert.equal(nearbyDrinkFixture([{...fridge,stored:true}],player,kitchen),null);
+ assert.equal(nearbyDrinkFixture([fridge],{x:c.x+3,z:c.z},kitchen),null);
+ for(const held of [null,'clean','milk','iced-coffee'])assert.equal(nearbyDrinkFixture([fridge],player,{...kitchen,held}),null);
+ assert.equal(nearbyDrinkFixture([fridge],player,{...kitchen,iceDispenserPlaced:false}),fridge);
 });

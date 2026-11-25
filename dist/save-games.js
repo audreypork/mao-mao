@@ -12,7 +12,7 @@ export function validGame(s){
  if(!Number.isFinite(s.customers.money)||s.customers.money<0||!Array.isArray(s.customers.people)||s.customers.people.length!==4)return false;
  if(!Array.isArray(s.layout)||s.layout.length<1||s.layout.length>40||!Array.isArray(s.kitchen.stations)||!s.kitchen.loose||!Array.isArray(s.kitchen.returns))return false;
  if(!['x','z','angle'].every(k=>Number.isFinite(s.player[k])))return false;
- if(!s.layout.every(p=>p&&typeof p.id==='string'&&['counter','order-counter','return-counter','bin','fridge'].includes(p.kind)&&Number.isFinite(p.column)&&Number.isFinite(p.row)&&Number.isFinite(p.rotation)))return false;
+ if(!s.layout.every(p=>p&&typeof p.id==='string'&&['counter','order-counter','return-counter','bin','fridge','ice-dispenser'].includes(p.kind)&&Number.isFinite(p.column)&&Number.isFinite(p.row)&&Number.isFinite(p.rotation)))return false;
  return validMachines(s.kitchen)&&s.kitchen.stations.every(st=>st&&typeof st.id==='string'&&['coffee','cups','sink','matcha'].includes(st.type??st.id)&&(st.counter===null||s.layout.some(p=>p.id===st.counter)));
 }
 export function savedGameLabel(game){return shiftHistoryLabel(game.round)+' • $'+game.customers.money.toLocaleString('en-AU')}

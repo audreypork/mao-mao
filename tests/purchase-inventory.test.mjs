@@ -1,3 +1,4 @@
+import {bestShiftProfit} from '../dist/progression.js';
 import {bindMachineAliases,migrateMachines} from '../dist/machines.js';
 import {purchaseMachine} from '../dist/machine-shop.js';
 import test from 'node:test';
@@ -15,9 +16,9 @@ function setup(){
  const layout=initialLayout(),countertops=initialStations(),upgrades=initialUpgrades();
  const model=()=>({userData:{},traverse(){}});
  const context=vm.createContext({
-  layout,countertops,upgrades,customers:{money:500},round:{phase:'finished',number:3,result:'passed'},
+  layout,countertops,upgrades,customers:{money:500},round:{phase:'finished',number:3,result:'passed',earned:60},
   planning:{},purchaseSerial:0,displayedMoney:0,dashCooldown:0,inventoryOpen:false,
-  bindMachineAliases,migrateMachines,purchaseMachine,ensureNetworkModels(){},purchaseUpgrade,nextRoundNumber,availableStationCounters,spareCounterTile:()=>({column:1,row:3}),
+  bestShiftProfit,bindMachineAliases,migrateMachines,purchaseMachine,ensureNetworkModels(){},purchaseUpgrade,nextRoundNumber,availableStationCounters,spareCounterTile:()=>({column:1,row:3}),
   art:{station:model},buildCounter:model,stationModels:new Map(),furniture:new Map(),
   counterPaint:{main:{color:{set(){}}},dark:{color:{set(){}}}},
   syncStations(){},syncFurniture(){},resetRoundCups(){},refreshCups(){},clearInput(){},
