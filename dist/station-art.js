@@ -1,6 +1,6 @@
 import {cupGlass} from './cup-glass.js';
 import {containsIngredient} from './recipes.js';
-import {drinkColor,hasMilk,hasEspressoMatcha} from './drinks.js';
+import {drinkColor,hasMilk,hasEspressoMatcha,hasFoam} from './drinks.js';
 export function stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label}){
  const steel=mat('stationSteel','#aab8b5',.27,.65),dark=mat('basin','#536b69',.35,.3);
  const matchaGreen=mat('matchaDrink','#90b34d',.65);
@@ -12,9 +12,9 @@ export function stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label}){
  torus(.056,.015,cupBlue,.118,.11,0,g);
  if(filled){
  const layered=hasEspressoMatcha(kind);
- const layers=layered?[[.05,.09,'#f5e9cb'],[.09,.14,'#90b34d'],[.14,.17,'#58301c']]:[[.05,.168,drinkColor(kind)]];
+ const layers=layered?(hasMilk(kind)?[[.05,.09,'#f5e9cb'],[.09,.14,'#90b34d'],[.14,.17,'#58301c']]:[[.05,.14,'#42672c'],[.14,.17,'#58301c']]):[[.05,.168,drinkColor(kind)]];
  for(const [bottom,top,color] of layers){const radius=y=>.064+(y-.045)*.15;const body=cylinder(radius(top),radius(bottom),top-bottom,mat('cupLiquid-'+color,color,.65),0,(top+bottom)/2,0,g);if(!layered)body.userData.drinkSurface=true}
- const liquid=cylinder(.083,.083,.006,mat('drink-'+kind,drinkColor(kind),.65),0,.168,0,g);liquid.userData.drinkSurface=true;if(hasMilk(kind))cylinder(.035,.035,.003,M.cream,0,.174,0,g)}
+ const liquid=cylinder(.083,.083,.006,mat('drink-'+kind,drinkColor(kind),.65),0,.168,0,g);liquid.userData.drinkSurface=true;if(hasFoam(kind))cylinder(.035,.035,.003,M.cream,0,.174,0,g)}
  if(filled&&hasEspressoMatcha(kind)){
  // A broad espresso half-top remains visible beside green matcha and ice.
  const espresso=new THREE.Mesh(new THREE.CircleGeometry(.081,32,0,Math.PI),mat('dirtyMatchaEspresso','#58301c',.65));
