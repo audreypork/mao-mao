@@ -14,7 +14,7 @@ In first-person view, click the kitchen to capture the mouse for continuous turn
 
 ## Saved games
 
-Choose one of three browser-local slots after opening the café. Each slot displays its round and cash, and stores the character look, kitchen layout, purchases, ingredients, and kitchen preparation progress. Slots show the upcoming round and cash as **Round X • $XX**. Older saves made during service return to preparation for that same round, with its starting cash and milk.
+Choose one of three browser-local slots after opening the café. Each slot displays its round and cash, and stores the character look, kitchen layout, purchases, ingredients, and kitchen preparation progress. Slots show completed shifts (days played) and current cash as **X shifts played • $XX**. Older saves made during service return to preparation for that same round, with its starting cash and milk.
 
 Use **Saved games** in the café or pause menu to save into an empty slot, confirm an overwrite, load a slot, or start a new game. Saving and loading are only available during kitchen preparation, never during service. Games are saved only when you explicitly choose Save or Overwrite. Starting or finishing a round, returning to the main menu, and closing the page never save automatically. Starting or loading another game does not silently overwrite the café you are leaving.
 
@@ -103,3 +103,5 @@ This quick version uses a visible assistant at the service hatch and one automat
 Automatic matcha costs $40, and a newly bought matcha station cannot be upgraded until the following numbered shift. Existing saved machines without a purchase-shift record remain upgradeable. Ice additions play a short clinking sound and respect mute.
 
 Run all tests with `node --test tests/*.mjs`. Future staff polish includes walking, carrying animations, and additional employees; this first version intentionally uses timed assistance.
+
+Player-facing text uses shifts. `round` remains an internal compatibility key for difficulty, saves and multiplayer. `shiftsCompleted` counts every finished shift, including missed targets; abandoned/restarted shifts do not count. Legacy saves infer completed days from their saved number because historical retries were not recorded.
