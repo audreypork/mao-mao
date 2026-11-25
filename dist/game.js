@@ -743,7 +743,7 @@ function initialiseMultiplayer(){
  window.addEventListener('pagehide',()=>clearInterval(networkTimer));
 }
 
-matchaUnlock=createMatchaUnlock({portrait:()=>upgradePortrait({id:'matcha'}),onCelebrate:()=>{clearInput();if(document.pointerLockElement)document.exitPointerLock();cafeAudio.purchase()}});
+matchaUnlock=createMatchaUnlock({portrait:id=>upgradePortrait({id}),onCelebrate:()=>{clearInput();if(document.pointerLockElement)document.exitPointerLock();cafeAudio.purchase()}});
 phone=createPhone({savedState:savedGame?.phone,getState:()=>({round,money:customers.money,staff:countertops.staff,busy:!gameStarted||!!saveMenu?.active||(multiplayer?.role==='guest'&&!multiplayer.connected)||!!shop?.active||!!catCustomisation?.active||!!multiplayer?.active||!!pauseMenu?.active||stationCloseups.active}),onPause:()=>{clearInput();if(document.pointerLockElement)document.exitPointerLock()},onHire:()=>planningCommand({command:'hire-waitress'})});
 touchControls=createTouchControls({onAction:performAction,onDash:performDash});
 refreshCups();syncStations();
