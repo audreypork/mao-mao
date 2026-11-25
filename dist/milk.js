@@ -1,4 +1,4 @@
-import {canAddIngredient,addIngredient,containsIngredient} from './recipes.js';
+import {canAddIngredient,addIngredient,containsIngredient,addColdMilk} from './recipes.js';
 import {fridgeAvailable} from './fridge.js';
 import {forMachines} from './machines.js';
 import {coffeeSlots} from './stations.js?v=matcha-milk2';
@@ -53,6 +53,6 @@ function addMilkToTarget(state){const target=milkCoffeeTarget(state);target.drin
 
 export function addFridgeMilk(state){
  if(!fridgeAvailable(state))return false;
- const drink=addIngredient(state.held,'milk');if(!drink)return false;
+ const drink=addColdMilk(state.held);if(!drink)return false;
  state.held=drink;return true;
 }

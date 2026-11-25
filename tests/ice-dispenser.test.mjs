@@ -28,13 +28,13 @@ test('fridge gives milk only, ice needs an earned and placed dispenser',()=>{
  const k=initialStations(),layout=initialLayout();k.upgrades=initialUpgrades();
  assert.equal(deliverFriendFridge(layout,{phase:'finished',earned:25},k).delivered,true);
  layout.find(p=>p.kind==='fridge').stored=false;syncFridgeState(k,layout);
- k.held='coffee';useStation(k,{id:'fridge',kind:'fridge'});assert.equal(k.held,'latte');
- useStation(k,{id:'fridge',kind:'fridge'});assert.equal(k.held,'latte');
+ k.held='coffee';useStation(k,{id:'fridge',kind:'fridge'});assert.equal(k.held,'cold:latte');
+ useStation(k,{id:'fridge',kind:'fridge'});assert.equal(k.held,'cold:latte');
  assert.ok(!availableRecipes(k).some(x=>x.includes('iced')));
  assert.equal(deliverIceDispenser(layout,{phase:'finished',earned:79},k),false);
  assert.equal(deliverIceDispenser(layout,{phase:'finished',earned:80},k),true);
  assert.equal(deliverIceDispenser(layout,{phase:'finished',earned:80},k),false);
- useStation(k,{id:'ice-dispenser',kind:'ice-dispenser'});assert.equal(k.held,'latte');
+ useStation(k,{id:'ice-dispenser',kind:'ice-dispenser'});assert.equal(k.held,'cold:latte');
  assert.equal(applyKitchenEdit(layout,k,{type:'piece',id:'ice-dispenser',column:4,row:3,rotation:0}).ok,true);
  assert.equal(iceAvailable(k),true);assert.ok(availableRecipes(k).includes('iced-latte'));
  useStation(k,{id:'ice-dispenser',kind:'ice-dispenser'});assert.equal(k.held,'iced-latte');
