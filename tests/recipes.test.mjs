@@ -1,4 +1,3 @@
-import {chooseMilkPreparation} from '../dist/milk.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {RECIPES,ingredients,addIngredient,missingIngredients,nextStations,availableRecipes} from '../dist/recipes.js';
@@ -18,7 +17,7 @@ const target=id=>({id,kind:'counter'});
 function add(s,ingredient){
  if(ingredient==='ice'){assert.equal(iceDrink(s),true);return}
  if(ingredient==='milk'){
-  if(ingredients(s.held).includes('ice')){const counter=ingredients(s.held).includes('matcha')?'counter-2':'counter-1';useStation(s,target(counter));takeFridgeMilk(s);useStation(s,target(counter));if(counter==='counter-1')chooseMilkPreparation(machineView(s,'coffee'),'cold');useStation(s,target(counter));return}
+  if(ingredients(s.held).includes('ice')){useStation(s,{id:'fridge',kind:'fridge'});return}
   // Stage the one cup on an ordinary counter, then prepare the unlimited milk.
   interactCup(s,'counter-4');assert.equal(takeFridgeMilk(s),true);useStation(s,target('counter-1'));tickAutoMilk(s,3);interactCup(s,'counter-4');useStation(s,target('counter-1'));return;
  }
