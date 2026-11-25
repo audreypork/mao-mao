@@ -74,22 +74,22 @@ test('service cannot overwrite a kitchen checkpoint',()=>{
 });
 test('legacy service saves return to kitchen preparation for the same round',()=>{
  const storage=memory(),store=createSaveStore(storage),state=game();
- startRound(state.round,63);state.round.startingMilk=8;state.customers.money=81;state.kitchen.groceryMilk=3;state.kitchen.held='coffee';
+ startRound(state.round,63);delete state.round.shiftsCompleted;state.round.startingMilk=8;state.customers.money=81;state.kitchen.groceryMilk=3;state.kitchen.held='coffee';
  storage.setItem('purr-game-v1-0',JSON.stringify({version:1,game:state}));
  const loaded=store.load(0);
  assert.equal(loaded.round.phase,'ready');assert.equal(loaded.round.retrying,true);
  assert.equal(loaded.customers.money,63);assert.equal(loaded.kitchen.groceryMilk,undefined);assert.equal(loaded.kitchen.held,null);
- assert.equal(savedGameLabel(loaded),'Round 2 • $63');
+ assert.equal(savedGameLabel(loaded),'1 shift played • $63');
  startRound(loaded.round,63);assert.equal(loaded.round.number,2);
 });
-test('save cards show the upcoming round without a phase label',()=>{
+test('save cards show completed shifts and current cash',()=>{
  const state=game();state.round=initialRound();state.customers.money=0;
- assert.equal(savedGameLabel(state),'Round 1 • $0');
- state.round={...state.round,number:2,phase:'finished',result:'passed'};state.customers.money=120;
- assert.equal(savedGameLabel(state),'Round 3 • $120');
- state.round.result='failed';assert.equal(savedGameLabel(state),'Round 2 • $120');
+ assert.equal(savedGameLabel(state),'0 shifts played • $0');
+ state.round={...state.round,number:2,shiftsCompleted:2,phase:'finished',result:'passed'};state.customers.money=120;
+ assert.equal(savedGameLabel(state),'2 shifts played • $120');
+ state.round.result='failed';assert.equal(savedGameLabel(state),'2 shifts played • $120');
  state.round.phase='ready';state.round.result=null;state.round.retrying=true;
- assert.equal(savedGameLabel(state),'Round 2 • $120');
+ assert.equal(savedGameLabel(state),'2 shifts played • $120');
 });
 
 test('manual saving remains restricted to kitchen preparation',()=>{

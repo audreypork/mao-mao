@@ -1,3 +1,4 @@
+import {completedShifts} from './shifts.js';
 import {hireWaitress,startStaffShift,tickStaff} from './staff.js';
 import {syncFridgeState} from './fridge.js';
 import {renderMachineContents,createMachineTimers} from './machine-render.js';
@@ -527,7 +528,7 @@ function setSharedShop(open){
 }
 function planningCommand(data,role=multiplayer?.role??'host'){
  if(role==='guest'&&multiplayer?.role==='guest'){if(!multiplayer.connected)return{ok:false,message:'Reconnect to your café first.'};multiplayer.send({type:'planning',round:round.number,...data});return{ok:true,pending:true}}
- if(round.phase==='playing'||(data.round!==undefined&&data.round!==round.number))return{ok:false,message:'Shop between rounds.'};
+ if(round.phase==='playing'||(data.round!==undefined&&data.round!==round.number))return{ok:false,message:'Shop between shifts.'};
  if(data.command==='hire-waitress'){const result=hireWaitress(countertops,round);if(result.ok){cafeAudio.purchase();refreshPlanning()}return result}
  if(data.command==='friend-gift'){
   const result=deliverFriendFridge(layout,round,countertops);
@@ -554,7 +555,7 @@ function planningCommand(data,role=multiplayer?.role??'host'){
 
 }
 function buyNow(id,event,proposer='host'){
- if(round.phase==='playing')return{ok:false,message:'Shop between rounds.'};
+ if(round.phase==='playing')return{ok:false,message:'Shop between shifts.'};
  const target=id==='matcha'?availableStationCounters(countertops,layout)[0]:null;
  const result=id.startsWith('machine:')?purchaseMachine(countertops,customers,id,layout,nextRoundNumber(round)):purchaseUpgrade(upgrades,customers,id,id!=='counter'||!!spareCounterTile(),id!=='matcha'||!!target,nextRoundNumber(round));
  if(!result.ok)return result;
@@ -598,10 +599,10 @@ function updateRoundGoal(){
  $('roundGoal').classList.toggle('goal-met',met);
  $('roundGoal').setAttribute('aria-label','$'+earned+' of $'+goal+' earned');
  setText('roundGoalCount','$'+earned+' / $'+goal);
- setText('roundGoalSummary','Earn $'+earningsTarget(nextRoundNumber(round)));
+ setText('roundGoalSummary','Shift '+(completedShifts(round)+1)+' · Earn $'+earningsTarget(nextRoundNumber(round)));
  document.body.classList.toggle('round-playing',playing);
 }
-function updateRoundUI(){updateRoundGoal();phone?.update();updateInventory();const ready=kitchenReady(layout,countertops);$('startRound').disabled=!ready;const startLabel=(round.result==='failed'||round.retrying?'Retry round ':'Start round ')+nextRoundNumber(round);$('startRound').title=ready?startLabel:'Place your stored items first';$('startRound').setAttribute('aria-label',startLabel);$('startRound').classList.toggle('ready-to-play',ready&&round.number===0&&round.phase!=='playing'&&!edit.dragging&&!catCustomisation?.active&&!phone?.active&&!shop?.active&&!planning.vote&&!multiplayer?.active&&multiplayer?.role!=='guest');const playing=round.phase==='playing';$('openShop').hidden=round.number===0||(round.number===1&&playing);$('openShop').disabled=playing||!!phone?.active||!!shop?.active;$('openShop').title=playing?'Upgrades · shop between rounds':'Upgrades';$('roundPanel').hidden=playing;$('roundClock').hidden=!playing;const seconds=Math.ceil(round.remaining);$('clockHand').setAttribute('transform','rotate('+((1-Math.max(0,Math.min(1,round.remaining/roundDuration(round.number))))*360)+' 32 32)');const paused=onboardingPaused()||recipeTrainingPaused();document.body.classList.toggle('milk-training',recipeTrainingPaused());$('roundClock').setAttribute('aria-label',(paused?'Paused for station onboarding. ':'')+seconds+' seconds remaining');$('roundClock').classList.toggle('urgent',seconds<=15&&!paused);$('roundClock').classList.toggle('paused',paused);$('roundClockPaused').hidden=!paused;$('trainingSign').hidden=!paused;document.body.classList.toggle('between-rounds',!playing)}
+function updateRoundUI(){updateRoundGoal();phone?.update();updateInventory();const ready=kitchenReady(layout,countertops);$('startRound').disabled=!ready;const startLabel='Start shift '+(completedShifts(round)+1);$('startRound').title=ready?startLabel:'Place your stored items first';$('startRound').setAttribute('aria-label',startLabel);$('startRound').classList.toggle('ready-to-play',ready&&round.number===0&&round.phase!=='playing'&&!edit.dragging&&!catCustomisation?.active&&!phone?.active&&!shop?.active&&!planning.vote&&!multiplayer?.active&&multiplayer?.role!=='guest');const playing=round.phase==='playing';$('openShop').hidden=round.number===0||(round.number===1&&playing);$('openShop').disabled=playing||!!phone?.active||!!shop?.active;$('openShop').title=playing?'Upgrades · shop between shifts':'Upgrades';$('roundPanel').hidden=playing;$('roundClock').hidden=!playing;const seconds=Math.ceil(round.remaining);$('clockHand').setAttribute('transform','rotate('+((1-Math.max(0,Math.min(1,round.remaining/roundDuration(round.number))))*360)+' 32 32)');const paused=onboardingPaused()||recipeTrainingPaused();document.body.classList.toggle('milk-training',recipeTrainingPaused());$('roundClock').setAttribute('aria-label',(paused?'Paused for station onboarding. ':'')+seconds+' seconds remaining');$('roundClock').classList.toggle('urgent',seconds<=15&&!paused);$('roundClock').classList.toggle('paused',paused);$('roundClockPaused').hidden=!paused;$('trainingSign').hidden=!paused;document.body.classList.toggle('between-rounds',!playing)}
 const orderBadge=$('customerOrder');orderBadge.removeAttribute('role');orderBadge.insertAdjacentHTML('beforeend','<span class="patience-meter"><i></i></span>');
 const angryBadges=customers.people.map(()=>{const el=document.createElement('div');el.className='customer-angry';el.textContent='😠';el.hidden=true;document.body.append(el);return el});
 let displayedMoney=0,payingCustomer=0;
@@ -775,7 +776,7 @@ saveMenu=createSaveMenu({store:saveStore,getGame:gameSnapshot,canSave:canSaveGam
  onOpen:()=>{stationCloseups.close();if(edit.dragging)cancelPieceDrag();clearInput();cafeAudio.stopPhoneRing()},
  onClose:()=>{clearInput();last=performance.now()},
  onLaunch:(type,slot)=>{
-  if(gameStarted&&!canSaveGame())throw Error('Load your game during kitchen preparation, between rounds.');
+  if(gameStarted&&!canSaveGame())throw Error('Load your game during kitchen preparation, between shifts.');
   if(type==='load')saveStore.load(slot);
   queueGameLaunch(sessionStorage,type,slot);changingGame=true;location.reload();
  }

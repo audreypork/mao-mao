@@ -11,14 +11,14 @@ test('90-second rounds pass at the exact earnings target, with a fresh target af
   assert.equal(round.target,target);assert.equal(round.served,0);assert.equal(round.result,null);
   assert.equal(tickRound(round,89,10+target,false,1),false);assert.equal(round.result,null);
   assert.equal(tickRound(round,1,10+target,false,1),true);assert.equal(round.result,'passed');assert.equal(round.earned,target);
-  assert.equal(roundResultText(round),'Round '+(i+1)+' passed! · $'+target+' / $'+target+' earned · 1 customers served');
+  assert.equal(roundResultText(round),'Shift '+(i+1)+' complete · $'+target+' / $'+target+' earned · 1 customers served');
  }
  assert.equal(earningsTarget(99),150);
 });
 test('missing the target fails and retries the same round without discarding money',()=>{
  const round=initialRound();startRound(round,20);
  tickRound(round,90,32,false,2);assert.equal(round.result,'failed');assert.equal(nextRoundNumber(round),1);
- assert.match(roundResultText(round),/Round 1 failed/);
+ assert.match(roundResultText(round),/Shift 1 complete/);
  assert(startRound(round,32));assert.equal(round.number,1);assert.equal(round.startingMoney,32);
  assert.equal(round.remaining,90);assert.equal(round.served,0);assert.equal(round.result,null);
  tickRound(round,90,60,false,5);assert.equal(round.result,'passed');assert.equal(nextRoundNumber(round),2);

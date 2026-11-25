@@ -1,6 +1,7 @@
+import {completedShifts,shiftHistoryLabel} from './shifts.js';
 import {migrateFridgeSave} from './fridge.js';
 import {migrateMachines,validMachines} from './machines.js';
-import {nextRoundNumber,restartRound} from './rounds.js?v=round4-ten';
+import {restartRound} from './rounds.js?v=round4-ten';
 import {initialCustomers} from './customers.js?v=matcha-milk2';
 export const SAVE_SLOTS=3;
 const PREFIX='purr-game-v1-';
@@ -14,14 +15,14 @@ export function validGame(s){
  if(!s.layout.every(p=>p&&typeof p.id==='string'&&['counter','order-counter','return-counter','bin','fridge'].includes(p.kind)&&Number.isFinite(p.column)&&Number.isFinite(p.row)&&Number.isFinite(p.rotation)))return false;
  return validMachines(s.kitchen)&&s.kitchen.stations.every(st=>st&&typeof st.id==='string'&&['coffee','cups','sink','matcha'].includes(st.type??st.id)&&(st.counter===null||s.layout.some(p=>p.id===st.counter)));
 }
-export function savedGameLabel(game){return 'Round '+Math.max(1,game.round.phase==='playing'?game.round.number:nextRoundNumber(game.round))+' • $'+game.customers.money.toLocaleString('en-AU')}
+export function savedGameLabel(game){return shiftHistoryLabel(game.round)+' • $'+game.customers.money.toLocaleString('en-AU')}
 export function createSaveStore(storage){
  const key=id=>{if(!Number.isInteger(id)||id<0||id>=SAVE_SLOTS)throw Error('Choose one of the three save slots.');return PREFIX+id};
  function read(id){
   const raw=storage.getItem(key(id));if(!raw)return null;
   try{const entry=JSON.parse(raw);if(entry.version!==1||!validGame(entry.game))throw Error();
    // Older versions saved during service. Resume those at kitchen preparation.
-   const game=migrateFridgeSave(entry.game);
+   const game=migrateFridgeSave(entry.game);game.round.shiftsCompleted=completedShifts(game.round);
    if(game.round.phase==='playing'){
     game.kitchen.upgrades=game.upgrades;
     restartRound(game.round,game.customers,game.kitchen);
@@ -38,7 +39,7 @@ export function createSaveStore(storage){
   load(id){const entry=read(id);if(!entry)throw Error('This slot is empty.');return copy(entry.game)},
   save(id,game,{overwrite=false}={}){
    const name=key(id);if(!validGame(game))throw Error('The café is not ready to save yet.');
-   if(game.round.phase==='playing')throw Error('Save your game during kitchen preparation, between rounds.');
+   if(game.round.phase==='playing')throw Error('Save your game during kitchen preparation, between shifts.');
    if(storage.getItem(name)&&!overwrite)throw Error('Confirm before overwriting this slot.');
    const entry={version:1,savedAt:new Date().toISOString(),game:copy(game)};
    storage.setItem(name,JSON.stringify(entry));return entry;

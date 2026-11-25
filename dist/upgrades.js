@@ -13,7 +13,7 @@ export const UPGRADES=[
  {id:'sink2',tab:'Stations',group:'Sink · 2 / 3',title:'Double automatic washer',description:'Automatically wash two cups at once',price:75,key:'sink',level:2},
  {id:'coffee3',tab:'Stations',group:'Coffee machine · 3 / 3',title:'High-speed espresso machine',description:'Double brewing speed · two coffees in 1.25 seconds',price:100,key:'coffee',level:3},
  {id:'sink3',tab:'Stations',group:'Sink · 3 / 3',title:'High-speed washer',description:'Double washing speed · two cups in 1 second',price:100,key:'sink',level:3},
- {id:'cups',tab:'Stations',group:'Cup supply',title:'Five clean cups',description:'Start each round with five clean cups',price:30},
+ {id:'cups',tab:'Stations',group:'Cup supply',title:'Five clean cups',description:'Start each shift with five clean cups',price:30},
  {id:'matcha',unlockRound:4,tree:'matcha',tab:'Stations',title:'Matcha station',description:'Whisk fresh matcha',price:30,flag:'matcha'},
  {id:'matcha-auto',tree:'matcha',tab:'Stations',title:'Automatic matcha station',description:'Automatically whisk and pour matcha in 4 seconds',price:40,flag:'matchaAuto',requires:'matcha'},
  {id:'matcha-speed',tree:'matcha',tab:'Stations',title:'High-speed matcha station',description:'Double matcha speed · whisk and pour in 2 seconds',price:100,flag:'matchaSpeed',requires:'matchaAuto'},
@@ -24,7 +24,7 @@ export function upgradeLockReason(u,item,roundNumber=0){
  if(item.tab==='Garden'&&!u.kitchenExpansion)return 'Requires kitchen renovation';
  if(LOCKED_SHOP_SECTIONS.includes(item.tab))return 'Not available yet';
  if(item.tab==='Kitchen'&&!kitchenUnlocked(u))return KITCHEN_LOCK_MESSAGE;
- if(roundNumber<(item.unlockRound??0))return 'Unlocks at round '+item.unlockRound;
+ if(roundNumber<(item.unlockRound??0))return 'Meet '+(item.unlockRound-1)+' shift earnings targets to unlock';
  if(item.requires&&!u[item.requires])return item.requires==='kitchenExpansion'?'Requires kitchen renovation':item.requires==='matchaAuto'?'Buy the automatic matcha station first':'Buy the matcha station first';
  if(item.key&&u[item.key]<item.level-1)return 'Buy the previous upgrade first';
  return null;
@@ -41,7 +41,7 @@ export function upgradeStatus(u,item,roundNumber=0){
 }
 export function purchaseUpgrade(u,wallet,id,canPlaceCounter=true,canPlaceStation=true,roundNumber=0){
  const item=UPGRADES.find(x=>x.id===id);if(!item)return{ok:false,message:'Unknown upgrade.'};
- if(roundNumber<(item.unlockRound??0))return{ok:false,message:'Unlocks at round '+item.unlockRound+'.'};
+ if(roundNumber<(item.unlockRound??0))return{ok:false,message:'Meet '+(item.unlockRound-1)+' shift earnings targets to unlock'+'.'};
  const status=upgradeStatus(u,item,roundNumber);if(['locked','owned','equipped'].includes(status))return{ok:false,message:status==='locked'?upgradeLockReason(u,item,roundNumber):'Already owned.'};
  if(id==='matcha'&&!canPlaceStation)return{ok:false,message:'You need an empty counter for the matcha station.'};
  if(id==='counter'&&!canPlaceCounter)return{ok:false,message:'No free counter space. Rearrange your kitchen first.'};
