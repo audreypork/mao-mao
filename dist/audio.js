@@ -1,3 +1,4 @@
+import {addIngredient,containsIngredient} from './recipes.js';
 import {phoneRingtoneSamples} from './phone-ringtone.js?v=merged-perf2';
 // Original rhythmic café music and synthesized Foley: no audio downloads.
 export function createCafeAudio(button){
@@ -182,6 +183,7 @@ export function createCafeAudio(button){
   const audible=ctx?.state==='running'&&!muted&&!paused;
   if(ctx){machine('milk',audible&&(machines?machines.some(m=>m.milk?.remaining>0):state.milk?.remaining>0));machine('steam',audible&&(machines?machines.filter(m=>m.type==='coffee').flatMap(m=>m.slots.map(s=>s.production)):[state.brew,state.brew2]).some(b=>b&&b.remaining>0&&!b.manual&&!b.waiting));machine('wash',audible&&(machines?machines.some(m=>m.type==='sink'&&m.slots.some(s=>s.production==='dirty')&&(m.level>1||washing)):washing&&(current.sink==='dirty'||current.sink2==='dirty')))}
   if(audible&&previous){
+   if(previous.held&&current.held&&!containsIngredient(previous.held,'ice')&&addIngredient(previous.held,'ice')===current.held){rustle(.12,.10,4800);tone(94,now,.09,.15,fx,'triangle');tone(101,now+.045,.13,.10,fx,'sine');tone(97,now+.10,.10,.08,fx,'triangle')}
    if(current.money>previous.money)happyCustomer();
    const coffeeToOut=['coffee','matcha'].includes(previous.held)&&(current.out===previous.held&&previous.out!==previous.held||current.money>previous.money);
    if(!previous.held&&current.held)itemPop(true);

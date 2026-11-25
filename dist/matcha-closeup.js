@@ -1,3 +1,4 @@
+import {cupGlass} from './cup-glass.js';
 import {drinkColor} from './drinks.js';
 import {createContextGuidance} from './station-guidance.js?v=merged-perf2';
 import * as THREE from 'three';
@@ -32,7 +33,7 @@ export function createMatchaCloseup({state,refresh,clearInput,focusGame}){
   const screen=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(displayCanvas)});
   kettleMesh(new THREE.PlaneGeometry(.16,.08),screen,.90,.31,-.163);
   kettleMesh(new THREE.SphereGeometry(.025,16,12),charcoal,.90,.20,-.153);
-  const cupProfile=[[0,.02],[.13,.02],[.17,.32],[.15,.33],[.12,.05],[0,.05]].map(([x,y])=>new THREE.Vector2(x,y));const cupMesh=mesh(new THREE.LatheGeometry(cupProfile,40),mat('#438daf'),.90,.06,.48);cupFill=mesh(new THREE.CylinderGeometry(.14,.14,.006,32),mat('#90b34d'),.9,.34,.48);const handle=mesh(new THREE.TorusGeometry(.085,.019,12,24),mat('#438daf'),1.09,.23,.48);
+  const cupProfile=[[0,.02],[.13,.02],[.17,.32],[.15,.33],[.12,.05],[0,.05]].map(([x,y])=>new THREE.Vector2(x,y));const cupMesh=mesh(new THREE.LatheGeometry(cupProfile,40),cupGlass(THREE),.90,.06,.48);cupFill=mesh(new THREE.CylinderGeometry(.14,.14,.006,32),mat('#90b34d'),.9,.34,.48);const handle=mesh(new THREE.TorusGeometry(.085,.019,12,24),cupGlass(THREE),1.09,.23,.48);
   whisk=new THREE.Group();scene.add(whisk);mesh(new THREE.CylinderGeometry(.047,.055,.37,16),bamboo,0,.45,0,whisk);
   for(let i=0;i<20;i++){const a=i/20*Math.PI*2,points=[[.04,.28],[.15,.17],[.17,.05],[.10,.02]].map(([r,y])=>new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r));mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),16,.008,6,false),bamboo,0,0,0,whisk)}
 

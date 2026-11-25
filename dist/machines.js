@@ -27,6 +27,7 @@ export function migrateMachines(kitchen,upgrades=kitchen.upgrades??{}){
   const level=type==='matcha'?(upgrades.matchaSpeed?3:upgrades.matchaAuto?2:1):Math.min(4,(upgrades[type]??0)+1);
   const machine=createMachine(type,old.id,{...old,level});machine.legacySpeed=type==='matcha'?!!upgrades.matchaSpeed:upgrades[type]>=3;
   for(const key of Object.keys(kitchen))if(owns(type,key))writeField(machine,key,kitchen[key]);
+  if(old.purchasedRound!=null)machine.purchasedRound=old.purchasedRound;
   kitchen.stations[i]=machine;
  }
  kitchen.machineVersion=1;

@@ -4,3 +4,5 @@
 
 .milk-closeup .station-context-hint{left:50%!important;top:50%!important;transform:translate(-50%,-50%);max-width:min(360px,calc(100% - 32px));font-size:16px;padding:14px 20px}
 .milk-closeup .station-context-hint::after{display:none}
+
+.milk-exit{position:absolute;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));z-index:20;min-height:44px;padding:12px 20px;border:1px solid #d4c8b4;border-radius:24px;background:#fff9e9;color:#344c46;font:600 16px system-ui,sans-serif;box-shadow:0 4px 16px #344c4620;cursor:pointer}.milk-exit:focus-visible{outline:3px solid #426477;outline-offset:3px}

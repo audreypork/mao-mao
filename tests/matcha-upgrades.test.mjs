@@ -19,8 +19,8 @@ test('automatic upgrade requires a matcha station and charges once',()=>{
  const u=initialUpgrades(),w={money:200};
  assert.equal(purchaseUpgrade(u,w,'matcha-auto').ok,false);assert.equal(w.money,200);
  assert.equal(purchaseUpgrade(u,w,'matcha',true,true,4).ok,true);
- assert.equal(purchaseUpgrade(u,w,'matcha-auto').ok,true);assert.equal(w.money,120);
- assert.equal(purchaseUpgrade(u,w,'matcha-auto').ok,false);assert.equal(w.money,120);
+ assert.equal(purchaseUpgrade(u,w,'matcha-auto').ok,true);assert.equal(w.money,130);
+ assert.equal(purchaseUpgrade(u,w,'matcha-auto').ok,false);assert.equal(w.money,130);
 });
 test('automatic matcha accepts milk once and produces a milk matcha',()=>{
  const s=kitchen(true);s.held='clean';useStation(s,target);
@@ -30,7 +30,7 @@ test('automatic matcha accepts milk once and produces a milk matcha',()=>{
 });
 test('manual matcha rejects milk without consuming it and still makes plain matcha',()=>{
  const s=kitchen();s.held='clean';useStation(s,target);takeFridgeMilk(s);useStation(s,target);
- assert.equal(s.held,'milk');assert.equal(s.matcha.drink,'matcha');assert.match(cupAction(s,target.id),/Upgrade/);
+ assert.equal(s.held,'milk');assert.equal(s.matcha.drink,'matcha');assert.match(cupAction(s,target.id),/cold milk/);
  s.held=null;prepareMatcha(s,'scoop');prepareMatcha(s,'water');for(let i=0;i<13;i++)prepareMatcha(s,'whisk',.08);prepareMatcha(s,'pour');useStation(s,target);assert.equal(s.held,'matcha');
 });
 for(const drink of ['matcha','iced-matcha'])test('return '+drink+' to add milk without brewing again',()=>{
@@ -78,4 +78,19 @@ test('co-op patches preserve milk matcha and reject invalid recipes',()=>{
  assert.equal(applyStationPatch(guest,'matcha',{matcha:{...s.matcha,drink:'invalid'}}),false);
  const before=cupVisualKey(guest);guest.matcha.drink='matcha';assert.notEqual(cupVisualKey(guest),before);
  resetRoundCups(guest);assert.equal(guest.matcha,null);
+});
+
+// Cold milk must work with the base station, without visiting the steam wand.
+test('manual iced matcha uses fridge milk without steaming',()=>{
+ const s=kitchen();s.held='clean';useStation(s,target);
+ prepareMatcha(s,'scoop');prepareMatcha(s,'water');
+ for(let i=0;i<13;i++)prepareMatcha(s,'whisk',.08);
+ prepareMatcha(s,'pour');useStation(s,target);
+ useStation(s,{kind:'fridge'});assert.equal(s.held,'iced-matcha');
+ useStation(s,target);assert.equal(s.matcha.poured,true);
+ assert.equal(takeFridgeMilk(s),true);
+ assert.equal(cupAction(s,target.id),'Add cold milk to iced matcha');
+ useStation(s,target);assert.equal(s.held,null);
+ useStation(s,target);assert.equal(s.held,'iced-matcha-latte');
+ assert.equal(s.milk,null);assert.equal(s.brew,null);
 });

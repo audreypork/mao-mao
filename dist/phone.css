@@ -43,3 +43,4 @@
 .matcha-unlock .matcha-unlock-shop{font-size:16px}
 .matcha-unlock button{position:relative;margin-top:18px;padding:12px 36px;min-height:44px;border:0;border-radius:24px;background:#46614f;color:#fff7df;font:700 18px Georgia,serif;cursor:pointer}
 @media(max-height:500px){.matcha-unlock{justify-content:flex-start}.matcha-unlock .clover-gift-hero{height:100px}.matcha-unlock h2{font-size:26px}.matcha-unlock button{margin-top:8px}}
+.hiring-phone .phone-intro{padding-top:48px}.hiring-phone h2{font:600 26px Georgia,serif}.hiring-phone h3{font:600 21px Georgia,serif;margin:12px 0}.hiring-phone p{font-size:16px;line-height:1.5}.hiring-portrait{font-size:64px;padding:20px;border-radius:24px;background:#dce7c7}.hiring-price{font-weight:700}.hiring-note{opacity:.7}.hiring-status{min-height:48px}

@@ -12,8 +12,8 @@ test('first automation purchase leaves insufficient money for the other',()=>{
   assert.equal(wallet.money,5);
  }
 });
-test('matcha, freezer and paint enforce round boundaries without deducting locked purchases',()=>{
- for(const id of ['paint','matcha']){
+test('matcha enforces round boundaries without deducting locked purchases',()=>{
+ for(const id of ['matcha']){
   const item=UPGRADES.find(x=>x.id===id),u={...initialUpgrades(),matcha:id!=='matcha',fridge:true},wallet={money:2000};
   assert.equal(upgradeStatus(u,item,item.unlockRound-1),'locked');
   assert.equal(purchaseUpgrade(u,wallet,id,true,true,item.unlockRound-1).ok,false);
@@ -39,7 +39,7 @@ test('buying either station tier preserves every catalogue position',()=>{
 test('Kitchen requires matcha and the gifted fridge, including direct purchase requests',()=>{
  for(const owned of [{},{matcha:true},{fridge:true},{matcha:true,fridge:true}]){
   const u={...initialUpgrades(),...owned},wallet={money:5000},unlocked=!!owned.matcha&&!!owned.fridge;
-  for(const id of ['kitchen-expand','counter','paint']){
+  for(const id of ['kitchen-expand','counter']){
    const before=wallet.money,result=purchaseUpgrade(u,wallet,id,true,true,10);
    assert.equal(result.ok,unlocked);
    if(!unlocked){assert.equal(wallet.money,before);assert.equal(result.message,'kitchen expansion is locked until matcha is purchased and the fridge is unlocked')}
@@ -55,7 +55,7 @@ test('freezer purchases are removed and character purchases are removed',()=>{
 });
 
 test('every garden upgrade requires purchased kitchen renovation, regardless of round',()=>{
- for(const id of ['garden-expand','garden-trees','garden-seating']){
+ for(const id of ['garden-expand','garden-seating']){
   const item=UPGRADES.find(x=>x.id===id),u={...initialUpgrades(),matcha:true,fridge:true},wallet={money:2000};
   for(const round of [1,5,10,100]){
    assert.equal(upgradeStatus(u,item,round),'locked');

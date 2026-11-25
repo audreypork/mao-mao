@@ -39,7 +39,7 @@ After passing round 3, buy a matcha station for $30, then its automatic upgrade 
 
 Milk matcha unlocks with the automatic matcha machine. Take milk from the fridge and press F at the matcha station to add it before or after preparation. If you picked up plain matcha, press F at an empty matcha station to put it back, then bring milk there. The coffee machine cannot add milk to matcha. Milk matcha earns the same $1 milk bonus as milk coffee.
 
-Clover gifts a fridge after shift 2. The phone call, animated gift, inventory delivery, and placement continue as before. Once placed, the fridge supplies unlimited milk and ice. Carry a prepared drink to any side of the fridge and press F to add ice. There is no freezer purchase, grocery checkout, ingredient balance, or stock display. The first ice lesson still pauses the shift until ice is added; milk preparation and its lesson remain in place. Customers can request milk and iced drinks once the fridge is placed.
+The fridge is delivered directly to inventory after shift 2; Clover’s call is temporarily disabled. Once placed, the fridge supplies unlimited milk and ice. Carry a prepared drink to any side of the fridge and press F to add ice. There is no freezer purchase, grocery checkout, ingredient balance, or stock display. The first ice lesson still pauses the shift until ice is added; milk preparation and its lesson remain in place. Customers can request milk and iced drinks once the fridge is placed.
 
 ## Checks
 
@@ -92,12 +92,14 @@ Coffee and matcha machines accept compatible partially filled cups. Dirty matcha
 `missingIngredients(cup, recipe)` and `nextStations(cup, recipe)` expose planning information for future automation without implementing employee behavior. Machine levels and shift duration are unchanged. Save keys remain compatible; multiplayer protocol 10 requires both players to reload. Run `node --test tests/*.mjs` for recipe, cup lifecycle, machine, save, multiplayer patch and existing regression coverage.
 
 
-## Fridge and Clover
+## Fridge and hiring phone
 
-`fridge.js` derives ingredient access from the placed fridge and migrates older saves. `friend-gift.js` owns the idempotent gift delivery and the standalone `fridgeGiftEligible(round)` timing policy. That policy temporarily keeps the shift-2 trigger; the later best-shift threshold of 10 customers is deliberately not implemented. Switching that policy later does not require changing Clover’s dialogue or gift animation.
+The fridge supplies unlimited milk and ice after placement. It is delivered automatically after shift 2 while Clover’s phone storyline is disabled. The old story module remains dormant for a later return; saved story progress and existing fridges are retained.
 
-The phone now ends Clover’s conversation after placement and offers a simple friend message when reopened. Saved `shop`, `ingredients`, and `celebration` stages migrate to `complete`, `welcome`, and `placement`. Old milk balances, shift stock checkpoints, and freezer flags are removed on load; money, furniture, machine levels, in-progress cups, and shift history remain. Kitchen expansion’s former freezer prerequisite now uses fridge ownership alongside matcha, so removing the freezer item cannot block expansion.
+The phone now hires one waitress. Hiring unlocks after a completed shift earns at least $100, independently of wallet balance. Best shift earnings persist in saves and multiplayer snapshots. The waitress costs $20 at the beginning of each worked shift, with no upfront fee. If there is insufficient cash, she sits that shift out without debt. Her wage is deducted before the shift’s revenue baseline is set.
 
-Fridge pickups keep one carton in each player’s hands at a time, without stock transactions. Milk steaming remains local to each coffee machine, and existing matcha preparation is unchanged by this refactor. The host still validates guest station leases. Disconnected cartons need no recovery; cup recovery is unchanged. Both multiplayer clients must use the current protocol version.
+This quick version uses a visible assistant at the service hatch and one automatic action every three seconds: serve a matching completed drink from a counter or unleased machine, or move a returned dirty cup into an empty sink. She does not make drinks or manually wash cups. Customer payouts and machine production still run through the existing systems. Staff work pauses with gameplay and onboarding. The host owns hiring, payroll, and service actions in multiplayer.
 
-Run all tests, including the legacy `.mjs` interaction suites, with `node --test tests/*.mjs`.
+Automatic matcha costs $40, and a newly bought matcha station cannot be upgraded until the following numbered shift. Existing saved machines without a purchase-shift record remain upgradeable. Ice additions play a short clinking sound and respect mute.
+
+Run all tests with `node --test tests/*.mjs`. Future staff polish includes walking, carrying animations, and additional employees; this first version intentionally uses timed assistance.
