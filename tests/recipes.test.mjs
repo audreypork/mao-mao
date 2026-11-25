@@ -13,7 +13,7 @@ import {stationPatch,applyStationPatch} from '../dist/multiplayer-state.js';
 import {initialRound} from '../dist/rounds.js';
 import {initialLayout} from '../dist/layout.js';
 import {createSaveStore} from '../dist/save-games.js';
-function fresh(level=2){const s=initialStations();s.upgrades={coffee:level-1,sink:1};migrateMachines(s);s.stations.push(createMachine('matcha','matcha',{level,counter:'counter-2'}));s.fridgePlaced=true;return s}
+function fresh(level=2){const s=initialStations();s.upgrades={coffee:level-1,sink:1};migrateMachines(s);s.stations.push(createMachine('matcha','matcha',{level,counter:'counter-2'}));s.fridgePlaced=true;s.iceDispenserPlaced=true;return s}
 const target=id=>({id,kind:'counter'});
 function add(s,ingredient){
  if(ingredient==='ice'){assert.equal(iceDrink(s),true);return}
@@ -51,7 +51,7 @@ test('invalid additions, occupied counters and two filled cups preserve contents
  s.held='iced-latte';assert.equal(iceDrink(s),false);assert.equal(s.held,'iced-latte');
 });
 test('planning reports missing ingredients and compatible next stations',()=>{
- assert.deepEqual(ingredients('coffee+matcha'),['coffee','matcha']);assert.deepEqual(missingIngredients('coffee','dirty-iced-matcha-latte'),['matcha','milk','ice']);assert.deepEqual(nextStations('matcha','dirty-matcha-latte'),['coffee']);assert.equal(missingIngredients('latte','matcha'),null);
+ assert.deepEqual(ingredients('coffee+matcha'),['coffee','matcha']);assert.deepEqual(missingIngredients('coffee','dirty-iced-matcha-latte'),['matcha','milk','ice']);assert.deepEqual(nextStations('matcha','dirty-matcha-latte'),['coffee','fridge']);assert.equal(missingIngredients('latte','matcha'),null);
 });
 test('orders use only placed capabilities and never order unfinished combinations',()=>{
  const s=fresh();assert.equal(availableRecipes(s).length,9);

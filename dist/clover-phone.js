@@ -5,7 +5,7 @@ export function createPhone({savedState,getState,onPause,onRing,onStopRing=()=>{
  dialog.innerHTML=`<div class="cafe-phone"><div class="phone-status"><span>9:41 ✦</span><span class="phone-island"></span><span>▰ ▰</span></div><button class="phone-close" aria-label="Close phone">×</button><section class="phone-call"><div class="friend-avatar call-avatar">${cloverDogArt}</div><p>Incoming call…</p><h2>Clover</h2><button class="phone-answer">Pick up</button></section><section class="phone-intro" hidden aria-label="A call from Clover"><div class="friend-avatar">${cloverDogArt}</div><h2 class="friend-label">Clover</h2><div class="friend-message" aria-hidden="true"></div><p class="friend-announcement sr-only" role="status"></p><button class="phone-next">Continue</button><p class="gift-notice" role="status"></p></section><div class="phone-home"></div></div>`;
  document.body.append(dialog);const story=createCloverStory(savedState?.stage);let introPrompted=!!savedState?.introPrompted,answered=!!savedState?.answered,ringing=false,ringTimer=null,lastFocus=null;
  const find=s=>dialog.querySelector(s);
- const available=state=>canCallClover({number:state.round,phase:state.phase},state.fridgeUnlocked||state.fridgePlaced||story.complete);
+ const available=state=>canCallClover({number:state.round,phase:state.phase,earned:state.earned,bestProfit:state.bestProfit},state.fridgeUnlocked||state.fridgePlaced||story.complete);
  function stopRing(){onStopRing();ringing=false;clearInterval(ringTimer);button.classList.remove('ringing')}
  const reduced=()=>globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches??false;
  const celebration=document.createElement('div');celebration.className='clover-celebration';celebration.hidden=true;
@@ -66,7 +66,7 @@ export function createPhone({savedState,getState,onPause,onRing,onStopRing=()=>{
   if(resumePending&&story.stage==='welcome'&&!state.busy&&!state.dragging&&!giftBusy&&!giftFlying&&canCall){resumePending=false;open()}
   if(!canCall&&dialog.open)close();
   button.disabled=!canCall||state.busy||giftBusy||giftFlying||story.stage==='placement';
-  button.title=story.stage==='placement'?'Place your fridge to continue Clover’s call':!canCall?'Clover · available between shifts after shift 2':'Call Clover';
+  button.title=story.stage==='placement'?'Place your fridge to continue Clover’s call':!canCall?'Clover · make $25 profit in one shift':'Call Clover';
   button.setAttribute('aria-label',button.title);button.classList.toggle('phone-locked',!canCall||story.stage==='placement');
   if(canCall&&!introPrompted&&!state.busy)open();
  }

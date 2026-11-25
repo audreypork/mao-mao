@@ -22,7 +22,7 @@ test('arrival inventory is unplaced, non-colliding and blocks opening until all 
 });
 test('unplaced items cannot bypass occupancy or fridge clearance rules',()=>{
  const {layout,kitchen}=fresh();
- deliverFridge(layout,{number:2,phase:'finished'});Object.assign(layout.find(p=>p.id==='fridge'),{stored:false,column:5,row:0});
+ deliverFridge(layout,{number:2,phase:'finished',earned:25});Object.assign(layout.find(p=>p.id==='fridge'),{stored:false,column:5,row:0});
  layout.find(p=>p.id==='counter-2').stored=true;
  assert.ok(stationPlacement(kitchen,layout,'cups','counter-2'));
  for(const [column,row] of [[5,0],[5,1],[-1,0]]){
@@ -67,7 +67,7 @@ test('stations and empty counters can be stored separately and placed again',()=
 
 test('stored fridges do not reserve floor space or block placement',()=>{
  const layout=initialLayout(),kitchen=initialStations();
- deliverFridge(layout,{number:2,phase:'finished'});Object.assign(layout.find(p=>p.id==='fridge'),{stored:false,column:5,row:0});
+ deliverFridge(layout,{number:2,phase:'finished',earned:25});Object.assign(layout.find(p=>p.id==='fridge'),{stored:false,column:5,row:0});
  layout.find(p=>p.id==='counter-2').stored=true;
  assert.equal(applyKitchenEdit(layout,kitchen,{type:'store',itemType:'piece',id:'fridge'}).ok,true);
  assert.equal(validatePlacement(layout,'counter-2',1,1),null);
@@ -80,7 +80,7 @@ test('fridge arrives once with the Clover call and can be placed away from an oc
  assert.equal(layout.some(p=>p.kind==='fridge'),false);
  for(const round of [{number:0,phase:'planning'},{number:1,phase:'finished'},{number:2,phase:'playing'}])assert.equal(deliverFridge(layout,round),false);
  assert.equal(applyKitchenEdit(layout,kitchen,{type:'piece',id:'counter-2',column:1,row:0,rotation:0}).ok,true);
- assert.equal(deliverFridge(layout,{number:2,phase:'finished'}),true);
+ assert.equal(deliverFridge(layout,{number:2,phase:'finished',earned:25}),true);
  assert.equal(kitchenReady(layout,kitchen),false);
  assert.equal(validatePlacement(layout,'fridge',1,0),'That square is already taken.');
  assert.equal(applyKitchenEdit(layout,kitchen,{type:'piece',id:'fridge',column:3,row:0,rotation:0}).ok,true);

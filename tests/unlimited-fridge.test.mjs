@@ -19,20 +19,20 @@ import {applyKitchenEdit} from '../dist/cooperation.js';
 import {storeInventoryItem} from '../dist/inventory.js';
 import {stationPatch,applyStationPatch,acceptsLease,makeLease} from '../dist/multiplayer-state.js';
 
-test('Clover eligibility is independent of groceries and remains after shift 2 for now',()=>{
+test('fridge eligibility depends on completed shift profit',()=>{
  assert.equal(fridgeGiftEligible({number:1,phase:'finished',served:20}),false);
  assert.equal(fridgeGiftEligible({number:2,phase:'playing',served:20}),false);
- assert.equal(fridgeGiftEligible({number:2,phase:'finished',served:0}),true);
+ assert.equal(fridgeGiftEligible({number:2,phase:'finished',earned:25,served:0}),true);
 });
-test('placement enables unlimited milk and ice; storage removes access',()=>{
+test('fridge placement enables unlimited milk but never ice; storage removes access',()=>{
  const layout=initialLayout(),kitchen=initialStations();kitchen.upgrades=initialUpgrades();
- deliverFriendFridge(layout,{number:2,phase:'finished'},kitchen);
+ deliverFriendFridge(layout,{number:2,phase:'finished',earned:25},kitchen);
  assert.equal(takeFridgeMilk(kitchen),false);kitchen.held='coffee';assert.equal(iceDrink(kitchen),false);kitchen.held=null;
  assert.equal(applyKitchenEdit(layout,kitchen,{type:'piece',id:'fridge',column:1,row:0,rotation:0}).ok,true);
  assert.equal(fridgeAvailable(kitchen),true);assert.equal(kitchen.upgrades.fridge,true);
  for(let i=0;i<100;i++){
   assert.equal(takeFridgeMilk(kitchen),true);assert.equal(takeFridgeMilk(kitchen),false);assert.equal(returnFridgeMilk(kitchen),true);
-  kitchen.held=['coffee','latte','matcha','matcha-latte'][i%4];assert.equal(iceDrink(kitchen),true);assert.equal(iceDrink(kitchen),false);kitchen.held=null;
+  kitchen.held=['coffee','latte','matcha','matcha-latte'][i%4];assert.equal(iceDrink(kitchen),false);kitchen.held=null;
  }
  assert.equal(kitchen.groceryMilk,undefined);assert.equal(chooseCustomerOrder(kitchen,null,()=>.99),'latte');
  assert.equal(storeInventoryItem(layout,kitchen,'piece','fridge').ok,true);assert.equal(fridgeAvailable(kitchen),false);assert.equal(takeFridgeMilk(kitchen),false);

@@ -1,6 +1,8 @@
 // Capabilities follow the placed fixture, never a purchased ingredient balance.
 export const fridgeAvailable=kitchen=>kitchen?.fridgePlaced===true;
 export function syncFridgeState(kitchen,layout){
+ kitchen.iceDispenserUnlocked=layout.some(p=>p.kind==='ice-dispenser');
+ kitchen.iceDispenserPlaced=layout.some(p=>p.kind==='ice-dispenser'&&!p.stored);
  kitchen.fridgeUnlocked=layout.some(piece=>piece.kind==='fridge');
  kitchen.fridgePlaced=layout.some(piece=>piece.kind==='fridge'&&!piece.stored);
  if(kitchen.upgrades)kitchen.upgrades.fridge=kitchen.fridgeUnlocked;

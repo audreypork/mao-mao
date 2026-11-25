@@ -7,7 +7,7 @@ import {takeFridgeMilk,chooseMilkPreparation,tickAutoMilk,milkChoicePending} fro
 import {iceDrink} from '../dist/drinks.js';
 import {stationPatch,applyStationPatch} from '../dist/multiplayer-state.js';
 const target={id:'counter-1',kind:'counter'};
-function fresh(level=1){const s=initialStations();s.upgrades={coffee:level-1};migrateMachines(s);s.fridgePlaced=true;return s}
+function fresh(level=1){const s=initialStations();s.upgrades={coffee:level-1};migrateMachines(s);s.fridgePlaced=true;s.iceDispenserPlaced=true;return s}
 for(const level of [1,2,4])test('coffee, cold milk, then ice without heating at level '+level,()=>{
  const s=fresh(level);s.brew={manual:false,remaining:0,prep:5,drink:'coffee'};
  takeFridgeMilk(s);assert.equal(useStation(s,target),'milk');assert.equal(s.held,null);

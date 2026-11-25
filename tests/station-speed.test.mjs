@@ -9,7 +9,7 @@ test('third stars require prior upgrades, cost $100 once, and keep their catalog
   const u=initialUpgrades(),wallet={money:500};
   assert.equal(purchaseUpgrade(u,wallet,id).ok,false);assert.equal(wallet.money,500);
   const slot=catalogueItems(u,'Stations').findIndex(item=>item.id===prerequisites[0]);
-  for(const prior of prerequisites)assert.equal(purchaseUpgrade(u,wallet,prior,true,true,4).ok,true);
+  for(const prior of prerequisites)assert.equal(purchaseUpgrade(u,wallet,prior,true,true,80).ok,true);
   assert.equal(catalogueItems(u,'Stations')[slot].id,id);
   wallet.money=99;assert.equal(purchaseUpgrade(u,wallet,id).ok,false);assert.equal(wallet.money,99);
   wallet.money=100;assert.equal(purchaseUpgrade(u,wallet,id).ok,true);assert.equal(wallet.money,0);

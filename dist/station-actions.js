@@ -2,7 +2,7 @@ import {matchaSlot,machineView} from './machines.js';
 import {coffeeLessonHint} from './coffee-onboarding.js?v=dish-training1';
 import {milkLessonHint} from './milk-onboarding.js?v=dish-training1';
 import {iceDrink,isDrink} from './drinks.js';
-import {startAutoMilk,returnFridgeMilk,beginMilkChoice,milkChoicePending} from './milk.js?v=merged-perf2';
+import {startAutoMilk,returnFridgeMilk,beginMilkChoice,milkChoicePending,addFridgeMilk} from './milk.js?v=merged-perf2';
 import {stationAt,interactCup} from './stations.js?v=matcha-milk2';
 // One synchronous transaction, shared by the host's and guest's action requests.
 // Returns the close-up to open, if manual work is needed.
@@ -11,7 +11,8 @@ export function useStation(state,target,extraHeld=null){
  const lesson=coffeeLessonHint(state,{extraHeld})??milkLessonHint(state,{extraHeld});
  const targetStation=stationAt(state,target.id),targetName=targetStation?.type??targetStation?.id??target.kind;
  if(lesson&&(!lesson.canInteract||![targetName,target.id].includes(lesson.target)))return null;
- if(target.kind==='fridge'){if(iceDrink(state))return null;if(state.held==='milk')returnFridgeMilk(state);else if(!state.held)return 'fridge';return null}
+ if(target.kind==='ice-dispenser'){iceDrink(state);return null}
+ if(target.kind==='fridge'){if(addFridgeMilk(state))return null;if(state.held==='milk')returnFridgeMilk(state);else if(!state.held)return 'fridge';return null}
  const station=stationAt(state,target.id);
  if((station?.type??station?.id)==='coffee'){
   if(state.held==='milk'){if(beginMilkChoice(state))return 'milk';startAutoMilk(state);return null}

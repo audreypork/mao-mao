@@ -6,7 +6,7 @@ export function createPhone({savedState,getState,onPause=()=>{},onHire}){
  function close(){dialog.close();onPause(false);focus?.focus()}
  function update(){const state=getState(),unlocked=bestShiftEarnings(state.round)>=HIRING_TARGET;
   button.disabled=!!state.busy||state.round.phase==='playing'||!unlocked;
-  button.title=unlocked?'Hire waitresses':'Hire waitresses · earn $100 in one shift';button.setAttribute('aria-label',button.title);button.classList.toggle('phone-locked',!unlocked);
+  button.title=unlocked?'Hire waitresses':'Hire waitresses · make $100 profit in one shift';button.setAttribute('aria-label',button.title);button.classList.toggle('phone-locked',!unlocked);
   find('.hiring-price').textContent='$'+WAITRESS_WAGE+' per shift · paid when the shift starts';
   find('.hiring-status').textContent=state.staff?.hired?(state.money<WAITRESS_WAGE?'Hired · needs $20 to work the next shift':'Hired · ready for the next shift'):'Help for your growing café';
   find('.phone-next').disabled=!!state.staff?.hired||!unlocked||state.round.phase==='playing'||!!state.busy;

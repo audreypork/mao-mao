@@ -11,7 +11,7 @@ test('90-second rounds pass at the exact earnings target, with a fresh target af
   assert.equal(round.target,target);assert.equal(round.served,0);assert.equal(round.result,null);
   assert.equal(tickRound(round,89,10+target,false,1),false);assert.equal(round.result,null);
   assert.equal(tickRound(round,1,10+target,false,1),true);assert.equal(round.result,'passed');assert.equal(round.earned,target);
-  assert.equal(roundResultText(round),'Shift '+(i+1)+' complete · $'+target+' / $'+target+' earned · 1 customers served');
+  assert.equal(roundResultText(round),'Shift '+(i+1)+' complete · $'+target+' / $'+target+' earned · $'+target+' profit · 1 customers served');
  }
  assert.equal(earningsTarget(99),150);
 });

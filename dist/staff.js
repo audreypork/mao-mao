@@ -1,11 +1,12 @@
+import {bestShiftProfit} from './progression.js';
 import {recipeForCup} from './recipes.js';
 import {machineSlotState} from './machines.js';
 export const WAITRESS_WAGE=20;
 export const HIRING_TARGET=100;
-export function bestShiftEarnings(round){return Math.max(round.bestEarnings??0,round.phase==='finished'?round.earned??0:0)}
+export function bestShiftEarnings(round){return bestShiftProfit(round)}
 export function hireWaitress(kitchen,round){
  if(round.phase==='playing')return{ok:false,message:'Hire between shifts.'};
- if(bestShiftEarnings(round)<HIRING_TARGET)return{ok:false,message:'Earn $100 in one completed shift to unlock hiring.'};
+ if(bestShiftEarnings(round)<HIRING_TARGET)return{ok:false,message:'Make $100 profit in one completed shift to unlock hiring.'};
  if(kitchen.staff?.hired)return{ok:false,message:'Your waitress is already hired.'};
  kitchen.staff={hired:true,onDuty:false,elapsed:0};return{ok:true,message:'Hired! $20 is paid at the start of each shift.'};
 }

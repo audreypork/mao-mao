@@ -13,14 +13,14 @@ import {resetRoundCups} from '../dist/rounds.js';
 const target={id:'counter-2',kind:'counter'};
 function kitchen(auto=false){
  const s=initialStations();s.upgrades={...initialUpgrades(),matcha:true,matchaAuto:auto};
- s.stations.push({id:'matcha',counter:target.id,rotation:0});s.fridgePlaced=true;return s;
+ s.stations.push({id:'matcha',counter:target.id,rotation:0});s.fridgePlaced=true;s.iceDispenserPlaced=true;return s;
 }
 test('automatic upgrade requires a matcha station and charges once',()=>{
  const u=initialUpgrades(),w={money:200};
- assert.equal(purchaseUpgrade(u,w,'matcha-auto').ok,false);assert.equal(w.money,200);
- assert.equal(purchaseUpgrade(u,w,'matcha',true,true,4).ok,true);
- assert.equal(purchaseUpgrade(u,w,'matcha-auto').ok,true);assert.equal(w.money,130);
- assert.equal(purchaseUpgrade(u,w,'matcha-auto').ok,false);assert.equal(w.money,130);
+ assert.equal(purchaseUpgrade(u,w,'matcha-auto',true,true,80).ok,false);assert.equal(w.money,200);
+ assert.equal(purchaseUpgrade(u,w,'matcha',true,true,60).ok,true);
+ assert.equal(purchaseUpgrade(u,w,'matcha-auto',true,true,80).ok,true);assert.equal(w.money,130);
+ assert.equal(purchaseUpgrade(u,w,'matcha-auto',true,true,80).ok,false);assert.equal(w.money,130);
 });
 test('automatic matcha accepts milk once and produces a milk matcha',()=>{
  const s=kitchen(true);s.held='clean';useStation(s,target);
@@ -56,7 +56,7 @@ test('fridge includes ice and chills only prepared drinks',()=>{
  assert.equal(purchaseUpgrade(s.upgrades,w,'freezer',true,true,4).ok,false);
  assert.equal(purchaseUpgrade(s.upgrades,w,'freezer',true,true,5).ok,false);assert.equal(w.money,100);
  for(const drink of ['coffee','latte','matcha','matcha-latte']){
-  s.held=drink;useStation(s,{kind:'fridge'});assert.equal(s.held,'iced-'+drink);assert.equal(iceDrink(s),false);
+  s.held=drink;useStation(s,{kind:'ice-dispenser'});assert.equal(s.held,'iced-'+drink);assert.equal(iceDrink(s),false);
   assert.equal(interactCup(s,'bin'),true);assert.equal(s.held,'dirty');
  }
  for(const item of ['milk','dirty','clean',null]){s.held=item;assert.equal(iceDrink(s),false);assert.equal(s.held,item)}
@@ -64,7 +64,7 @@ test('fridge includes ice and chills only prepared drinks',()=>{
 test('fridge unlocks milk recipes independently of matcha automation',()=>{
  const s=kitchen();s.fridgePlaced=false;
  assert.equal(chooseMatchaOrder(s,null,()=>0),'matcha');
- s.fridgePlaced=true;assert.equal(chooseMatchaOrder(s,null,()=>0),'matcha');
+ s.fridgePlaced=true;s.iceDispenserPlaced=true;assert.equal(chooseMatchaOrder(s,null,()=>0),'matcha');
  s.upgrades.matchaAuto=true;assert.equal(chooseMatchaOrder(s,null,()=>0),'matcha');
  const c=initialCustomers();c.people[0]={phase:'waiting',elapsed:0,order:'iced-matcha-latte'};
  s.loose['order-counter']='matcha-latte';tickCustomers(c,s,.1);assert.equal(c.served,0);
@@ -86,7 +86,7 @@ test('manual iced matcha uses fridge milk without steaming',()=>{
  prepareMatcha(s,'scoop');prepareMatcha(s,'water');
  for(let i=0;i<13;i++)prepareMatcha(s,'whisk',.08);
  prepareMatcha(s,'pour');useStation(s,target);
- useStation(s,{kind:'fridge'});assert.equal(s.held,'iced-matcha');
+ useStation(s,{kind:'ice-dispenser'});assert.equal(s.held,'iced-matcha');
  useStation(s,target);assert.equal(s.matcha.poured,true);
  assert.equal(takeFridgeMilk(s),true);
  assert.equal(cupAction(s,target.id),'Add cold milk to iced matcha');

@@ -12,7 +12,7 @@ test('friend call delivers once, waits for placement, and ends without a store',
  const state={round:1,phase:'finished',busy:false,fridgePlaced:false};
  try{
   const ui=h.make({getState:()=>state,onPause(){},onRing(){rings++},onGift(){gifts++;return{ok:true}},onPlaceFridge(){placementOpened++},onSpeak(){speaks++}}),{phone,button,nodes}=ui;
-  phone.update();assert.equal(button.disabled,true);state.round=2;phone.update();assert.equal(rings,1);assert.equal(phone.active,true);
+  phone.update();assert.equal(button.disabled,true);state.round=2;state.earned=25;phone.update();assert.equal(rings,1);assert.equal(phone.active,true);
   ui.dialog.listeners.cancel({preventDefault(){}});assert.equal(phone.active,true);
   nodes.get('.phone-answer').onclick();h.advance(90);assert.ok(speaks>0);nodes.get('.phone-next').onclick();assert.equal(nodes.get('.friend-message').textContent,CLOVER_LINES.greeting);
   nodes.get('.phone-next').onclick();h.advance(200);nodes.get('.phone-next').onclick();assert.equal(nodes.get('.friend-message').textContent,CLOVER_LINES.gift);
@@ -26,13 +26,13 @@ test('friend call delivers once, waits for placement, and ends without a store',
 });
 test('failed gift can be retried',()=>{
  const h=phoneHarness();let allowed=false,gifts=0;
- try{const ui=h.make({getState:()=>({round:2,phase:'finished',busy:false}),onPause(){},onRing(){},onGift(){gifts++;return{ok:allowed,message:'Try again'}}});ui.button.onclick();acceptGift(ui,h);assert.equal(ui.phone.active,true);assert.equal(ui.nodes.get('.gift-notice').textContent,'Try again');allowed=true;ui.nodes.get('.phone-next').onclick();assert.equal(gifts,2);h.advance(4200);assert.equal(ui.phone.active,false)}finally{h.restore()}
+ try{const ui=h.make({getState:()=>({round:2,phase:'finished',earned:25,busy:false}),onPause(){},onRing(){},onGift(){gifts++;return{ok:allowed,message:'Try again'}}});ui.button.onclick();acceptGift(ui,h);assert.equal(ui.phone.active,true);assert.equal(ui.nodes.get('.gift-notice').textContent,'Try again');allowed=true;ui.nodes.get('.phone-next').onclick();assert.equal(gifts,2);h.advance(4200);assert.equal(ui.phone.active,false)}finally{h.restore()}
 });
 test('legacy phone stages resume without a checkout or another gift',()=>{
  for(const [old,next] of [['shop','complete'],['ingredients','welcome'],['celebration','placement']])assert.equal(createCloverStory(old).stage,next);
 });
 test('gift flight keeps inventory available and resumes the call after placement',async()=>{
- const h=phoneHarness();let finishFlight,placements=0,ui;const state={round:2,phase:'finished',busy:false,fridgePlaced:false};
+ const h=phoneHarness();let finishFlight,placements=0,ui;const state={round:2,phase:'finished',earned:25,busy:false,fridgePlaced:false};
  try{
   ui=h.make({getState:()=>state,onPause(){},onRing(){},onGift:()=>({ok:true}),onPlaceFridge(){placements++;assert.equal(ui.phone.active,false);assert.equal(ui.phone.awaitingPlacement,true)}});
   ui.celebration.querySelector('.clover-gift-hero').animate=()=>({finished:new Promise(resolve=>{finishFlight=resolve})});ui.button.onclick();acceptGift(ui,h);
