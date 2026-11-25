@@ -1,7 +1,7 @@
 import {isDrink} from './drinks.js';
 import {machineView} from './machines.js';
 // Only the station being used may be changed by its remote operator.
-export const SESSION_VERSION=10;
+export const SESSION_VERSION=11;
 export const stationKey=type=>type==='milk'?'coffee':type;
 const fields={coffee:['brew','brew2','brew3'],milk:['brew','brew2','brew3','milk','milkSupply'],sink:['sinkCup','sinkCup2','sinkCup3','washRemaining','washRemaining2','washRemaining3','washDetail'],matcha:['matcha'],fridge:[]};
 export const stationFields=type=>fields[type]??[];

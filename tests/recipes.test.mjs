@@ -1,3 +1,4 @@
+import {chooseMilkPreparation} from '../dist/milk.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {RECIPES,ingredients,addIngredient,missingIngredients,nextStations,availableRecipes} from '../dist/recipes.js';
@@ -17,6 +18,7 @@ const target=id=>({id,kind:'counter'});
 function add(s,ingredient){
  if(ingredient==='ice'){assert.equal(iceDrink(s),true);return}
  if(ingredient==='milk'){
+  if(ingredients(s.held).includes('ice')){const counter=ingredients(s.held).includes('matcha')?'counter-2':'counter-1';useStation(s,target(counter));takeFridgeMilk(s);useStation(s,target(counter));if(counter==='counter-1')chooseMilkPreparation(machineView(s,'coffee'),'cold');useStation(s,target(counter));return}
   // Stage the one cup on an ordinary counter, then prepare the unlimited milk.
   interactCup(s,'counter-4');assert.equal(takeFridgeMilk(s),true);useStation(s,target('counter-1'));tickAutoMilk(s,3);interactCup(s,'counter-4');useStation(s,target('counter-1'));return;
  }
@@ -65,9 +67,9 @@ test('three matcha slots independently enrich partially filled cups',()=>{
  s.held='coffee';const before=JSON.stringify(s);useStation(s,target('counter-2'));assert.equal(JSON.stringify(s),before);s.held=null;
  tickAutoMatcha(s,4);for(const expected of ['coffee+matcha','dirty-matcha-latte','dirty-iced-matcha-latte']){useStation(s,target('counter-2'));assert.equal(s.held,expected);s.held=null}
 });
-test('manual milk pouring preserves matcha and ice in the target cup',()=>{
+test('steamed milk cannot be poured into an iced drink',()=>{
  const s=fresh(1),v=machineView(s,'coffee');v.brew={remaining:0,manual:false,prep:5,drink:'coffee+matcha+ice'};v.milk={...freshMilk(),amount:1,steamed:true};
- for(let i=0;i<30;i++)prepareMilk(v,.1,{pouring:true});assert.equal(v.brew.drink,'dirty-iced-matcha-latte');
+ for(let i=0;i<30;i++)prepareMilk(v,.1,{pouring:true});assert.equal(v.brew.drink,'coffee+matcha+ice');assert.equal(v.milk.poured,0);
 });
 test('no equipment generates no unmakeable opening ticket or phantom serving',()=>{
  const s=fresh();for(const m of s.stations)m.counter=null;const c=initialCustomers(s);assert.equal(c.people[0].order,null);assert.equal(c.people[0].phase,'queued');tickCustomers(c,s,5);assert.equal(c.served,0);assert.equal(c.money,0);
