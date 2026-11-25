@@ -7,6 +7,22 @@ export function createMatchaUnlock({portrait,onCelebrate=()=>{}}){
  dialog.setAttribute('aria-describedby','matcha-unlock-copy');
  dialog.innerHTML=`<div class="clover-confetti" aria-hidden="true">${Array.from({length:40},(_,i)=>`<i style="--x:${(i*37)%100}%;--turn:${i*71}deg;--delay:${(i%7)*.055}s;--color:${['#e6b557','#d7806d','#85a76f','#89b8c0','#be94bd'][i%5]}"></i>`).join('')}</div><div class="clover-gift-hero"><img alt="Matcha station"></div><h2 id="matcha-unlock-title">You unlocked the <strong>Matcha station</strong>!</h2><p id="matcha-unlock-copy">Matcha sells for <strong>$10</strong>, so you make more money than coffees.</p><p class="matcha-unlock-shop">Now available to buy in the shop.</p><button type="button" autofocus>Continue</button>`;
  document.body.append(dialog);
- dialog.querySelector('button').onclick=()=>dialog.close();
- return{show(round){if(!isMatchaUnlock(round)||dialog.open)return false;round.matchaUnlockShown=true;dialog.querySelector('img').src=portrait();dialog.showModal();onCelebrate();return true},get active(){return dialog.open}};
+ let queue=[],currentRound=null;
+ function next(){
+  const item=queue.shift();if(!item){dialog.close();return}
+  currentRound[item.flag]=true;
+  const img=dialog.querySelector('img');img.src=portrait(item.id);img.alt=item.title;
+  dialog.querySelector('#matcha-unlock-title').textContent=item.title+' unlocked';
+  dialog.querySelector('#matcha-unlock-copy').textContent=item.copy;
+  dialog.querySelector('.matcha-unlock-shop').textContent=item.action;
+ }
+ dialog.querySelector('button').onclick=next;
+ return{show(round){
+  if(dialog.open||round.phase!=='finished')return false;
+  queue=[];currentRound=round;
+  if(isMatchaUnlock(round))queue.push({id:'matcha',flag:'matchaUnlockShown',title:'Matcha station',copy:'You reached $60 profit in one shift. Matcha sells for $10.',action:'Available to buy for $30 in the shop.'});
+  if(unlockedByProfit(round,'ice')&&!round.iceUnlockShown)queue.push({id:'ice-dispenser',flag:'iceUnlockShown',title:'Ice dispenser',copy:'You reached $80 profit in one shift.',action:'Added to your inventory. Place it to start making iced drinks.'});
+  if(!queue.length)return false;
+  next();dialog.showModal();onCelebrate();return true;
+ },get active(){return dialog.open}};
 }

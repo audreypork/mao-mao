@@ -31,3 +31,15 @@ test('matcha earns $10 at every served mood, with the existing milk bonus',()=>{
   assert.equal(customers.served,1);
  }
 });
+
+test('each unlock uses its own artwork and distinguishes shop unlocks from gifts',()=>{
+ const old=globalThis.document,nodes=new Map(),seen=[];
+ const dialog={open:false,setAttribute(){},querySelector(key){if(!nodes.has(key))nodes.set(key,{});return nodes.get(key)},showModal(){this.open=true},close(){this.open=false}};
+ globalThis.document={createElement:()=>dialog,body:{append(){}}};
+ try{
+  const ui=createMatchaUnlock({portrait:id=>{seen.push(id);return '/'+id+'.png'}}),round={phase:'finished',earned:80,shiftCosts:0};
+  assert.equal(ui.show(round),true);assert.equal(nodes.get('img').src,'/matcha.png');assert.match(nodes.get('.matcha-unlock-shop').textContent,/buy for \$30/);
+  nodes.get('button').onclick();assert.equal(nodes.get('img').src,'/ice-dispenser.png');assert.equal(nodes.get('img').alt,'Ice dispenser');assert.match(nodes.get('.matcha-unlock-shop').textContent,/inventory/);
+  nodes.get('button').onclick();assert.equal(ui.active,false);assert.equal(ui.show(round),false);assert.deepEqual(seen,['matcha','ice-dispenser']);
+ }finally{globalThis.document=old}
+});

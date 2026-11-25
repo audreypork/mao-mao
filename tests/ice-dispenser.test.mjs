@@ -47,5 +47,11 @@ test('dispenser, profit and existing fridge survive saves and migration',()=>{
  const values=new Map(),store=createSaveStore({getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)});store.save(0,game);
  const loaded=store.load(0);assert.equal(loaded.customers.money,123);assert.equal(loaded.round.bestProfit,80);assert.equal(loaded.layout.filter(p=>p.kind==='ice-dispenser').length,1);
  delete loaded.round.bestProfit;loaded.round.bestEarnings=80;migrateFridgeSave(loaded);
- assert.equal(bestShiftProfit(loaded.round),80);assert.equal(loaded.layout.filter(p=>p.kind==='fridge').length,1);
+ assert.equal(bestShiftProfit(loaded.round),0);assert.equal(loaded.layout.filter(p=>p.kind==='fridge').length,1);
+});
+
+test('large wallets and unverified legacy earnings never grant an ice dispenser',()=>{
+ const layout=initialLayout(),k=initialStations();
+ for(const round of [{phase:'ready',number:20,bestEarnings:900},{phase:'finished',earned:79,startingMoney:900,shiftCosts:0}])assert.equal(deliverIceDispenser(layout,round,k),false);
+ assert.equal(layout.some(p=>p.kind==='ice-dispenser'),false);
 });
