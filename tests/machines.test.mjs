@@ -43,7 +43,9 @@ test('machine purchases and upgrades charge once per level and preserve other ma
  const s=fresh(),wallet={money:1000};const result=purchaseMachine(s,wallet,'machine:new:coffee');assert.equal(result.machineId,'coffee-2');
  for(let i=0;i<3;i++)assert.equal(purchaseMachine(s,wallet,'machine:upgrade:coffee-2').ok,true);
  assert.equal(s.stations.at(-1).level,4);assert.equal(s.stations[0].level,1);assert.equal(wallet.money,770);
- assert.equal(purchaseMachine(s,wallet,'machine:upgrade:coffee-2').ok,false);assert.equal(wallet.money,770);
+ assert.equal(purchaseMachine(s,wallet,'machine:upgrade:coffee-2').ok,true);assert.equal(wallet.money,620);
+ assert.equal(s.stations.at(-1).level,5);assert.equal(s.stations.at(-1).slots.length,3);
+ assert.equal(purchaseMachine(s,wallet,'machine:upgrade:coffee-2').ok,false);assert.equal(wallet.money,620);
 });
 test('migration preserves placement, production, money, upgrades and legacy speed; is idempotent',()=>{
  const s=initialStations();s.upgrades={...initialUpgrades(),coffee:3,sink:2,matcha:true,matchaAuto:true,matchaSpeed:true};s.stations.push({id:'matcha',counter:'counter-2',rotation:2});
@@ -53,11 +55,11 @@ test('migration preserves placement, production, money, upgrades and legacy spee
  tickCoffee(s,.5);assert.equal(s.brew.remaining,0);assert.equal(s.brew2.drink,'latte');
 });
 test('save round-trip preserves machine identities, levels and every production slot',()=>{
- const s=fresh();add(s,'coffee','coffee-2',4,'counter-2');put(s,'coffee-2','clean');tickCoffee(s,.7);put(s,'coffee-2','clean');
+ const s=fresh();add(s,'coffee','coffee-2',5,'counter-2');put(s,'coffee-2','clean');tickCoffee(s,.7);put(s,'coffee-2','clean');
  const data=new Map(),store=createSaveStore({getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)});
  const game={round:initialRound(),customers:initialCustomers(),layout:initialLayout(),kitchen:s,upgrades:s.upgrades,player:{x:0,z:0,angle:0},look:{fur:'black'}};
  store.save(0,game);const loaded=store.load(0);assert.deepEqual(loaded.kitchen.stations,s.stations);bindMachineAliases(loaded.kitchen);
- assert.equal(machineView(loaded.kitchen,'coffee-2').brew.remaining,1.8);resetRoundCups(loaded.kitchen);assert.equal(loaded.kitchen.stations.at(-1).level,4);assert.ok(loaded.kitchen.stations.at(-1).slots.every(slot=>!slot.production));
+ assert.equal(machineView(loaded.kitchen,'coffee-2').brew.remaining,1.4500000000000002);resetRoundCups(loaded.kitchen);assert.equal(loaded.kitchen.stations.at(-1).level,5);assert.ok(loaded.kitchen.stations.at(-1).slots.every(slot=>!slot.production));
 });
 test('remote lease patches and retained progress cannot overwrite another machine',()=>{
  const host=fresh();add(host,'coffee','coffee-2',1,'counter-2');put(host,'coffee','clean');put(host,'coffee-2','clean');
@@ -103,4 +105,17 @@ test('cold milk targets only the selected manual matcha machine and survives a c
  const guest=fresh();add(guest,'matcha','matcha-a',1,'counter-2');
  assert.equal(applyStationPatch(guest,'matcha',stationPatch(s,'matcha','matcha-a'),'matcha-a'),true);
  assert.equal(machineView(guest,'matcha-a').matcha.drink,'iced-matcha-latte');
+});
+
+test('level five runs every slot 50% faster without speeding up other machines',()=>{
+ for(const [type,input,tick,duration] of [['coffee','clean',tickCoffee,2.5],['matcha','clean',tickAutoMatcha,4],['sink','dirty',tickAutoSink,2]]){
+  const s=fresh();add(s,type,type+'-fast',5,'counter-2');add(s,type,type+'-normal',4,'counter-4');
+  for(let i=0;i<3;i++){put(s,type+'-fast',input);put(s,type+'-normal',input)}
+  tick(s,duration/1.5);
+  const fast=s.stations.at(-2),normal=s.stations.at(-1);
+  for(let i=0;i<3;i++){
+   if(type==='sink'){assert.equal(fast.slots[i].production,'clean');assert.equal(normal.slots[i].production,'dirty')}
+   else{assert.equal(fast.slots[i].production.remaining,0);assert.ok(normal.slots[i].production.remaining>0)}
+  }
+ }
 });

@@ -6,7 +6,7 @@ export function machineCatalogue(kitchen,roundNumber=null,bestProfit=0){
   if(type==='matcha'&&!kitchen.upgrades?.matcha)continue;
   items.push({id:'machine:new:'+type,title:'Add '+names[type],description:'Manual · 1 slot',price:30,tab:'Stations',art:type==='matcha'?'matcha':type+'0',machine:true});
  }
- for(const m of kitchen.stations.filter(m=>m.slots))if(m.level<4)items.push({id:'machine:upgrade:'+m.id,title:names[m.type]+' '+(kitchen.stations.filter(s=>s.type===m.type).indexOf(m)+1),description:'Level '+(m.level+1)+' · Automatic · '+slotCount(m.level+1)+' slot(s)',locked:m.type==='matcha'&&m.level===1&&bestProfit<80?'Make $80 profit in one shift to unlock':null,price:m.type==='matcha'&&m.level===1?40:[0,25,75,100][m.level],tab:'Stations',art:m.type==='matcha'?'matcha-auto':m.type+m.level,machine:true});
+ for(const m of kitchen.stations.filter(m=>m.slots))if(m.level<5)items.push({id:'machine:upgrade:'+m.id,title:names[m.type]+' '+(kitchen.stations.filter(s=>s.type===m.type).indexOf(m)+1),description:'Level '+(m.level+1)+' · Automatic · '+slotCount(m.level+1)+' slot(s)'+(m.level===4?' · 50% faster':''),locked:m.type==='matcha'&&m.level===1&&bestProfit<80?'Make $80 profit in one shift to unlock':null,price:m.type==='matcha'&&m.level===1?40:[0,25,75,100,150][m.level],tab:'Stations',art:m.type==='matcha'?'matcha-auto':m.type+Math.min(3,m.level),machine:true});
  return items;
 }
 export function purchaseMachine(kitchen,wallet,id,layout=null,roundNumber=null,bestProfit=0){
