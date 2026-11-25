@@ -3,9 +3,10 @@ import {iceAvailable} from './ice-dispenser.js';
 export const baseDrink=kind=>typeof kind==='string'?kind.replace(/^iced-/,''):kind;
 export const isDrink=kind=>(ingredients(kind)?.length??0)>0;
 export const hasEspressoMatcha=kind=>containsIngredient(kind,'coffee')&&containsIngredient(kind,'matcha');
+export const hasFoam=kind=>containsIngredient(kind,'milk')&&!containsIngredient(kind,'ice')&&!containsIngredient(kind,'matcha');
 export const hasMilk=kind=>containsIngredient(kind,'milk');
 export const drinkName=kind=>({'coffee':'Black coffee','latte':'Latte','iced-coffee':'Iced coffee','iced-latte':'Iced latte','matcha':'Matcha','matcha-latte':'Matcha latte','iced-matcha-latte':'Iced matcha latte','dirty-matcha-latte':'Dirty matcha latte','dirty-iced-matcha-latte':'Dirty iced matcha latte'}[kind]??ingredients(kind)?.join(' + ')??'Drink');
-export const drinkColor=kind=>containsIngredient(kind,'matcha')?(hasMilk(kind)?'#c1d59a':'#90b34d'):(hasMilk(kind)?'#bd8b57':'#65412b');
+export const drinkColor=kind=>containsIngredient(kind,'matcha')?(hasMilk(kind)?'#90b34d':'#42672c'):(hasMilk(kind)?'#bd8b57':'#65412b');
 export function iceDrink(state){
  if(!iceAvailable(state)||!isDrink(state.held)||containsIngredient(state.held,'ice'))return false;
  const iced=addIngredient(state.held,'ice');if(!iced)return false;state.held=iced;

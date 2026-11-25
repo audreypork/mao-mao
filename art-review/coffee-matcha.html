@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Mao Mao — current drink artwork</title><style>
+*{box-sizing:border-box}body{margin:0;padding:40px 48px;background:#f3eddf;color:#344c46;font-family:system-ui,sans-serif}header{display:flex;align-items:end;justify-content:space-between;margin-bottom:24px}h1{font:600 36px Georgia,serif;margin:8px 0}header p{margin:0;font-size:14px;color:#6b786a}.eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase}main{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}.card{background:#fffaf0;border:1px solid #ded7c8;border-radius:20px;padding:20px 24px}.card h2{font:600 23px Georgia,serif;margin:0 0 6px}.ingredients{font-size:13px;color:#71806f;margin:0}.art{display:grid;grid-template-columns:1fr 84px;align-items:center;height:228px;gap:12px}.cup{width:100%;height:220px;object-fit:contain}.icons{display:flex;flex-direction:column;align-items:center;gap:8px}.icons svg{height:55px;width:64px}.label{font-size:10px;color:#77816e;text-transform:uppercase;letter-spacing:1px}.model-label{text-align:center;font-size:11px;color:#77816e;margin-top:-10px}footer{margin-top:20px;font-size:12px;color:#71806f}</style></head><body><header><div><div class="eyebrow">Mao Mao · Art review</div><h1>Coffee + matcha: milk only when added</h1><p>Current in-game assets, rendered directly from the code.</p></div><p>3D cup + order icon + ready icon</p></header><main id="gallery"></main><footer>As implemented today. This sheet does not change the recipe logic or artwork.</footer><script type="module">
+import * as THREE from '../dist/vendor/three.module.js';
+import {stationArt} from '../dist/station-art.js';
+import {RECIPES} from '../dist/recipes.js';
+import {drinkName} from '../dist/drinks.js';
+import {customerOrderArt} from '../dist/customer-order-art.js';
+import {outputArt} from '../dist/station-output.js';
+const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});renderer.setSize(440,300);renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
+const scene=new THREE.Scene();scene.add(new THREE.HemisphereLight('#fff6df','#8b7360',2.7));const light=new THREE.DirectionalLight('#fff4dc',3.5);light.position.set(-3,6,4);scene.add(light);
+const camera=new THREE.OrthographicCamera(-.29,.29,.198,-.198,.01,20);camera.position.set(.52,.56,.8);camera.lookAt(0,.125,0);
+const materials=new Map();const mat=(name,color,roughness=.65,metalness=0)=>{if(!materials.has(name))materials.set(name,new THREE.MeshStandardMaterial({color,roughness,metalness}));return materials.get(name)};
+const M={cream:mat('cream','#f5e9cb'),coffee:mat('coffee','#563321')};
+const group=()=>new THREE.Group();const mesh=(geometry,m,x,y,z,parent)=>{const o=new THREE.Mesh(geometry,m);o.position.set(x,y,z);(parent??scene).add(o);return o};
+const box=(w,h,d,m,x=0,y=0,z=0,p)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,p),cylinder=(a,b,h,m,x=0,y=0,z=0,p)=>mesh(new THREE.CylinderGeometry(a,b,h,32),m,x,y,z,p),torus=(r,t,m,x=0,y=0,z=0,p)=>mesh(new THREE.TorusGeometry(r,t,12,40),m,x,y,z,p);
+const art=stationArt({THREE,group,box,cylinder,torus,M,mat});
+for(const [kind,ingredients] of Object.entries({'coffee+matcha':['coffee','matcha'],'dirty-matcha-latte':['coffee','matcha','milk'],'coffee+matcha+ice':['coffee','matcha','ice'],'dirty-iced-matcha-latte':['coffee','matcha','milk','ice']})){const cup=art.cup(false,true,kind);scene.add(cup);renderer.render(scene,camera);const url=renderer.domElement.toDataURL();scene.remove(cup);
+ const card=document.createElement('article');card.className='card';card.innerHTML='<h2>'+drinkName(kind)+'</h2><p class="ingredients">'+ingredients.join(' + ')+'</p><div class="art"><div><img class="cup" alt="'+drinkName(kind)+' 3D cup" src="'+url+'"><div class="model-label">IN-GAME CUP</div></div><div class="icons"><span class="label">Order</span>'+customerOrderArt(kind)+'<span class="label">Ready</span>'+outputArt(kind)+'</div></div>';gallery.append(card);
+}
+window.artReady=true;
+</script></body></html>
