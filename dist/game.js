@@ -36,7 +36,7 @@ import {moveCharacter,clearOfPlayer,findPlayerSpawn} from './player-movement.js?
 import {createMultiplayer} from './multiplayer.js?v=merged-perf2';
 import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease,recoverHeldItem} from './multiplayer-state.js?v=matcha-milk2';
 import {useStation} from './station-actions.js?v=matcha-milk2';
-import {applyCatLook,cleanLook} from './cat-customisation.js?v=merged-perf2';
+import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-art3';
 let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
 import {createEmotes} from './emotes.js?v=merged-perf2';
 import {milkCarton,milkJug} from './milk-art.js?v=merged-perf2';
@@ -45,12 +45,12 @@ import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=merged-perf2';
 import {createStationCloseups} from './closeups.js?v=merged-perf2';
 import {createCafeAudio} from './audio.js?v=merged-perf2';
-import {createCatBarista,createHumanCustomer} from './character-art.js?v=merged-perf2';
+import {createCatBarista,createHumanCustomer} from './character-art.js?v=cat-art3';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=matcha-milk2';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=startup-fix1';
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=merged-perf2';
-import {createShop} from './shop.js?v=result-pill1';
-import {createCatCustomisation} from './cat-customisation.js?v=merged-perf2';
+import {createShop} from './shop.js?v=cat-art3';
+import {createCatCustomisation} from './cat-customisation.js?v=cat-art3';
 let catCustomisation=null,touchControls=null;
 const upgrades={...initialUpgrades(),...savedGame?.upgrades};let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
 const round=savedGame?.round??initialRound();round.target=earningsTarget(round.number||1);round.remaining=Math.min(90,round.remaining);
@@ -771,7 +771,7 @@ function updateRemoteCat(dt){
  const model=remoteRig.model,t=1-Math.exp(-dt*18);model.position.x=THREE.MathUtils.lerp(model.position.x,remotePlayer.x,t);model.position.z=THREE.MathUtils.lerp(model.position.z,remotePlayer.z,t);model.rotation.y+=Math.atan2(Math.sin(remotePlayer.angle-model.rotation.y),Math.cos(remotePlayer.angle-model.rotation.y))*t;
  if(!clearOfPlayer(model.position.x,model.position.z,player)&&clearOfPlayer(remotePlayer.x,remotePlayer.z,player)){model.position.x=remotePlayer.x;model.position.z=remotePlayer.z}
  const look=JSON.stringify(remotePlayer.look);if(look!==remoteLook){remoteLook=look;applyCatLook(remoteRig,cleanLook(remotePlayer.look))}
- if(!remoteEmotes.update(dt)){const gait=remotePlayer.moving&&!remoteLease?Math.sin(time*14.5):0;remoteRig.body.position.y=Math.abs(gait)*.055;remoteRig.limbs.leftLeg.rotation.x=gait*.55;remoteRig.limbs.rightLeg.rotation.x=-gait*.55;remoteRig.limbs.leftArm.rotation.x=-gait*.46;remoteRig.limbs.rightArm.rotation.x=gait*.46;}remoteRig.accessory.update(dt);
+ if(!remoteEmotes.update(dt)){const gait=remotePlayer.moving&&!remoteLease?Math.sin(time*14.5):0;remoteRig.body.position.y=Math.abs(gait)*.055;remoteRig.limbs.leftLeg.rotation.x=gait*.55;remoteRig.limbs.rightLeg.rotation.x=-gait*.55;remoteRig.limbs.leftArm.rotation.x=-gait*.46;remoteRig.limbs.rightArm.rotation.x=gait*.46;}remoteRig.update(dt);remoteRig.accessory.update(dt);
  if(remoteItemKind!==remotePlayer.held){if(remoteItem)disposeModel(remoteItem,new Set(Object.values(mats)));remoteItem=null;remoteItemKind=remotePlayer.held;if(remoteItemKind){remoteItem=carriedItem(remoteItemKind);model.add(remoteItem);remoteItem.position.set(0,.70,.40)}}
  const at=new THREE.Vector3(model.position.x,2.15,model.position.z).project(camera);remoteLabel.hidden=at.z< -1||at.z>1||Math.abs(at.x)>1||Math.abs(at.y)>1;remoteLabel.style.left=((at.x+1)*viewport.width/2)+'px';remoteLabel.style.top=((1-at.y)*innerHeight/2)+'px';
 }
@@ -883,7 +883,7 @@ function frame(now){if(pauseMenu?.active||saveMenu?.active){last=now;touchContro
  if(gameStarted&&!edit.dragging&&!document.hidden&&!catCustomisation.active){keepPlayersOutOfFurniture();if(!onboardingPaused()&&!stationCloseups.active&&!phone?.active&&!shop?.active&&!planning.vote&&!multiplayer?.active&&(multiplayer?.role!=='guest'||multiplayer.connected))updatePlayer(dt)}
  if(multiplayer?.connected){/* Network heartbeat advances the host clock, including during close-ups. */}
  else if(!edit.active&&!document.hidden&&!catCustomisation.active)tickWorld(dt);
- cafeAudio.update(countertops,customers,Math.hypot(player.vx,player.vz)>.3,stationCloseups.washing||washingInRange(),edit.active||document.hidden||catCustomisation.active);barista.accessory.update(dt);syncCountertops();syncStations();syncSinkOpening();outlineSelectedStation();updateViewMode();updateRemoteCat(dt);updateBrewTimer();updateMatchaTimer();updateMilkTimer();updateWashTimer();updateWashBubbles();updateCustomers();updateMoney();updateRoundUI();onboardingCompletion.update({kitchen:countertops,roundNumber:round.number,playing:gameStarted&&round.phase==='playing',blocked:document.hidden||edit.active||stationCloseups.active||!!phone?.active||!!shop?.active||catCustomisation.active||!!multiplayer?.active||onboardingPaused()||recipeTrainingPaused(),dt});updateFridgeStock();renderScene();updateKitchenDragHint();updateMilkLessonHint();updateItemStorageControl();if(!ready){ready=true;window.maoOpening.ready()}requestAnimationFrame(frame)}requestAnimationFrame(frame);
+ cafeAudio.update(countertops,customers,Math.hypot(player.vx,player.vz)>.3,stationCloseups.washing||washingInRange(),edit.active||document.hidden||catCustomisation.active);barista.update(dt);barista.accessory.update(dt);syncCountertops();syncStations();syncSinkOpening();outlineSelectedStation();updateViewMode();updateRemoteCat(dt);updateBrewTimer();updateMatchaTimer();updateMilkTimer();updateWashTimer();updateWashBubbles();updateCustomers();updateMoney();updateRoundUI();onboardingCompletion.update({kitchen:countertops,roundNumber:round.number,playing:gameStarted&&round.phase==='playing',blocked:document.hidden||edit.active||stationCloseups.active||!!phone?.active||!!shop?.active||catCustomisation.active||!!multiplayer?.active||onboardingPaused()||recipeTrainingPaused(),dt});updateFridgeStock();renderScene();updateKitchenDragHint();updateMilkLessonHint();updateItemStorageControl();if(!ready){ready=true;window.maoOpening.ready()}requestAnimationFrame(frame)}requestAnimationFrame(frame);
 // Agent tools can inspect state and arrange furniture; character movement requires keyboard input.
 if(document.modelContext?.registerTool){const lifecycle=new AbortController();const register=tool=>{try{Promise.resolve(document.modelContext.registerTool(tool,{signal:lifecycle.signal})).catch(()=>{})}catch{}};register({name:'read_kitchen_state',description:'Read the barista position and current camera angle in the 3D kitchen.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true},execute:()=>({multiplayer:{role:multiplayer?.role,connected:multiplayer?.connected,remote:clone(remotePlayer),station:localStationType,guestLease:guestLease?.type,remoteLease:remoteLease?.type},position:{x:+player.x.toFixed(2),z:+player.z.toFixed(2)},walking:Math.hypot(player.vx,player.vz)>.03,camera:{mode:inFirstPerson()?'first-person':'isometric',yaw:inFirstPerson()?firstPerson.yaw:view.yaw,pitch:inFirstPerson()?firstPerson.pitch:view.pitch,zoom:view.zoom,mouseCaptured:document.pointerLockElement===canvas,mouseLook:mouseLook.active},arranging:edit.active,customerEntry:CUSTOMER_ENTRY,grid:{columns:GRID.columns,rows:GRID.rows},outdoor:{...outdoor},pieces:layout.map(p=>({...p})),countertops:JSON.parse(JSON.stringify(countertops)),customers:{...customers},round:{...round},upgrades:{...upgrades}})});register({name:'set_kitchen_arrange_mode',description:'Enter or leave kitchen arrangement mode. Players can walk while furniture is arranged.',inputSchema:{type:'object',properties:{active:{type:'boolean'}},required:['active'],additionalProperties:false},execute:input=>{if(typeof input?.active!=='boolean')throw Error('Provide a boolean active value.');setArrange(input.active);return{arranging:edit.active}}});
 window.addEventListener('pagehide',()=>lifecycle.abort())}
