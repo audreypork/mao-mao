@@ -73,8 +73,3 @@
 .shop-card-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.shop-card-heading h3{min-width:0}.shop-card-heading .shop-stars{flex-shrink:0;white-space:nowrap}.shop-card-heading .shop-stars[hidden]{display:none}
 
 .shop-heading{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.upgrade-shop .shop-round-result{display:flex;align-items:center;gap:8px;margin:0;padding:8px 12px;border-radius:999px;background:#e3ead7;color:#4b6045;font-size:14px;white-space:nowrap}
-.upgrade-shop .shop-round-result[hidden]{display:none}
-.shop-round-result svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-.shop-round-result strong{font-weight:700}
-.upgrade-shop .shop-round-result[data-result="failed"]{background:#f3e0ce;color:#994d35}
