@@ -31,7 +31,7 @@ function add(s,ingredient){
 }
 for(const level of [1,2])for(const [recipe,list] of Object.entries(RECIPES))test(`prepare, serve, return and wash ${recipe}, level ${level}`,()=>{
  const s=fresh(level);interactCup(s,'counter-3');assert.equal(s.stations.find(m=>m.id==='cups').cups,2);
- for(const i of list)add(s,i);assert.equal(s.held,recipe);
+ for(const i of list){if(i==='milk'&&list.includes('ice'))useStation(s,{kind:'fridge'});else add(s,i)}assert.equal(s.held,recipe);
  const c=initialCustomers(s);c.people=[{phase:'waiting',elapsed:0,order:recipe,patience:45}];interactCup(s,'order-counter');tickCustomers(c,s,0);assert.equal(c.served,1);assert.equal(s.held,null);assert.equal(s.loose['order-counter'],undefined);
  for(const dt of [1.2,3,1.3])tickCustomers(c,s,dt);assert.deepEqual(s.returns,['dirty']);interactCup(s,'return-counter');interactCup(s,'counter-6');tickAutoSink(s,2);interactCup(s,'counter-6');interactCup(s,'counter-3');assert.equal(s.stations.find(m=>m.id==='cups').cups,3);
  assert.ok(s.stations.filter(m=>m.slots).every(m=>m.slots.every(slot=>!slot.production)));assert.deepEqual(s.loose,{});

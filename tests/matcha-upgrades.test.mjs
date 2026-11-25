@@ -51,12 +51,12 @@ test('plain automatic matcha works and preserves empty hands while mixing',()=>{
  const s=kitchen(true);s.held='clean';useStation(s,target);
  useStation(s,target);assert.equal(s.held,null);tickAutoMatcha(s,4);useStation(s,target);assert.equal(s.held,'matcha');
 });
-test('fridge includes ice and chills only prepared drinks',()=>{
+test('ice dispenser chills coffee and cold-milk drinks',()=>{
  const s=kitchen(),w={money:100};
  assert.equal(purchaseUpgrade(s.upgrades,w,'freezer',true,true,4).ok,false);
  assert.equal(purchaseUpgrade(s.upgrades,w,'freezer',true,true,5).ok,false);assert.equal(w.money,100);
- for(const drink of ['coffee','latte','matcha','matcha-latte']){
-  s.held=drink;useStation(s,{kind:'ice-dispenser'});assert.equal(s.held,'iced-'+drink);assert.equal(iceDrink(s),false);
+ for(const drink of ['coffee','cold:latte','matcha','cold:matcha-latte']){
+  s.held=drink;useStation(s,{kind:'ice-dispenser'});assert.equal(s.held,'iced-'+drink.replace('cold:',''));assert.equal(iceDrink(s),false);
   assert.equal(interactCup(s,'bin'),true);assert.equal(s.held,'dirty');
  }
  for(const item of ['milk','dirty','clean',null]){s.held=item;assert.equal(iceDrink(s),false);assert.equal(s.held,item)}

@@ -11,7 +11,7 @@ function fresh(level=1){const s=initialStations();s.upgrades={coffee:level-1};mi
 for(const level of [1,2,4])test('fridge adds cold milk to a carried coffee without a menu at level '+level,()=>{
  const s=fresh(level);s.brew={manual:false,remaining:0,prep:5,drink:'coffee'};
  useStation(s,target);assert.equal(s.held,'coffee');
- assert.equal(useStation(s,{id:'fridge',kind:'fridge'}),null);assert.equal(s.held,'latte');assert.equal(s.milk,null);
+ assert.equal(useStation(s,{id:'fridge',kind:'fridge'}),null);assert.equal(s.held,'cold:latte');assert.equal(s.milk,null);
  useStation(s,{id:'ice-dispenser',kind:'ice-dispenser'});assert.equal(s.held,'iced-latte');
 });
 test('milk delivered to coffee always steams automatically without opening a menu',()=>{
@@ -33,6 +33,6 @@ test('automatic steaming affects its own machine and ready slot and syncs over c
  assert.equal(guest.brew2.drink,'latte');assert.equal(s.brew.remaining,2);assert.equal(other.brew.drink,'coffee');
 });
 test('fridge cold milk works for matcha and refuses duplicate milk',()=>{
- const s=fresh();s.held='matcha';useStation(s,{kind:'fridge'});assert.equal(s.held,'matcha-latte');
- useStation(s,{kind:'fridge'});assert.equal(s.held,'matcha-latte');assert.equal(s.milk,null);
+ const s=fresh();s.held='matcha';useStation(s,{kind:'fridge'});assert.equal(s.held,'cold:matcha-latte');
+ useStation(s,{kind:'fridge'});assert.equal(s.held,'cold:matcha-latte');assert.equal(s.milk,null);
 });
