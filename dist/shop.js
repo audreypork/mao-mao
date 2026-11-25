@@ -1,5 +1,5 @@
 import {upgradeVoters} from './cooperation.js?v=merged-perf2';
-import {catPortrait} from './cat-portrait.js?v=cat-art3';
+import {catPortrait} from './cat-portrait.js?v=cat-art4';
 import {UPGRADES,upgradeStatus,catalogueItems,SHOP_SECTIONS,LOCKED_SHOP_SECTIONS,kitchenUnlocked,KITCHEN_LOCK_MESSAGE,upgradeLockReason} from './upgrades.js?v=merged-perf2';
 import {upgradePortrait} from './shop-art.js?v=merged-perf2';
 export {catalogueItems} from './upgrades.js?v=merged-perf2';

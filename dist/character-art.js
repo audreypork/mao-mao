@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {createCatAccessories} from './cat-accessories.js?v=cat-art3';
+import {createCatAccessories} from './cat-accessories.js?v=cat-art4';
 
 // Shared rounded silhouettes and tiny facial features, sized for the existing kitchen.
 const geometry=new THREE.SphereGeometry(1,40,28),materials=new Map();
