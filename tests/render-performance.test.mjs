@@ -1,3 +1,5 @@
+import {bindMachineAliases,migrateMachines} from '../dist/machines.js';
+import {renderMachineContents} from '../dist/machine-render.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -27,10 +29,10 @@ test('counter joins update for drag, rotation, storage and replacement, but skip
  assert.equal(sync([replacement],1.6),true);
 });
 test('cup refresh preserves meshes during prep and rebuilds visible transitions and upgrades',()=>{
- const state=initialStations();state.upgrades={coffee:0,sink:0};
+ const state=initialStations();state.upgrades={coffee:0,sink:0};bindMachineAliases(migrateMachines(state));
  const models=[],stationModels=new Map(state.stations.map(s=>[s.id,new THREE.Group()]));
  let creations=0,disposals=0;
- const context=vm.createContext({countertops:state,cupModels:models,stationModels,mats:{},cupVisualKey,
+ const context=vm.createContext({renderMachineContents,milkJug:()=>new THREE.Group(),countertops:state,cupModels:models,stationModels,mats:{},cupVisualKey,
   disposeModel(m){disposals++;m.removeFromParent()},
   art:{cup(){creations++;return new THREE.Group()}},coffeeSlots:()=>['brew'],sinkSlots:()=>[],
   actor:new THREE.Group(),upgrades:state.upgrades,

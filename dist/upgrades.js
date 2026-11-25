@@ -1,12 +1,11 @@
 export const SHOP_SECTIONS=['Stations','Kitchen','Garden','Automations','Locations'];
 export const LOCKED_SHOP_SECTIONS=['Automations','Locations'];
-export const KITCHEN_LOCK_MESSAGE='kitchen expansion is locked until matcha and freezer is purchased';
-export const kitchenUnlocked=u=>!!u.matcha&&!!u.freezer;
-export function initialUpgrades(){return{matcha:false,matchaAuto:false,matchaSpeed:false,freezer:false,coffee:0,sink:0,kitchenExpansion:false,gardenExpansion:false,gardenTrees:false,gardenSeating:false,cups:3,extraCounter:false,dash:false,ownedPaint:false,paint:'sage',ownedAprons:[],apron:'terracotta'}}
+export const KITCHEN_LOCK_MESSAGE='kitchen expansion is locked until matcha is purchased and the fridge is unlocked';
+export const kitchenUnlocked=u=>!!u.matcha&&!!u.fridge;
+export function initialUpgrades(){return{matcha:false,matchaAuto:false,matchaSpeed:false,fridge:false,coffee:0,sink:0,kitchenExpansion:false,gardenExpansion:false,gardenTrees:false,gardenSeating:false,cups:3,extraCounter:false,dash:false,ownedPaint:false,paint:'sage',ownedAprons:[],apron:'terracotta'}}
 export const UPGRADES=[
  {id:'kitchen-expand',tab:'Kitchen',title:'Renovation',description:'Add 10 tiles',price:1000,flag:'kitchenExpansion'},
  {id:'garden-expand',tab:'Garden',requires:'kitchenExpansion',title:'Bigger garden',description:'Add 10 grass tiles · 2 × 5 → 4 × 5',price:150,flag:'gardenExpansion'},
- {id:'garden-trees',tab:'Garden',requires:'kitchenExpansion',title:'Garden trees',description:'Plant two leafy trees beside your café',price:60,flag:'gardenTrees'},
  {id:'garden-seating',tab:'Garden',requires:'kitchenExpansion',title:'Garden seating',description:'Four chairs for customers to sit and sip',price:100,flag:'gardenSeating'},
  {id:'coffee1',tab:'Stations',group:'Coffee machine · 1 / 3',title:'Automatic espresso machine',description:'Automatically grind, tamp and extract',price:25,key:'coffee',level:1},
  {id:'sink1',tab:'Stations',group:'Sink · 1 / 3',title:'Automatic sink',description:'Automatically soap, wash and rinse',price:25,key:'sink',level:1},
@@ -16,11 +15,9 @@ export const UPGRADES=[
  {id:'sink3',tab:'Stations',group:'Sink · 3 / 3',title:'High-speed washer',description:'Double washing speed · two cups in 1 second',price:100,key:'sink',level:3},
  {id:'cups',tab:'Stations',group:'Cup supply',title:'Five clean cups',description:'Start each round with five clean cups',price:30},
  {id:'matcha',unlockRound:4,tree:'matcha',tab:'Stations',title:'Matcha station',description:'Whisk fresh matcha',price:30,flag:'matcha'},
- {id:'matcha-auto',tree:'matcha',tab:'Stations',title:'Automatic matcha station',description:'Automatically whisk and pour matcha in 4 seconds',price:50,flag:'matchaAuto',requires:'matcha'},
+ {id:'matcha-auto',tree:'matcha',tab:'Stations',title:'Automatic matcha station',description:'Automatically whisk and pour matcha in 4 seconds',price:40,flag:'matchaAuto',requires:'matcha'},
  {id:'matcha-speed',tree:'matcha',tab:'Stations',title:'High-speed matcha station',description:'Double matcha speed · whisk and pour in 2 seconds',price:100,flag:'matchaSpeed',requires:'matchaAuto'},
- {id:'freezer',tab:'Stations',unlockRound:5,title:'Fridge freezer',description:'Add ice to a prepared drink at the fridge',price:60,flag:'freezer'},
  {id:'counter',tab:'Kitchen',group:'Furniture',title:'Extra counter',description:'Add one more work surface',price:100},
- {id:'paint',unlockRound:10,tab:'Kitchen',group:'Counter colour',title:'Terracotta',description:'Recolour your counters in warm terracotta',price:100,color:'#ba765e'},
  {id:'sage',tab:'Kitchen',group:'Counter colour',title:'Original sage',description:'Recolour your counters in classic sage',price:0,color:'#668571'},
 ];
 export function upgradeLockReason(u,item,roundNumber=0){
@@ -66,7 +63,7 @@ export function catalogueItems(upgrades,tab){
   if(seen.has(slot))return [];seen.add(slot);
   if(item.tree==='matcha')return [all.find(candidate=>candidate.id===(upgrades.matchaAuto?'matcha-speed':upgrades.matcha?'matcha-auto':'matcha'))];
   if(item.key){const chain=all.filter(candidate=>candidate.key===item.key);return [chain.find(candidate=>candidate.level>upgrades[item.key])??chain.at(-1)]}
-  if(slot==='paint')return [all.find(candidate=>candidate.id===(upgrades.paint==='terracotta'?'sage':'paint'))];
+  if(slot==='paint'){const colour=all.find(candidate=>candidate.id===(upgrades.paint==='terracotta'?'sage':'paint'));return colour?[colour]:[]}
   return [item];
  });
 }

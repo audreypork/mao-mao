@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {phoneHarness,acceptGift,finishConversation} from './helpers/phone-dom.mjs';
-import {buySharedGroceries} from '../dist/shared-groceries.js';
+import {deliverFriendFridge} from '../dist/friend-gift.js';
 const source=fs.readFileSync(new URL('../dist/game.js',import.meta.url),'utf8');
 test('shared upgrades dismiss the local phone on host and guest',()=>{
  for(const role of ['host','guest']){
@@ -16,14 +16,12 @@ test('shared upgrades dismiss the local phone on host and guest',()=>{
   assert.equal(phone.active,false);assert.equal(shop.active,true);
  }
 });
-test('players browse and checkout privately while sharing one cash balance',()=>{
- const h=phoneHarness(),orders={},wallet={money:15},kitchen={groceryMilk:0},round={number:2,phase:'finished'};
+test('both players can take Clover’s call while the host delivers one fridge',()=>{
+ const h=phoneHarness(),layout=[],kitchen={},round={number:2,phase:'finished'};
  try{
-  const phones=['host','guest'].map(role=>h.make({getState:()=>({round:2,phase:'finished',money:wallet.money,busy:false,upgradesDone:false,fridgePlaced:true}),onPause(){},onRing(){},onBuy:quantity=>buySharedGroceries(orders,kitchen,wallet,round,{id:1,round:2,quantity},role)}));
-  const [host,guest]=phones;host.button.onclick();assert.equal(host.phone.active,true);assert.equal(guest.phone.active,false);
-  guest.button.onclick();for(const ui of phones){acceptGift(ui,h);finishConversation(ui,h)}host.nodes.get('.quantity-plus').onclick();guest.nodes.get('.quantity-plus').onclick();guest.nodes.get('.quantity-plus').onclick();
-  assert.equal(host.nodes.get('.milk-quantity').textContent,'1');assert.equal(guest.nodes.get('.milk-quantity').textContent,'2');
-  host.nodes.get('.checkout-button').onclick();host.nodes.get('.checkout-button').onclick();assert.equal(host.phone.active,false);assert.equal(guest.phone.active,true);assert.equal(wallet.money,10);assert.equal(kitchen.groceryMilk,10);
-  guest.phone.update();guest.nodes.get('.checkout-button').onclick();guest.nodes.get('.checkout-button').onclick();assert.equal(wallet.money,0);assert.equal(kitchen.groceryMilk,30);assert.equal(guest.phone.active,false);
+  const phones=['host','guest'].map(()=>h.make({getState:()=>({round:2,phase:'finished',busy:false,fridgePlaced:false}),onPause(){},onRing(){},onGift:()=>deliverFriendFridge(layout,round,kitchen)}));
+  for(const ui of phones){ui.button.onclick();acceptGift(ui,h)}
+  assert.equal(layout.length,1);assert.equal(kitchen.fridgeUnlocked,true);assert.equal(kitchen.fridgePlaced,false);
+  assert.ok(phones.every(ui=>ui.phone.awaitingPlacement));assert.ok(phones.every(ui=>!ui.phone.active));
  }finally{h.restore()}
 });

@@ -1,3 +1,4 @@
+import {cupGlass} from './cup-glass.js';
 import {createContextGuidance} from './station-guidance.js?v=merged-perf2';
 import * as THREE from 'three';
 import {dropMatches,lockProgress} from './coffee-gestures.js?v=merged-perf2';
@@ -15,7 +16,7 @@ export function createCoffeeCloseup({state,refresh,clearInput,focusGame,onCoffee
   scene=new THREE.Scene();scene.background=new THREE.Color('#eadac0');camera=new THREE.PerspectiveCamera(32,1,.1,40);camera.position.set(4.3,3.6,7.7);camera.lookAt(0,.85,0);
   scene.add(new THREE.HemisphereLight('#fff5df','#8b7360',2.7));const sun=new THREE.DirectionalLight('#fff5df',4);sun.position.set(-3,7,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
   const material=(color,metalness=0,roughness=.65)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
-  const cream=material('#fff1d6'),steel=material('#b8c6c4',.7,.25),dark=material('#304944'),sage=material('#668571'),red=material('#c65c3d'),coffee=material('#503021'),wood=material('#b98257'),blue=material('#438daf');
+  const cream=material('#fff1d6'),steel=material('#b8c6c4',.7,.25),dark=material('#304944'),sage=material('#668571'),red=material('#c65c3d'),coffee=material('#503021'),wood=material('#b98257'),blue=cupGlass(THREE);
   const hopperGlass=material('#c7dcc8',.05,.24);hopperGlass.transparent=true;hopperGlass.opacity=.32;hopperGlass.depthWrite=false;
   function mesh(geometry,m,x,y,z,parent=scene){const obj=new THREE.Mesh(geometry,m);obj.position.set(x,y,z);obj.castShadow=true;obj.receiveShadow=true;parent.add(obj);return obj}
   const box=(w,h,d,m,x,y,z,parent)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,parent);

@@ -21,12 +21,8 @@ test('repeated or co-op acceptance cannot duplicate or move a fridge',()=>{
  assert.equal(fridge.stored,false);assert.equal(fridge.column,4);
 });
 
-test('starter milk is free, additive, and awarded only once across repeated calls',()=>{
- const layout=initialLayout({includeFridge:false}),kitchen={groceryMilk:2},round={number:2,phase:'finished'};
- assert.equal(deliverFriendFridge(layout,{number:1,phase:'finished'},kitchen).ok,false);
- assert.equal(kitchen.groceryMilk,2);
- assert.equal(deliverFriendFridge(layout,round,kitchen).delivered,true);
- assert.equal(kitchen.groceryMilk,12);
- assert.equal(deliverFriendFridge(layout,round,kitchen).delivered,false);
- assert.equal(kitchen.groceryMilk,12);
+test('gift unlocks one fridge, with ingredients available after placement',()=>{
+ const layout=[],kitchen={},round={number:2,phase:'finished'};
+ deliverFriendFridge(layout,round,kitchen);assert.equal(kitchen.fridgeUnlocked,true);assert.equal(kitchen.fridgePlaced,false);
+ layout[0].stored=false;deliverFriendFridge(layout,round,kitchen);assert.equal(kitchen.fridgePlaced,true);assert.equal(layout.length,1);assert.equal(kitchen.groceryMilk,undefined);
 });

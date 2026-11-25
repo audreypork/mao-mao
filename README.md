@@ -39,7 +39,7 @@ After passing round 3, buy a matcha station for $30, then its automatic upgrade 
 
 Milk matcha unlocks with the automatic matcha machine. Take milk from the fridge and press F at the matcha station to add it before or after preparation. If you picked up plain matcha, press F at an empty matcha station to put it back, then bring milk there. The coffee machine cannot add milk to matcha. Milk matcha earns the same $1 milk bonus as milk coffee.
 
-From round 5, upgrade an existing fridge with a $60 freezer. Carry a finished coffee or matcha, with or without milk, to the fridge and press F to add ice. Ice is unlimited and works from any side of the fridge. The first order after the freezer upgrade is an iced coffee: make the coffee normally, then a one-time prompt explains how to add ice. “Brewster in training” stays active with the timer paused until ice is added. Customers only request iced drinks after the freezer is purchased; orders distinguish hot and iced drinks.
+The fridge is delivered directly to inventory after shift 2; Clover’s call is temporarily disabled. Once placed, the fridge supplies unlimited milk and ice. Carry a prepared drink to any side of the fridge and press F to add ice. There is no freezer purchase, grocery checkout, ingredient balance, or stock display. The first ice lesson still pauses the shift until ice is added; milk preparation and its lesson remain in place. Customers can request milk and iced drinks once the fridge is placed.
 
 ## Checks
 
@@ -53,16 +53,53 @@ Production hosting is configured by `.openai/hosting.json`. The GitHub source re
 
 | Round | Duration | Single-drink patience | Two-drink orders with milk available |
 | --- | --- | --- | --- |
-| 1 | 90 seconds | 45 seconds | Every fifth customer if stocked early |
-| 2 | 90 seconds | 45 seconds | Every fifth customer if stocked early |
+| 1 | 90 seconds | 45 seconds | Every fifth customer if fridge available |
+| 2 | 90 seconds | 45 seconds | Every fifth customer if fridge available |
 | 3 | 90 seconds | 45 seconds | Once, at the first eligible fifth customer |
 | 4 | 90 seconds | 45 seconds | Every fourth customer |
 | 5 | 90 seconds | 45 seconds | Every third customer |
 
-Normally milk is first available in round 3, so rounds 1–2 have single-drink orders. Round 3 allows at most one double order. From round 4, an installed matcha station makes the second customer request three drinks, exactly once per round; the opening customer stays a single order for onboarding. All orders retain the original 45 seconds of patience. Drinks can be served in any order and pay individually; all delivered cups return, including after a partially served customer times out. Milk requests are limited to available servings. Later rounds currently reuse round 5’s settings. This is an initial balance pass pending playtesting. At 90 seconds, rounds pass if sales earned during that round meet the target: $25, $40, $60, $80, $100, $115, $130, and $150 for rounds 1–8 ($150 thereafter). Starting cash does not count; purchases happen between rounds and do not reduce a completed result. Reaching the target early lets players continue earning until the timer ends. A customer counts immediately on receiving their final drink, once per order, without waiting for cup returns. The HUD shows progress and the upgrade shop shows the result. Passing unlocks the next round; failing retries the same round, retaining earnings, remaining groceries, and upgrades.
+Normally milk is first available in round 3, so rounds 1–2 have single-drink orders. Round 3 allows at most one double order. From round 4, an installed matcha station makes the second customer request three drinks, exactly once per round; the opening customer stays a single order for onboarding. All orders retain the original 45 seconds of patience. Drinks can be served in any order and pay individually; all delivered cups return, including after a partially served customer times out. Milk requests require the placed fridge; ingredient use does not limit orders. Later rounds currently reuse round 5’s settings. This is an initial balance pass pending playtesting. At 90 seconds, rounds pass if sales earned during that round meet the target: $25, $40, $60, $80, $100, $115, $130, and $150 for rounds 1–8 ($150 thereafter). Starting cash does not count; purchases happen between rounds and do not reduce a completed result. Reaching the target early lets players continue earning until the timer ends. A customer counts immediately on receiving their final drink, once per order, without waiting for cup returns. The HUD shows progress and the upgrade shop shows the result. Passing unlocks the next round; failing retries the same round, retaining earnings, equipment, and upgrades.
 
 Run all checks with `node --test tests/*.test.mjs tests/*.mjs`.
 
-Third-star station upgrades cost $100 each and double processing speed: coffee brews in 1.25 seconds, the sink washes in 1 second, and automatic matcha takes 2 seconds. Coffee and sink retain both slots. Each requires the previous upgrade.
+Machines now have four levels: manual with one slot, automatic with one slot, automatic with two slots, and automatic with three slots. Upgrades belong to the selected machine and cost $25, $75, and $100. An additional manual machine costs $30 and needs a free counter; matcha still requires its existing unlock. Older saves retain purchased speed bonuses on their original machines.
 
-Matcha unlocks after passing round 3 with a celebration, and pays $10 per drink ($11 with milk). Round 3 allows at most one double order; three-drink orders start in round 4. Freezer purchases unlock before round 5 after passing round 4.
+Matcha unlocks after passing round 3 with a celebration, and pays $10 per drink ($11 with milk). Round 3 allows at most one double order; three-drink orders start in round 4.
+
+
+## Machine architecture
+
+`dist/machines.js` owns machine creation, migration, slot views, reset, and validation. Production machines are records in `kitchen.stations` with stable `id`, `type`, `level`, placement, and `slots`. Each slot stores its input, recipe-specific production, and wash detail/timer. `machineSlotState(machine, index)` exposes input, progress, and output without duplicating derived state. Coffee's milk jug belongs to its machine; player hands, fridge access, lessons, and customer state remain shared.
+
+`machineView(kitchen, id, slotIndex)` adapts the existing manual coffee, matcha, and sink gesture functions to a specific machine. The root's old production properties are non-enumerable compatibility aliases to the first machine of each type, for existing onboarding consumers. New production code should use machine IDs and slot views, not those aliases. Future recipes can extend a slot's serializable input/production data and its output projection while keeping the same placement and ownership model; no new recipes or cup formats are introduced here.
+
+`machine-shop.js` handles repeat machine purchases and upgrades by ID, including reservation of counter space for stored machines. `machine-render.js` draws all machine contents and creates a timer for each slot. The world advances each machine through the existing recipe functions, skipping only the machine held by a remote lease. Multiplayer patches are scoped to the lease's machine ID. Protocol version 9 requires both players to reload onto the same game version.
+
+Legacy saves migrate on read without changing money, rounds, placement, or existing production. Coffee/sink levels 0–3 become 1–4; manual/automatic/high-speed matcha becomes levels 1/2/3. Paid speed bonuses are retained with `legacySpeed`. Saves still use the existing three storage slots and remain restricted to preparation between rounds. Older in-service checkpoints retain the existing restart-at-preparation policy.
+
+Coverage includes independent same-type machines, three simultaneous slots for every machine type, individual purchasing/upgrades, manual interactions, migration and save round-trips, per-machine leases, and render invalidation. Run `node --test tests/*.test.mjs`. Browser smoke verification covered loading a legacy save, buying and placing a second coffee machine, upgrading only that machine to level 4, showing three timers, and reloading both machines.
+
+Follow-up verification: run a real two-browser multiplayer playthrough, including disconnect/reconnect during manual work. Cosmetic follow-up: give level-4 machines dedicated three-slot hardware artwork and extend the original sink bubble effect to additional sinks. The third cup and timer already render independently. Recipes, employees, progression, and fridge behavior are outside this refactor.
+
+
+## Ingredient recipes
+
+`dist/recipes.js` is the source of truth for the nine orderable recipes. Cups carry immutable ingredient sets in a compact string format: established combinations keep their legacy save/network keys, while unfinished combinations use ingredient keys such as `coffee+matcha`. Always use `ingredients`, `containsIngredient`, `addIngredient`, and `recipeForCup` rather than parsing names. Milk cartons remain a separate inventory item. Production slots retain the incoming cup as `inputCup` metadata and the resulting ingredient set as `drink`; moving a cup clears its previous inventory location.
+
+Coffee and matcha machines accept compatible partially filled cups. Dirty matcha can start at either machine; milk and ice are preserved across transfers. To make a matcha latte with manual equipment, prepare the milk in the coffee machine's jug, then bring the matcha cup to that machine. Automatic matcha machines also retain their direct milk addition interaction. There is no mixing counter or merging of filled cups. Milk and ice remain unlimited from a placed fridge. Customers order only complete recipes supported by placed equipment; legacy iced-matcha tickets can still be served, but new tickets use the nine-recipe menu.
+
+`missingIngredients(cup, recipe)` and `nextStations(cup, recipe)` expose planning information for future automation without implementing employee behavior. Machine levels and shift duration are unchanged. Save keys remain compatible; multiplayer protocol 10 requires both players to reload. Run `node --test tests/*.mjs` for recipe, cup lifecycle, machine, save, multiplayer patch and existing regression coverage.
+
+
+## Fridge and hiring phone
+
+The fridge supplies unlimited milk and ice after placement. It is delivered automatically after shift 2 while Clover’s phone storyline is disabled. The old story module remains dormant for a later return; saved story progress and existing fridges are retained.
+
+The phone now hires one waitress. Hiring unlocks after a completed shift earns at least $100, independently of wallet balance. Best shift earnings persist in saves and multiplayer snapshots. The waitress costs $20 at the beginning of each worked shift, with no upfront fee. If there is insufficient cash, she sits that shift out without debt. Her wage is deducted before the shift’s revenue baseline is set.
+
+This quick version uses a visible assistant at the service hatch and one automatic action every three seconds: serve a matching completed drink from a counter or unleased machine, or move a returned dirty cup into an empty sink. She does not make drinks or manually wash cups. Customer payouts and machine production still run through the existing systems. Staff work pauses with gameplay and onboarding. The host owns hiring, payroll, and service actions in multiplayer.
+
+Automatic matcha costs $40, and a newly bought matcha station cannot be upgraded until the following numbered shift. Existing saved machines without a purchase-shift record remain upgradeable. Ice additions play a short clinking sound and respect mute.
+
+Run all tests with `node --test tests/*.mjs`. Future staff polish includes walking, carrying animations, and additional employees; this first version intentionally uses timed assistance.

@@ -1,3 +1,4 @@
+import {syncFridgeState} from './fridge.js';
 export const STARTER_ITEMS=Object.freeze([
  {id:'counter-2',type:'piece',title:'Counter',art:'counter'},
  {id:'cups',type:'station',title:'Cup station',art:'cups'},
@@ -6,7 +7,7 @@ export const STARTER_ITEMS=Object.freeze([
 ]);
 export function inventoryItems(layout,kitchen){
  const pieces=layout.filter(p=>p.stored&&!p.fixed).map(p=>({id:p.id,type:'piece',title:p.kind==='counter'?'Counter':p.kind==='fridge'?'Fridge':'Bin',art:p.kind}));
- const stations=kitchen.stations.filter(s=>!s.counter).map(s=>STARTER_ITEMS.find(i=>i.id===s.id)??{id:s.id,type:'station',title:'Matcha station',art:'matcha'});
+ const stations=kitchen.stations.filter(s=>!s.counter).map(s=>STARTER_ITEMS.find(i=>i.id===s.id)??{id:s.id,type:'station',title:({coffee:'Coffee machine',sink:'Sink',matcha:'Matcha station'})[s.type]??'Matcha station',art:s.type==='matcha'?'matcha':(s.type??'matcha')+'1'});
  return [...pieces,...stations].sort((a,b)=>{const rank=id=>{const i=STARTER_ITEMS.findIndex(item=>item.id===id);return i<0?STARTER_ITEMS.length:i};return rank(a.id)-rank(b.id)});
 }
 export function storageReason(layout,kitchen,type,id){
@@ -19,7 +20,7 @@ export function storageReason(layout,kitchen,type,id){
 export function storeInventoryItem(layout,kitchen,type,id){
  const reason=storageReason(layout,kitchen,type,id);if(reason)return{ok:false,reason};
  if(type==='station')kitchen.stations.find(s=>s.id===id).counter=null;
- else layout.find(p=>p.id===id).stored=true;
+ else{layout.find(p=>p.id===id).stored=true;syncFridgeState(kitchen,layout)}
  return{ok:true};
 }
 export function kitchenReady(layout,kitchen){return !layout.some(p=>p.stored&&!p.fixed)&&!kitchen.stations.some(s=>!s.counter)}

@@ -1,10 +1,13 @@
-import {canOrderGroceries,deliverFridge} from './groceries.js?v=merged-perf2';
-
-// Both co-op players can accept the call; the café receives the fridge and starter milk only once.
+import {syncFridgeState} from './fridge.js';
+// Temporary timing policy. Replace this gate with bestShiftServed >= 10 when
+// progression is introduced; the call, delivery and placement do not depend on it.
+export function fridgeGiftEligible(round){return round?.number>=2&&round.phase==='finished'}
+export function canCallClover(round,unlocked=false){return ['ready','finished'].includes(round?.phase)&&(unlocked||fridgeGiftEligible(round))}
+// Host-authoritative and idempotent, including simultaneous co-op acceptance.
 export function deliverFriendFridge(layout,round,kitchen){
- if(!canOrderGroceries(round))return{ok:false,message:'Clover will call after round 2.'};
- if(layout.some(piece=>piece.kind==='fridge'))return{ok:true,delivered:false};
- const delivered=deliverFridge(layout,round);
- if(delivered&&kitchen)kitchen.groceryMilk=(kitchen.groceryMilk??0)+10;
- return{ok:true,delivered};
+ if(layout.some(piece=>piece.kind==='fridge')){if(kitchen)syncFridgeState(kitchen,layout);return{ok:true,delivered:false}}
+ if(!fridgeGiftEligible(round))return{ok:false,message:'Clover will call after shift 2.'};
+ layout.push({id:'fridge',kind:'fridge',column:1,row:0,rotation:0,stored:true});
+ if(kitchen)syncFridgeState(kitchen,layout);
+ return{ok:true,delivered:true};
 }

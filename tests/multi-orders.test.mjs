@@ -11,7 +11,7 @@ test('rounds 1–5 increase pressure, with equipment-gated larger orders',()=>{
   assert(single.every(p=>p.totalItems===1));
   assert.equal(single[0].patience,45);
   assert.equal(roundDuration(round),90);
-  kitchen.groceryMilk=100;
+  kitchen.fridgePlaced=true;
   const stocked=tickets(kitchen,round),every=[5,5,5,4,3][round-1];
   assert.equal(stocked[0].totalItems,1);
   stocked.forEach((p,i)=>assert.equal(p.totalItems,(i+1)%every===0&&(round!==3||i===4)?2:1));
@@ -29,12 +29,11 @@ test('installed matcha gives one triple on the second ticket only from round 4',
  kitchen.stations.at(-1).counter=null;
  assert(tickets(kitchen,5).every(p=>p.totalItems===1));
 });
-test('multi orders never request more milk drinks than available, including guest supply',()=>{
- const kitchen=initialStations(),customers=initialCustomers(kitchen,5);customers.nextOrder=2;
- const order=nextCustomer(customers,kitchen,'milk',()=>.99);
- assert.equal(order.totalItems,2);assert.deepEqual(order.items,['latte','coffee']);
- customers.nextOrder=5;
- assert.equal(nextCustomer(customers,kitchen,null,()=>.99).totalItems,1);
+test('multi orders can request two milk drinks whenever the fridge is placed',()=>{
+ const kitchen=initialStations();kitchen.fridgePlaced=true;kitchen.iceLesson={complete:true};kitchen.milkLesson={complete:true};
+ const customers=initialCustomers(kitchen,5);customers.nextOrder=2;
+ assert.deepEqual(nextCustomer(customers,kitchen,null,()=>.99).items,['latte','latte']);
+ customers.nextOrder=5;assert.deepEqual(nextCustomer(customers,kitchen,null,()=>.99).items,['latte','latte']);
 });
 function setup(){
  const kitchen=initialStations(),customers=initialCustomers(kitchen,5);
@@ -66,7 +65,7 @@ test('partial-order timeout returns delivered cups without resetting patience or
 });
 
 test('stocked milk and installed matcha cannot generate triples in rounds 1–3',()=>{
- const kitchen=initialStations();kitchen.groceryMilk=100;
+ const kitchen=initialStations();kitchen.fridgePlaced=true;
  kitchen.stations.push({id:'matcha',counter:'counter-2'});
  for(const round of [1,2,3]){
   const orders=tickets(kitchen,round);
@@ -78,7 +77,7 @@ test('stocked milk and installed matcha cannot generate triples in rounds 1–3'
  test('round 3 issues at most one double even when milk arrives late, and resets on retry',()=>{
  const kitchen=initialStations(),customers=initialCustomers(kitchen,3);
  for(let i=0;i<9;i++)assert.equal(nextCustomer(customers,kitchen).totalItems,1);
- kitchen.groceryMilk=100;
+ kitchen.fridgePlaced=true;
  const orders=Array.from({length:30},()=>nextCustomer(customers,kitchen));
  assert.equal(orders.filter(p=>p.totalItems===2).length,1);
  assert.equal(tickets(kitchen,3).filter(p=>p.totalItems===2).length,1);

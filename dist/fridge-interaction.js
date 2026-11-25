@@ -1,8 +1,9 @@
+import {containsIngredient} from './recipes.js';
 import {isDrink} from './drinks.js';
 import {centerOf,FOOTPRINT} from './layout.js';
 // Measure reach from the full footprint, independently of door rotation or facing.
 export function nearbyIceFridge(layout,player,kitchen){
- if(!kitchen.upgrades?.freezer||!isDrink(kitchen.held)||kitchen.held.startsWith('iced-'))return null;
+ if(!isDrink(kitchen.held)||containsIngredient(kitchen.held,'ice'))return null;
  let nearest=null,distance=.65;
  for(const piece of layout){
   if(piece.kind!=='fridge'||piece.stored)continue;

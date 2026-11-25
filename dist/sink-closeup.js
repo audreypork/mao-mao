@@ -1,3 +1,4 @@
+import {cupGlass} from './cup-glass.js';
 import {createContextGuidance} from './station-guidance.js?v=merged-perf2';
 import * as THREE from 'three';
 export function createSinkCloseup({state,refresh,clearInput,focusGame}){
@@ -12,7 +13,7 @@ export function createSinkCloseup({state,refresh,clearInput,focusGame}){
  function aim(e){const r=canvas.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),camera)}
  function init(){if(renderer)return;renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;
   scene=new THREE.Scene();scene.background=new THREE.Color('#eadac0');camera=new THREE.PerspectiveCamera(38,1,.1,30);scene.add(new THREE.HemisphereLight('#fff5df','#677e85',3));const sun=new THREE.DirectionalLight('#fff2d6',3);sun.position.set(-3,6,4);scene.add(sun);
-  const mat=(color,metalness=0,roughness=.5)=>new THREE.MeshStandardMaterial({color,metalness,roughness});const cream=mat('#fff1d6'),steel=mat('#a7bebc',.7,.25),blue=mat('#438daf'),brown=mat('#70452e',0,.24),yellow=mat('#e4c363'),green=mat('#607f60');
+  const mat=(color,metalness=0,roughness=.5)=>new THREE.MeshStandardMaterial({color,metalness,roughness});const cream=mat('#fff1d6'),steel=mat('#a7bebc',.7,.25),blue=cupGlass(THREE),brown=mat('#70452e',0,.24),yellow=mat('#e4c363'),green=mat('#607f60');
   function mesh(g,m,x,y,z,parent=scene){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);parent.add(o);return o}
   const box=(w,h,d,m,x,y,z,p)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
   box(6,3,.12,mat('#e1c99e'),0,1,-1.6);box(6,.14,1,cream,0,-.07,-1.35);box(6,.14,1,cream,0,-.07,1.65);box(1.65,.14,2,cream,-2.18,-.07,.15);box(1.65,.14,2,cream,2.18,-.07,.15);
