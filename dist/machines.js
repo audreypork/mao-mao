@@ -2,10 +2,11 @@ import {canAddIngredient} from './recipes.js';
 // Machine-owned production. Views adapt the established gesture APIs without
 // moving player inventory, lessons, or the shared pantry into a machine.
 export const MACHINE_TYPES=['coffee','matcha','sink'];
-export const slotCount=level=>Math.max(1,level-1);
+export const slotCount=level=>Math.min(3,Math.max(1,level-1));
+export const machineSpeed=machine=>(machine.legacySpeed?2:1)*(machine.level>=5?1.5:1);
 const freshSlot=()=>({input:null,production:null,remaining:2,detail:null});
 export function createMachine(type,id,{level=1,counter=null,rotation=0}={}){
- if(!MACHINE_TYPES.includes(type)||!Number.isInteger(level)||level<1||level>4)throw Error('Invalid machine');
+ if(!MACHINE_TYPES.includes(type)||!Number.isInteger(level)||level<1||level>5)throw Error('Invalid machine');
  return{id,type,level,counter,rotation,slots:Array.from({length:slotCount(level)},freshSlot),milk:null,milkSupply:false};
 }
 const fieldSlot=key=>/^(brew|matcha|sinkCup|washRemaining|washDetail)([23])?$/.exec(key);
@@ -61,6 +62,6 @@ export function validMachines(kitchen){
  return kitchen.stations.every(m=>{
   if(ids.has(m.id))return false;ids.add(m.id);
   if(!m.slots)return !kitchen.machineVersion||m.id==='cups';
-  return MACHINE_TYPES.includes(m.type)&&Number.isInteger(m.level)&&m.level>=1&&m.level<=4&&Array.isArray(m.slots)&&m.slots.length===slotCount(m.level)&&m.slots.every(s=>s&&Number.isFinite(s.remaining)&&s.remaining>=0&&s.remaining<=2&&(s.production===null||typeof s.production==='object'||['clean','dirty'].includes(s.production)));
+  return MACHINE_TYPES.includes(m.type)&&Number.isInteger(m.level)&&m.level>=1&&m.level<=5&&Array.isArray(m.slots)&&m.slots.length===slotCount(m.level)&&m.slots.every(s=>s&&Number.isFinite(s.remaining)&&s.remaining>=0&&s.remaining<=2&&(s.production===null||typeof s.production==='object'||['clean','dirty'].includes(s.production)));
  });
 }
