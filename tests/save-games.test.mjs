@@ -113,3 +113,11 @@ test('save and load confirmations recheck kitchen access before changing a game'
   actions[1].onclick();dialog.querySelector('.save-confirm-yes').onclick();assert.equal(saves,1);
  }finally{globalThis.document=previous}
 });
+
+test('milk saved in the removed temperature menu resumes steaming on load',()=>{
+ const storage=memory(),store=createSaveStore(storage),state=game();
+ state.kitchen.milk={type:'regular',amount:1,temperature:20,texture:0,steamed:false,poured:0};state.kitchen.milkSupply=true;
+ store.save(0,state);const loaded=store.load(0);
+ assert.equal(loaded.kitchen.stations.find(m=>m.type==='coffee').milk.remaining,3);
+ assert.equal(loaded.customers.money,state.customers.money);
+});

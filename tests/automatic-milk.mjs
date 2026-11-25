@@ -1,4 +1,3 @@
-import {chooseMilkPreparation} from '../dist/milk.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {takeFridgeMilk,returnFridgeMilk,tickAutoMilk} from '../dist/milk.js';
@@ -14,7 +13,7 @@ test('milk steams without coffee and waits in the silver jug; fresh coffee then 
  s.upgrades={coffee:1};s.held='clean';useStation(s,coffee);tickCoffee(s,2.5);tickAutoMilk(s,0);assert.equal(s.brew.drink,'latte');assert.equal(coffeeOutput(s),'latte');assert.equal(s.milk,null);interactCup(s,coffee.id);assert.equal(s.held,'latte');assert.equal(s.groceryMilk,undefined);
 });
 test('steaming next to finished espresso combines automatically; another milk cannot overwrite the jug',()=>{
- const s=initialStations();s.fridgePlaced=true;s.brew={manual:false,remaining:0,drink:'coffee'};takeFridgeMilk(s);assert.equal(useStation(s,coffee),'milk');assert.equal(chooseMilkPreparation(s,'steam'),true);assert.equal(coffeeOutput(s),'coffee');takeFridgeMilk(s);useStation(s,coffee);assert.equal(s.held,'milk');tickAutoMilk(s,3);assert.equal(s.brew.drink,'latte');assert.equal(s.milk,null);assert.equal(s.held,'milk');
+ const s=initialStations();s.fridgePlaced=true;s.brew={manual:false,remaining:0,drink:'coffee'};takeFridgeMilk(s);assert.equal(useStation(s,coffee),null);assert.equal(coffeeOutput(s),'coffee');takeFridgeMilk(s);useStation(s,coffee);assert.equal(s.held,'milk');tickAutoMilk(s,3);assert.equal(s.brew.drink,'latte');assert.equal(s.milk,null);assert.equal(s.held,'milk');
 });
 test('milk steams alongside extraction and cannot convert unfinished espresso or an existing latte',()=>{
  const s=initialStations();s.fridgePlaced=true;s.brew={manual:true,remaining:2.5};takeFridgeMilk(s);useStation(s,coffee);tickAutoMilk(s,3);assert.equal(s.brew.drink,undefined);assert.equal(s.milk.steamed,true);s.brew={manual:false,remaining:0,drink:'latte'};tickAutoMilk(s,1);assert.equal(s.milk.steamed,true);

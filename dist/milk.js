@@ -34,21 +34,6 @@ export function returnFridgeMilk(state){
  if(state.held!=='milk')return false;
  state.held=null;return true;
 }
-export function coldMilkTarget(state){return coffeeSlots(state).map(key=>state[key]).find(brew=>brew&&!brew.manual&&brew.remaining<=0&&canAddIngredient(brew.drink??'coffee','milk'))}
-export function milkChoicePending(state){const m=state.milk;return !!m&&m.amount>0&&!m.steamed&&m.remaining===undefined}
-export function beginMilkChoice(state){
- if(state.held!=='milk'||!coldMilkTarget(state)||(state.milk?.amount??0)>0)return false;
- state.held=null;state.milkSupply=true;state.milk={...freshMilk(),amount:1};return true;
-}
-export function chooseMilkPreparation(state,mode){
- if(!milkChoicePending(state))return false;
- if(mode==='cold'){
-  const cup=coldMilkTarget(state);if(!cup)return false;
-  cup.drink=addIngredient(cup.drink??'coffee','milk');state.milk=null;state.milkSupply=false;return true;
- }
- if(mode==='steam'&&milkCoffeeTarget(state)){state.milk.remaining=3;return true}
- return false;
-}
 export function startAutoMilk(state){
  if(state.held!=='milk'||(state.milk?.amount??0)>0)return false;
  state.held=null;state.milkSupply=true;state.milk={...freshMilk(),amount:1,remaining:3};return true;

@@ -31,6 +31,8 @@ export function createSaveStore(storage){
     game.player.held=null;
    }
    migrateMachines(game.kitchen,game.upgrades);
+   // Resume milk left waiting in the removed temperature-choice menu.
+   for(const m of game.kitchen.stations){const milk=m.type==='coffee'?m.milk:null;if(milk?.amount===1&&!milk.steamed&&milk.remaining===undefined&&milk.temperature===20&&milk.texture===0)milk.remaining=3}
    return entry}
   catch{throw Error('This save cannot be loaded. You can overwrite it with a new game.')}
  }

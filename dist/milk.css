@@ -6,5 +6,3 @@
 .milk-closeup .station-context-hint::after{display:none}
 
 .milk-exit{position:absolute;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));z-index:20;min-height:44px;padding:12px 20px;border:1px solid #d4c8b4;border-radius:24px;background:#fff9e9;color:#344c46;font:600 16px system-ui,sans-serif;box-shadow:0 4px 16px #344c4620;cursor:pointer}.milk-exit:focus-visible{outline:3px solid #426477;outline-offset:3px}
-
-.milk-choice{max-width:360px;width:calc(100% - 48px);border:1px solid #a9b797;border-radius:18px;padding:24px;background:#fffaf0;color:#344c46;font:16px/1.5 system-ui,sans-serif}.milk-choice::backdrop{background:#263b3580}.milk-choice h2{margin:0 0 8px}.milk-choice div{display:grid;gap:10px}.milk-choice button{min-height:48px;border:1px solid #819573;border-radius:10px;padding:10px 16px;background:#e4ebd9;color:#344c46;font:inherit;cursor:pointer}.milk-choice button:disabled{opacity:.45;cursor:default}.milk-choice .milk-choice-back{margin-top:16px;background:transparent;width:100%}

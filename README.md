@@ -89,7 +89,7 @@ Follow-up verification: run a real two-browser multiplayer playthrough, includin
 
 Coffee and matcha machines accept compatible partially filled cups. Dirty matcha can start at either machine; milk and ice are preserved across transfers. To make a matcha latte with manual equipment, prepare the milk in the coffee machine's jug, then bring the matcha cup to that machine. Automatic matcha machines also retain their direct milk addition interaction. There is no mixing counter or merging of filled cups. Milk is unlimited from a placed fridge; ice is unlimited from a placed ice dispenser. Customers order only complete recipes supported by placed equipment; legacy iced-matcha tickets can still be served, but new tickets use the nine-recipe menu.
 
-`missingIngredients(cup, recipe)` and `nextStations(cup, recipe)` expose planning information for future automation without implementing employee behavior. Machine levels and shift duration are unchanged. Save keys remain compatible; multiplayer protocol 12 requires both players to reload. Run `node --test tests/*.mjs` for recipe, cup lifecycle, machine, save, multiplayer patch and existing regression coverage.
+`missingIngredients(cup, recipe)` and `nextStations(cup, recipe)` expose planning information for future automation without implementing employee behavior. Machine levels and shift duration are unchanged. Save keys remain compatible; multiplayer protocol 13 requires both players to reload. Run `node --test tests/*.mjs` for recipe, cup lifecycle, machine, save, multiplayer patch and existing regression coverage.
 
 
 ## Fridge and hiring phone
@@ -106,6 +106,6 @@ Run all tests with `node --test tests/*.mjs`. Future staff polish includes walki
 
 Player-facing text uses shifts. `round` remains an internal compatibility key for difficulty, saves and multiplayer. `shiftsCompleted` counts every finished shift, including missed targets; abandoned/restarted shifts do not count. Legacy saves infer completed days from their saved number because historical retries were not recorded.
 
-For an iced latte, leave finished coffee in its machine, fetch fridge milk, and choose **Pour cold milk**. Pick up the latte and add ice at the ice dispenser. **Steam milk** keeps the hot-latte flow. Closing the choice keeps the cold milk at that machine until the player returns; cold pouring works on manual and automatic machines and never starts a brew or heating timer.
+For an iced latte, brew coffee, carry the glass to the fridge to add cold milk, then add ice at the dispenser. Taking a milk carton to the coffee machine always starts steaming automatically; there is no temperature-choice menu.
 
 The primary iced-latte flow is coffee → fridge (cold milk) → ice dispenser. Profit is sales minus that shift’s wages; wallet balance and day number do not unlock equipment. Thresholds: fridge $25, matcha $60, ice dispenser and matcha automation $80, hiring $100. Existing equipment is preserved. Older saves without profit history use their recorded best earnings as a migration estimate; future shifts record net profit.

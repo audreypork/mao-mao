@@ -1,4 +1,3 @@
-import {chooseMilkPreparation} from '../dist/milk.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {initialStations,tickCoffee,tickAutoSink} from '../dist/stations.js';
@@ -38,7 +37,7 @@ test('double espresso still uses one jug and one serving for one latte',()=>{
 });
 test('ready second coffee combines with milk while the first still brews',()=>{
  const s=fresh();put(s,coffee,'clean');put(s,coffee,'clean');s.brew2.remaining=0;
- put(s,coffee,'milk');chooseMilkPreparation(s,'steam');tickAutoMilk(s,3);assert.equal(s.brew2.drink,'latte');assert.equal(s.brew.remaining,2.5);
+ put(s,coffee,'milk');tickAutoMilk(s,3);assert.equal(s.brew2.drink,'latte');assert.equal(s.brew.remaining,2.5);
  useStation(s,coffee);assert.equal(s.held,'latte');assert.equal(s.brew2,null);
 });
 test('new capacity tiers require the automatic upgrade and cannot charge twice',()=>{

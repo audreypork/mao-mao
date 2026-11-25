@@ -1,4 +1,3 @@
-import {chooseMilkPreparation} from '../dist/milk.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -41,7 +40,7 @@ test('unlimited milk prepares drinks independently on additional coffee and matc
  const k=initialStations();k.upgrades=initialUpgrades();migrateMachines(k);k.fridgePlaced=true;
  k.stations.push(createMachine('coffee','coffee-2',{level:4,counter:'counter-2'}),createMachine('matcha','matcha-2',{level:2,counter:'counter-4'}));
  for(let i=0;i<3;i++){k.held='clean';useStation(k,{kind:'counter',id:'counter-2'})}tickCoffee(k,3);
- for(let i=0;i<3;i++){assert.equal(takeFridgeMilk(k),true);useStation(k,{kind:'counter',id:'counter-2'});chooseMilkPreparation(machineView(k,'coffee-2'),'steam');tickAutoMilk(k,3)}
+ for(let i=0;i<3;i++){assert.equal(takeFridgeMilk(k),true);useStation(k,{kind:'counter',id:'counter-2'});tickAutoMilk(k,3)}
  assert.ok(k.stations.find(m=>m.id==='coffee-2').slots.every(s=>s.production.drink==='latte'));assert.equal(k.brew,null);
  k.held='clean';useStation(k,{kind:'counter',id:'counter-4'});takeFridgeMilk(k);useStation(k,{kind:'counter',id:'counter-4'});assert.equal(machineView(k,'matcha-2').matcha.drink,'matcha-latte');
  assert.equal(k.groceryMilk,undefined);
