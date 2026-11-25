@@ -40,7 +40,7 @@ for(const drink of ['matcha','iced-matcha'])test('return '+drink+' to add milk w
  takeFridgeMilk(s);useStation(s,target);useStation(s,target);assert.equal(s.held,drink+'-latte');assert.equal(s.matcha,null);
 });
 test('coffee station adds prepared milk to matcha without adding coffee',()=>{
- for(const drink of ['matcha','iced-matcha']){const s=kitchen(true);s.held=drink;s.milk={steamed:true,amount:1};
+ for(const drink of ['matcha']){const s=kitchen(true);s.held=drink;s.milk={steamed:true,amount:1};
  useStation(s,{id:'counter-1',kind:'counter'});assert.equal(s.held,drink+'-latte');assert.equal(s.milk,null);}
 });
 test('milk matcha can be served with manual equipment',()=>{
