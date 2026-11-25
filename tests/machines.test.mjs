@@ -1,0 +1,96 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {initialStations,moveStation,tickCoffee,tickAutoSink} from '../dist/stations.js';
+import {migrateMachines,bindMachineAliases,createMachine,machineView,forMachines} from '../dist/machines.js';
+import {purchaseMachine} from '../dist/machine-shop.js';
+import {useStation} from '../dist/station-actions.js';
+import {tickAutoMatcha,prepareMatcha} from '../dist/matcha.js';
+import {stationPatch,applyStationPatch,makeLease} from '../dist/multiplayer-state.js';
+import {initialUpgrades} from '../dist/upgrades.js';
+import {initialLayout} from '../dist/layout.js';
+import {resetRoundCups,initialRound} from '../dist/rounds.js';
+import {initialCustomers} from '../dist/customers.js';
+import {createSaveStore} from '../dist/save-games.js';
+import {cupVisualKey} from '../dist/network-performance.js';
+const fresh=()=>{const s=initialStations();s.upgrades=initialUpgrades();return bindMachineAliases(migrateMachines(s))};
+function put(s,id,item){const m=s.stations.find(m=>m.id===id);s.held=item;return useStation(s,{id:m.counter,kind:'counter'})}
+const add=(s,type,id,level,counter)=>{s.stations.push(createMachine(type,id,{level,counter}));return machineView(s,id)};
+test('two placed coffee machines have independent levels and can work during manual use',()=>{
+ const s=fresh(),layout=initialLayout(),other=add(s,'coffee','coffee-2',2,null);
+ assert.equal(moveStation(s,layout,'coffee-2','counter-2'),true);
+ assert.equal(put(s,'coffee','clean'),null);assert.equal(put(s,'coffee',null),'coffee');
+ put(s,'coffee-2','clean');tickCoffee(s,1);
+ assert.equal(s.brew.manual,true);assert.equal(s.brew.remaining,2.5);assert.equal(other.brew.remaining,1.5);
+ tickCoffee(s,1.5);put(s,'coffee-2',null);assert.equal(s.held,'coffee');assert.ok(s.brew);
+});
+test('level four coffee, matcha and sinks each run three independent cups',()=>{
+ for(const [type,input,output,tick] of [['coffee','clean','coffee',tickCoffee],['matcha','clean','matcha',tickAutoMatcha],['sink','dirty','clean',tickAutoSink]]){
+  const s=fresh();add(s,type,type+'-2',4,'counter-2');
+  put(s,type+'-2',input);tick(s,1);put(s,type+'-2',input);tick(s,.5);put(s,type+'-2',input);
+  const m=s.stations.at(-1);assert.equal(m.slots.filter(slot=>slot.production).length,3);
+  put(s,type+'-2',input);assert.equal(s.held,input);
+  tick(s,10);for(let i=0;i<3;i++){put(s,type+'-2',null);assert.equal(s.held,output)}
+  assert.ok(m.slots.every(slot=>slot.production===null));
+ }
+});
+test('manual matcha and sink target the selected machine',()=>{
+ const s=fresh(),matcha=add(s,'matcha','matcha-2',1,'counter-2'),sink=add(s,'sink','sink-2',1,'counter-4');
+ put(s,'matcha-2','clean');assert.equal(put(s,'matcha-2',null),'matcha');
+ prepareMatcha(matcha,'scoop');prepareMatcha(matcha,'water');for(let i=0;i<14;i++)prepareMatcha(matcha,'whisk',.08);prepareMatcha(matcha,'pour');put(s,'matcha-2',null);assert.equal(s.held,'matcha');
+ put(s,'sink-2','dirty');assert.equal(put(s,'sink-2',null),'sink');assert.equal(sink.sinkCup,'dirty');assert.equal(s.sinkCup,null);
+});
+test('machine purchases and upgrades charge once per level and preserve other machines',()=>{
+ const s=fresh(),wallet={money:1000};const result=purchaseMachine(s,wallet,'machine:new:coffee');assert.equal(result.machineId,'coffee-2');
+ for(let i=0;i<3;i++)assert.equal(purchaseMachine(s,wallet,'machine:upgrade:coffee-2').ok,true);
+ assert.equal(s.stations.at(-1).level,4);assert.equal(s.stations[0].level,1);assert.equal(wallet.money,770);
+ assert.equal(purchaseMachine(s,wallet,'machine:upgrade:coffee-2').ok,false);assert.equal(wallet.money,770);
+});
+test('migration preserves placement, production, money, upgrades and legacy speed; is idempotent',()=>{
+ const s=initialStations();s.upgrades={...initialUpgrades(),coffee:3,sink:2,matcha:true,matchaAuto:true,matchaSpeed:true};s.stations.push({id:'matcha',counter:'counter-2',rotation:2});
+ s.brew={remaining:1,manual:false,prep:4};s.brew2={remaining:0,manual:false,prep:4,drink:'latte'};s.sinkCup='dirty';s.washRemaining=.7;s.matcha={automatic:true,remaining:2,progress:.5,ready:false,step:0};
+ migrateMachines(s);const copy=JSON.stringify(s);migrateMachines(s);assert.equal(JSON.stringify(s),copy);bindMachineAliases(s);
+ assert.equal(s.stations[0].level,4);assert.equal(s.stations[0].slots.length,3);assert.equal(s.stations.at(-1).rotation,2);assert.equal(s.washRemaining,.7);
+ tickCoffee(s,.5);assert.equal(s.brew.remaining,0);assert.equal(s.brew2.drink,'latte');
+});
+test('save round-trip preserves machine identities, levels and every production slot',()=>{
+ const s=fresh();add(s,'coffee','coffee-2',4,'counter-2');put(s,'coffee-2','clean');tickCoffee(s,.7);put(s,'coffee-2','clean');
+ const data=new Map(),store=createSaveStore({getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)});
+ const game={round:initialRound(),customers:initialCustomers(),layout:initialLayout(),kitchen:s,upgrades:s.upgrades,player:{x:0,z:0,angle:0},look:{fur:'black'}};
+ store.save(0,game);const loaded=store.load(0);assert.deepEqual(loaded.kitchen.stations,s.stations);bindMachineAliases(loaded.kitchen);
+ assert.equal(machineView(loaded.kitchen,'coffee-2').brew.remaining,1.8);resetRoundCups(loaded.kitchen);assert.equal(loaded.kitchen.stations.at(-1).level,4);assert.ok(loaded.kitchen.stations.at(-1).slots.every(slot=>!slot.production));
+});
+test('remote lease patches and retained progress cannot overwrite another machine',()=>{
+ const host=fresh();add(host,'coffee','coffee-2',1,'counter-2');put(host,'coffee','clean');put(host,'coffee-2','clean');
+ const guest=JSON.parse(JSON.stringify(host)),view=machineView(guest,'coffee-2');view.brew.prep=3;
+ const lease=makeLease('coffee',2,'coffee-2');assert.equal(lease.key,'coffee-2');
+ assert.equal(applyStationPatch(host,'coffee',stationPatch(guest,'coffee','coffee-2'),lease.key),true);
+ assert.equal(machineView(host,'coffee-2').brew.prep,3);assert.equal(host.brew.prep,0);
+ assert.equal(applyStationPatch(host,'sink',{sinkCup:'clean'},'coffee-2'),false);
+ assert.equal(applyStationPatch(host,'coffee',{brew:{remaining:Infinity}},'coffee-2'),false);
+});
+test('leasing one machine does not stop another automatic machine',()=>{
+ const s=fresh();add(s,'coffee','coffee-2',2,'counter-2');add(s,'coffee','coffee-3',2,'counter-4');put(s,'coffee-2','clean');put(s,'coffee-3','clean');
+ forMachines(s,'coffee',view=>tickCoffee(view,1),'coffee-2');assert.equal(machineView(s,'coffee-2').brew.remaining,2.5);assert.equal(machineView(s,'coffee-3').brew.remaining,1.5);
+});
+test('visual keys ignore timer changes on additional machines but include completion',()=>{
+ const s=fresh();add(s,'coffee','coffee-2',4,'counter-2');put(s,'coffee-2','clean');const key=cupVisualKey(s);tickCoffee(s,.5);assert.equal(cupVisualKey(s),key);tickCoffee(s,2);assert.notEqual(cupVisualKey(s),key);
+ machineView(s,'coffee-2').brew.drink='latte';assert.equal(machineView(s,'coffee-2').brew.drink,'latte');
+});
+test('all four levels have exact slot counts after migration and round reset',()=>{
+ for(let level=1;level<=4;level++){
+  const s=initialStations();s.upgrades={coffee:level-1,sink:level-1};bindMachineAliases(migrateMachines(s));resetRoundCups(s);
+  for(const m of s.stations.filter(m=>m.slots))assert.equal(m.slots.length,Math.max(1,level-1));
+ }
+});
+test('duplicate IDs and invalid slot capacities cannot overwrite a saved game',()=>{
+ const s=fresh(),data=new Map(),store=createSaveStore({getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)});
+ const game={round:initialRound(),customers:initialCustomers(),layout:initialLayout(),kitchen:s,upgrades:s.upgrades,player:{x:0,z:0,angle:0},look:{}};
+ store.save(0,game);const before=data.get('purr-game-v1-0');s.stations.push(createMachine('coffee','coffee'));
+ assert.throws(()=>store.save(0,game,{overwrite:true}));assert.equal(data.get('purr-game-v1-0'),before);
+ s.stations.pop();s.stations[0].slots.push({production:null,remaining:2});assert.throws(()=>store.save(0,game,{overwrite:true}));
+});
+test('stored purchases reserve counters and failed purchases leave the wallet intact',()=>{
+ const s=fresh(),layout=[{id:'counter-2',kind:'counter'}],wallet={money:100};
+ assert.equal(purchaseMachine(s,wallet,'machine:new:coffee',layout).ok,true);
+ assert.equal(purchaseMachine(s,wallet,'machine:new:sink',layout).ok,false);assert.equal(wallet.money,70);
+});

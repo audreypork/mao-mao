@@ -1,3 +1,5 @@
+import {migrateFridgeSave} from './fridge.js';
+import {migrateMachines,validMachines} from './machines.js';
 import {nextRoundNumber,restartRound} from './rounds.js?v=round4-ten';
 import {initialCustomers} from './customers.js?v=matcha-milk2';
 export const SAVE_SLOTS=3;
@@ -10,7 +12,7 @@ export function validGame(s){
  if(!Array.isArray(s.layout)||s.layout.length<1||s.layout.length>40||!Array.isArray(s.kitchen.stations)||!s.kitchen.loose||!Array.isArray(s.kitchen.returns))return false;
  if(!['x','z','angle'].every(k=>Number.isFinite(s.player[k])))return false;
  if(!s.layout.every(p=>p&&typeof p.id==='string'&&['counter','order-counter','return-counter','bin','fridge'].includes(p.kind)&&Number.isFinite(p.column)&&Number.isFinite(p.row)&&Number.isFinite(p.rotation)))return false;
- return s.kitchen.stations.every(st=>st&&['coffee','cups','sink','matcha'].includes(st.id)&&(st.counter===null||s.layout.some(p=>p.id===st.counter)));
+ return validMachines(s.kitchen)&&s.kitchen.stations.every(st=>st&&typeof st.id==='string'&&['coffee','cups','sink','matcha'].includes(st.type??st.id)&&(st.counter===null||s.layout.some(p=>p.id===st.counter)));
 }
 export function savedGameLabel(game){return 'Round '+Math.max(1,game.round.phase==='playing'?game.round.number:nextRoundNumber(game.round))+' • $'+game.customers.money.toLocaleString('en-AU')}
 export function createSaveStore(storage){
@@ -19,7 +21,7 @@ export function createSaveStore(storage){
   const raw=storage.getItem(key(id));if(!raw)return null;
   try{const entry=JSON.parse(raw);if(entry.version!==1||!validGame(entry.game))throw Error();
    // Older versions saved during service. Resume those at kitchen preparation.
-   const game=entry.game;
+   const game=migrateFridgeSave(entry.game);
    if(game.round.phase==='playing'){
     game.kitchen.upgrades=game.upgrades;
     restartRound(game.round,game.customers,game.kitchen);
@@ -27,6 +29,7 @@ export function createSaveStore(storage){
     Object.assign(game.customers,initialCustomers(game.kitchen,game.round.number),{money:game.round.startingMoney});
     game.player.held=null;
    }
+   migrateMachines(game.kitchen,game.upgrades);
    return entry}
   catch{throw Error('This save cannot be loaded. You can overwrite it with a new game.')}
  }

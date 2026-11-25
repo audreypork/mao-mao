@@ -1,3 +1,5 @@
+import {bindMachineAliases,migrateMachines} from '../dist/machines.js';
+import {purchaseMachine} from '../dist/machine-shop.js';
 import test from 'node:test';
 import {nextRoundNumber} from '../dist/rounds.js';
 import assert from 'node:assert/strict';
@@ -15,7 +17,7 @@ function setup(){
  const context=vm.createContext({
   layout,countertops,upgrades,customers:{money:500},round:{phase:'finished',number:3,result:'passed'},
   planning:{},purchaseSerial:0,displayedMoney:0,dashCooldown:0,inventoryOpen:false,
-  purchaseUpgrade,nextRoundNumber,availableStationCounters,spareCounterTile:()=>({column:1,row:3}),
+  bindMachineAliases,migrateMachines,purchaseMachine,ensureNetworkModels(){},purchaseUpgrade,nextRoundNumber,availableStationCounters,spareCounterTile:()=>({column:1,row:3}),
   art:{station:model},buildCounter:model,stationModels:new Map(),furniture:new Map(),
   counterPaint:{main:{color:{set(){}}},dark:{color:{set(){}}}},
   syncStations(){},syncFurniture(){},resetRoundCups(){},refreshCups(){},clearInput(){},
@@ -33,7 +35,7 @@ function setup(){
 for(const id of ['matcha','counter']){
  test(id+' purchase stays in inventory until deliberately placed',()=>{
   const c=setup();
-  if(id==='counter')Object.assign(c.upgrades,{matcha:true,freezer:true});
+  if(id==='counter')Object.assign(c.upgrades,{matcha:true,fridge:true});
   assert.equal(kitchenReady(c.layout,c.countertops),true);
   assert.equal(vm.runInContext("buyNow('"+id+"')",c).ok,true);
   const itemId=id==='counter'?'counter-extra':id;

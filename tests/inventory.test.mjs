@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {GRID,kitchenTileAt,setKitchenExpanded,initialLayout,occupied,collisionBounds,rotatePiece,validatePlacement} from '../dist/layout.js';
 import {initialStations,stationPlacement} from '../dist/stations.js';
 import {applyKitchenEdit} from '../dist/cooperation.js';
-import {deliverFridge} from '../dist/groceries.js';
+import {deliverFriendFridge} from '../dist/friend-gift.js';
+const deliverFridge=(layout,round)=>deliverFriendFridge(layout,round).delivered??false;
 import {inventoryItems,kitchenReady} from '../dist/inventory.js';
 const fresh=()=>({layout:initialLayout({unplaced:true}),kitchen:initialStations({unplaced:true})});
 test('arrival inventory is unplaced, non-colliding and blocks opening until all three stations are placed',()=>{
@@ -74,7 +75,7 @@ test('stored fridges do not reserve floor space or block placement',()=>{
  assert.equal(applyKitchenEdit(layout,kitchen,{type:'store',itemType:'station',id:'missing'}).ok,false);
 });
 
-test('fridge arrives once with the grocery unlock and can be placed away from an occupied starting tile',()=>{
+test('fridge arrives once with the Clover call and can be placed away from an occupied starting tile',()=>{
  const layout=initialLayout(),kitchen=initialStations();
  assert.equal(layout.some(p=>p.kind==='fridge'),false);
  for(const round of [{number:0,phase:'planning'},{number:1,phase:'finished'},{number:2,phase:'playing'}])assert.equal(deliverFridge(layout,round),false);

@@ -9,7 +9,7 @@ import {nearbyIceFridge} from '../dist/fridge-interaction.js';
 import {centerOf} from '../dist/layout.js';
 
 test('freezer lesson only guides ice and pauses time until ice is added',()=>{
- const kitchen=initialStations();kitchen.upgrades={freezer:true};
+ const kitchen=initialStations();kitchen.fridgePlaced=true;
  const customers=initialCustomers(kitchen,4),round=initialRound();startRound(round,0);
  assert.equal(customers.people[0].order,'iced-coffee');assert.equal(iceLessonHint(kitchen),null);
  tickCustomers(customers,kitchen,1.7);assert.equal(iceLessonPaused(kitchen,customers),true);
@@ -27,7 +27,7 @@ test('freezer lesson only guides ice and pauses time until ice is added',()=>{
  const saved=JSON.parse(JSON.stringify(kitchen));initialCustomers(saved,5);assert.equal(saved.iceLesson.complete,true);assert.equal(iceLessonHint(saved),null);
 });
 test('incomplete training retries and only prompts the player holding a drink',()=>{
- const kitchen=initialStations();kitchen.upgrades={freezer:true};
+ const kitchen=initialStations();kitchen.fridgePlaced=true;
  let customers=initialCustomers(kitchen,4);tickCustomers(customers,kitchen,1.7);iceLessonPaused(kitchen,customers);
  assert.equal(iceLessonHint(kitchen,{extraHeld:'coffee'}),null);
  kitchen.held='coffee';assert.match(iceLessonHint(kitchen).text,/fridge.*press F/);
@@ -36,13 +36,13 @@ test('incomplete training retries and only prompts the player holding a drink',(
 test('every fridge side and corner accepts every hot drink regardless of facing or rotation',()=>{
  const fridge={id:'fridge',kind:'fridge',column:2,row:2,rotation:0},c=centerOf(2,2);
  for(const held of ['coffee','latte','matcha','matcha-latte'])for(let rotation=0;rotation<4;rotation++)for(const [x,z] of [[1.2,0],[-1.2,0],[0,1.2],[0,-1.2],[1.1,1.1],[-1.1,-1.1]]){
-  fridge.rotation=rotation;const kitchen=initialStations();kitchen.upgrades={freezer:true};kitchen.held=held;
+  fridge.rotation=rotation;const kitchen=initialStations();kitchen.fridgePlaced=true;kitchen.held=held;
   const target=nearbyIceFridge([fridge],{x:c.x+x,z:c.z+z,angle:rotation*Math.PI/2},kitchen);
   assert.equal(target,fridge);useStation(kitchen,target);assert.equal(kitchen.held,'iced-'+held);
  }
- const kitchen={upgrades:{freezer:true},held:'coffee'},player={...c,angle:0};
+ const kitchen={fridgePlaced:true,held:'coffee'},player={...c,angle:0};
  assert.equal(nearbyIceFridge([{...fridge,stored:true}],player,kitchen),null);
  assert.equal(nearbyIceFridge([fridge],{x:c.x+3,z:c.z},kitchen),null);
  for(const held of [null,'clean','milk','iced-coffee'])assert.equal(nearbyIceFridge([fridge],player,{...kitchen,held}),null);
- assert.equal(nearbyIceFridge([fridge],player,{...kitchen,upgrades:{}}),null);
+ assert.equal(nearbyIceFridge([fridge],player,{...kitchen,fridgePlaced:false}),fridge);
 });

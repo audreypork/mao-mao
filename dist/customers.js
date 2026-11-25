@@ -1,7 +1,8 @@
+import {availableRecipes,recipeForCup,containsIngredient} from './recipes.js';
+import {fridgeAvailable} from './fridge.js';
 import {firstIceOrder} from './ice-onboarding.js';
-import {baseDrink,chooseTemperature,hasMilk} from './drinks.js';
+import {isDrink,chooseTemperature,hasMilk} from './drinks.js';
 import {firstMilkOrder} from './milk-onboarding.js?v=merged-perf2';
-import {milkBonus} from './groceries.js?v=merged-perf2';
 export const COFFEE_PRICE=5;
 export const CUSTOMER_PATIENCE=45;
 // Freeze the early-game curve after round 5 until later rounds are balanced.
@@ -10,30 +11,30 @@ export function customerDifficulty(roundNumber=1){return [
  {doubleEvery:4},{doubleEvery:3}
 ][Math.max(0,Math.min(4,roundNumber-1))]}
 export function customerMood(person){const patience=person.patience??CUSTOMER_PATIENCE,remaining=Math.max(0,patience-(person.phase==='waiting'?person.elapsed:0));const range=remaining>patience*2/3?'happy':remaining>patience/3?'neutral':remaining>0?'unhappy':'angry';return{remaining,patience,range,price:range==='happy'?6:range==='neutral'?5:range==='unhappy'?4:0}}
-export function milkServings(kitchen={},extraHeld=null){return (kitchen.groceryMilk??0)+(kitchen.milk?.amount??0)+[kitchen.brew?.drink,kitchen.brew2?.drink,kitchen.matcha?.drink,kitchen.held,extraHeld,...Object.values(kitchen.loose??{})].reduce((n,item)=>n+(hasMilk(item)||item==='milk'?1:0),0)}
 export const RETURN_CAPACITY=3;
 export function chooseCustomerOrder(kitchen={},extraHeld=null,random=Math.random){
- const menu=['coffee'];
- const milkAvailable=milkServings(kitchen,extraHeld)>0;
- if(milkAvailable)menu.push('latte');
+ const menu=availableRecipes(kitchen).filter(k=>['coffee','latte'].includes(k));
+ const milkAvailable=fridgeAvailable(kitchen);
+ if(!menu.length)return availableRecipes(kitchen)[0]??null;
  return chooseTemperature(menu[Math.min(menu.length-1,Math.floor(random()*menu.length))],kitchen,random);
 }
-export function chooseMatchaOrder(kitchen,extraHeld=null,random=Math.random){return chooseTemperature(kitchen.upgrades?.matchaAuto&&((kitchen.groceryMilk??0)>0||baseDrink(kitchen.matcha?.drink)==='matcha-latte'||[kitchen.held,extraHeld,...Object.values(kitchen.loose??{})].some(item=>['milk','matcha-latte'].includes(baseDrink(item))))&&random()<.5?'matcha-latte':'matcha',kitchen,random)}
+export function chooseMatchaOrder(kitchen,extraHeld=null,random=Math.random){const menu=availableRecipes(kitchen).filter(k=>['matcha','matcha-latte','dirty-matcha-latte'].includes(k));return chooseTemperature(menu[Math.min(menu.length-1,Math.floor(random()*menu.length))]??chooseCustomerOrder(kitchen,extraHeld,random),kitchen,random)}
 export function nextCustomer(customers,kitchen={},extraHeld=null,random=Math.random){
- const ticket=++customers.nextOrder,difficulty=customerDifficulty(customers.roundNumber),matcha=kitchen.stations?.some(s=>s.id==='matcha'&&s.counter!==null);
- let milkLeft=milkServings(kitchen,extraHeld);
+ const ticket=++customers.nextOrder,difficulty=customerDifficulty(customers.roundNumber),matcha=kitchen.stations?.some(s=>(s.type??s.id)==='matcha'&&s.counter!==null);
+ const milkAvailable=fridgeAvailable(kitchen);
  // Keep the opening customer simple, including the first milk lesson.
  const triple=customers.roundNumber>=4&&matcha&&ticket===2&&!customers.tripleIssued;
- const size=triple?3:ticket>1&&milkLeft>0&&ticket%difficulty.doubleEvery===0&&(customers.roundNumber!==3||!customers.doubleIssued)?2:1;
+ const size=triple?3:ticket>1&&milkAvailable&&ticket%difficulty.doubleEvery===0&&(customers.roundNumber!==3||!customers.doubleIssued)?2:1;
  if(triple)customers.tripleIssued=true;
  if(size===2)customers.doubleIssued=true;
- const first=ticket===1&&firstIceOrder(kitchen)?'iced-coffee':ticket===1&&firstMilkOrder(kitchen)?'latte':matcha&&ticket%2===0?chooseMatchaOrder(kitchen,extraHeld,random):chooseCustomerOrder(kitchen,extraHeld,random);
- const items=[first];if(hasMilk(first))milkLeft--;
+ const proposed=ticket===1&&firstIceOrder(kitchen)?'iced-coffee':ticket===1&&firstMilkOrder(kitchen)?'latte':matcha&&ticket%2===0?chooseMatchaOrder(kitchen,extraHeld,random):chooseCustomerOrder(kitchen,extraHeld,random);
+ const available=availableRecipes(kitchen),first=available.includes(proposed)?proposed:available[0]??null;
+ const items=[first];
  for(let n=1;n<size;n++){
-  const menu=['coffee',...(milkLeft>=1?['latte']:[]),...(matcha?['matcha']:[])];
-  const drink=chooseTemperature(menu[Math.min(menu.length-1,Math.floor(random()*menu.length))],kitchen,random);items.push(drink);if(hasMilk(drink))milkLeft--;
+  const menu=availableRecipes(kitchen).filter(k=>!containsIngredient(k,'ice'));
+  const drink=chooseTemperature(menu[Math.min(menu.length-1,Math.floor(random()*menu.length))],kitchen,random);items.push(drink);
  }
- return{phase:'arriving',elapsed:0,order:first,...(size>1?{items}:{}),totalItems:size,delivered:0,patience:CUSTOMER_PATIENCE};
+ return{phase:first?'arriving':'queued',elapsed:0,order:first,...(size>1?{items}:{}),totalItems:size,delivered:0,patience:CUSTOMER_PATIENCE};
 }
 export function initialCustomers(kitchen={},roundNumber=1){
  const customers={active:0,nextOrder:0,roundNumber,doubleIssued:false,tripleIssued:false,paidBy:0,served:0,money:0,people:[]};
@@ -43,9 +44,9 @@ export function tickCustomers(customers,kitchen,dt,extraHeld=null,freezePatience
  for(let i=0;i<customers.people.length;i++){const p=customers.people[i];if(Array.isArray(p.delivered)){const delivered=p.delivered;p.items=[...(p.orders??[p.order])];for(const drink of delivered){const at=p.items.indexOf(drink);if(at>=0)p.items.splice(at,1)}p.totalItems=p.orders?.length??1;p.delivered=delivered.length;delete p.orders}p.elapsed+=freezePatience&&p.phase==='waiting'?0:dt;
   if(p.phase==='arriving'&&p.elapsed>=1.7){p.phase='waiting';p.elapsed=0}
   if(p.phase==='waiting'&&p.elapsed>=(p.patience??CUSTOMER_PATIENCE)){customers.active=-1;p.phase='angry';p.elapsed=0;changed=true}
-  else if(p.phase==='waiting'&&(kitchen.upgrades?.matchaAuto||baseDrink(kitchen.loose['order-counter'])!=='matcha-latte')&&(p.items??[p.order??'coffee']).includes(kitchen.loose['order-counter'])){
-   const drink=kitchen.loose['order-counter'],bonus=milkBonus(kitchen,drink);delete kitchen.loose['order-counter'];
-   customers.money+=(baseDrink(drink)?.startsWith('matcha')?10:customerMood(p).price)+bonus;customers.paidBy=i;p.delivered=(p.delivered??0)+1;changed=true;
+  else if(p.phase==='waiting'&&isDrink(kitchen.loose['order-counter'])&&(p.items??[p.order??'coffee']).includes((recipeForCup(kitchen.loose['order-counter'])??(kitchen.loose['order-counter']==='iced-matcha'?'iced-matcha':null)))){
+   const drink=kitchen.loose['order-counter'],bonus=hasMilk(drink)?1:0;delete kitchen.loose['order-counter'];
+   customers.money+=(containsIngredient(drink,'matcha')?10:customerMood(p).price)+bonus;customers.paidBy=i;p.delivered=(p.delivered??0)+1;changed=true;
    if(p.items){p.items.splice(p.items.indexOf(drink),1);if(p.items.length)p.order=p.items[0]}
    if(!p.items?.length){customers.served++;customers.active=-1;p.phase='walking';p.elapsed=0}
   }

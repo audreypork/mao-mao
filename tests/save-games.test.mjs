@@ -1,3 +1,5 @@
+import {migrateFridgeSave} from '../dist/fridge.js';
+import {migrateMachines} from '../dist/machines.js';
 import test from 'node:test';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -20,7 +22,7 @@ test('three independent save files retain complete cafe state across a fresh sto
  const reopened=createSaveStore(storage);
  assert.equal(reopened.list().length,3);assert.equal(reopened.list()[1].entry.game.round.number,1);
  assert.equal(reopened.load(0).customers.money,63);assert.equal(reopened.load(2).customers.money,65);
- assert.deepEqual(reopened.load(2),state);
+ assert.deepEqual(reopened.load(2),migrateFridgeSave({...structuredClone(state),kitchen:migrateMachines(structuredClone(state.kitchen),state.upgrades)}));
  state.customers.money=900;assert.equal(reopened.load(2).customers.money,65);
  assert.throws(()=>store.save(3,state));
 });
@@ -32,7 +34,7 @@ test('overwriting is explicit and keeps the other slots intact',()=>{
 });
 test('load and new-game handoff survives a reload and is consumed once',()=>{
  const storage=memory(),session=memory(),store=createSaveStore(storage),state=game();store.save(2,state);
- queueGameLaunch(session,'load',2);assert.deepEqual(consumeGameLaunch(session,store),{type:'load',slot:2,game:state});
+ queueGameLaunch(session,'load',2);assert.deepEqual(consumeGameLaunch(session,store),{type:'load',slot:2,game:migrateFridgeSave({...structuredClone(state),kitchen:migrateMachines(structuredClone(state.kitchen),state.upgrades)})});
  assert.equal(consumeGameLaunch(session,store),null);
  queueGameLaunch(session,'new',1);assert.deepEqual(consumeGameLaunch(session,store),{type:'new',slot:1});
  assert.equal(store.list()[1].entry,null,'starting a new game does not overwrite before initialization');
@@ -47,7 +49,7 @@ test('damaged saves are isolated and cannot load; blocked storage never reports 
 });
 test('fridge gift resumes placement after a save during its celebration',()=>{
  const story=createCloverStory('celebration');assert.equal(story.stage,'placement');
- assert.equal(story.placed(true),true);assert.equal(story.stage,'ingredients');
+ assert.equal(story.placed(true),true);assert.equal(story.stage,'welcome');
  assert.equal(createCloverStory('shop').complete,true);
 });
 
@@ -76,7 +78,7 @@ test('legacy service saves return to kitchen preparation for the same round',()=
  storage.setItem('purr-game-v1-0',JSON.stringify({version:1,game:state}));
  const loaded=store.load(0);
  assert.equal(loaded.round.phase,'ready');assert.equal(loaded.round.retrying,true);
- assert.equal(loaded.customers.money,63);assert.equal(loaded.kitchen.groceryMilk,8);assert.equal(loaded.kitchen.held,null);
+ assert.equal(loaded.customers.money,63);assert.equal(loaded.kitchen.groceryMilk,undefined);assert.equal(loaded.kitchen.held,null);
  assert.equal(savedGameLabel(loaded),'Round 2 • $63');
  startRound(loaded.round,63);assert.equal(loaded.round.number,2);
 });

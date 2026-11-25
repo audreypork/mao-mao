@@ -1,3 +1,4 @@
+import {resetMachines} from './machines.js';
 export const ROUND_SECONDS=90;
 export function roundDuration(){return ROUND_SECONDS}
 export function earningsTarget(number){return [25,40,60,80,100,115,130,150][Math.max(0,Math.min(7,number-1))]}
@@ -17,8 +18,8 @@ export function tickRound(round,dt,money,paused=false,served=round.served){
 }
 export function restartRound(round,wallet,kitchen){
  if(round.phase!=='playing')return false;
- wallet.money=round.startingMoney;kitchen.groceryMilk=round.startingMilk??0;
+ wallet.money=round.startingMoney;
  round.phase='ready';round.remaining=roundDuration();round.served=0;round.earned=0;round.result=null;round.retrying=true;
  resetRoundCups(kitchen);return true;
 }
-export function resetRoundCups(kitchen){kitchen.loose={};kitchen.returns=[];kitchen.held=null;kitchen.milk=null;kitchen.milkSupply=false;kitchen.brew=null;kitchen.brew2=null;kitchen.matcha=null;kitchen.sinkCup=null;kitchen.sinkCup2=null;kitchen.washRemaining2=2;kitchen.washDetail=null;kitchen.washRemaining=2;kitchen.servingBusy=false;const cups=kitchen.stations.find(s=>s.id==='cups');if(cups)cups.cups=kitchen.upgrades?.cups??3}
+export function resetRoundCups(kitchen){resetMachines(kitchen);kitchen.loose={};kitchen.returns=[];kitchen.held=null;kitchen.milk=null;kitchen.milkSupply=false;kitchen.brew=null;kitchen.brew2=null;kitchen.matcha=null;kitchen.sinkCup=null;kitchen.sinkCup2=null;kitchen.washRemaining2=2;kitchen.washDetail=null;kitchen.washRemaining=2;kitchen.servingBusy=false;const cups=kitchen.stations.find(s=>s.id==='cups');if(cups)cups.cups=kitchen.upgrades?.cups??3}

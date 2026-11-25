@@ -47,13 +47,13 @@ test('a full multi-drink order counts once immediately, even on the last frame a
 
 test('restart returns to setup for the same round and restores attempt resources',()=>{
  const round=initialRound(),wallet={money:30},kitchen=initialStations();
- startRound(round,wallet.money);round.startingMilk=10;kitchen.groceryMilk=7;wallet.money=51;
+ startRound(round,wallet.money);kitchen.fridgePlaced=true;wallet.money=51;
  kitchen.held='latte';kitchen.loose['order-counter']='coffee';kitchen.returns=['dirty'];
  tickRound(round,40,wallet.money,false,2);
  assert.equal(restartRound(round,wallet,kitchen),true);
  assert.equal(round.phase,'ready');assert.equal(round.remaining,90);assert.equal(round.served,0);
  assert.equal(round.result,null);assert.equal(nextRoundNumber(round),1);
- assert.equal(wallet.money,30);assert.equal(kitchen.groceryMilk,10);assert.equal(kitchen.held,null);assert.deepEqual(kitchen.loose,{});assert.deepEqual(kitchen.returns,[]);
+ assert.equal(wallet.money,30);assert.equal(kitchen.fridgePlaced,true);assert.equal(kitchen.held,null);assert.deepEqual(kitchen.loose,{});assert.deepEqual(kitchen.returns,[]);
  assert.equal(restartRound(round,wallet,kitchen),false);
  startRound(round,wallet.money);assert.equal(round.number,1);assert.equal(round.retrying,false);
  tickRound(round,90,55,false,5);assert.equal(nextRoundNumber(round),2);

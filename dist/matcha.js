@@ -1,3 +1,5 @@
+import {canAddIngredient,addIngredient} from './recipes.js';
+import {forMachines} from './machines.js';
 // Matcha prep is separate from espresso so both stations can hold a drink.
 export function prepareMatcha(state,action,amount=0){const m=state.matcha;if(!m)return false;if(action==='pour'&&m.ready&&!m.poured){m.poured=true;return true}if(m.ready)return false;
  if(action==='scoop'&&m.step===0){m.step=1;return true}
@@ -10,10 +12,11 @@ export function finishMatcha(state){if(!state.matcha?.poured||state.held)return 
 
 // Only the automatic matcha machine accepts milk; returned drinks stay prepared.
 export function addMatchaMilk(state){
- if(!state.upgrades?.matchaAuto||state.held!=='milk'||!state.matcha||!['matcha','iced-matcha'].includes(state.matcha.drink??'matcha'))return false;
- state.held=null;state.matcha.drink=state.matcha.drink==='iced-matcha'?'iced-matcha-latte':'matcha-latte';return true;
+ if(!state.upgrades?.matchaAuto||state.held!=='milk'||!state.matcha||!canAddIngredient(state.matcha.drink??'matcha','milk'))return false;
+ state.held=null;state.matcha.drink=addIngredient(state.matcha.drink??'matcha','milk');return true;
 }
 export function tickAutoMatcha(state,dt){
+ if(state.machineVersion&&!state.machineView)return forMachines(state,'matcha',view=>tickAutoMatcha(view,dt));
  const m=state.matcha;if(!m?.automatic||m.poured)return false;
  m.remaining=Math.max(0,m.remaining-Math.max(0,dt)*(state.upgrades?.matchaSpeed?2:1));
  m.progress=1-m.remaining/4;

@@ -1,8 +1,8 @@
 export const SHOP_SECTIONS=['Stations','Kitchen','Garden','Automations','Locations'];
 export const LOCKED_SHOP_SECTIONS=['Automations','Locations'];
-export const KITCHEN_LOCK_MESSAGE='kitchen expansion is locked until matcha and freezer is purchased';
-export const kitchenUnlocked=u=>!!u.matcha&&!!u.freezer;
-export function initialUpgrades(){return{matcha:false,matchaAuto:false,matchaSpeed:false,freezer:false,coffee:0,sink:0,kitchenExpansion:false,gardenExpansion:false,gardenTrees:false,gardenSeating:false,cups:3,extraCounter:false,dash:false,ownedPaint:false,paint:'sage',ownedAprons:[],apron:'terracotta'}}
+export const KITCHEN_LOCK_MESSAGE='kitchen expansion is locked until matcha is purchased and the fridge is unlocked';
+export const kitchenUnlocked=u=>!!u.matcha&&!!u.fridge;
+export function initialUpgrades(){return{matcha:false,matchaAuto:false,matchaSpeed:false,fridge:false,coffee:0,sink:0,kitchenExpansion:false,gardenExpansion:false,gardenTrees:false,gardenSeating:false,cups:3,extraCounter:false,dash:false,ownedPaint:false,paint:'sage',ownedAprons:[],apron:'terracotta'}}
 export const UPGRADES=[
  {id:'kitchen-expand',tab:'Kitchen',title:'Renovation',description:'Add 10 tiles',price:1000,flag:'kitchenExpansion'},
  {id:'garden-expand',tab:'Garden',requires:'kitchenExpansion',title:'Bigger garden',description:'Add 10 grass tiles · 2 × 5 → 4 × 5',price:150,flag:'gardenExpansion'},
@@ -18,7 +18,6 @@ export const UPGRADES=[
  {id:'matcha',unlockRound:4,tree:'matcha',tab:'Stations',title:'Matcha station',description:'Whisk fresh matcha',price:30,flag:'matcha'},
  {id:'matcha-auto',tree:'matcha',tab:'Stations',title:'Automatic matcha station',description:'Automatically whisk and pour matcha in 4 seconds',price:50,flag:'matchaAuto',requires:'matcha'},
  {id:'matcha-speed',tree:'matcha',tab:'Stations',title:'High-speed matcha station',description:'Double matcha speed · whisk and pour in 2 seconds',price:100,flag:'matchaSpeed',requires:'matchaAuto'},
- {id:'freezer',tab:'Stations',unlockRound:5,title:'Fridge freezer',description:'Add ice to a prepared drink at the fridge',price:60,flag:'freezer'},
  {id:'counter',tab:'Kitchen',group:'Furniture',title:'Extra counter',description:'Add one more work surface',price:100},
  {id:'paint',unlockRound:10,tab:'Kitchen',group:'Counter colour',title:'Terracotta',description:'Recolour your counters in warm terracotta',price:100,color:'#ba765e'},
  {id:'sage',tab:'Kitchen',group:'Counter colour',title:'Original sage',description:'Recolour your counters in classic sage',price:0,color:'#668571'},

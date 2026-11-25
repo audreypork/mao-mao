@@ -13,8 +13,8 @@ test('first automation purchase leaves insufficient money for the other',()=>{
  }
 });
 test('matcha, freezer and paint enforce round boundaries without deducting locked purchases',()=>{
- for(const id of ['paint','matcha','freezer']){
-  const item=UPGRADES.find(x=>x.id===id),u={...initialUpgrades(),matcha:id!=='matcha',freezer:id!=='freezer'},wallet={money:2000};
+ for(const id of ['paint','matcha']){
+  const item=UPGRADES.find(x=>x.id===id),u={...initialUpgrades(),matcha:id!=='matcha',fridge:true},wallet={money:2000};
   assert.equal(upgradeStatus(u,item,item.unlockRound-1),'locked');
   assert.equal(purchaseUpgrade(u,wallet,id,true,true,item.unlockRound-1).ok,false);
   assert.equal(wallet.money,2000);
@@ -24,7 +24,7 @@ test('matcha, freezer and paint enforce round boundaries without deducting locke
  }
 });
 test('matcha, automation and freezer finish the station upgrades',()=>{
- assert.deepEqual(UPGRADES.filter(x=>x.tab==='Stations').slice(-4).map(x=>x.id),['matcha','matcha-auto','matcha-speed','freezer']);
+ assert.deepEqual(UPGRADES.filter(x=>x.tab==='Stations').slice(-3).map(x=>x.id),['matcha','matcha-auto','matcha-speed']);
 });
 
 test('buying either station tier preserves every catalogue position',()=>{
@@ -36,27 +36,27 @@ test('buying either station tier preserves every catalogue position',()=>{
  }
 });
 
-test('Kitchen requires both matcha and freezer, including direct purchase requests',()=>{
- for(const owned of [{},{matcha:true},{freezer:true},{matcha:true,freezer:true}]){
-  const u={...initialUpgrades(),...owned},wallet={money:5000},unlocked=!!owned.matcha&&!!owned.freezer;
+test('Kitchen requires matcha and the gifted fridge, including direct purchase requests',()=>{
+ for(const owned of [{},{matcha:true},{fridge:true},{matcha:true,fridge:true}]){
+  const u={...initialUpgrades(),...owned},wallet={money:5000},unlocked=!!owned.matcha&&!!owned.fridge;
   for(const id of ['kitchen-expand','counter','paint']){
    const before=wallet.money,result=purchaseUpgrade(u,wallet,id,true,true,10);
    assert.equal(result.ok,unlocked);
-   if(!unlocked){assert.equal(wallet.money,before);assert.equal(result.message,'kitchen expansion is locked until matcha and freezer is purchased')}
+   if(!unlocked){assert.equal(wallet.money,before);assert.equal(result.message,'kitchen expansion is locked until matcha is purchased and the fridge is unlocked')}
   }
  }
 });
-test('freezer remains accessible before Kitchen and character purchases are removed',()=>{
+test('freezer purchases are removed and character purchases are removed',()=>{
  const u=initialUpgrades(),wallet={money:500};
- assert.equal(UPGRADES.find(x=>x.id==='freezer').tab,'Stations');
- assert.equal(purchaseUpgrade(u,wallet,'freezer',true,true,5).ok,true);
+ assert.equal(UPGRADES.find(x=>x.id==='freezer'),undefined);
+ assert.equal(purchaseUpgrade(u,wallet,'freezer',true,true,5).ok,false);
  assert.deepEqual(catalogueItems(u,'Character'),[]);
  assert.equal(purchaseUpgrade(u,wallet,'dash',true,true,10).ok,false);
 });
 
 test('every garden upgrade requires purchased kitchen renovation, regardless of round',()=>{
  for(const id of ['garden-expand','garden-trees','garden-seating']){
-  const item=UPGRADES.find(x=>x.id===id),u={...initialUpgrades(),matcha:true,freezer:true},wallet={money:2000};
+  const item=UPGRADES.find(x=>x.id===id),u={...initialUpgrades(),matcha:true,fridge:true},wallet={money:2000};
   for(const round of [1,5,10,100]){
    assert.equal(upgradeStatus(u,item,round),'locked');
    const result=purchaseUpgrade(u,wallet,id,true,true,round);
@@ -88,7 +88,7 @@ test('matcha and automatic matcha share one stable upgrade-tree slot',()=>{
 });
 
 test('matcha and freezer unlock only after passing the preceding round',()=>{
- for(const [id,previous] of [['matcha',3],['freezer',4]]){
+ for(const [id,previous] of [['matcha',3]]){
   const item=UPGRADES.find(item=>item.id===id),u=initialUpgrades();
   for(const round of [{number:previous,result:'failed'},{number:previous,result:null,retrying:true}]){
    assert.equal(upgradeStatus(u,item,nextRoundNumber(round)),'locked');

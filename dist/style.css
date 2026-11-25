@@ -115,7 +115,6 @@ body.inventory-open{--inventory-space:var(--inventory-width)}
 
 .customer-order{width:76px;height:78px;grid-template-rows:34px 14px 5px}.customer-order .order-name{grid-row:2;font-size:11px;font-weight:700;white-space:nowrap;color:#4c644a}.customer-order .patience-meter{grid-row:3}
 
-.fridge-stock{position:fixed;z-index:3;transform:translate(-50%,-50%);pointer-events:none;padding:7px 13px;border:1px solid #e4d8c4;border-radius:18px;background:#fffaf0f2;color:#506a4c;font:700 14px/1.2 system-ui,sans-serif;white-space:nowrap;box-shadow:0 3px 12px #453d3518}
 
 .customer-order{width:112px;height:126px;grid-template-rows:66px 20px 6px;gap:6px;padding:8px 10px;border:2px solid #bd9676;background:#fff3e6;border-radius:18px;box-shadow:0 4px 14px #453d3526}
 .customer-order svg{width:72px;height:66px}
@@ -163,7 +162,6 @@ body .round-clock.paused{background:#fffaf066;box-shadow:none}
 /* The arrival scene is already arranged; later inventory toggles still slide. */
 body.inventory-arrival #world,body.inventory-arrival #starterInventory,body.inventory-arrival .vignette,body.inventory-arrival .hud,body.inventory-arrival .round-panel,body.inventory-arrival .inventory-shortcuts{transition:none}
 
-.fridge-stock{display:flex;align-items:center;gap:5px}.fridge-stock svg{width:20px;height:24px;flex:none}.fridge-stock span{font-variant-numeric:tabular-nums}
 
 /* Keep settings accessible alongside the customer goal. */
 .round-goal{position:fixed;top:max(20px,env(safe-area-inset-top));left:max(24px,env(safe-area-inset-left));z-index:6;display:grid;gap:3px;padding:11px 17px;border:1px solid #fffdf3;border-radius:18px;background:#fffaf0ed;color:#4b6548;pointer-events:none;box-shadow:0 4px 18px #453d350c}

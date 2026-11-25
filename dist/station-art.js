@@ -1,3 +1,4 @@
+import {containsIngredient} from './recipes.js';
 import {drinkColor,hasMilk} from './drinks.js';
 export function stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label}){
  const steel=mat('stationSteel','#aab8b5',.27,.65),dark=mat('basin','#536b69',.35,.3);
@@ -9,7 +10,7 @@ export function stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label}){
  torus(.094,.010,cupBlue,0,.195,0,g).rotation.x=Math.PI/2;
  torus(.056,.015,cupBlue,.118,.11,0,g);
  if(filled){const liquid=cylinder(.083,.083,.006,mat('drink-'+kind,drinkColor(kind),.65),0,.168,0,g);liquid.userData.drinkSurface=true;if(hasMilk(kind))cylinder(.035,.035,.003,M.cream,0,.174,0,g)}
- if(filled&&kind.startsWith('iced-')){for(const [x,z] of [[-.035,.015],[.025,-.025]])box(.045,.025,.045,mat('ice','#d4edf1',.2),x,.185,z,g)}
+ if(filled&&containsIngredient(kind,'ice')){for(const [x,z] of [[-.035,.015],[.025,-.025]])box(.045,.025,.045,mat('ice','#d4edf1',.2),x,.185,z,g)}
  else if(dirty){
  // Broad residue stays legible from the isometric gameplay camera.
  torus(.094,.016,cupStain,0,.197,0,g).rotation.x=Math.PI/2;

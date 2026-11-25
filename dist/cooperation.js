@@ -1,3 +1,4 @@
+import {syncFridgeState} from './fridge.js';
 import {storeInventoryItem} from './inventory.js?v=merged-perf2';
 import {movePiece} from './layout.js?v=merged-perf2';
 import {moveStation,rotateCounterContents} from './stations.js?v=matcha-milk2';
@@ -13,7 +14,7 @@ export function applyKitchenEdit(layout,kitchen,edit){
  if(!['counter','fridge','bin'].includes(piece.kind)&&edit.rotation!==piece.rotation)return{ok:false,reason:'This piece does not rotate.'};
  const next=layout.map(p=>p.id===edit.id?{...p,rotation:edit.rotation}:p),result=movePiece(next,edit.id,edit.column,edit.row);
  if(!result.ok)return result;
- rotateCounterContents(kitchen,piece.id,edit.rotation-piece.rotation);Object.assign(piece,next.find(p=>p.id===edit.id));return{ok:true};
+ rotateCounterContents(kitchen,piece.id,edit.rotation-piece.rotation);Object.assign(piece,next.find(p=>p.id===edit.id));syncFridgeState(kitchen,layout);return{ok:true};
 }
 // Each player has one stamp; changing a choice never moves the other player's stamp.
 export function moveUpgradeVote(current,item,player,round){

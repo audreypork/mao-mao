@@ -1,3 +1,7 @@
+import {syncFridgeState} from './fridge.js';
+import {renderMachineContents,createMachineTimers} from './machine-render.js';
+import {migrateMachines,bindMachineAliases,machineView,forMachines} from './machines.js';
+import {purchaseMachine,canAddMachine} from './machine-shop.js';
 import {iceLessonHint,iceLessonPaused} from './ice-onboarding.js';
 import {nearbyIceFridge} from './fridge-interaction.js';
 import {createOnboardingCompletion} from './onboarding-completion.js?v=wash-message1';
@@ -18,11 +22,8 @@ let pauseMenu=null;
 import {deliverFriendFridge} from './friend-gift.js?v=starter-milk10';
 import {needsGuidance,finishGuidance,guidanceSnapshot,restoreGuidance} from './station-guidance.js?v=merged-perf2';
 import {customerOrderArt} from './customer-order-art.js?v=merged-perf2';
-import {buySharedGroceries} from './shared-groceries.js?v=merged-perf2';
-const groceryOrders={host:0,guest:0};let groceryOrderSerial=0;
 import {outputArt} from './station-output.js?v=merged-perf2';
 import {createPhone} from './phone.js?v=starter-milk10';
-import {buyMilk,canOrderGroceries} from './groceries.js?v=merged-perf2';
 let phone=null;
 import {createMatchaUnlock} from './matcha-unlock.js';
 let matchaUnlock=null;
@@ -134,7 +135,7 @@ function buildCounter(){const g=group();g.userData.cabinet=box(1.46,.91,1.40,cou
  return g;
 }
 function buildOrderCounter(id){const g=group(),out=id==='order-counter',paint=out?M.olive:mat('returnTerracotta','#b96e52');box(1.40,.91,.65,paint,0,.56,-.375,g);box(1.49,.13,.745,M.cream,0,1.075,-.375,g);box(1.32,.12,.59,out?M.oliveDark:M.woodDark,0,.16,-.375,g);return g}
-function buildFridge(){const g=group();box(1.41,2.16,1.34,M.cream,0,1.17,-.025,g);box(1.29,1.39,.05,M.white,0,.92,.657,g);box(1.29,.55,.05,M.white,0,1.96,.657,g);box(.07,.47,.09,M.brass,.49,1.1,.717,g);box(.07,.25,.09,M.brass,.49,1.97,.717,g);const ice=label('ICE',.38);ice.position.set(-.18,1.96,.70);g.add(ice);g.userData.freezer=ice;ice.visible=false;return g}
+function buildFridge(){const g=group();box(1.41,2.16,1.34,M.cream,0,1.17,-.025,g);box(1.29,1.39,.05,M.white,0,.92,.657,g);box(1.29,.55,.05,M.white,0,1.96,.657,g);box(.07,.47,.09,M.brass,.49,1.1,.717,g);box(.07,.25,.09,M.brass,.49,1.97,.717,g);const ice=label('ICE',.38);ice.position.set(-.18,1.96,.70);g.add(ice);return g}
 function buildBin(){const g=group();const enamel=mat('binEnamel','#526b79',.48);cylinder(.40,.33,.73,enamel,0,.48,0,g);cylinder(.425,.425,.07,M.chrome,0,.87,0,g);cylinder(.34,.34,.012,M.black,0,.912,0,g);torus(.38,.035,enamel,0,.925,0,g).rotation.x=Math.PI/2;box(.24,.06,.12,M.chrome,0,.18,.34,g);return g}
 for(const piece of layout){const model=piece.kind==='bin'?buildBin():piece.kind==='fridge'?buildFridge():piece.kind==='order-counter'?buildOrderCounter(piece.id):buildCounter();model.userData.pieceId=piece.id;model.traverse(child=>child.userData.pieceId=piece.id);furniture.set(piece.id,model)}
 // Extend only joined edges to the grid midpoint. Outer edges keep their overhang.
@@ -251,8 +252,8 @@ function updateKitchenDragHint(){
 }
 function updateMilkLessonHint(){
  const hint=$('milkLessonHint'),target=nearCounter(),station=countertops.stations.find(s=>s.counter===target?.id);
- const context={near:station?.id??(target?.kind==='counter'?target?.id:target?.kind),extraHeld:remotePlayer.held};
- const step=coffeeLessonHint(countertops,context)??iceLessonHint(countertops,context)??milkLessonHint(countertops,{near:station?.id??target?.kind,fridgeOpen:stationCloseups.type==='fridge'&&stationCloseups.active,extraHeld:remotePlayer.held});
+ const context={near:station?.type??station?.id??(target?.kind==='counter'?target?.id:target?.kind),extraHeld:remotePlayer.held};
+ const step=coffeeLessonHint(countertops,context)??iceLessonHint(countertops,context)??milkLessonHint(countertops,{near:station?.type??station?.id??target?.kind,fridgeOpen:stationCloseups.type==='fridge'&&stationCloseups.active,extraHeld:remotePlayer.held});
  hint.hidden=!step||round.phase!=='playing'||edit.active||stationCloseups.active||!!phone?.active||!!shop?.active||!!catCustomisation?.active||!!pauseMenu?.active;
  if(!hint.hidden&&hint.textContent!==step.text)hint.textContent=step.text;
 }
@@ -284,7 +285,7 @@ function updateItemStorageControl(){
  // Both actions share one anchor above the selected item's top.
  $('rotatePiece').hidden=!station&&!['fridge','counter','bin'].includes(piece?.kind);
  model.updateWorldMatrix(true,false);
- const height=station?(station==='coffee'?.87:station==='cups'?.40:.72):(piece?.kind==='counter'?1.25:piece?.kind==='bin'?1.1:2.3);
+ const stationType=countertops.stations.find(m=>m.id===station)?.type??station;const height=station?(stationType==='coffee'?.87:stationType==='cups'?.40:.72):(piece?.kind==='counter'?1.25:piece?.kind==='bin'?1.1:2.3);
  const rect=canvas.getBoundingClientRect(),anchor=model.localToWorld(new THREE.Vector3(0,height,0)).project(camera);
  if(anchor.z< -1||anchor.z>1){control.hidden=true;return}
  const width=control.offsetWidth,heightPx=control.offsetHeight;
@@ -356,7 +357,7 @@ function performAction(){
  if(multiplayer?.role==='guest'){multiplayer.send({type:'action',pose:localPose(),onboarding:['coffee','sink','matcha','milk','fridge'].filter(type=>needsGuidance('context-v1-'+type))});return}
  const key=target.kind==='fridge'?'fridge':stationAt(countertops,target.id)?.id;
  if(remoteLease&&remoteLease.key===key){multiplayer.notice('Your friend is using this station');return}
- const type=useStation(countertops,target,remotePlayer.held);refreshCups();if(type){localStationType=type;stationCloseups.open(type)}
+ const type=useStation(countertops,target,remotePlayer.held);refreshCups();if(type){localStationType=type;stationCloseups.open(type,key)}
 }
 window.addEventListener('keydown',e=>{if(saveMenu?.active||!gameStarted)return;if(matchaUnlock?.active||catCustomisation?.active||phone?.active||shop?.active||!!planning.vote||multiplayer?.active)return;if(stationCloseups.active){if(e.key==='Escape')stationCloseups.close();return}if(e.key==='Escape'){if(edit.active){if(edit.dragging)cancelPieceDrag();else if(inventoryOpen)closeInventory();return}}if(onboardingPaused())return;if(['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName)||e.target.isContentEditable)return;const k=e.key.toLowerCase();if(emotes.active&&['1','2','3','w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','f',' '].includes(k)){e.preventDefault();return}if(['1','2','3'].includes(k)&&!e.repeat&&!edit.dragging){e.preventDefault();clearInput();emotes.start(k==='1'?'cheer':k==='2'?'flop':'wink');updateViewMode();return}if(k==='v'&&!e.repeat){e.preventDefault();firstPerson.enabled=!firstPerson.enabled;clearInput(true);updateViewMode();captureMouseLook();return}if(edit.active&&k==='i'){e.preventDefault();if(!e.repeat)storeSelectedItem();return}if(edit.active&&k==='r'){e.preventDefault();if(!e.repeat)rotateSelected();return}if(e.code==='Space'){e.preventDefault();if(!e.repeat)performDash();return}if(k==='f'){e.preventDefault();if(round.phase!=='playing')return;keys.add('f');if(!e.repeat)performAction();return}if(['arrowup','arrowleft','arrowdown','arrowright','w','a','s','d','r'].includes(k)){e.preventDefault();if(k==='r'){resetView();return}keys.add(k)}});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
@@ -372,10 +373,10 @@ function updatePlayer(dt){
  const smooth=1-Math.exp(-dt*(len>0?10.5:12));player.vx=THREE.MathUtils.lerp(player.vx,dx*speed,smooth);player.vz=THREE.MathUtils.lerp(player.vz,dz*speed,smooth);const ox=player.x,oz=player.z;move(player.vx*dt,player.vz*dt);const moved=Math.hypot(player.x-ox,player.z-oz)/Math.max(dt,.001);if(moved>.03){const targetAngle=Math.atan2(player.vx,player.vz);const difference=Math.atan2(Math.sin(targetAngle-player.angle),Math.cos(targetAngle-player.angle));player.angle+=difference*(1-Math.exp(-dt*15));walkTime+=dt*14.5}if(inFirstPerson())player.angle=firstPerson.yaw+Math.PI;actor.position.set(player.x,.10,player.z);actor.rotation.y=player.angle;const intensity=Math.min(1,moved/2);catTail.rotation.y=Math.sin(time*3)*.16+Math.sin(walkTime)*intensity*.12;body.position.y=Math.abs(Math.sin(walkTime))*intensity*.055+Math.sin(time*2.4)*.007*(1-intensity);body.rotation.z=Math.sin(walkTime)*intensity*.025;limbs.leftLeg.rotation.x=Math.sin(walkTime)*.55*intensity;limbs.rightLeg.rotation.x=-Math.sin(walkTime)*.55*intensity;limbs.leftArm.rotation.x=-Math.sin(walkTime)*.46*intensity;limbs.rightArm.rotation.x=Math.sin(walkTime)*.46*intensity;shadow.position.set(player.x,.11,player.z);shadow.scale.setScalar(1+Math.abs(Math.sin(walkTime))*.06*intensity)}
 
 // Countertop contents are independent of the furniture placement model.
-const countertops=savedGame?.kitchen??initialStations({unplaced:true}),stationModels=new Map(),cupModels=[];countertops.upgrades=upgrades;
+const countertops=savedGame?.kitchen??initialStations({unplaced:true}),stationModels=new Map(),cupModels=[];countertops.upgrades=upgrades;bindMachineAliases(migrateMachines(countertops,upgrades));syncFridgeState(countertops,layout);
 const stationCloseups=createStationCloseups({onCoffeeSound:kind=>cafeAudio.coffeeAction(kind),stopCoffeeSounds:()=>cafeAudio.stopCoffeeSounds(),state:countertops,refresh:refreshCups,clearInput,focusGame:()=>{finishStationVisit();canvas.focus();captureMouseLook()}});
 const art=stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label});
-for(const station of countertops.stations){const model=art.station(station.id);model.traverse(m=>m.userData.stationId=station.id);stationModels.set(station.id,model)}
+for(const station of countertops.stations){const model=art.station(station.type??station.id);model.traverse(m=>m.userData.stationId=station.id);stationModels.set(station.id,model)}
 function carriedItem(kind){return kind==='milk'?milkCarton():art.cup(kind==='dirty',isDrink(kind),kind)}
 let renderedCupShape=null;
 function refreshCups(){
@@ -386,21 +387,18 @@ function refreshCups(){
  for(const model of cupModels)disposeModel(model,sharedMaterials);
  cupModels.length=0;
  const holder=countertops.stations.find(s=>s.id==='cups');
- if(countertops.milkSupply){const jug=milkJug();jug.scale.setScalar(.6);jug.userData.liquid.visible=(countertops.milk?.amount??0)>0;jug.userData.foam.visible=!!countertops.milk?.steamed;stationModels.get('coffee').add(jug);jug.position.set(.46,.12,.27);cupModels.push(jug)}
  for(let i=0;i<holder.cups;i++){const c=art.cup();stationModels.get('cups').add(c);c.position.set(((i%3)-1)*.32,.08,i<3?.18:-.20);c.rotation.y=-Math.PI/2;c.traverse(m=>m.userData.stationId='cups');cupModels.push(c)}
  for(const [id,kind] of Object.entries(countertops.loose)){const c=carriedItem(kind);furniture.get(id).add(c);c.position.set(0,1.145,layout.find(p=>p.id===id).kind==='order-counter'?-.375:0);c.traverse(m=>m.userData.looseCup=true);cupModels.push(c)}
  for(let i=0;i<countertops.returns.length;i++){const kind=countertops.returns[i],c=carriedItem(kind);furniture.get('return-counter').add(c);c.position.set((i-1)*.42,1.145,-.375);c.traverse(m=>m.userData.looseCup=true);cupModels.push(c)}
- for(const key of coffeeSlots(countertops)){const brew=countertops[key];if(!brew)continue;const c=art.cup(false,brew.remaining===0,brew.drink??'coffee');stationModels.get('coffee').add(c);c.position.set(key==='brew2'?.22:-.12,.22,.20);c.rotation.y=-Math.PI/2;c.traverse(m=>m.userData.stationId='coffee');cupModels.push(c)}
- if(countertops.matcha){const c=art.cup(false,countertops.matcha.poured,countertops.matcha.drink??'matcha');stationModels.get('matcha').add(c);c.position.set(.34,.07,.30);c.traverse(m=>m.userData.stationId='matcha');cupModels.push(c)}
- for(const key of sinkSlots(countertops)){if(!countertops[key])continue;const c=art.cup(countertops[key]==='dirty');stationModels.get('sink').add(c);c.position.set(upgrades.sink>=2?(key==='sinkCup2'?.23:-.23):0,-.155,-.12);c.rotation.x=Math.PI/2;c.rotation.z=.30;c.traverse(m=>m.userData.stationId='sink');cupModels.push(c)}
+ renderMachineContents({kitchen:countertops,models:stationModels,art,milkJug,items:cupModels});
  if(countertops.held){const c=carriedItem(countertops.held);actor.add(c);c.userData.held=true;c.position.set(0,.70,.40);cupModels.push(c)}
 }
 // Cut both the stone top and cabinet shell so the water is genuinely recessed.
 function hollowCounterGeometry(width,height,depth,hole){const shape=new THREE.Shape();shape.moveTo(-width/2,-depth/2);shape.lineTo(width/2,-depth/2);shape.lineTo(width/2,depth/2);shape.lineTo(-width/2,depth/2);shape.closePath();const opening=new THREE.Path();opening.moveTo(-hole/2,-hole/2);opening.lineTo(-hole/2,hole/2);opening.lineTo(hole/2,hole/2);opening.lineTo(hole/2,-hole/2);opening.closePath();shape.holes.push(opening);const geometry=new THREE.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false});geometry.rotateX(-Math.PI/2);geometry.translate(0,-height/2,0);return geometry}
 const sinkTopGeometry=hollowCounterGeometry(1.49,.13,1.49,.97),sinkCabinetGeometry=hollowCounterGeometry(1.46,.91,1.40,1.04);
-function syncSinkOpening(){const sink=countertops.stations.find(s=>s.id==='sink');let target=sink?.counter;if(edit.station==='sink'&&edit.candidate)target=stationPlacement(countertops,layout,'sink',edit.candidate.counter)?null:edit.candidate.counter;for(const p of layout){if(p.kind!=='counter')continue;const model=furniture.get(p.id);for(const [key,geometry] of [['top',sinkTopGeometry],['cabinet',sinkCabinetGeometry]]){const mesh=model.userData[key];mesh.userData.solidGeometry??=mesh.geometry;mesh.geometry=p.id===target?geometry:mesh.userData.solidGeometry}}}
-function syncStations(){for(const station of countertops.stations){const model=stationModels.get(station.id);art.setLevel(model,station.id==='matcha'?(upgrades.matchaAuto?1:0):upgrades[station.id]??0);model.visible=!!station.counter||(edit.station===station.id&&(!!edit.candidate||!!freeInventoryPosition));if(!model.visible)continue;stationModels.get(station.id).rotation.y=(edit.station===station.id?(edit.stationRotation??station.rotation??0):(station.rotation??0))*Math.PI/2;if(edit.station===station.id&&(edit.candidate||freeInventoryPosition))continue;const base=furniture.get(station.counter),counter=layout.find(p=>p.id===station.counter);stationModels.get(station.id).rotation.y+=base.rotation.y-(counter.rotation??0)*Math.PI/2;stationModels.get(station.id).position.set(base.position.x,base.position.y+1.145,base.position.z)}}
-function outlineSelectedStation(){if(freeInventoryPosition){selectionOutline.visible=false;return}if(!edit.active||!edit.selectedStation)return;const model=stationModels.get(edit.selectedStation);if(!model)return;const height=edit.selectedStation==='coffee'?.87:edit.selectedStation==='sink'?.72:.40;selectionOutline.visible=true;selectionOutline.scale.set(.80,height/1.15,.73);selectionOutline.position.set(model.position.x,model.position.y+height/2,model.position.z)}
+function syncSinkOpening(){const targets=new Set(countertops.stations.filter(s=>s.type==='sink').map(s=>edit.station===s.id&&edit.candidate?edit.candidate.counter:s.counter));for(const p of layout){if(p.kind!=='counter')continue;const model=furniture.get(p.id);for(const [key,geometry] of [['top',sinkTopGeometry],['cabinet',sinkCabinetGeometry]]){const mesh=model.userData[key];mesh.userData.solidGeometry??=mesh.geometry;mesh.geometry=targets.has(p.id)?geometry:mesh.userData.solidGeometry}}}
+function syncStations(){syncFridgeState(countertops,layout);for(const station of countertops.stations){const model=stationModels.get(station.id);art.setLevel(model,station.slots?station.level-1:0);model.visible=!!station.counter||(edit.station===station.id&&(!!edit.candidate||!!freeInventoryPosition));if(!model.visible)continue;stationModels.get(station.id).rotation.y=(edit.station===station.id?(edit.stationRotation??station.rotation??0):(station.rotation??0))*Math.PI/2;if(edit.station===station.id&&(edit.candidate||freeInventoryPosition))continue;const base=furniture.get(station.counter),counter=layout.find(p=>p.id===station.counter);stationModels.get(station.id).rotation.y+=base.rotation.y-(counter.rotation??0)*Math.PI/2;stationModels.get(station.id).position.set(base.position.x,base.position.y+1.145,base.position.z)}}
+function outlineSelectedStation(){if(freeInventoryPosition){selectionOutline.visible=false;return}if(!edit.active||!edit.selectedStation)return;const model=stationModels.get(edit.selectedStation);if(!model)return;const type=countertops.stations.find(m=>m.id===edit.selectedStation)?.type;const height=type==='coffee'?.87:type==='sink'?.72:.40;selectionOutline.visible=true;selectionOutline.scale.set(.80,height/1.15,.73);selectionOutline.position.set(model.position.x,model.position.y+height/2,model.position.z)}
 function pickStation(x,y){floorPoint(x,y);const hits=raycaster.intersectObjects([...stationModels.values(),...furniture.values()].filter(m=>m.visible),true);const hit=hits[0]?.object;if(hit?.userData.looseCup){edit.selectedStation=null;edit.selected=null;updateSelection();return true}const id=hit?.userData.stationId;if(!id)return false;edit.station=id;edit.stationRotation=countertops.stations.find(s=>s.id===id).rotation??0;edit.selectedStation=id;edit.selected=null;edit.dragging=true;edit.candidate=null;updateSelection();const model=stationModels.get(id);selectionOutline.visible=true;selectionOutline.scale.set(.78,.70,.70);selectionOutline.position.set(model.position.x,1.55,model.position.z);return true}
 function previewStation(x,y,tile=null){floorPoint(x,y);const hit=raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-1.145),new THREE.Vector3());if(!hit)return;const t=tile??clampedTileAt(hit.x,hit.z),c=centerOf(t.column,t.row),counter=layout.find(p=>!p.stored&&p.column===t.column&&p.row===t.row);edit.candidate={counter:counter?.id};const reason=stationPlacement(countertops,layout,edit.station,counter?.id);clearPlacementConflicts();const model=stationModels.get(edit.station);model.visible=true;model.position.set(c.x,1.28,c.z);if(reason)model.traverse(mesh=>{if(mesh.isMesh){conflictMaterials.set(mesh,mesh.material);mesh.material=conflictMaterial}});selectionOutline.position.set(c.x,1.68,c.z);tileHighlight.visible=true;tileHighlight.position.set(c.x,1.155,c.z);tileHighlight.material.color.set(reason?'#b7614a':'#718f67');editMessage(reason||(purchasePlacement?'Click to place station.':'Release to place station.'))}
 function nearCounter(){const fridge=nearbyIceFridge(layout,player,countertops);if(fridge)return fridge;let best=null,distance=1.5;for(const p of layout){if(p.stored||!['counter','order-counter','return-counter','bin','fridge'].includes(p.kind))continue;const c=centerOf(p.column,p.row);if(p.kind==='order-counter')c.x-=.375;const dx=c.x-player.x,dz=c.z-player.z,d=Math.hypot(dx,dz);if(d<distance&&(dx*Math.sin(player.angle)+dz*Math.cos(player.angle))/Math.max(d,.01)>.35){best=p;distance=d}}return best}
@@ -412,52 +410,10 @@ function updateWashBubbles(){washBubbles.visible=!edit.active&&sinkSlots(counter
 function placeStationTimer(el,id,index,dual,height){
  const model=stationModels.get(id),v=new THREE.Vector3(model.position.x,model.position.y+height,model.position.z).project(camera);
  if(v.z>1||v.z< -1){el.hidden=true;return}
- const offset=dual?(index===0?-34:34):0;
+ const count=typeof dual==='number'?dual:dual?2:1;const offset=(index-(count-1)/2)*60;
  el.style.left=Math.max(40,Math.min(viewport.width-40,(v.x+1)*viewport.width/2+offset))+'px';el.style.top=Math.max(80,(1-v.y)*innerHeight/2)+'px';
 }
-function updateWashTimer(){
- for(const [i,slot] of ['sinkCup','sinkCup2'].entries()){
-  const el=$(i?'washTimer2':'washTimer'),ready=countertops[slot]==='clean',remaining=countertops[washTimerKey(slot)]??2;
-  el.hidden=edit.active||(i===1&&upgrades.sink<2)||!countertops[slot];if(el.hidden)continue;
-  el.classList.toggle('complete',ready);el.setAttribute('aria-label',(upgrades.sink>=2?'Washer '+(i+1)+': ':'')+(ready?'Clean cup ready':'Washing cup'));
-  el.style.setProperty('--progress',(Math.max(0,Math.min(1,1-remaining/2))*100)+'%');placeStationTimer(el,'sink',i,upgrades.sink>=2,1.10);
- }
-}
-function updateBrewTimer(){
- for(const [i,key] of ['brew','brew2'].entries()){
-  const el=$(i?'brewTimer2':'brewTimer'),brew=countertops[key],output=brew&&!brew.manual&&brew.remaining<=0?(brew.drink??'coffee'):null,brewing=brew&&!brew.manual&&!brew.waiting&&brew.remaining>0;
-  el.hidden=edit.active||(i===1&&upgrades.coffee<2)||(!output&&!brewing);if(el.hidden)continue;
-  el.classList.remove('complete');el.classList.toggle('station-output',!!output);el.classList.toggle('dual-output',upgrades.coffee>=2);
-  if(el.dataset.output!==(output??'')){el.dataset.output=output??'';el.innerHTML=output?outputArt(output):''}
-  el.setAttribute('aria-label',(upgrades.coffee>=2?'Coffee '+(i+1)+': ':'')+(output==='latte'?'Milk coffee ready':output?'Coffee ready':'Making coffee'));
-  el.style.setProperty('--progress',((1-(brew?.remaining??0)/2.5)*100)+'%');placeStationTimer(el,'coffee',i,upgrades.coffee>=2,1.08);
- }
-}
-function updateMatchaTimer(){
- const el=$('matchaTimer'),m=countertops.matcha,ready=!!m?.poured;
- el.hidden=edit.active||!m||(!ready&&!m.automatic);if(el.hidden)return;
- const kind=m.drink??'matcha';el.classList.toggle('station-output',ready);
- if(el.dataset.output!==(ready?kind:'')){el.dataset.output=ready?kind:'';el.innerHTML=ready?outputArt(kind):''}
- el.setAttribute('aria-label',ready?drinkName(kind)+' ready':'Making matcha');
- el.style.setProperty('--progress',((m.progress??0)*100)+'%');
- placeStationTimer(el,'matcha',0,false,1.08);
-}
-function updateMilkTimer(){
- const el=$('milkTimer'),milk=countertops.milk,ready=!!milk?.steamed&&milk.amount>0;
- el.hidden=edit.active||(!ready&&!(milk?.remaining>0));if(el.hidden)return;
- el.classList.toggle('station-output',ready);
- if(el.dataset.output!==(ready?'milk':'')){el.dataset.output=ready?'milk':'';el.innerHTML=ready?outputArt('milk'):''}
- el.setAttribute('aria-label',ready?'Steamed milk ready in jug':'Steaming milk');
- el.style.setProperty('--progress',(Math.max(0,Math.min(1,1-(milk.remaining??0)/3))*100)+'%');
- const model=stationModels.get('coffee');model.updateWorldMatrix(true,false);
- const v=model.localToWorld(new THREE.Vector3(.46,inFirstPerson()?.68:1.08,.27)).project(camera);
- if(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1){el.hidden=true;return}
- el.style.left=Math.max(90,Math.min(viewport.width-90,(v.x+1)*viewport.width/2))+'px';
- el.style.top=Math.max(70,(1-v.y)*innerHeight/2)+'px';
- // Keep both progress bars readable when the jug and espresso overlap on screen.
- const coffee=$(! $('brewTimer2').hidden?'brewTimer2':'brewTimer');if(!coffee.hidden){const a=coffee.getBoundingClientRect(),b=el.getBoundingClientRect();if(b.left<a.right+8&&b.right>a.left-8&&b.top<a.bottom+8&&b.bottom>a.top-8)el.style.top=Math.min(innerHeight-12,a.bottom+b.height+10)+'px'}
-}
-// Two copies of the same customer alternate at the hatch indefinitely.
+const machineTimers=createMachineTimers({kitchen:countertops,place:placeStationTimer,outputArt,hidden:()=>edit.active});
 const customers=savedGame?.customers??initialCustomers();customers.roundNumber??=round.number||1;
 function performDash(){if(onboardingPaused()||emotes?.active||catCustomisation?.active||!upgrades.dash||dashCooldown>0||round.phase!=='playing'||edit.active||stationCloseups.active||phone?.active||shop?.active)return;dashX=Math.sin(player.angle);dashZ=Math.cos(player.angle);dashRemaining=.22;dashCooldown=3}
 function spareCounterTile(){const candidate={id:'counter-extra',kind:'counter',rotation:0,column:0,row:0};for(let row=1;row<GRID.rows;row++)for(let column=0;column<GRID.columns;column++){const c=centerOf(column,row);if(Math.hypot(c.x-player.x,c.z-player.z)<1.3)continue;if(!validatePlacement([...layout,candidate],candidate.id,column,row))return{column,row}}return null}
@@ -488,7 +444,7 @@ function finishPurchasePlacement(){
  cancelPieceDrag();refreshCups();
 }
 function openPurchasedInventory(id){
- if(id!=='matcha'&&id!=='counter')return;
+ if(id!=='counter'&&!countertops.stations.some(m=>m.id===id&&!m.counter))return;
  clearInput();inventoryOpen=true;updateInventory();
 }
 let inventorySignature='',inventoryOpen=false,starterCounterPlaced=false;
@@ -507,7 +463,7 @@ function holdInventoryItem(item,event){
 }
 function addInventoryButton(item){
  const button=document.createElement('button');button.dataset.item=item.id;button.setAttribute('aria-label','Place '+item.title.toLowerCase());
- const img=document.createElement('img');img.alt='';img.src=upgradePortrait({id:item.type==='station'&&['coffee','sink'].includes(item.id)?item.id+upgrades[item.id]:item.art});button.append(img,document.createTextNode(item.title));
+ const img=document.createElement('img');img.alt='';const machine=countertops.stations.find(m=>m.id===item.id);img.src=upgradePortrait({id:machine?.slots?(machine.type==='matcha'?(machine.level>1?'matcha-auto':'matcha'):machine.type+(machine.level-1)):item.art});button.append(img,document.createTextNode(item.title));
  img.draggable=false;button.style.touchAction='none';
  button.addEventListener('pointerdown',event=>{
   if(event.button!==0||inventoryPointer)return;
@@ -548,10 +504,10 @@ function updateInventory(){
  for(const item of pending)if(![...$('inventoryItems').children].some(button=>button.dataset.item===item.id))addInventoryButton(item);
  const guidedButton=$('inventoryItems').querySelector('[data-item="'+guidedItem+'"]');
  if(guidedItem&&guidedButton){const rect=guidedButton.getBoundingClientRect();$('inventoryCounterHint').style.top=(rect.top+rect.height/2)+'px'}
- const signature=pending.map(i=>i.id).join(',')+'|'+selected+'|'+guidedItem+'|'+upgrades.coffee+'|'+upgrades.sink;if(signature===inventorySignature)return;inventorySignature=signature;
+ const signature=pending.map(i=>i.id).join(',')+'|'+selected+'|'+guidedItem+'|'+countertops.stations.map(m=>m.id+':'+m.level).join(',');if(signature===inventorySignature)return;inventorySignature=signature;
  $('inventoryEmpty').hidden=pending.length!==0;
  panel.classList.toggle('placing',!!selected);
- for(const button of $('inventoryItems').children){const available=pending.some(i=>i.id===button.dataset.item);button.hidden=!available;if(['coffee','sink'].includes(button.dataset.item))button.querySelector('img').src=upgradePortrait({id:button.dataset.item+upgrades[button.dataset.item]});const guided=button.dataset.item===guidedItem;button.classList.toggle('inventory-first-step',guided);if(guided)button.setAttribute('aria-describedby','inventoryCounterHint');else button.removeAttribute('aria-describedby');button.setAttribute('aria-pressed',String(selected===button.dataset.item))}
+ for(const button of $('inventoryItems').children){const available=pending.some(i=>i.id===button.dataset.item);button.hidden=!available;const machine=countertops.stations.find(m=>m.id===button.dataset.item);if(machine?.slots)button.querySelector('img').src=upgradePortrait({id:machine.type==='matcha'?(machine.level>1?'matcha-auto':'matcha'):machine.type+(machine.level-1)});const guided=button.dataset.item===guidedItem;button.classList.toggle('inventory-first-step',guided);if(guided)button.setAttribute('aria-describedby','inventoryCounterHint');else button.removeAttribute('aria-describedby');button.setAttribute('aria-pressed',String(selected===button.dataset.item))}
 }
 const planning={open:false,doneRound:savedGame?.doneRound??0,tab:'Stations',vote:null,revision:0,purchase:null};
 let syncingPlanning=false,lastPlanningRevision=-1,purchaseSerial=0,lastPurchaseSerial=0;
@@ -576,11 +532,6 @@ function planningCommand(data,role=multiplayer?.role??'host'){
   if(result.delivered){ensureNetworkModels();syncFurniture();syncStations();refreshPlanning()}
   return result;
  }
- if(data.command==='grocery-buy'){
-  const result=buySharedGroceries(groceryOrders,countertops,customers,round,data,role);
-  if(result.ok){displayedMoney=customers.money;$('moneyAmount').textContent='$'+customers.money;cafeAudio.purchase();refreshPlanning()}
-  return result;
- }
  if(data.command==='edit'){
   const e=data.edit;if(!e||planning.open)return;
   if(edit.dragging&&(e.id===edit.selected||e.id===edit.station||e.counter===edit.selected)){multiplayer?.send({type:'notice',text:'Your friend is moving that piece.'});return}
@@ -591,7 +542,7 @@ function planningCommand(data,role=multiplayer?.role??'host'){
  if(data.command==='tab'&&SHOP_SECTIONS.includes(data.tab)){planning.tab=data.tab;shop.setTab(data.tab);refreshPlanning();return}
  if(data.command==='propose'){
   if(!planning.open)return{ok:false,message:'Open upgrades first.'};
-  const check=purchaseUpgrade(clone(upgrades),{money:customers.money},data.item,!!spareCounterTile(),availableStationCounters(countertops,layout).length>0,nextRoundNumber(round));
+  const check=data.item?.startsWith('machine:')?purchaseMachine(clone(countertops),{money:customers.money},data.item,layout):purchaseUpgrade(clone(upgrades),{money:customers.money},data.item,!!spareCounterTile(),availableStationCounters(countertops,layout).length>0,nextRoundNumber(round));
   if(!check.ok)return check;
   planning.vote=moveUpgradeVote(planning.vote,data.item,role,round.number);
   const agreed=agreedUpgrade(planning.vote);
@@ -602,18 +553,18 @@ function planningCommand(data,role=multiplayer?.role??'host'){
 }
 function buyNow(id,event,proposer='host'){
  if(round.phase==='playing')return{ok:false,message:'Shop between rounds.'};
- if(id==='freezer'&&!layout.some(p=>p.kind==='fridge'))return{ok:false,message:'Get your fridge first.'};
  const target=id==='matcha'?availableStationCounters(countertops,layout)[0]:null;
- const result=purchaseUpgrade(upgrades,customers,id,id!=='counter'||!!spareCounterTile(),id!=='matcha'||!!target,nextRoundNumber(round));
+ const result=id.startsWith('machine:')?purchaseMachine(countertops,customers,id,layout):purchaseUpgrade(upgrades,customers,id,id!=='counter'||!!spareCounterTile(),id!=='matcha'||!!target,nextRoundNumber(round));
  if(!result.ok)return result;
  if(id==='matcha'){countertops.stations.push({id:'matcha',rotation:0,counter:null});const model=art.station('matcha');model.traverse(m=>m.userData.stationId='matcha');stationModels.set('matcha',model);syncStations()}
+ bindMachineAliases(migrateMachines(countertops,upgrades));ensureNetworkModels();syncStations();
  applyUpgrade(id);displayedMoney=customers.money;$('moneyAmount').textContent='$'+customers.money;dashCooldown=0;
  if(result.cost>0)cafeAudio.purchase();
- planning.purchase={serial:++purchaseSerial,id,proposer,cost:result.cost};
- if(id==='counter'||id==='matcha')queueMicrotask(()=>{setSharedShop(false);if(proposer!=='guest')openPurchasedInventory(id)});
+ planning.purchase={serial:++purchaseSerial,id:result.machineId??id,proposer,cost:result.cost};
+ if(id==='counter'||id==='matcha'||id.startsWith('machine:new:'))queueMicrotask(()=>{setSharedShop(false);if(proposer!=='guest')openPurchasedInventory(result.machineId??id)});
  return result;
 }
-shop=createShop({upgrades,wallet:customers,getRound:()=>nextRoundNumber(round),canBuy:id=>id==='freezer'?layout.some(p=>p.kind==='fridge'):id!=='matcha'||upgrades.matcha||availableStationCounters(countertops,layout).length>0,
+shop=createShop({kitchen:countertops,upgrades,wallet:customers,getRound:()=>nextRoundNumber(round),canBuy:id=>id.startsWith('machine:new:')?canAddMachine(countertops,layout):id!=='matcha'||upgrades.matcha||availableStationCounters(countertops,layout).length>0,
  onBuy:(id,event)=>multiplayer?.connected?planningCommand({command:'propose',item:id}):buyNow(id,event),
  onTab:tab=>{if(!syncingPlanning)planningCommand({command:'tab',tab})},
  onClose:reason=>{document.body.classList.remove('shop-open');setArrange(true);if(!syncingPlanning)planningCommand({command:'close',done:reason==='done'});phone?.update()}
@@ -633,7 +584,7 @@ function applyPlanning(next){
 $('openShop').onclick=openUpgradeShop;
 let guestCustomised=false;
 catCustomisation=createCatCustomisation({barista,initialLook:savedGame?.look,onOpen:()=>{stationCloseups.close();if(edit.active)setArrange(false);clearInput()},onClose:({firstLaunch})=>{clearInput();if(firstLaunch&&multiplayer?.invited)guestCustomised=true;if(round.phase!=='playing')setArrange(true);if(firstLaunch&&round.phase!=='playing'){document.body.classList.add('inventory-arrival');inventoryOpen=true;updateInventory();resize();requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.remove('inventory-arrival')))}if(firstLaunch){emotes.start('cheer');updateViewMode()}},onChange:look=>{upgrades.apron=look.apron}});
-function beginRound(){if(phone?.active||shop?.active||matchaUnlock?.active)return;if(!kitchenReady(layout,countertops)){editMessage('Place your stored items before opening your café.');return}if(multiplayer?.role==='guest'||!!planning.vote)return;if(round.phase==='playing')return;if(purchasePlacement){editMessage('Place your upgrade first, or press Escape to keep its original position.');return;}if(edit.dragging)cancelPieceDrag();syncFurniture();setArrange(false);clearInput();if(multiplayer?.connected)placeRemotePlayer();const money=customers.money;resetRoundCups(countertops);Object.assign(customers,initialCustomers(countertops,nextRoundNumber(round)),{money});remotePlayer.held=null;remoteLease=null;recoveredItems.length=0;refreshCups();setSharedShop(false);startRound(round,money);startCoffeeLesson(countertops,round);refreshCups();round.startingMilk=countertops.groceryMilk??0;cafeAudio.roundCue('start');updateRoundUI();canvas.focus();if(matchMedia('(pointer:fine)').matches)captureMouseLook()};
+function beginRound(){if(phone?.active||shop?.active||matchaUnlock?.active)return;if(!kitchenReady(layout,countertops)){editMessage('Place your stored items before opening your café.');return}if(multiplayer?.role==='guest'||!!planning.vote)return;if(round.phase==='playing')return;if(purchasePlacement){editMessage('Place your upgrade first, or press Escape to keep its original position.');return;}if(edit.dragging)cancelPieceDrag();syncFurniture();setArrange(false);clearInput();if(multiplayer?.connected)placeRemotePlayer();const money=customers.money;resetRoundCups(countertops);syncFridgeState(countertops,layout);Object.assign(customers,initialCustomers(countertops,nextRoundNumber(round)),{money});remotePlayer.held=null;remoteLease=null;recoveredItems.length=0;refreshCups();setSharedShop(false);startRound(round,money);startCoffeeLesson(countertops,round);refreshCups();cafeAudio.roundCue('start');updateRoundUI();canvas.focus();if(matchMedia('(pointer:fine)').matches)captureMouseLook()};
 $('startRound').onclick=beginRound;
 function recipeTrainingPaused(){return round.phase==='playing'&&(coffeeLessonPaused(countertops,customers)||iceLessonPaused(countertops,customers)||milkLessonPaused(countertops,customers))}
 function onboardingPaused(){return round.phase==='playing'&&(stationCloseups.onboarding||!!(multiplayer?.role==='guest'?round.onboardingPaused:remoteLease?.onboarding))}
@@ -651,19 +602,6 @@ function updateRoundUI(){updateRoundGoal();phone?.update();updateInventory();con
 const orderBadge=$('customerOrder');orderBadge.removeAttribute('role');orderBadge.insertAdjacentHTML('beforeend','<span class="patience-meter"><i></i></span>');
 const angryBadges=customers.people.map(()=>{const el=document.createElement('div');el.className='customer-angry';el.textContent='😠';el.hidden=true;document.body.append(el);return el});
 let displayedMoney=0,payingCustomer=0;
-function updateFridgeStock(){
- const badge=$('fridgeStock'),piece=layout.find(p=>p.kind==='fridge'&&!p.stored),model=piece&&furniture.get(piece.id);
- if(model?.userData.freezer)model.userData.freezer.visible=!!upgrades.freezer;
- badge.hidden=!canOrderGroceries(round)||!model||!model.visible||!!catCustomisation?.active||!!phone?.active||!!shop?.active||!!multiplayer?.active;
- if(badge.hidden)return;
- if(model.userData.freezer)model.userData.freezer.visible=!!upgrades.freezer;
- const count=Math.max(0,Math.floor(countertops.groceryMilk??0)),text=String(count),countLabel=$('fridgeStockCount');
- if(countLabel.textContent!==text||!badge.hasAttribute('aria-label')){countLabel.textContent=text;badge.setAttribute('aria-label',count+' milk servings in fridge')}
- const anchor=new THREE.Vector3(model.position.x,model.position.y+1.65,model.position.z).project(camera);
- if(anchor.z>1||anchor.z< -1){badge.hidden=true;return}
- badge.style.left=Math.max(45,Math.min(viewport.width-45,(anchor.x+1)*viewport.width/2))+'px';
- badge.style.top=Math.max(70,Math.min(innerHeight-30,(1-anchor.y)*innerHeight/2))+'px';
-}
 function updateMoney(){const badge=$('moneyGain');badge.hidden=edit.active||round.phase!=='playing';if(customers.money!==displayedMoney){const gain=customers.money-displayedMoney;displayedMoney=customers.money;payingCustomer=customers.paidBy;$('moneyAmount').textContent='$'+displayedMoney.toLocaleString('en-AU');badge.textContent='+$'+gain;badge.getAnimations().forEach(animation=>animation.cancel());badge.animate([{opacity:1,transform:'translate(-50%,-100%)'},{opacity:0,transform:'translate(-50%,calc(-100% - 24px))'}],{duration:1400,easing:'ease-out',fill:'forwards'});}const model=customerModels[payingCustomer].model,v=new THREE.Vector3(model.position.x,2.56,model.position.z).project(camera);if(inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1)){badge.hidden=true;return}badge.style.left=Math.max(90,Math.min(viewport.width-90,(v.x+1)*viewport.width/2))+'px';badge.style.top=(Math.max(65,(1-v.y)*innerHeight/2)-55)+'px';}
 
 const customerModels=[0,1,2,3].map(index=>{const rig=createHumanCustomer(index),model=rig.model;scene.add(model);const drink=art.cup(false,true);model.add(drink);drink.position.set(0,1.03*1.4,.35);drink.visible=false;return{model,drink,limbs:rig.limbs}});
@@ -690,7 +628,7 @@ function finishStationVisit(){
  if(multiplayer?.role==='guest'&&guestLease){guestLease.ending=true;sendStationProgress(true)}
  localStationType=null;
 }
-function sendStationProgress(release=false){if(!guestLease||!multiplayer?.connected)return;multiplayer.send({type:'station',token:guestLease.token,round:guestLease.round,patch:stationPatch(countertops,guestLease.type),held:countertops.held,onboarding:stationCloseups.onboarding,release})}
+function sendStationProgress(release=false){if(!guestLease||!multiplayer?.connected)return;multiplayer.send({type:'station',token:guestLease.token,round:guestLease.round,patch:stationPatch(countertops,guestLease.type,guestLease.key),held:countertops.held,onboarding:stationCloseups.onboarding,release})}
 function correctRemotePosition(){remotePlayer.correction={serial:++correctionSerial,x:remotePlayer.x,z:remotePlayer.z}}
 function placeRemotePlayer(){
  const candidates=[];for(let row=0;row<GRID.rows;row++)for(let column=0;column<GRID.columns;column++)candidates.push(centerOf(column,row));
@@ -713,10 +651,10 @@ function acceptRemoteAction(data){
   player.x=remotePlayer.x;player.z=remotePlayer.z;player.angle=remotePlayer.angle;countertops.held=remotePlayer.held;
   const target=nearCounter();if(!target)return;
   const key=target.kind==='fridge'?'fridge':stationAt(countertops,target.id)?.id;
-  if(localStationType&&stationKey(localStationType)===key){multiplayer.send({type:'notice',text:'Your friend is using this station'});return}
+  if(localStationType&&stationCloseups.machineId===key){multiplayer.send({type:'notice',text:'Your friend is using this station'});return}
   countertops.held=remotePlayer.held;type=useStation(countertops,target,saved.held);remotePlayer.held=countertops.held;
   if(type){
-   remoteLease=makeLease(type,round.number);
+   remoteLease=makeLease(type,round.number,key);
    remoteLease.onboarding=Array.isArray(data.onboarding)&&data.onboarding.includes(type);
    // Station updates replace movement packets, so clear the last walking pose now.
    remotePlayer.moving=false;remotePlayer.emote=null;remoteEmotes.cancel();
@@ -729,17 +667,17 @@ function acceptRemoteStation(data){
  if(round.phase!=='playing'||!acceptsLease(remoteLease,data,round.number))return;
  if(stationCloseups.onboarding&&!remoteLease.onboarding){if(data.release)remoteLease=null;return}
  if(typeof data.onboarding==='boolean')remoteLease.onboarding=data.onboarding;
- const before=cupVisualKey(countertops);if(!applyStationPatch(countertops,remoteLease.type,data.patch))return;
+ const before=cupVisualKey(countertops);if(!applyStationPatch(countertops,remoteLease.type,data.patch,remoteLease.key))return;
  // These two gestures can put an item in the operator's hands; no other station may do so.
- if(remoteLease.type==='fridge'&&data.held==='milk'&&!remotePlayer.held){const view={held:remotePlayer.held,groceryMilk:countertops.groceryMilk};if(takeFridgeMilk(view)){remotePlayer.held=view.held;countertops.groceryMilk=view.groceryMilk}}
- if(remoteLease.type==='matcha'&&['matcha','matcha-latte'].includes(data.held)&&!countertops.matcha)remotePlayer.held=data.held;
+ if(remoteLease.type==='fridge'&&data.held==='milk'&&!remotePlayer.held){const view={held:remotePlayer.held,fridgePlaced:countertops.fridgePlaced};if(takeFridgeMilk(view))remotePlayer.held=view.held}
+ if(remoteLease.type==='matcha'&&isDrink(data.held)&&!machineView(countertops,remoteLease.key).matcha)remotePlayer.held=data.held;
  if(data.release)remoteLease=null;
  if(before!==cupVisualKey(countertops))refreshCups();if(data.release)multiplayer.send({type:'snapshot',state:sharedSnapshot()});
 }
 function ensureNetworkModels(){
  for(const piece of layout){if(furniture.has(piece.id))continue;const model=piece.kind==='bin'?buildBin():piece.kind==='fridge'?buildFridge():piece.kind==='order-counter'?buildOrderCounter(piece.id):buildCounter();model.traverse(child=>child.userData.pieceId=piece.id);furniture.set(piece.id,model)}
  for(const [id,model] of furniture)if(!layout.some(p=>p.id===id)){model.removeFromParent();furniture.delete(id)}
- for(const station of countertops.stations){if(stationModels.has(station.id))continue;const model=art.station(station.id);model.traverse(child=>child.userData.stationId=station.id);stationModels.set(station.id,model)}
+ for(const station of countertops.stations){if(stationModels.has(station.id))continue;const model=art.station(station.type??station.id);model.traverse(child=>child.userData.stationId=station.id);stationModels.set(station.id,model)}
  if(upgrades.kitchenExpansion)expandKitchen();
  counterPaint.main.color.set(upgrades.paint==='terracotta'?'#ba765e':'#668571');counterPaint.dark.color.set(upgrades.paint==='terracotta'?'#8c513f':'#466859');
 }
@@ -750,14 +688,14 @@ function applyWorld(s){
  const completedRound=receivedWorld&&round.phase==='playing'&&s.round.phase==='finished';
  if(changedRound&&receivedWorld)cafeAudio.roundCue(s.round.phase==='playing'?'start':'end');
  if(changedRound){if(edit.dragging||purchasePlacement)cancelPieceDrag();guestLease=null;stationCloseups.close();clearInput()}
- const retained=guestLease?stationPatch(countertops,guestLease.type):null,held=countertops.held;
+ const retained=guestLease?stationPatch(countertops,guestLease.type,guestLease.key):null,held=countertops.held;
  Object.assign(round,s.round);Object.assign(upgrades,s.upgrades);Object.assign(customers,s.customers);
- layout.splice(0,layout.length,...s.layout);Object.assign(countertops,s.kitchen);countertops.upgrades=upgrades;countertops.held=s.guest.held;
- if(guestLease&&s.lease?.token===guestLease.token){Object.assign(countertops,retained);countertops.held=held}else if(guestLease?.ending){guestLease=null}
+ layout.splice(0,layout.length,...s.layout);Object.assign(countertops,s.kitchen);countertops.upgrades=upgrades;bindMachineAliases(countertops);countertops.held=s.guest.held;
+ if(guestLease&&s.lease?.token===guestLease.token){applyStationPatch(countertops,guestLease.type,retained,guestLease.key);countertops.held=held}else if(guestLease?.ending){guestLease=null}
  Object.assign(remotePlayer,s.host);remoteEmotes.sync(s.host.emote);
  const correction=s.guest.correction;
  if(correction&&correction.serial>lastCorrection){lastCorrection=correction.serial;player.x=correction.x;player.z=correction.z;player.vx=player.vz=0;actor.position.set(player.x,.1,player.z)}
- const shape=JSON.stringify([layout,countertops.stations.map(({cups,...station})=>station),upgrades]);
+ const shape=JSON.stringify([layout,countertops.stations.map(({cups,slots,milk,milkSupply,...station})=>station),upgrades]);
  if(shape!==lastWorldShape){lastWorldShape=shape;ensureNetworkModels();syncFurniture();rebuildGarden();resize()}
  if(changedRound||!receivedWorld){setArrange(round.phase!=='playing');if(!receivedWorld){player.x=s.guest.x;player.z=s.guest.z;actor.position.set(player.x,.1,player.z)}receivedWorld=true}
  if(lastPurchaseSerial<0)lastPurchaseSerial=s.planning?.purchase?.serial??0;applyPlanning(s.planning);
@@ -780,14 +718,14 @@ function initialiseMultiplayer(){
  remoteLabel=document.createElement('div');remoteLabel.className='mp-player-label';remoteLabel.textContent='Friend';remoteLabel.hidden=true;document.body.append(remoteLabel);
  multiplayer=createMultiplayer({clearInput,focus:()=>canvas.focus(),snapshot:sharedSnapshot,
   preparing(role){if(!gameStarted){gameStarted=true;window.maoOpening.dismiss()}lastPlanningRevision=-1;lastPurchaseSerial=-1;receivedWorld=false;document.body.classList.toggle('multiplayer-guest',role==='guest');if(role==='guest'){clearInput();setArrange(true)}},
-  connected(role){if(role==='host'){groceryOrders.guest=0;remotePoseAt=0;remotePlayer.held=null;remoteLease=null;remotePlayer.x=.65;remotePlayer.z=2.53;placeRemotePlayer();}else if(!guestCustomised){catCustomisation.open({firstLaunch:true,doneLabel:'Join café'})}},
+  connected(role){if(role==='host'){remotePoseAt=0;remotePlayer.held=null;remoteLease=null;remotePlayer.x=.65;remotePlayer.z=2.53;placeRemotePlayer();}else if(!guestCustomised){catCustomisation.open({firstLaunch:true,doneLabel:'Join café'})}},
   disconnected(role){pauseMenu?.setRemote(false);planning.vote=null;refreshPlanning();if(role==='host'){recoverHeldItem(countertops,remotePlayer,recoveredItems);remoteLease=null}else{guestLease=null;stationCloseups.close();clearInput()}},
   message(data){
    if(data.type==='pause'){pauseMenu?.setRemote(data.paused);return}
    if(pauseMenu?.active&&['pose','action','planning'].includes(data.type))return;
    if(multiplayer.role==='host'){if(data.type==='pose'&&!remoteLease)acceptRemotePose(data.pose);if(data.type==='action')acceptRemoteAction(data);if(data.type==='station')acceptRemoteStation(data);if(data.type==='planning'){const result=planningCommand(data,'guest');if(result?.ok===false)multiplayer.send({type:'notice',text:result.message})}return}
    if(data.type==='snapshot')applyWorld(data.state);
-   if(data.type==='open-station'&&data.lease?.round===round.number&&round.phase==='playing'&&['coffee','sink','matcha','milk','fridge'].includes(data.lease.type)){guestLease=data.lease;localStationType=data.lease.type;stationCloseups.open(data.lease.type)}
+   if(data.type==='open-station'&&data.lease?.round===round.number&&round.phase==='playing'&&['coffee','sink','matcha','milk','fridge'].includes(data.lease.type)){guestLease=data.lease;localStationType=data.lease.type;stationCloseups.open(data.lease.type,data.lease.key)}
    if(data.type==='notice')multiplayer.notice(data.text);
   }
  });
@@ -798,7 +736,7 @@ function initialiseMultiplayer(){
 }
 
 matchaUnlock=createMatchaUnlock({portrait:()=>upgradePortrait({id:'matcha'}),onCelebrate:()=>{clearInput();if(document.pointerLockElement)document.exitPointerLock();cafeAudio.purchase()}});
-phone=createPhone({savedState:savedGame?.phone,getState:()=>({round:round.number,phase:round.phase,upgradesDone:planning.doneRound>=2,money:customers.money,stock:countertops.groceryMilk??0,fridgePlaced:layout.some(p=>p.kind==='fridge'&&!p.stored),dragging:edit.dragging,guest:multiplayer?.role==='guest',busy:!gameStarted||!!saveMenu?.active||(multiplayer?.role==='guest'&&!multiplayer.connected)||!!shop?.active||!!catCustomisation?.active||!!multiplayer?.active||!!pauseMenu?.active||stationCloseups.active}),onPause:()=>{clearInput();if(document.pointerLockElement)document.exitPointerLock()},onGift:()=>planningCommand({command:'friend-gift'}),onPlaceFridge:()=>{setArrange(true);inventoryOpen=true;updateInventory()},onSpeak:syllable=>cafeAudio.cloverSpeak(syllable),onStopSpeaking:()=>cafeAudio.stopCloverSpeech(),onCelebrate:()=>cafeAudio.purchase(),onRing:()=>cafeAudio.phoneRing(),onStopRing:()=>cafeAudio.stopPhoneRing(),onBuy:quantity=>{if(multiplayer?.connected)return planningCommand({command:'grocery-buy',id:++groceryOrderSerial,round:round.number,quantity});if(multiplayer?.role==='guest')return{ok:false,message:'Reconnect to your café first.'};const result=buyMilk(countertops,customers,round,quantity);if(result.ok){displayedMoney=customers.money;$('moneyAmount').textContent='$'+customers.money;cafeAudio.purchase()}return result}});
+phone=createPhone({savedState:savedGame?.phone,getState:()=>({round:round.number,phase:round.phase,fridgeUnlocked:countertops.fridgeUnlocked,fridgePlaced:layout.some(p=>p.kind==='fridge'&&!p.stored),dragging:edit.dragging,guest:multiplayer?.role==='guest',busy:!gameStarted||!!saveMenu?.active||(multiplayer?.role==='guest'&&!multiplayer.connected)||!!shop?.active||!!catCustomisation?.active||!!multiplayer?.active||!!pauseMenu?.active||stationCloseups.active}),onPause:()=>{clearInput();if(document.pointerLockElement)document.exitPointerLock()},onGift:()=>planningCommand({command:'friend-gift'}),onPlaceFridge:()=>{setArrange(true);inventoryOpen=true;updateInventory()},onSpeak:syllable=>cafeAudio.cloverSpeak(syllable),onStopSpeaking:()=>cafeAudio.stopCloverSpeech(),onCelebrate:()=>cafeAudio.purchase(),onRing:()=>cafeAudio.phoneRing(),onStopRing:()=>cafeAudio.stopPhoneRing()});
 touchControls=createTouchControls({onAction:performAction,onDash:performDash});
 refreshCups();syncStations();
 pauseMenu=createPauseMenu({
@@ -860,9 +798,9 @@ function tickWorld(dt){
  if(!gameStarted||saveMenu?.active)return;
  if(multiplayer?.role==='guest'||round.phase!=='playing')return;
  const step=Math.min(dt,round.remaining);
- const coffeeChanged=remoteLease?.key!=='coffee'&&tickCoffee(countertops,step),milkChanged=tickAutoMilk(countertops,step);if(coffeeChanged||milkChanged)refreshCups();
- if(remoteLease?.key!=='sink'&&tickAutoSink(countertops,step))refreshCups();
- if(remoteLease?.key!=='matcha'&&tickAutoMatcha(countertops,step))refreshCups();
+ const coffeeChanged=forMachines(countertops,'coffee',view=>tickCoffee(view,step),remoteLease?.key),milkChanged=forMachines(countertops,'coffee',view=>tickAutoMilk(view,step),remoteLease?.key);if(coffeeChanged||milkChanged)refreshCups();
+ if(forMachines(countertops,'sink',view=>tickAutoSink(view,step),remoteLease?.key))refreshCups();
+ if(forMachines(countertops,'matcha',view=>tickAutoMatcha(view,step),remoteLease?.key))refreshCups();
  if(!onboardingPaused()&&tickCustomers(customers,countertops,step,remotePlayer.held,recipeTrainingPaused()))refreshCups();
  if(recoveredItems.length&&countertops.returns.length<3){countertops.returns.push(recoveredItems.shift());refreshCups()}
  if(tickRound(round,dt,customers.money,onboardingPaused()||recipeTrainingPaused(),customers.served)){cafeAudio.roundCue('end');remoteLease=null;stationCloseups.close();clearInput();remotePlayer.held=null;resetRoundCups(countertops);refreshCups();openUpgradeShop();matchaUnlock?.show(round)}
@@ -883,7 +821,7 @@ function frame(now){if(pauseMenu?.active||saveMenu?.active){last=now;touchContro
  if(gameStarted&&!edit.dragging&&!document.hidden&&!catCustomisation.active){keepPlayersOutOfFurniture();if(!onboardingPaused()&&!stationCloseups.active&&!phone?.active&&!shop?.active&&!planning.vote&&!multiplayer?.active&&(multiplayer?.role!=='guest'||multiplayer.connected))updatePlayer(dt)}
  if(multiplayer?.connected){/* Network heartbeat advances the host clock, including during close-ups. */}
  else if(!edit.active&&!document.hidden&&!catCustomisation.active)tickWorld(dt);
- cafeAudio.update(countertops,customers,Math.hypot(player.vx,player.vz)>.3,stationCloseups.washing||washingInRange(),edit.active||document.hidden||catCustomisation.active);barista.update(dt);barista.accessory.update(dt);syncCountertops();syncStations();syncSinkOpening();outlineSelectedStation();updateViewMode();updateRemoteCat(dt);updateBrewTimer();updateMatchaTimer();updateMilkTimer();updateWashTimer();updateWashBubbles();updateCustomers();updateMoney();updateRoundUI();onboardingCompletion.update({kitchen:countertops,roundNumber:round.number,playing:gameStarted&&round.phase==='playing',blocked:document.hidden||edit.active||stationCloseups.active||!!phone?.active||!!shop?.active||catCustomisation.active||!!multiplayer?.active||onboardingPaused()||recipeTrainingPaused(),dt});updateFridgeStock();renderScene();updateKitchenDragHint();updateMilkLessonHint();updateItemStorageControl();if(!ready){ready=true;window.maoOpening.ready()}requestAnimationFrame(frame)}requestAnimationFrame(frame);
+ cafeAudio.update(countertops,customers,Math.hypot(player.vx,player.vz)>.3,stationCloseups.washing||washingInRange(),edit.active||document.hidden||catCustomisation.active);barista.update(dt);barista.accessory.update(dt);syncCountertops();syncStations();syncSinkOpening();outlineSelectedStation();updateViewMode();updateRemoteCat(dt);machineTimers.update();updateWashBubbles();updateCustomers();updateMoney();updateRoundUI();onboardingCompletion.update({kitchen:countertops,roundNumber:round.number,playing:gameStarted&&round.phase==='playing',blocked:document.hidden||edit.active||stationCloseups.active||!!phone?.active||!!shop?.active||catCustomisation.active||!!multiplayer?.active||onboardingPaused()||recipeTrainingPaused(),dt});renderScene();updateKitchenDragHint();updateMilkLessonHint();updateItemStorageControl();if(!ready){ready=true;window.maoOpening.ready()}requestAnimationFrame(frame)}requestAnimationFrame(frame);
 // Agent tools can inspect state and arrange furniture; character movement requires keyboard input.
 if(document.modelContext?.registerTool){const lifecycle=new AbortController();const register=tool=>{try{Promise.resolve(document.modelContext.registerTool(tool,{signal:lifecycle.signal})).catch(()=>{})}catch{}};register({name:'read_kitchen_state',description:'Read the barista position and current camera angle in the 3D kitchen.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true},execute:()=>({multiplayer:{role:multiplayer?.role,connected:multiplayer?.connected,remote:clone(remotePlayer),station:localStationType,guestLease:guestLease?.type,remoteLease:remoteLease?.type},position:{x:+player.x.toFixed(2),z:+player.z.toFixed(2)},walking:Math.hypot(player.vx,player.vz)>.03,camera:{mode:inFirstPerson()?'first-person':'isometric',yaw:inFirstPerson()?firstPerson.yaw:view.yaw,pitch:inFirstPerson()?firstPerson.pitch:view.pitch,zoom:view.zoom,mouseCaptured:document.pointerLockElement===canvas,mouseLook:mouseLook.active},arranging:edit.active,customerEntry:CUSTOMER_ENTRY,grid:{columns:GRID.columns,rows:GRID.rows},outdoor:{...outdoor},pieces:layout.map(p=>({...p})),countertops:JSON.parse(JSON.stringify(countertops)),customers:{...customers},round:{...round},upgrades:{...upgrades}})});register({name:'set_kitchen_arrange_mode',description:'Enter or leave kitchen arrangement mode. Players can walk while furniture is arranged.',inputSchema:{type:'object',properties:{active:{type:'boolean'}},required:['active'],additionalProperties:false},execute:input=>{if(typeof input?.active!=='boolean')throw Error('Provide a boolean active value.');setArrange(input.active);return{arranging:edit.active}}});
 window.addEventListener('pagehide',()=>lifecycle.abort())}

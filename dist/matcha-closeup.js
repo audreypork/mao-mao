@@ -1,3 +1,4 @@
+import {drinkColor} from './drinks.js';
 import {createContextGuidance} from './station-guidance.js?v=merged-perf2';
 import * as THREE from 'three';
 import {prepareMatcha} from './matcha.js?v=matcha-milk2';
@@ -46,7 +47,7 @@ export function createMatchaCloseup({state,refresh,clearInput,focusGame}){
  // Give the bowl a generous pour target, shared by the hint and release check.
  function dropRadius(){return state.matcha?.ready&&!state.matcha.poured?110:65}
  function project(p){const v=p.clone().project(camera),r=canvas.getBoundingClientRect();return{x:(v.x+1)*r.width/2,y:(1-v.y)*r.height/2}}
- function sync(){const m=state.matcha;message.textContent=!m?'Place a clean cup at this station.':m.ready?(m.poured?'Drag your cup to the dashed circle.':'Drag the bowl to the cup to pour.'):m.step===0?'Drag the matcha scoop into the bowl.':m.step===1?'Drag the kettle over the bowl to pour.':m.whiskPlaced?'Move the whisk back and forth.':'Drag the bamboo whisk into the bowl.';powder.visible=!!m&&m.step===1;tea.visible=!!m&&m.step>=2&&!m.poured;tea.material.color.copy(darkTea).lerp(readyTea,m?.progress??0);cupFill.visible=!!m?.poured;cupFill.material.color.set(m?.drink==='matcha-latte'?'#c1d59a':'#90b34d');scoop.userData.load.visible=!!m&&m.step===0;drop.hidden=!m||(m.step===2&&m.whiskPlaced&&!m.ready);if(!drag){whisk.position.copy(m?.whiskPlaced&&!m.ready?new THREE.Vector3(-.25,.32,.16):whisk.userData.home)}}
+ function sync(){const m=state.matcha;message.textContent=!m?'Place a clean cup at this station.':m.ready?(m.poured?'Drag your cup to the dashed circle.':'Drag the bowl to the cup to pour.'):m.step===0?'Drag the matcha scoop into the bowl.':m.step===1?'Drag the kettle over the bowl to pour.':m.whiskPlaced?'Move the whisk back and forth.':'Drag the bamboo whisk into the bowl.';powder.visible=!!m&&m.step===1;tea.visible=!!m&&m.step>=2&&!m.poured;tea.material.color.copy(darkTea).lerp(readyTea,m?.progress??0);cupFill.visible=!!m?.poured;cupFill.material.color.set(drinkColor(m?.drink??'matcha'));scoop.userData.load.visible=!!m&&m.step===0;drop.hidden=!m||(m.step===2&&m.whiskPlaced&&!m.ready);if(!drag){whisk.position.copy(m?.whiskPlaced&&!m.ready?new THREE.Vector3(-.25,.32,.16):whisk.userData.home)}}
  function advance(amount){if(prepareMatcha(state,'whisk',amount)){if(state.matcha.ready){resetDrag();refresh()}sync()}}
  function aim(e){const r=canvas.getBoundingClientRect();point.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(point,camera)}
  function bowlPoint(e){aim(e);const p=ray.ray.intersectPlane(plane,new THREE.Vector3());return p&&Math.hypot(p.x+.25,p.z-.16)<.52?p:null}

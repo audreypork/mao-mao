@@ -177,14 +177,16 @@ export function createCafeAudio(button){
   }catch{/* Sound must not interrupt a purchase. */}
  },update(state,customers,moving,washing,paused){
   const now=ctx?.currentTime??0,current={held:state.held,out:state.loose?.['order-counter'],brew:state.brew?.remaining??null,sink:state.sinkCup,brew2:state.brew2?.remaining??null,sink2:state.sinkCup2,money:customers.money,returns:state.returns.length,phases:customers.people.map(p=>p.phase)};
+  const machines=state.machineVersion?state.stations.filter(m=>m.slots):null;
+  if(machines)current.outputs=Object.fromEntries(machines.flatMap(m=>m.slots.map((slot,i)=>[m.id+':'+i,slot.production==='clean'||!!(slot.production&&(slot.production.poured||(!slot.production.manual&&slot.production.remaining===0)))])));
   const audible=ctx?.state==='running'&&!muted&&!paused;
-  if(ctx){machine('milk',audible&&state.milk?.remaining>0);machine('steam',audible&&[state.brew,state.brew2].some(b=>b&&b.remaining>0&&!b.manual&&!b.waiting));machine('wash',audible&&washing&&(current.sink==='dirty'||current.sink2==='dirty'))}
+  if(ctx){machine('milk',audible&&(machines?machines.some(m=>m.milk?.remaining>0):state.milk?.remaining>0));machine('steam',audible&&(machines?machines.filter(m=>m.type==='coffee').flatMap(m=>m.slots.map(s=>s.production)):[state.brew,state.brew2]).some(b=>b&&b.remaining>0&&!b.manual&&!b.waiting));machine('wash',audible&&(machines?machines.some(m=>m.type==='sink'&&m.slots.some(s=>s.production==='dirty')&&(m.level>1||washing)):washing&&(current.sink==='dirty'||current.sink2==='dirty')))}
   if(audible&&previous){
    if(current.money>previous.money)happyCustomer();
    const coffeeToOut=['coffee','matcha'].includes(previous.held)&&(current.out===previous.held&&previous.out!==previous.held||current.money>previous.money);
    if(!previous.held&&current.held)itemPop(true);
    if(previous.held&&!current.held&&!coffeeToOut)itemPop(false);
-   if((current.brew===0&&previous.brew>0)||(current.sink==='clean'&&previous.sink==='dirty')||(current.brew2===0&&previous.brew2>0)||(current.sink2==='clean'&&previous.sink2==='dirty'))pop(190,levels.ready);
+   if(machines?Object.entries(current.outputs).some(([id,ready])=>ready&&previous.outputs?.[id]===false):(current.brew===0&&previous.brew>0)||(current.sink==='clean'&&previous.sink==='dirty')||(current.brew2===0&&previous.brew2>0)||(current.sink2==='clean'&&previous.sink2==='dirty'))pop(190,levels.ready);
    if(current.returns>previous.returns)pop(120,levels.returned);
    current.phases.forEach((phase,i)=>{if(phase==='drinking'&&previous.phases[i]!=='drinking')slurp()});
    if(moving&&now-lastStep>.29){rustle(.09,levels.step,160);lastStep=now}
