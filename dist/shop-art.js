@@ -45,7 +45,7 @@ export function upgradePortrait(item){
   cup(level>=2?-.23:0,.23,.07);if(level>=2)cup(.23,.23,.07);
  }else if(item.id==='cups'){
   box(1.18,.06,.82,M.wood,0,.04,0,model);for(const [x,z] of [[-.38,.21],[0,.21],[.38,.21],[-.19,-.21],[.19,-.21]])cup(x,.08,z);
- }else if(item.id==='fridge'){box(1.05,1.8,.94,M.cream,0,.9,0,model);box(.99,.54,.035,M.cream,0,1.48,.49,model);box(.05,.25,.06,M.brass,-.36,1.44,.53,model);box(.05,.38,.06,M.brass,-.36,.90,.53,model);{const snow=label('MILK',.35);snow.position.set(0,1.48,.52);model.add(snow)}}
+ }else if(item.id==='fridge'){box(1.05,1.8,.94,M.cream,0,.9,0,model);box(.99,1.7,.035,M.cream,0,.9,.49,model);box(.05,.54,.06,M.brass,-.36,.9,.53,model)}
  else if(item.id==='ice-dispenser'){model.add(iceDispenserArt({group,box,label,M}))}
  else if(item.id==='bin'){cylinder(.40,.32,.75,M.olive,0,.39,0,model);const rim=torus(.39,.04,M.black,0,.78,0,model);rim.rotation.x=Math.PI/2}
  else if(['counter','paint','sage'].includes(item.id)){counter(item.color??'#668571')}
