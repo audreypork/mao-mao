@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {createCatAccessories} from './cat-accessories.js?v=cat-art4';
+import {createCatAccessories} from './cat-accessories.js?v=cat-size1';
 
 // Shared rounded silhouettes and tiny facial features, sized for the existing kitchen.
 const geometry=new THREE.SphereGeometry(1,40,28),materials=new Map();
@@ -269,6 +269,12 @@ export function createCatBarista(){const fur='#eea34b',stripe='#cd8038',apron='#
  const shoes=new Set();for(const leg of[r.limbs.leftLeg,r.limbs.rightLeg])leg.traverse(mesh=>{if(mesh.material?.color?.getHexString()==='e9d8b8'){mesh.material=mesh.material.clone();shoes.add(mesh.material)}});
  r.setShoesColor=color=>shoes.forEach(m=>m.color.set(color));
  body.traverse(mesh=>{if(mesh.isMesh)mesh.receiveShadow=false});
+ // Scale the dressed body as one unit so sleeves, apron, waistband and jeans stay fitted.
+ // Head and accessories retain the approved proportions; 50 is the original body.
+ const physique=group(body);physique.name='cat-physique';
+ for(const part of [...body.children])if(part!==head&&part!==physique)physique.add(part);
+ r.setBodySize=value=>{const size=typeof value==='number'&&Number.isFinite(value)?THREE.MathUtils.clamp(value,0,100):50,amount=(size-50)/50;physique.scale.set(1+amount*.20,1,1+amount*.14)};
+ r.setBodySize(50);
  r.update=dt=>{r.setExpression.update(dt);updateTrousers()};r.accessory=createCatAccessories(head,ears);r.tail=tail;r.head=head;return r}
 const people=[{skin:'#ebbd99',hair:'#624032',shirt:'#7b936c',pants:'#454843',style:0},{skin:'#a56f50',hair:'#352b29',shirt:'#d8ae63',pants:'#56506b',style:1},{skin:'#f0ceae',hair:'#ae7350',shirt:'#879cba',pants:'#4c565e',style:2},{skin:'#cd987a',hair:'#494044',shirt:'#bc7d79',pants:'#5a4d46',style:3}];
 export function createHumanCustomer(index=0){const p=people[index%people.length],r=rig(p.skin,p.shirt,p.pants,'#f2dfbf'),head=group(r.body,0,1.27,0);
