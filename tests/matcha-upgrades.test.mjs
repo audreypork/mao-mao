@@ -68,7 +68,7 @@ test('fridge unlocks milk recipes independently of matcha automation',()=>{
  s.upgrades.matchaAuto=true;assert.equal(chooseMatchaOrder(s,null,()=>0),'matcha');
  const c=initialCustomers();c.people[0]={phase:'waiting',elapsed:0,order:'iced-matcha-latte'};
  s.loose['order-counter']='matcha-latte';tickCustomers(c,s,.1);assert.equal(c.served,0);
- s.loose['order-counter']='iced-matcha-latte';tickCustomers(c,s,.1);assert.equal(c.served,1);assert.equal(c.money,11);
+ s.loose['order-counter']='iced-matcha-latte';tickCustomers(c,s,.1);assert.equal(c.served,1);assert.equal(c.money,12);
  assert.equal(drinkName('iced-matcha-latte'),'Iced matcha latte');
 });
 test('co-op patches preserve milk matcha and reject invalid recipes',()=>{

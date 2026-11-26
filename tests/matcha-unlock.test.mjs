@@ -22,12 +22,12 @@ test('unlock dialog shows once while open, announces earnings and closes on Cont
   button.onclick();assert.equal(ui.active,false);
  }finally{if(old===undefined)delete globalThis.document;else globalThis.document=old}
 });
-test('matcha earns $10 at every served mood, with the existing milk bonus',()=>{
+test('matcha earns $10 and matcha lattes earn $12 at every served mood',()=>{
  for(const drink of ['matcha','iced-matcha','matcha-latte','iced-matcha-latte'])for(const elapsed of [0,20,35]){
   const kitchen=initialStations(),customers=initialCustomers();kitchen.upgrades={matchaAuto:true};
   customers.people=[{phase:'waiting',elapsed,order:drink,patience:45}];
   kitchen.loose['order-counter']=drink;tickCustomers(customers,kitchen,0);
-  assert.equal(customers.money,drink.includes('latte')?11:10);
+  assert.equal(customers.money,drink.includes('latte')?12:10);
   assert.equal(customers.served,1);
  }
 });

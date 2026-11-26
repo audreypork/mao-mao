@@ -18,8 +18,8 @@ test('receipt tracks actual payments by drink, including partial orders and pati
  assert.deepEqual(shiftReceipt({earned:0},{}).rows,[]);
 });
 
-test('iced latte earns $8 and hot dirty matcha latte earns $15',()=>{
- for(const [drink,price] of [['iced-latte',8],['dirty-matcha-latte',15]])for(const elapsed of [0,20,35]){
+test('fixed drink prices are reflected in payments and shift receipts',()=>{
+ for(const [drink,price] of [['iced-latte',8],['matcha',10],['matcha-latte',12],['iced-matcha-latte',12],['dirty-matcha-latte',17],['dirty-iced-matcha-latte',16]])for(const elapsed of [0,20,35]){
   const customers=initialCustomers();customers.people=[{phase:'waiting',elapsed,order:drink,patience:45,delivered:0}];
   const kitchen={loose:{'order-counter':drink},returns:[]};tickCustomers(customers,kitchen,0);
   assert.equal(customers.money,price);assert.equal(customers.drinkSales[drink].earned,price);
