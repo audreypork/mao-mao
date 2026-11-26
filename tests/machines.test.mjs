@@ -120,15 +120,17 @@ test('level five runs every slot 50% faster without speeding up other machines',
  }
 });
 
-test('coffee and matcha speed upgrades are discoverable before level four',async()=>{
- const {machineCatalogue}=await import('../dist/machine-shop.js');
- const s=fresh();s.upgrades.matcha=true;add(s,'matcha','matcha',1,'counter-2');
- for(const id of ['coffee','matcha']){
-  const preview=machineCatalogue(s).find(item=>item.id==='machine:speed:'+id);assert.match(preview.title,/50% faster/);assert.ok(preview.locked);
-  const wallet={money:1000};assert.equal(purchaseMachine(s,wallet,preview.id).ok,false);assert.equal(wallet.money,1000);
-  const m=s.stations.find(m=>m.id===id);m.level=4;
-  const upgrade=machineCatalogue(s).find(item=>item.id==='machine:upgrade:'+id);assert.match(upgrade.title,/50% faster/);assert.equal(upgrade.price,150);
+test('owned machines appear first with current levels and only the next benefit',async()=>{
+ const {machineCatalogue}=await import('../dist/machine-shop.js');const s=fresh();
+ s.upgrades.matcha=true;add(s,'matcha','matcha',5,'counter-2');
+ for(let level=1;level<=5;level++){
+  s.stations[0].level=level;const items=machineCatalogue(s),coffee=items.find(i=>i.id==='machine:upgrade:coffee');
+  assert.equal(items[0].ownedMachine,true);assert.equal(coffee.currentLevel,level);assert.equal(coffee.title,'Coffee machine 1');
+  assert.equal(coffee.description,['Makes drinks automatically','Works 50% faster','Adds a second slot','Adds a third slot','Fully upgraded'][level-1]);
+  assert.equal(items.filter(i=>i.id.includes('speed')).length,0);
+  assert.equal(items.find(i=>i.id==='machine:upgrade:matcha').maxed,true);
  }
+ const wallet={money:1000};assert.equal(purchaseMachine(s,wallet,'machine:upgrade:matcha').ok,false);assert.equal(wallet.money,1000);
 });
 
 test('milk steaming shares the whole machine speed at every level',async()=>{

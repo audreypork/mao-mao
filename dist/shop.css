@@ -73,3 +73,11 @@
 .shop-card-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.shop-card-heading h3{min-width:0}.shop-card-heading .shop-stars{flex-shrink:0;white-space:nowrap}.shop-card-heading .shop-stars[hidden]{display:none}
 
 .shop-heading{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+
+/* Owned equipment stays distinct while its next upgrade remains available. */
+.simple-catalogue .shop-card.is-owned{background:#e0ebd8;border-color:#7f9d70}
+.simple-catalogue .shop-card.is-owned .shop-portrait{background:radial-gradient(ellipse at 50% 65%,#bdcfab,#dce7d0 80%)}
+.shop-owned-badge{position:absolute;top:10px;left:10px;z-index:4;background:#416342;color:#fffaf0;padding:5px 10px;border-radius:16px;font:600 13px system-ui,sans-serif}
+.shop-portrait>.shop-stars{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:4;gap:4px;padding:7px 10px;background:#fff9ed;border-radius:18px;color:#66735d;font-size:23px;white-space:nowrap;box-shadow:0 2px 8px #344c4620}
+.shop-portrait>.shop-stars .earned{color:#98701f}
+.shop-portrait>.shop-stars[hidden]{display:none}
