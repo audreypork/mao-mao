@@ -119,3 +119,14 @@ test('level five runs every slot 50% faster without speeding up other machines',
   }
  }
 });
+
+test('coffee and matcha speed upgrades are discoverable before level four',async()=>{
+ const {machineCatalogue}=await import('../dist/machine-shop.js');
+ const s=fresh();s.upgrades.matcha=true;add(s,'matcha','matcha',3,'counter-2');
+ for(const id of ['coffee','matcha']){
+  const preview=machineCatalogue(s).find(item=>item.id==='machine:speed:'+id);assert.match(preview.title,/50% faster/);assert.ok(preview.locked);
+  const wallet={money:1000};assert.equal(purchaseMachine(s,wallet,preview.id).ok,false);assert.equal(wallet.money,1000);
+  const m=s.stations.find(m=>m.id===id);m.level=4;
+  const upgrade=machineCatalogue(s).find(item=>item.id==='machine:upgrade:'+id);assert.match(upgrade.title,/50% faster/);assert.equal(upgrade.price,150);
+ }
+});

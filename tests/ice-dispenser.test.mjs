@@ -55,3 +55,10 @@ test('large wallets and unverified legacy earnings never grant an ice dispenser'
  for(const round of [{phase:'ready',number:20,bestEarnings:900},{phase:'finished',earned:79,startingMoney:900,shiftCosts:0}])assert.equal(deliverIceDispenser(layout,round,k),false);
  assert.equal(layout.some(p=>p.kind==='ice-dispenser'),false);
 });
+
+test('owned dispensers never receive another gift or repeat the gift announcement',()=>{
+ for(const stored of [true,false]){
+  const layout=[{id:'my-ice',kind:'ice-dispenser',stored}],round={phase:'finished',bestProfit:100,earned:100},kitchen={};
+  assert.equal(deliverIceDispenser(layout,round,kitchen),false);assert.equal(layout.length,1);assert.equal(round.iceUnlockShown,true);
+ }
+});

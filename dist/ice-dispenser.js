@@ -1,7 +1,8 @@
 import {unlockedByProfit} from './progression.js';
 export const iceAvailable=kitchen=>kitchen?.iceDispenserPlaced===true;
 export function deliverIceDispenser(layout,round,kitchen){
- if(layout.some(p=>p.kind==='ice-dispenser')||!unlockedByProfit(round,'ice'))return false;
+ if(layout.some(p=>p.kind==='ice-dispenser'||p.id==='ice-dispenser')){round.iceUnlockShown=true;return false}
+ if(!unlockedByProfit(round,'ice'))return false;
  layout.push({id:'ice-dispenser',kind:'ice-dispenser',column:1,row:0,rotation:0,stored:true});
  kitchen.iceDispenserUnlocked=true;kitchen.iceDispenserPlaced=false;return true;
 }
