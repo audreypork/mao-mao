@@ -6,19 +6,19 @@ import {needsGuidance,finishGuidance} from '../dist/station-guidance.js';
 test('a long first station onboarding preserves the remaining round time',()=>{
  const round=initialRound();startRound(round,0);tickRound(round,30,0);
  assert.equal(tickRound(round,600,0,true),false);
- assert.equal(round.remaining,90);assert.equal(round.phase,'playing');
- tickRound(round,1,0,false);assert.equal(round.remaining,89);
+ assert.equal(round.remaining,60);assert.equal(round.phase,'playing');
+ tickRound(round,1,0,false);assert.equal(round.remaining,59);
 });
 
 test('completion resumes the clock and each station has independent onboarding',()=>{
  const round=initialRound();startRound(round,0);
  const coffee='context-v1-coffee',sink='context-v1-sink';
- tickRound(round,120,0,needsGuidance(coffee));assert.equal(round.remaining,120);
+ tickRound(round,120,0,needsGuidance(coffee));assert.equal(round.remaining,90);
  finishGuidance(coffee);
- tickRound(round,10,0,needsGuidance(coffee));assert.equal(round.remaining,110);
- tickRound(round,120,0,needsGuidance(sink));assert.equal(round.remaining,110);
+ tickRound(round,10,0,needsGuidance(coffee));assert.equal(round.remaining,80);
+ tickRound(round,120,0,needsGuidance(sink));assert.equal(round.remaining,80);
  // Leaving an incomplete visit resumes play, but does not mark it learned.
- tickRound(round,10,0,false);assert.equal(round.remaining,100);
+ tickRound(round,10,0,false);assert.equal(round.remaining,70);
  assert.equal(needsGuidance(sink),true);
 });
 
