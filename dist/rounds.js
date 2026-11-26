@@ -1,7 +1,7 @@
 import {bestShiftProfit,shiftProfit} from './progression.js';
 import {completedShifts} from './shifts.js';
 import {resetMachines} from './machines.js';
-export const ROUND_SECONDS=90;
+export const ROUND_SECONDS=120;
 export function roundDuration(){return ROUND_SECONDS}
 export function earningsTarget(number){return [25,40,60,80,100,115,130,150][Math.max(0,Math.min(7,number-1))]}
 export function nextRoundNumber(round){return round.result==='failed'||round.retrying?round.number:round.number+1}

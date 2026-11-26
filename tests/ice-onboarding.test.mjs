@@ -20,7 +20,7 @@ test('freezer lesson only guides ice and pauses time until ice is added',()=>{
  assert.match(iceLessonHint(kitchen,{near:'ice-dispenser'}).text,/Press F to add ice/);
  
  tickRound(round,300,0,iceLessonPaused(kitchen,customers));tickCustomers(customers,kitchen,300,null,true);
- assert.equal(round.remaining,90);assert.equal(customers.people[0].elapsed,0);
+ assert.equal(round.remaining,120);assert.equal(customers.people[0].elapsed,0);
  useStation(kitchen,{id:'ice-dispenser',kind:'ice-dispenser'});assert.equal(kitchen.held,'iced-coffee');assert.equal(iceLessonPaused(kitchen,customers),false);
  useStation(kitchen,{id:'order-counter',kind:'order-counter'});tickCustomers(customers,kitchen,0);
  assert.equal(iceLessonPaused(kitchen,customers),false);assert.equal(iceLessonHint(kitchen),null);

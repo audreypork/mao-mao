@@ -4,12 +4,12 @@ import {initialRound,startRound,restartRound,tickRound,earningsTarget,nextRoundN
 import {initialCustomers,tickCustomers} from '../dist/customers.js';
 import {initialStations} from '../dist/stations.js';
 
-test('90-second rounds pass at the exact earnings target, with a fresh target after advancing',()=>{
+test('120-second rounds pass at the exact earnings target, with a fresh target after advancing',()=>{
  const round=initialRound();
  for(const [i,target] of [25,40,60,80,100,115,130,150,150].entries()){
-  assert(startRound(round,10));assert.equal(round.number,i+1);assert.equal(round.remaining,90);
+  assert(startRound(round,10));assert.equal(round.number,i+1);assert.equal(round.remaining,120);
   assert.equal(round.target,target);assert.equal(round.served,0);assert.equal(round.result,null);
-  assert.equal(tickRound(round,89,10+target,false,1),false);assert.equal(round.result,null);
+  assert.equal(tickRound(round,119,10+target,false,1),false);assert.equal(round.result,null);
   assert.equal(tickRound(round,1,10+target,false,1),true);assert.equal(round.result,'passed');assert.equal(round.earned,target);
   assert.equal(roundResultText(round),'Shift '+(i+1)+' complete · $'+target+' / $'+target+' earned · $'+target+' profit · 1 customers served');
  }
@@ -17,16 +17,16 @@ test('90-second rounds pass at the exact earnings target, with a fresh target af
 });
 test('missing the target fails and retries the same round without discarding money',()=>{
  const round=initialRound();startRound(round,20);
- tickRound(round,90,32,false,2);assert.equal(round.result,'failed');assert.equal(nextRoundNumber(round),1);
+ tickRound(round,120,32,false,2);assert.equal(round.result,'failed');assert.equal(nextRoundNumber(round),1);
  assert.match(roundResultText(round),/Shift 1 complete/);
  assert(startRound(round,32));assert.equal(round.number,1);assert.equal(round.startingMoney,32);
- assert.equal(round.remaining,90);assert.equal(round.served,0);assert.equal(round.result,null);
- tickRound(round,90,60,false,5);assert.equal(round.result,'passed');assert.equal(nextRoundNumber(round),2);
+ assert.equal(round.remaining,120);assert.equal(round.served,0);assert.equal(round.result,null);
+ tickRound(round,120,60,false,5);assert.equal(round.result,'passed');assert.equal(nextRoundNumber(round),2);
 });
 test('onboarding pauses outcome checks and a finished result cannot change',()=>{
  const round=initialRound();startRound(round,0);
- assert.equal(tickRound(round,100,0,true,0),false);assert.equal(round.remaining,90);assert.equal(round.result,null);
- assert.equal(tickRound(round,90,25,false,5),true);
+ assert.equal(tickRound(round,100,0,true,0),false);assert.equal(round.remaining,120);assert.equal(round.result,null);
+ assert.equal(tickRound(round,120,25,false,5),true);
  assert.equal(tickRound(round,10,0,false,0),false);assert.equal(round.result,'passed');assert.equal(round.served,5);
  assert.equal(startRound(round,20),true);assert.equal(startRound(round,20),false);
 });
@@ -51,18 +51,18 @@ test('restart returns to setup for the same round and restores attempt resources
  kitchen.held='latte';kitchen.loose['order-counter']='coffee';kitchen.returns=['dirty'];
  tickRound(round,40,wallet.money,false,2);
  assert.equal(restartRound(round,wallet,kitchen),true);
- assert.equal(round.phase,'ready');assert.equal(round.remaining,90);assert.equal(round.served,0);
+ assert.equal(round.phase,'ready');assert.equal(round.remaining,120);assert.equal(round.served,0);
  assert.equal(round.result,null);assert.equal(nextRoundNumber(round),1);
  assert.equal(wallet.money,30);assert.equal(kitchen.fridgePlaced,true);assert.equal(kitchen.held,null);assert.deepEqual(kitchen.loose,{});assert.deepEqual(kitchen.returns,[]);
  assert.equal(restartRound(round,wallet,kitchen),false);
  startRound(round,wallet.money);assert.equal(round.number,1);assert.equal(round.retrying,false);
- tickRound(round,90,55,false,5);assert.equal(nextRoundNumber(round),2);
+ tickRound(round,120,55,false,5);assert.equal(nextRoundNumber(round),2);
 });
 
 test('starting cash and customer count do not satisfy the sales target; extra sales still count',()=>{
  const round=initialRound();startRound(round,500);
- tickRound(round,90,524,false,10);assert.equal(round.result,'failed');assert.equal(round.earned,24);
+ tickRound(round,120,524,false,10);assert.equal(round.result,'failed');assert.equal(round.earned,24);
  startRound(round,400);assert.equal(round.earned,0);
  tickRound(round,40,425,false,2);assert.equal(round.phase,'playing');assert.equal(round.earned,25);
- tickRound(round,50,440,false,3);assert.equal(round.result,'passed');assert.equal(round.earned,40);
+ tickRound(round,80,440,false,3);assert.equal(round.result,'passed');assert.equal(round.earned,40);
 });
