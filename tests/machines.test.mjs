@@ -130,3 +130,13 @@ test('coffee and matcha speed upgrades are discoverable before level four',async
   const upgrade=machineCatalogue(s).find(item=>item.id==='machine:upgrade:'+id);assert.match(upgrade.title,/50% faster/);assert.equal(upgrade.price,150);
  }
 });
+
+test('upgraded coffee machines steam milk twice as fast independently',async()=>{
+ const {startAutoMilk,tickAutoMilk}=await import('../dist/milk.js');
+ for(const level of [2,3,4,5]){
+  const s=fresh(),upgraded=add(s,'coffee','coffee-fast',level,'counter-2');
+  s.held='milk';startAutoMilk(machineView(s,'coffee'));s.held='milk';startAutoMilk(upgraded);
+  tickAutoMilk(s,.75);assert.equal(upgraded.milk.remaining,1.5);assert.equal(s.milk.remaining,2.25);
+  tickAutoMilk(s,.75);assert.equal(upgraded.milk.steamed,true);assert.equal(s.milk.steamed,false);assert.equal(s.milk.remaining,1.5);
+ }
+});

@@ -2,6 +2,7 @@ import {canAddIngredient,addIngredient,containsIngredient,addColdMilk} from './r
 import {fridgeAvailable} from './fridge.js';
 import {forMachines} from './machines.js';
 import {coffeeSlots} from './stations.js?v=matcha-milk2';
+const milkSpeed=state=>(state.machine?state.machine.level>=2:state.upgrades?.coffee>=1)?2:1;
 // Milk preparation is stored separately so leaving the station preserves your work.
 export function freshMilk(){return{type:'regular',amount:0,temperature:20,texture:0,steamed:false,poured:0}}
 export function milkState(state){return state.milk??=(freshMilk())}
@@ -13,8 +14,8 @@ export function prepareMilk(state,dt,{filling=false,steaming=false,depth=.5,pour
  const milk=milkState(state);dt=Math.max(0,Math.min(.1,dt));const step=milkStep(state);
  if(step==='fill'&&filling&&state.milkSupply)milk.amount=Math.min(1,milk.amount+dt*.7);
  if(step==='steam'&&steaming&&canSteam(state)){
-  milk.temperature=Math.min(85,milk.temperature+dt*9);
-  if(depth>=.25&&depth<=.75)milk.texture=Math.min(1,milk.texture+dt*.32);
+  milk.temperature=Math.min(85,milk.temperature+dt*9*milkSpeed(state));
+  if(depth>=.25&&depth<=.75)milk.texture=Math.min(1,milk.texture+dt*.32*milkSpeed(state));
   if(milk.temperature>=60&&milk.temperature<=70&&milk.texture>=.85)milk.steamed=true;
   else if(milk.temperature>=80){state.milk=freshMilk();return'scalded'}
  }
@@ -42,7 +43,7 @@ export function tickAutoMilk(state,dt){
  if(state.machineVersion&&!state.machineView)return forMachines(state,'coffee',view=>tickAutoMilk(view,dt));
  const milk=state.milk;if(!milk||milk.amount<=0||milk.remaining===undefined)return false;
  const wasSteamed=milk.steamed;
- milk.remaining=Math.max(0,milk.remaining-Math.max(0,dt));
+ milk.remaining=Math.max(0,milk.remaining-Math.max(0,dt)*milkSpeed(state));
  milk.temperature=20+(1-milk.remaining/3)*45;milk.texture=1-milk.remaining/3;
  milk.steamed=milk.remaining<=1e-9;
  if(milk.steamed&&canPourMilk(state)){addMilkToTarget(state);state.milk=null;state.milkSupply=false;return true}
