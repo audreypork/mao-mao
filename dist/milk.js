@@ -1,8 +1,8 @@
 import {canAddIngredient,addIngredient,containsIngredient,addColdMilk} from './recipes.js';
 import {fridgeAvailable} from './fridge.js';
-import {forMachines} from './machines.js';
+import {forMachines,machineSpeed} from './machines.js';
 import {coffeeSlots} from './stations.js?v=matcha-milk2';
-const milkSpeed=state=>(state.machine?state.machine.level>=5:state.upgrades?.coffee>=4)?2:1;
+const milkSpeed=state=>state.machine?machineSpeed(state.machine):state.upgrades?.coffee>=3?2:1;
 // Milk preparation is stored separately so leaving the station preserves your work.
 export function freshMilk(){return{type:'regular',amount:0,temperature:20,texture:0,steamed:false,poured:0}}
 export function milkState(state){return state.milk??=(freshMilk())}
