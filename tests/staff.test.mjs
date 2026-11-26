@@ -33,9 +33,9 @@ test('phone never calls Clover and only allows unlocked between-shift hiring',()
  state.round.phase='playing';ui.phone.update();assert.equal(ui.phone.active,false);assert.equal(ui.button.disabled,true);
  }finally{h.restore()}
 });
-test('automatic matcha costs $40 and requires $80 shift profit',()=>{
+test('automatic matcha costs $40 with no additional profit gate',()=>{
  const k=initialStations();k.upgrades={matcha:true};migrateMachines(k);const wallet={money:200};
  const bought=purchaseMachine(k,wallet,'machine:new:matcha',null,4);assert.equal(bought.ok,true);assert.equal(wallet.money,170);
- const id='machine:upgrade:'+bought.machineId;assert.equal(purchaseMachine(k,wallet,id,null,4,79).ok,false);assert.equal(wallet.money,170);assert.ok(machineCatalogue(k,4,79).find(m=>m.id===id).locked);
- assert.equal(purchaseMachine(k,wallet,id,null,5,80).ok,true);assert.equal(wallet.money,130);assert.equal(k.stations.at(-1).level,2);
+ const id='machine:upgrade:'+bought.machineId;assert.ok(!machineCatalogue(k,4,60).find(m=>m.id===id).locked);
+ assert.equal(purchaseMachine(k,wallet,id,null,4,60).ok,true);assert.equal(wallet.money,130);assert.equal(k.stations.at(-1).level,2);
 });
