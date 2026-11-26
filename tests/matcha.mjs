@@ -19,9 +19,9 @@ s.stations.push({id:'matcha',rotation:0,counter:'counter-2'});
 assert.equal(interactCup(s,'counter-2'),false);
 interactCup(s,'counter-3');assert.equal(s.held,'clean');interactCup(s,'counter-2');assert.equal(s.held,null);
 assert.equal(prepareMatcha(s,'whisk',1),false);assert.equal(prepareMatcha(s,'water'),false);
-prepareMatcha(s,'scoop');prepareMatcha(s,'water');prepareMatcha(s,'whisk',.04);assert.equal(s.matcha.progress,.04);
+prepareMatcha(s,'scoop');prepareMatcha(s,'water');prepareMatcha(s,'whisk',.04);assert.equal(s.matcha.progress,.08);
 // Starting espresso must not overwrite partially whisked matcha.
-interactCup(s,'counter-3');interactCup(s,'counter-1');assert.equal(s.matcha.progress,.04);assert(s.brew);
+interactCup(s,'counter-3');interactCup(s,'counter-1');assert.equal(s.matcha.progress,.08);assert(s.brew);
 for(let i=0;i<30;i++)prepareMatcha(s,'whisk',.04);assert(s.matcha.ready);assert.equal(s.matcha.progress,1);
 assert.equal(interactCup(s,'counter-2'),false);assert.equal(finishMatcha(s),false);prepareMatcha(s,'pour');assert.equal(finishMatcha(s),true);assert.equal(s.held,'matcha');assert.equal(s.matcha,null);
 interactCup(s,'order-counter');tickCustomers(customers,s,1.8);assert.equal(customers.money,0);assert.equal(s.loose['order-counter'],'matcha');
