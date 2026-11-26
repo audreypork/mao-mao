@@ -6,12 +6,13 @@ export function machineCatalogue(kitchen,roundNumber=null,bestProfit=0){
   if(type==='matcha'&&!kitchen.upgrades?.matcha)continue;
   items.push({id:'machine:new:'+type,title:'Add '+names[type],description:'Manual · 1 slot',price:30,tab:'Stations',art:type==='matcha'?'matcha':type+'0',machine:true});
  }
- for(const m of kitchen.stations.filter(m=>m.slots))if(m.level<5)items.push({id:'machine:upgrade:'+m.id,title:names[m.type]+' '+(kitchen.stations.filter(s=>s.type===m.type).indexOf(m)+1)+(m.level>=2?' · 50% faster':''),description:'Level '+(m.level+1)+' · Automatic · '+slotCount(m.level+1)+' slot(s)'+(m.level>=2?' · 50% faster':''),locked:m.type==='matcha'&&m.level===1&&bestProfit<80?'Make $80 profit in one shift to unlock':null,price:m.type==='matcha'&&m.level===1?40:[0,25,75,100,150][m.level],tab:'Stations',art:m.type==='matcha'?'matcha-auto':m.type+Math.min(3,m.level),machine:true});
- for(const m of kitchen.stations.filter(m=>m.slots&&m.level<2))items.push({id:'machine:speed:'+m.id,title:names[m.type]+' '+(kitchen.stations.filter(s=>s.type===m.type).indexOf(m)+1)+' · 50% faster',description:'Level 3 · Automatic · 1 slot · 50% faster',locked:'Upgrade this machine to level 2 first',price:75,tab:'Stations',art:m.type==='matcha'?'matcha-speed':m.type+'3',machine:true});
+ const benefits={1:'Makes drinks automatically',2:'Works 50% faster',3:'Adds a second slot',4:'Adds a third slot',5:'Fully upgraded'};
+ for(const m of kitchen.stations.filter(m=>m.slots))items.push({id:'machine:upgrade:'+m.id,title:names[m.type]+' '+(kitchen.stations.filter(s=>s.type===m.type).indexOf(m)+1),description:m.type==='sink'&&m.level===1?'Washes cups automatically':benefits[m.level],currentLevel:m.level,ownedMachine:true,maxed:m.level===5,locked:m.type==='matcha'&&m.level===1&&bestProfit<80?'Make $80 profit in one shift to unlock':null,price:m.type==='matcha'&&m.level===1?40:[0,25,75,100,150][m.level],tab:'Stations',art:m.type==='matcha'?(m.level===1?'matcha':'matcha-auto'):m.type+Math.min(3,m.level-1),machine:true});
+ items.sort((a,b)=>Number(!!b.ownedMachine)-Number(!!a.ownedMachine));
  return items;
 }
 export function purchaseMachine(kitchen,wallet,id,layout=null,roundNumber=null,bestProfit=0){
- const item=machineCatalogue(kitchen,roundNumber,bestProfit).find(i=>i.id===id);if(!item)return{ok:false,message:'Machine upgrade unavailable.'};
+ const item=machineCatalogue(kitchen,roundNumber,bestProfit).find(i=>i.id===id);if(!item||item.maxed)return{ok:false,message:'Machine upgrade unavailable.'};
  if(item.locked)return{ok:false,message:item.locked};
  if(wallet.money<item.price)return{ok:false,message:'Not enough money yet.'};
  if(id.startsWith('machine:new:')&&layout&&!canAddMachine(kitchen,layout))return{ok:false,message:'You need another empty counter first.'};
