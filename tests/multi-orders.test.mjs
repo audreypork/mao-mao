@@ -82,3 +82,13 @@ test('stocked milk and installed matcha cannot generate triples before the $100-
  assert.equal(orders.filter(p=>p.totalItems===2).length,1);
  assert.equal(tickets(kitchen,3).filter(p=>p.totalItems===2).length,1);
  });
+
+test('$80-target orders contain at most two drinks and one dirty matcha, hot or iced',()=>{
+ const kitchen=initialStations();kitchen.fridgePlaced=true;kitchen.iceDispenserPlaced=true;kitchen.stations.push({id:'matcha',counter:'counter-2'});
+ for(const temperature of [.1,.9]){
+  const c=initialCustomers(kitchen,4);c.nextOrder=3;let calls=0;
+  const p=nextCustomer(c,kitchen,null,()=>++calls%2===1?.99:temperature);
+  assert.equal(p.totalItems,2);assert.equal(p.items.filter(drink=>drink.startsWith('dirty-')).length,1);
+  assert.equal(p.items[0],temperature<.35?'dirty-iced-matcha-latte':'dirty-matcha-latte');
+ }
+});

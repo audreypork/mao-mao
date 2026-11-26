@@ -33,7 +33,8 @@ export function nextCustomer(customers,kitchen={},extraHeld=null,random=Math.ran
  const available=availableRecipes(kitchen),first=available.includes(proposed)?proposed:available[0]??null;
  const items=[first];
  for(let n=1;n<size;n++){
-  const menu=availableRecipes(kitchen).filter(k=>!containsIngredient(k,'ice'));
+  const dirty=drink=>containsIngredient(drink,'coffee')&&containsIngredient(drink,'matcha');
+  const menu=availableRecipes(kitchen).filter(k=>!containsIngredient(k,'ice')&&!(customers.roundNumber===4&&items.some(dirty)&&dirty(k)));
   const drink=chooseTemperature(menu[Math.min(menu.length-1,Math.floor(random()*menu.length))],kitchen,random);items.push(drink);
  }
  return{phase:first?'arriving':'queued',elapsed:0,order:first,...(size>1?{items}:{}),totalItems:size,delivered:0,patience:CUSTOMER_PATIENCE};
