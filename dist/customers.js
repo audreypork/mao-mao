@@ -47,7 +47,7 @@ export function tickCustomers(customers,kitchen,dt,extraHeld=null,freezePatience
   if(p.phase==='waiting'&&p.elapsed>=(p.patience??CUSTOMER_PATIENCE)){customers.active=-1;p.phase='angry';p.elapsed=0;changed=true}
   else if(p.phase==='waiting'&&isDrink(kitchen.loose['order-counter'])&&(p.items??[p.order??'coffee']).includes((recipeForCup(kitchen.loose['order-counter'])??(kitchen.loose['order-counter']==='iced-matcha'?'iced-matcha':null)))){
    const drink=kitchen.loose['order-counter'],bonus=hasMilk(drink)?1:0;delete kitchen.loose['order-counter'];
-   const payment=(containsIngredient(drink,'matcha')?10:customerMood(p).price)+bonus;customers.money+=payment;recordDrinkSale(customers,drink,payment);customers.paidBy=i;p.delivered=(p.delivered??0)+1;changed=true;
+   const payment=drink==='iced-latte'?8:drink==='dirty-matcha-latte'?15:(containsIngredient(drink,'matcha')?10:customerMood(p).price)+bonus;customers.money+=payment;recordDrinkSale(customers,drink,payment);customers.paidBy=i;p.delivered=(p.delivered??0)+1;changed=true;
    if(p.items){p.items.splice(p.items.indexOf(drink),1);if(p.items.length)p.order=p.items[0]}
    if(!p.items?.length){customers.served++;customers.active=-1;p.phase='walking';p.elapsed=0}
   }
