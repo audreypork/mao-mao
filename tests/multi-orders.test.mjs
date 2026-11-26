@@ -10,7 +10,7 @@ test('rounds 1–5 increase pressure, with equipment-gated larger orders',()=>{
   const kitchen=initialStations(),single=tickets(kitchen,round);
   assert(single.every(p=>p.totalItems===1));
   assert.equal(single[0].patience,45);
-  assert.equal(roundDuration(round),120);
+  assert.equal(roundDuration(round),round>=5?120:90);
   kitchen.fridgePlaced=true;
   const stocked=tickets(kitchen,round),every=[5,5,5,4,3][round-1];
   assert.equal(stocked[0].totalItems,1);

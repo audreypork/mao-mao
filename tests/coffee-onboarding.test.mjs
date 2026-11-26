@@ -9,7 +9,7 @@ test('first Play pauses the clock and guides cup, machine, brewing, pickup and s
  assert.equal(coffeeLessonHint(kitchen),null);startRound(round,0);startCoffeeLesson(kitchen,round);
  assert.equal(kitchen.stations.find(s=>s.id==='cups').cups,2);
  assert.deepEqual(kitchen.returns,['coffee']);
- assert.equal(coffeeLessonPaused(kitchen,customers),true);tickRound(round,2,0,coffeeLessonPaused(kitchen,customers));assert.equal(round.remaining,120);
+ assert.equal(coffeeLessonPaused(kitchen,customers),true);tickRound(round,2,0,coffeeLessonPaused(kitchen,customers));assert.equal(round.remaining,90);
  assert.match(coffeeLessonHint(kitchen).text,/WASD/);assert.match(coffeeLessonHint(kitchen,{near:'cups'}).text,/Press F/);
  tickCustomers(customers,kitchen,1.7);interactCup(kitchen,'counter-3');assert.equal(coffeeLessonHint(kitchen).target,'coffee');
  interactCup(kitchen,'counter-1');assert.match(coffeeLessonHint(kitchen,{near:'coffee'}).text,/open the coffee machine/);
