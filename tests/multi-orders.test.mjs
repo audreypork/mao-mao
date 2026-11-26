@@ -17,13 +17,13 @@ test('rounds 1–5 increase pressure, with equipment-gated larger orders',()=>{
   stocked.forEach((p,i)=>assert.equal(p.totalItems,(i+1)%every===0&&(round!==3||i===4)?2:1));
  }
 });
-test('installed matcha gives one triple on the second ticket only from round 4',()=>{
+test('installed matcha gives one triple on the second ticket only from the $100-target stage',()=>{
  const kitchen=initialStations();kitchen.stations.push({id:'matcha',counter:'counter-2'});
  for(let round=1;round<=6;round++){
   const orders=tickets(kitchen,round);
-  assert.equal(orders.filter(p=>p.totalItems===3).length,round>=4?1:0);
-  assert.equal(orders[1].totalItems,round>=4?3:1);
-  if(round>=4)assert(orders[1].items.includes('matcha'));
+  assert.equal(orders.filter(p=>p.totalItems===3).length,round>=5?1:0);
+  assert.equal(orders[1].totalItems,round>=5?3:1);
+  if(round>=5)assert(orders[1].items.includes('matcha'));
   assert.equal(orders[1].patience,45);
  }
  kitchen.stations.at(-1).counter=null;
@@ -64,10 +64,10 @@ test('partial-order timeout returns delivered cups without resetting patience or
  tickCustomers(customers,kitchen,0);assert.equal(customers.served,0);assert.equal(customers.people[0].phase,'arriving');
 });
 
-test('stocked milk and installed matcha cannot generate triples in rounds 1–3',()=>{
+test('stocked milk and installed matcha cannot generate triples before the $100-target stage',()=>{
  const kitchen=initialStations();kitchen.fridgePlaced=true;
  kitchen.stations.push({id:'matcha',counter:'counter-2'});
- for(const round of [1,2,3]){
+ for(const round of [1,2,3,4]){
   const orders=tickets(kitchen,round);
   assert(orders.every(p=>p.totalItems<=2));
   assert(orders.some(p=>p.totalItems===2));
@@ -82,3 +82,13 @@ test('stocked milk and installed matcha cannot generate triples in rounds 1–3'
  assert.equal(orders.filter(p=>p.totalItems===2).length,1);
  assert.equal(tickets(kitchen,3).filter(p=>p.totalItems===2).length,1);
  });
+
+test('$80-target orders contain at most two drinks and one dirty matcha, hot or iced',()=>{
+ const kitchen=initialStations();kitchen.fridgePlaced=true;kitchen.iceDispenserPlaced=true;kitchen.stations.push({id:'matcha',counter:'counter-2'});
+ for(const temperature of [.1,.9]){
+  const c=initialCustomers(kitchen,4);c.nextOrder=3;let calls=0;
+  const p=nextCustomer(c,kitchen,null,()=>++calls%2===1?.99:temperature);
+  assert.equal(p.totalItems,2);assert.equal(p.items.filter(drink=>drink.startsWith('dirty-')).length,1);
+  assert.equal(p.items[0],temperature<.35?'dirty-iced-matcha-latte':'dirty-matcha-latte');
+ }
+});
