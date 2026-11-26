@@ -25,7 +25,7 @@ export function nextCustomer(customers,kitchen={},extraHeld=null,random=Math.ran
  const ticket=++customers.nextOrder,difficulty=customerDifficulty(customers.roundNumber),matcha=kitchen.stations?.some(s=>(s.type??s.id)==='matcha'&&s.counter!==null);
  const milkAvailable=fridgeAvailable(kitchen);
  // Keep the opening customer simple, including the first milk lesson.
- const triple=customers.roundNumber>=4&&matcha&&ticket===2&&!customers.tripleIssued;
+ const triple=customers.roundNumber>=5&&matcha&&ticket===2&&!customers.tripleIssued;
  const size=triple?3:ticket>1&&milkAvailable&&ticket%difficulty.doubleEvery===0&&(customers.roundNumber!==3||!customers.doubleIssued)?2:1;
  if(triple)customers.tripleIssued=true;
  if(size===2)customers.doubleIssued=true;
