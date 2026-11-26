@@ -38,7 +38,7 @@ test('fridge placement enables unlimited milk but never ice; storage removes acc
 });
 test('unlimited milk prepares drinks independently on additional coffee and matcha machines',()=>{
  const k=initialStations();k.upgrades=initialUpgrades();migrateMachines(k);k.fridgePlaced=true;
- k.stations.push(createMachine('coffee','coffee-2',{level:4,counter:'counter-2'}),createMachine('matcha','matcha-2',{level:2,counter:'counter-4'}));
+ k.stations.push(createMachine('coffee','coffee-2',{level:5,counter:'counter-2'}),createMachine('matcha','matcha-2',{level:2,counter:'counter-4'}));
  for(let i=0;i<3;i++){k.held='clean';useStation(k,{kind:'counter',id:'counter-2'})}tickCoffee(k,3);
  for(let i=0;i<3;i++){assert.equal(takeFridgeMilk(k),true);useStation(k,{kind:'counter',id:'counter-2'});tickAutoMilk(k,3)}
  assert.ok(k.stations.find(m=>m.id==='coffee-2').slots.every(s=>s.production.drink==='latte'));assert.equal(k.brew,null);
@@ -52,7 +52,7 @@ test('legacy saves migrate stock, freezer and Clover stages without changing mon
   const game={round:{...initialRound(),number:5,startingMilk:30},customers:{...initialCustomers(),money:137},layout:[...initialLayout(),{id:'fridge',kind:'fridge',column:3,row:0,rotation:2,stored}],kitchen,upgrades,player:{x:0,z:0,angle:0},look:{fur:'black'},phone:{stage,answered:true,introPrompted:true}};
   const data=new Map([['purr-game-v1-0',JSON.stringify({version:1,game})]]),store=createSaveStore({getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)});
   const loaded=store.load(0);assert.equal(loaded.customers.money,137);assert.equal(loaded.round.number,5);assert.equal(loaded.kitchen.fridgePlaced,!stored);assert.equal(loaded.phone.stage,expected);assert.equal(loaded.upgrades.freezer,undefined);assert.equal(loaded.kitchen.groceryMilk,undefined);assert.equal(loaded.round.startingMilk,undefined);
-  assert.equal(loaded.kitchen.stations[0].level,4);assert.equal(loaded.kitchen.stations[0].slots[0].production.remaining,1);
+  assert.equal(loaded.kitchen.stations[0].level,5);assert.equal(loaded.kitchen.stations[0].slots[0].production.remaining,1);
   store.save(1,loaded);assert.deepEqual(store.load(1),loaded);
  }
 });
