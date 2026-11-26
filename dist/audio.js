@@ -29,6 +29,24 @@ export function createCafeAudio(button){
   source.buffer=noise;filter.type='bandpass';filter.frequency.value=frequency;filter.Q.value=.6;gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(volume,at+.02);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
   source.connect(filter);filter.connect(gain);gain.connect(fx);source.start(at);source.stop(at+duration);source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect()};
  }
+ // Uneven cube impacts: a dull ice knock underneath bright, inharmonic glass rings.
+ let iceBuffer;
+ function iceClatter(){
+  if(!iceBuffer){
+   const rate=ctx.sampleRate;iceBuffer=ctx.createBuffer(1,Math.ceil(rate*.7),rate);const samples=iceBuffer.getChannelData(0);
+   const impacts=[[0,1,1],[.073,.83,1.13],[.164,.92,.94],[.226,.48,1.21],[.318,.57,1.04],[.393,.28,1.16]];
+   for(const [delay,volume,pitch] of impacts){
+    const offset=Math.floor(delay*rate);
+    for(let j=0;j<rate*.29&&offset+j<samples.length;j++){
+     const t=j/rate,attack=Math.min(1,t/.0007),grit=(Math.random()*2-1)*Math.exp(-t/.004);
+     const knock=Math.sin(2*Math.PI*710*pitch*t)*Math.exp(-t/.013);
+     const ring=Math.sin(2*Math.PI*2570*pitch*t)*Math.exp(-t/.045)+.44*Math.sin(2*Math.PI*4130*pitch*t)*Math.exp(-t/.028)+.2*Math.sin(2*Math.PI*6470*pitch*t)*Math.exp(-t/.018);
+     samples[offset+j]+=volume*attack*(.19*grit+.2*knock+.24*ring);
+    }
+   }
+  }
+  const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=iceBuffer;gain.gain.value=.75;source.connect(gain);gain.connect(fx);source.onended=()=>{source.disconnect();gain.disconnect()};source.start();
+ }
  // Short, rounded downward pitch bends replace the old glassy chimes.
  function pop(frequency=150,volume=.10,at=ctx.currentTime,bus=fx){
   const osc=ctx.createOscillator(),gain=ctx.createGain();
@@ -183,7 +201,7 @@ export function createCafeAudio(button){
   const audible=ctx?.state==='running'&&!muted&&!paused;
   if(ctx){machine('milk',audible&&(machines?machines.some(m=>m.milk?.remaining>0):state.milk?.remaining>0));machine('steam',audible&&(machines?machines.filter(m=>m.type==='coffee').flatMap(m=>m.slots.map(s=>s.production)):[state.brew,state.brew2]).some(b=>b&&b.remaining>0&&!b.manual&&!b.waiting));machine('wash',audible&&(machines?machines.some(m=>m.type==='sink'&&m.slots.some(s=>s.production==='dirty')&&(m.level>1||washing)):washing&&(current.sink==='dirty'||current.sink2==='dirty')))}
   if(audible&&previous){
-   if(previous.held&&current.held&&!containsIngredient(previous.held,'ice')&&addIngredient(previous.held,'ice')===current.held){rustle(.12,.10,4800);tone(94,now,.09,.15,fx,'triangle');tone(101,now+.045,.13,.10,fx,'sine');tone(97,now+.10,.10,.08,fx,'triangle')}
+   if(previous.held&&current.held&&!containsIngredient(previous.held,'ice')&&addIngredient(previous.held,'ice')===current.held){iceClatter()}
    if(current.money>previous.money)happyCustomer();
    const coffeeToOut=['coffee','matcha'].includes(previous.held)&&(current.out===previous.held&&previous.out!==previous.held||current.money>previous.money);
    if(!previous.held&&current.held)itemPop(true);

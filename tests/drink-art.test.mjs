@@ -25,3 +25,10 @@ test('plain matcha is dark green and milk matcha uses the original matcha green'
   const colors=[];art.cup(false,true,kind).traverse(o=>{if(o.isMesh)colors.push(o.material.color.getHexString())});assert.ok(colors.includes(color));
  }
 });
+
+test('iced matcha order icons distinguish plain dark green from milk light green',()=>{
+ const plain=customerOrderArt('iced-matcha'),milk=customerOrderArt('iced-matcha-latte');
+ assert.match(plain,/fill="#274d24"/);assert.doesNotMatch(plain,/#90b34d/);
+ assert.match(milk,/fill="#90b34d"/);assert.doesNotMatch(milk,/#274d24/);
+ for(const svg of [plain,milk]){assert.match(svg,/#e4f7ff/);assert.doesNotMatch(svg,/rx="7" ry="3.5"/)}
+});
