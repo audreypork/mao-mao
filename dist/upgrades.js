@@ -15,7 +15,7 @@ export const UPGRADES=[
  {id:'sink3',tab:'Stations',group:'Sink · 3 / 3',title:'High-speed washer',description:'Double washing speed · two cups in 1 second',price:100,key:'sink',level:3},
  {id:'cups',tab:'Stations',group:'Cup supply',title:'Five clean cups',description:'Start each shift with five clean cups',price:30},
  {id:'matcha',unlockProfit:60,tree:'matcha',tab:'Stations',title:'Matcha station',description:'Whisk fresh matcha',price:30,flag:'matcha'},
- {id:'matcha-auto',unlockProfit:80,tree:'matcha',tab:'Stations',title:'Automatic matcha station',description:'Automatically whisk and pour matcha in 4 seconds',price:40,flag:'matchaAuto',requires:'matcha'},
+ {id:'matcha-auto',tree:'matcha',tab:'Stations',title:'Automatic matcha station',description:'Automatically whisk and pour matcha in 4 seconds',price:40,flag:'matchaAuto',requires:'matcha'},
  {id:'matcha-speed',tree:'matcha',tab:'Stations',title:'High-speed matcha station',description:'Double matcha speed · whisk and pour in 2 seconds',price:100,flag:'matchaSpeed',requires:'matchaAuto'},
  {id:'counter',tab:'Kitchen',group:'Furniture',title:'Extra counter',description:'Add one more work surface',price:100},
  {id:'sage',tab:'Kitchen',group:'Counter colour',title:'Original sage',description:'Recolour your counters in classic sage',price:0,color:'#668571'},

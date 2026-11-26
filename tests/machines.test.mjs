@@ -162,3 +162,11 @@ test('previous machine saves retain capacity and cup progress after tier migrati
  }
  const before=JSON.stringify(loaded.kitchen);migrateMachines(loaded.kitchen);assert.equal(JSON.stringify(loaded.kitchen),before);
 });
+
+test('owned matcha stations can buy $40 automation without an $80 profit record',async()=>{
+ const {machineCatalogue}=await import('../dist/machine-shop.js');
+ const s=fresh();s.upgrades.matcha=true;add(s,'matcha','matcha',1,'counter-2');
+ const item=machineCatalogue(s,4,60).find(i=>i.id==='machine:upgrade:matcha');assert.ok(!item.locked);assert.equal(item.price,40);
+ const wallet={money:39};assert.equal(purchaseMachine(s,wallet,item.id,null,4,60).ok,false);assert.equal(wallet.money,39);
+ wallet.money=40;assert.equal(purchaseMachine(s,wallet,item.id,null,4,60).ok,true);assert.equal(wallet.money,0);assert.equal(s.stations.at(-1).level,2);
+});
