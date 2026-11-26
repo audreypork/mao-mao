@@ -7,7 +7,8 @@ import {stationArt} from './station-art.js?v=merged-perf2';
 const portraits=new Map();
 let renderer;
 export function upgradePortrait(item){
- if(portraits.has(item.id))return portraits.get(item.id);
+ const cacheKey=item.id+':'+(item.level??'default');
+ if(portraits.has(cacheKey))return portraits.get(cacheKey);
  renderer??=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
  renderer.setSize(720,420);renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;
  const scene=new THREE.Scene(),mats={},materials=new Set(),textures=new Set();
@@ -39,10 +40,10 @@ export function upgradePortrait(item){
  }else if(item.id.startsWith('coffee')){
   const level=item.level??(item.id==='coffee2'?2:item.id==='coffee0'?0:1),machine=art.station('coffee');art.setLevel(machine,level);machine.position.y=.05;model.add(machine);cup(-.12,.27,.20);if(level>=2)cup(.22,.27,.20);
  }else if(item.id.startsWith('sink')){
-  const level=item.level??(item.id==='sink2'?2:item.id==='sink0'?0:1),sink=art.station('sink');art.setLevel(sink,level);sink.position.y=.48;model.add(sink);
+  const level=item.level??(item.id==='sink2'?3:item.id==='sink3'?4:item.id==='sink0'?0:1),sink=art.station('sink');art.setLevel(sink,level);sink.position.y=.48;model.add(sink);
   for(const x of [-.66,.66])box(.20,.10,1.25,M.cream,x,.43,0,model);
   for(const z of [-.63,.63])box(1.12,.10,.14,M.cream,0,.43,z,model);
-  cup(level>=2?-.23:0,.23,.07);if(level>=2)cup(.23,.23,.07);
+  const slots=level>=4?3:level>=3?2:1;for(let i=0;i<slots;i++)cup((i-(slots-1)/2)*.32,.23,.07);
  }else if(item.id==='cups'){
   box(1.18,.06,.82,M.wood,0,.04,0,model);for(const [x,z] of [[-.38,.21],[0,.21],[.38,.21],[-.19,-.21],[.19,-.21]])cup(x,.08,z);
  }else if(item.id==='fridge'){box(1.05,1.8,.94,M.cream,0,.9,0,model);box(.99,1.7,.035,M.cream,0,.9,.49,model);box(.05,.54,.06,M.brass,-.36,.9,.53,model)}
@@ -77,6 +78,6 @@ export function upgradePortrait(item){
  const bounds=new THREE.Box3().setFromObject(model),center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3());
  const extent=Math.max(size.y*1.15,size.x*.75,size.z*.95,1.05),aspect=720/420,camera=new THREE.OrthographicCamera(-extent*aspect/2,extent*aspect/2,extent/2,-extent/2,.1,30);
  camera.position.copy(center).add(new THREE.Vector3(2.2,1.65,3.5));camera.lookAt(center);camera.zoom=.78;camera.updateProjectionMatrix();
- renderer.render(scene,camera);const url=renderer.domElement.toDataURL('image/png');portraits.set(item.id,url);
+ renderer.render(scene,camera);const url=renderer.domElement.toDataURL('image/png');portraits.set(cacheKey,url);
  scene.traverse(o=>o.geometry?.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());return url;
 }
