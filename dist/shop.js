@@ -71,7 +71,7 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
    }
    const img=card.querySelector('img');img.alt=item.title;img.width=720;img.height=420;
    // A failed preview must never prevent purchases or the next round.
-   try{img.src=upgradePortrait(item.machine?{id:item.art}:item)}catch(error){img.hidden=true;console.error('Could not render upgrade preview:',item.id,error)}
+   try{img.src=upgradePortrait(item.machine?{id:item.art,...(item.art.startsWith('sink')?{level:(item.currentLevel??1)-1}:{})}:item)}catch(error){img.hidden=true;console.error('Could not render upgrade preview:',item.id,error)}
    const stars=card.querySelector('.shop-stars');stars.hidden=!item.currentLevel&&!item.key&&!item.tree;
    if(item.currentLevel){card.querySelector('.shop-portrait').append(stars);stars.setAttribute('aria-label','Level '+item.currentLevel+' of 5');stars.title='Level '+item.currentLevel+' of 5';for(let i=1;i<=5;i++){const star=document.createElement('span');star.textContent=i<=item.currentLevel?'★':'☆';star.className=i<=item.currentLevel?'earned':'';star.setAttribute('aria-hidden','true');stars.append(star)}}
    if(isOwned(item)){const badge=document.createElement('span');badge.className='shop-owned-badge';badge.textContent='Owned';card.querySelector('.shop-portrait').append(badge)}

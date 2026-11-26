@@ -38,6 +38,7 @@ export function stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label}){
  if(id==='matcha'){tray(g);box(.39,.065,.39,M.cream,-.27,.095,.12,g);box(.17,.01,.075,dark,-.27,.131,.25,g);cylinder(.18,.115,.14,M.oliveLight,-.27,.205,.10,g);cylinder(.16,.16,.008,M.green,-.27,.279,.10,g);cylinder(.14,.14,.29,M.olive,.28,.205,-.22,g);cylinder(.15,.15,.04,M.brass,.28,.37,-.22,g);const sign=label('MATCHA',.26);sign.position.set(.28,.22,-.071);g.add(sign);cylinder(.04,.045,.18,M.wood,.29,.15,.21,g);for(let i=0;i<10;i++){const a=i*Math.PI/5;pipe([[.29,.22,.21],[.29+Math.cos(a)*.11,.33,.21+Math.sin(a)*.11],[.29+Math.cos(a)*.065,.40,.21+Math.sin(a)*.065]],.008,M.cream,g)}}
  if(id==='matcha'){const automatic=group();g.add(automatic);g.userData.automatic=automatic;automatic.visible=false;box(.30,.62,.25,M.olive,-.27,.40,-.26,automatic);box(.36,.10,.58,steel,-.27,.74,-.06,automatic);cylinder(.025,.025,.42,steel,-.27,.50,.10,automatic);const sign=label('AUTO',.23);sign.position.set(-.27,.49,-.12);automatic.add(sign)}
  if(id==='sink'){
+ g.userData.sink=true;
  // Thin flush rim with a real basin below countertop height.
  for(const x of [-.505,.505])box(.12,.025,1.13,steel,x,.005,0,g);
  for(const z of [-.505,.505])box(.89,.025,.12,steel,0,.005,z,g);
@@ -61,9 +62,12 @@ export function stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label}){
    box(.035,.27,.88,steel,0,-.135,0,dual);
    pipe([[-.35,.32,-.49],[.23,.43,-.22],[.23,.43,.04],[.23,.22,.04]],.035,M.brass,dual);
    for(const x of [-.23,.23]){box(.32,.025,.52,steel,x,-.26,0,dual);for(let z=-.2;z<=.2;z+=.1)box(.28,.012,.018,dark,x,-.242,z,dual)}
+   const triple=group();g.add(triple);g.userData.triple=triple;triple.visible=false;
+   for(const x of [-.15,.15])box(.025,.27,.88,steel,x,-.135,0,triple);
+   for(const x of [-.30,0,.30]){pipe([[-.35,.32,-.49],[x,.43,-.22],[x,.43,.04],[x,.22,.04]],.025,M.brass,triple);box(.23,.025,.52,steel,x,-.26,0,triple);for(let z=-.2;z<=.2;z+=.1)box(.21,.012,.018,dark,x,-.242,z,triple)}
   }
  }
  return g}
- function setLevel(model,level=0){if(model.userData.automatic)model.userData.automatic.visible=level>=1;if(model.userData.dual)model.userData.dual.visible=level>=2;if(model.userData.manualHandle)model.userData.manualHandle.visible=level<1}
+ function setLevel(model,level=0){if(model.userData.automatic)model.userData.automatic.visible=level>=1;if(model.userData.dual)model.userData.dual.visible=model.userData.sink?level===3:level>=2;if(model.userData.triple)model.userData.triple.visible=level>=4;if(model.userData.manualHandle)model.userData.manualHandle.visible=level<1}
  return{cup,station,setLevel};
 }
