@@ -23,6 +23,7 @@ export function createSaveStore(storage){
   try{const entry=JSON.parse(raw);if(entry.version!==1||!validGame(entry.game))throw Error();
    // Older versions saved during service. Resume those at kitchen preparation.
    const game=migrateFridgeSave(entry.game);game.round.shiftsCompleted=completedShifts(game.round);
+   migrateMachines(game.kitchen,game.upgrades);
    if(game.round.phase==='playing'){
     game.kitchen.upgrades=game.upgrades;
     restartRound(game.round,game.customers,game.kitchen);

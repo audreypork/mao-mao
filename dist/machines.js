@@ -2,8 +2,8 @@ import {canAddIngredient} from './recipes.js';
 // Machine-owned production. Views adapt the established gesture APIs without
 // moving player inventory, lessons, or the shared pantry into a machine.
 export const MACHINE_TYPES=['coffee','matcha','sink'];
-export const slotCount=level=>Math.min(3,Math.max(1,level-1));
-export const machineSpeed=machine=>(machine.legacySpeed?2:1)*(machine.level>=5?1.5:1);
+export const slotCount=level=>Math.min(3,Math.max(1,level-2));
+export const machineSpeed=machine=>(machine.legacySpeed?2:1)*(machine.level>=3?1.5:1);
 const freshSlot=()=>({input:null,production:null,remaining:2,detail:null});
 export function createMachine(type,id,{level=1,counter=null,rotation=0}={}){
  if(!MACHINE_TYPES.includes(type)||!Number.isInteger(level)||level<1||level>5)throw Error('Invalid machine');
@@ -24,14 +24,15 @@ export function machineView(kitchen,id,index=0){
 export function migrateMachines(kitchen,upgrades=kitchen.upgrades??{}){
  for(let i=0;i<kitchen.stations.length;i++){
   const old=kitchen.stations[i],type=old.type??old.id;if(!MACHINE_TYPES.includes(type))continue;
-  if(old.slots)continue;
-  const level=type==='matcha'?(upgrades.matchaSpeed?3:upgrades.matchaAuto?2:1):Math.min(4,(upgrades[type]??0)+1);
+  if(old.slots){if((kitchen.machineVersion??1)<2&&old.level>=3&&old.level<=4)old.level++;continue;}
+  const oldLevel=type==='matcha'?(upgrades.matchaSpeed?3:upgrades.matchaAuto?2:1):Math.min(4,(upgrades[type]??0)+1);
+  const level=oldLevel>=3?oldLevel+1:oldLevel;
   const machine=createMachine(type,old.id,{...old,level});machine.legacySpeed=type==='matcha'?!!upgrades.matchaSpeed:upgrades[type]>=3;
   for(const key of Object.keys(kitchen))if(owns(type,key))writeField(machine,key,kitchen[key]);
   if(old.purchasedRound!=null)machine.purchasedRound=old.purchasedRound;
   kitchen.stations[i]=machine;
  }
- kitchen.machineVersion=1;
+ kitchen.machineVersion=2;
  return bindMachineAliases(kitchen);
 }
 // Non-enumerable aliases keep old lessons working; serialized state has one owner.
@@ -62,6 +63,6 @@ export function validMachines(kitchen){
  return kitchen.stations.every(m=>{
   if(ids.has(m.id))return false;ids.add(m.id);
   if(!m.slots)return !kitchen.machineVersion||m.id==='cups';
-  return MACHINE_TYPES.includes(m.type)&&Number.isInteger(m.level)&&m.level>=1&&m.level<=5&&Array.isArray(m.slots)&&m.slots.length===slotCount(m.level)&&m.slots.every(s=>s&&Number.isFinite(s.remaining)&&s.remaining>=0&&s.remaining<=2&&(s.production===null||typeof s.production==='object'||['clean','dirty'].includes(s.production)));
+  return MACHINE_TYPES.includes(m.type)&&Number.isInteger(m.level)&&m.level>=1&&m.level<=5&&Array.isArray(m.slots)&&m.slots.length===((kitchen.machineVersion??1)<2?Math.min(3,Math.max(1,m.level-1)):slotCount(m.level))&&m.slots.every(s=>s&&Number.isFinite(s.remaining)&&s.remaining>=0&&s.remaining<=2&&(s.production===null||typeof s.production==='object'||['clean','dirty'].includes(s.production)));
  });
 }

@@ -23,9 +23,9 @@ test('two placed coffee machines have independent levels and can work during man
  assert.equal(s.brew.manual,true);assert.equal(s.brew.remaining,2.5);assert.equal(other.brew.remaining,1.5);
  tickCoffee(s,1.5);put(s,'coffee-2',null);assert.equal(s.held,'coffee');assert.ok(s.brew);
 });
-test('level four coffee, matcha and sinks each run three independent cups',()=>{
+test('level five coffee, matcha and sinks each run three independent cups',()=>{
  for(const [type,input,output,tick] of [['coffee','clean','coffee',tickCoffee],['matcha','clean','matcha',tickAutoMatcha],['sink','dirty','clean',tickAutoSink]]){
-  const s=fresh();add(s,type,type+'-2',4,'counter-2');
+  const s=fresh();add(s,type,type+'-2',5,'counter-2');
   put(s,type+'-2',input);tick(s,1);put(s,type+'-2',input);tick(s,.5);put(s,type+'-2',input);
   const m=s.stations.at(-1);assert.equal(m.slots.filter(slot=>slot.production).length,3);
   put(s,type+'-2',input);assert.equal(s.held,input);
@@ -51,7 +51,7 @@ test('migration preserves placement, production, money, upgrades and legacy spee
  const s=initialStations();s.upgrades={...initialUpgrades(),coffee:3,sink:2,matcha:true,matchaAuto:true,matchaSpeed:true};s.stations.push({id:'matcha',counter:'counter-2',rotation:2});
  s.brew={remaining:1,manual:false,prep:4};s.brew2={remaining:0,manual:false,prep:4,drink:'latte'};s.sinkCup='dirty';s.washRemaining=.7;s.matcha={automatic:true,remaining:2,progress:.5,ready:false,step:0};
  migrateMachines(s);const copy=JSON.stringify(s);migrateMachines(s);assert.equal(JSON.stringify(s),copy);bindMachineAliases(s);
- assert.equal(s.stations[0].level,4);assert.equal(s.stations[0].slots.length,3);assert.equal(s.stations.at(-1).rotation,2);assert.equal(s.washRemaining,.7);
+ assert.equal(s.stations[0].level,5);assert.equal(s.stations[0].slots.length,3);assert.equal(s.stations.at(-1).rotation,2);assert.equal(s.washRemaining,.7);
  tickCoffee(s,.5);assert.equal(s.brew.remaining,0);assert.equal(s.brew2.drink,'latte');
 });
 test('save round-trip preserves machine identities, levels and every production slot',()=>{
@@ -81,7 +81,7 @@ test('visual keys ignore timer changes on additional machines but include comple
 test('all four levels have exact slot counts after migration and round reset',()=>{
  for(let level=1;level<=4;level++){
   const s=initialStations();s.upgrades={coffee:level-1,sink:level-1};bindMachineAliases(migrateMachines(s));resetRoundCups(s);
-  for(const m of s.stations.filter(m=>m.slots))assert.equal(m.slots.length,Math.max(1,level-1));
+  for(const m of s.stations.filter(m=>m.slots))assert.equal(m.slots.length,Math.min(3,Math.max(1,level-1)));
  }
 });
 test('duplicate IDs and invalid slot capacities cannot overwrite a saved game',()=>{
@@ -109,20 +109,20 @@ test('cold milk targets only the selected manual matcha machine and survives a c
 
 test('level five runs every slot 50% faster without speeding up other machines',()=>{
  for(const [type,input,tick,duration] of [['coffee','clean',tickCoffee,2.5],['matcha','clean',tickAutoMatcha,4],['sink','dirty',tickAutoSink,2]]){
-  const s=fresh();add(s,type,type+'-fast',5,'counter-2');add(s,type,type+'-normal',4,'counter-4');
-  for(let i=0;i<3;i++){put(s,type+'-fast',input);put(s,type+'-normal',input)}
+  const s=fresh();add(s,type,type+'-fast',5,'counter-2');add(s,type,type+'-normal',2,'counter-4');
+  for(let i=0;i<3;i++){put(s,type+'-fast',input);if(i===0)put(s,type+'-normal',input)}
   tick(s,duration/1.5);
   const fast=s.stations.at(-2),normal=s.stations.at(-1);
   for(let i=0;i<3;i++){
-   if(type==='sink'){assert.equal(fast.slots[i].production,'clean');assert.equal(normal.slots[i].production,'dirty')}
-   else{assert.equal(fast.slots[i].production.remaining,0);assert.ok(normal.slots[i].production.remaining>0)}
+   if(type==='sink'){assert.equal(fast.slots[i].production,'clean');assert.equal(normal.slots[0].production,'dirty')}
+   else{assert.equal(fast.slots[i].production.remaining,0);assert.ok(normal.slots[0].production.remaining>0)}
   }
  }
 });
 
 test('coffee and matcha speed upgrades are discoverable before level four',async()=>{
  const {machineCatalogue}=await import('../dist/machine-shop.js');
- const s=fresh();s.upgrades.matcha=true;add(s,'matcha','matcha',3,'counter-2');
+ const s=fresh();s.upgrades.matcha=true;add(s,'matcha','matcha',1,'counter-2');
  for(const id of ['coffee','matcha']){
   const preview=machineCatalogue(s).find(item=>item.id==='machine:speed:'+id);assert.match(preview.title,/50% faster/);assert.ok(preview.locked);
   const wallet={money:1000};assert.equal(purchaseMachine(s,wallet,preview.id).ok,false);assert.equal(wallet.money,1000);
@@ -139,4 +139,24 @@ test('only level five coffee machines steam milk twice as fast independently',as
   tickAutoMilk(s,.75);assert.equal(upgraded.milk.remaining,level===5?1.5:2.25);assert.equal(s.milk.remaining,2.25);
   tickAutoMilk(s,.75);assert.equal(upgraded.milk.steamed,level===5);assert.equal(s.milk.steamed,false);assert.equal(s.milk.remaining,1.5);
  }
+});
+
+test('reordered tiers have one, one, one, two and three slots with speed from level three',async()=>{
+ const {slotCount,machineSpeed}=await import('../dist/machines.js');
+ for(let level=1;level<=5;level++){
+  assert.equal(slotCount(level),[1,1,1,2,3][level-1]);assert.equal(machineSpeed(createMachine('coffee','test',{level})),level>=3?1.5:1);
+ }
+});
+test('previous machine saves retain capacity and cup progress after tier migration',()=>{
+ const s=fresh();s.machineVersion=1;
+ for(const [id,level,count] of [['old-double',3,2],['old-triple',4,3]]){
+  const m=createMachine('coffee',id,{level:5,counter:null});m.level=level;m.slots=m.slots.slice(0,count);m.slots[0].production={remaining:1.2,manual:false,prep:4};s.stations.push(m);
+ }
+ const data=new Map(),store=createSaveStore({getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)});
+ store.save(0,{round:initialRound(),customers:initialCustomers(),layout:initialLayout(),kitchen:s,upgrades:s.upgrades,player:{x:0,z:0,angle:0},look:{}});
+ const loaded=store.load(0);assert.equal(loaded.kitchen.machineVersion,2);
+ for(const [id,level,count] of [['old-double',4,2],['old-triple',5,3]]){
+  const m=loaded.kitchen.stations.find(m=>m.id===id);assert.equal(m.level,level);assert.equal(m.slots.length,count);assert.equal(m.slots[0].production.remaining,1.2);
+ }
+ const before=JSON.stringify(loaded.kitchen);migrateMachines(loaded.kitchen);assert.equal(JSON.stringify(loaded.kitchen),before);
 });

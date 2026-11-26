@@ -38,7 +38,7 @@ for(const level of [1,2])for(const [recipe,list] of Object.entries(RECIPES))test
 });
 for(const list of [['coffee','matcha','milk'],['matcha','coffee','milk'],['matcha','milk','coffee'],['coffee','ice','matcha','milk']])test('dirty recipe order '+list.join(', '),()=>{const s=fresh();interactCup(s,'counter-3');for(const i of list)add(s,i);assert.equal(s.held,list.includes('ice')?'dirty-iced-matcha-latte':'dirty-matcha-latte')});
 test('independent machines and slots retain each partial cup',()=>{
- const s=fresh(4);s.stations.push(createMachine('coffee','coffee-2',{level:4,counter:'counter-5'}));
+ const s=fresh(5);s.stations.push(createMachine('coffee','coffee-2',{level:5,counter:'counter-5'}));
  for(const counter of ['counter-1','counter-5'])for(const cup of ['matcha','matcha-latte','iced-matcha-latte']){s.held=cup;useStation(s,target(counter));assert.equal(s.held,null)}
  const before=JSON.stringify(s);s.held='matcha';const full=JSON.stringify(s);useStation(s,target('counter-5'));assert.equal(JSON.stringify(s),full);s.held=null;
  tickCoffee(s,3);for(const counter of ['counter-1','counter-5'])for(const expected of ['coffee+matcha','dirty-matcha-latte','dirty-iced-matcha-latte']){useStation(s,target(counter));assert.equal(s.held,expected);s.held=null}
@@ -62,7 +62,7 @@ test('partial recipes survive machine patches and saved games without changing l
  const game={round:initialRound(),customers:initialCustomers(s),kitchen:s,layout:initialLayout(),upgrades:s.upgrades,player:{x:0,z:0,angle:0},look:{}};store.save(0,game);const loaded=store.load(0);assert.equal(loaded.kitchen.held,'coffee+matcha');assert.deepEqual(loaded.kitchen.stations,s.stations);
 });
 test('three matcha slots independently enrich partially filled cups',()=>{
- const s=fresh(4);for(const cup of ['coffee','latte','iced-latte']){s.held=cup;useStation(s,target('counter-2'));assert.equal(s.held,null)}
+ const s=fresh(5);for(const cup of ['coffee','latte','iced-latte']){s.held=cup;useStation(s,target('counter-2'));assert.equal(s.held,null)}
  s.held='coffee';const before=JSON.stringify(s);useStation(s,target('counter-2'));assert.equal(JSON.stringify(s),before);s.held=null;
  tickAutoMatcha(s,4);for(const expected of ['coffee+matcha','dirty-matcha-latte','dirty-iced-matcha-latte']){useStation(s,target('counter-2'));assert.equal(s.held,expected);s.held=null}
 });
