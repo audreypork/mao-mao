@@ -94,3 +94,12 @@ test('manual iced matcha uses fridge milk without steaming',()=>{
  useStation(s,target);assert.equal(s.held,'iced-matcha-latte');
  assert.equal(s.milk,null);assert.equal(s.brew,null);
 });
+
+test('manual matcha needs half as much whisk movement while automatic timing is unchanged',()=>{
+ const manual=kitchen();manual.held='clean';useStation(manual,target);prepareMatcha(manual,'scoop');prepareMatcha(manual,'water');
+ for(let i=0;i<12;i++)prepareMatcha(manual,'whisk',.04);
+ assert.equal(manual.matcha.ready,false);prepareMatcha(manual,'whisk',.02);assert.equal(manual.matcha.ready,true);
+ const automatic=kitchen(true);automatic.held='clean';useStation(automatic,target);tickAutoMatcha(automatic,1);
+ assert.equal(automatic.matcha.progress,.25);assert.ok(!automatic.matcha.poured);
+ tickAutoMatcha(automatic,1);assert.ok(!automatic.matcha.poured);tickAutoMatcha(automatic,2);assert.equal(automatic.matcha.poured,true);
+});
