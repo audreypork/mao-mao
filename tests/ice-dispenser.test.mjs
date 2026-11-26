@@ -15,10 +15,10 @@ import {createSaveStore} from '../dist/save-games.js';
 import {applyKitchenEdit} from '../dist/cooperation.js';
 import {storeInventoryItem} from '../dist/inventory.js';
 test('profit gates ignore wallet, current sales, day number and subtract wages',()=>{
- const r=initialRound();startRound(r,1000,20);tickRound(r,89,1099);
+ const r=initialRound();startRound(r,1000,20);tickRound(r,119,1099);
  assert.equal(bestShiftProfit(r),0);assert.equal(unlockedByProfit(r,'ice'),false);
  tickRound(r,1,1099);assert.equal(bestShiftProfit(r),79);assert.equal(unlockedByProfit(r,'ice'),false);
- startRound(r,1000,20);tickRound(r,90,1100);assert.equal(bestShiftProfit(r),80);assert.equal(unlockedByProfit(r,'ice'),true);
+ startRound(r,1000,20);tickRound(r,120,1100);assert.equal(bestShiftProfit(r),80);assert.equal(unlockedByProfit(r,'ice'),true);
  for(const [key,amount] of [['fridge',25],['matcha',60],['ice',80],['hiring',100]]){
   assert.equal(unlockedByProfit({phase:'finished',earned:amount-1},key),false);
   assert.equal(unlockedByProfit({phase:'finished',earned:amount},key),true);

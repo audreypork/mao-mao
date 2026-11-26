@@ -10,9 +10,9 @@ import {createPhone} from '../dist/phone.js';
 import {phoneHarness} from './helpers/phone-dom.mjs';
 test('hiring needs $100 earned in one completed shift, persists across shifts, and costs $20 per worked shift',()=>{
  const k=initialStations(),r=initialRound(),wallet={money:500};startRound(r,wallet.money);
- tickRound(r,89,599);assert.equal(bestShiftEarnings(r),0);assert.equal(hireWaitress(k,r).ok,false);
+ tickRound(r,119,599);assert.equal(bestShiftEarnings(r),0);assert.equal(hireWaitress(k,r).ok,false);
  tickRound(r,1,600);wallet.money=600;assert.equal(bestShiftEarnings(r),100);assert.equal(hireWaitress(k,r).ok,true);assert.equal(hireWaitress(k,r).ok,false);
- startStaffShift(k,wallet);assert.equal(wallet.money,580);assert.equal(k.staff.onDuty,true);startRound(r,wallet.money);tickRound(r,90,580);assert.equal(r.earned,0);assert.equal(bestShiftEarnings(r),100);
+ startStaffShift(k,wallet);assert.equal(wallet.money,580);assert.equal(k.staff.onDuty,true);startRound(r,wallet.money);tickRound(r,120,580);assert.equal(r.earned,0);assert.equal(bestShiftEarnings(r),100);
  const loaded=JSON.parse(JSON.stringify({k,r}));assert.equal(loaded.k.staff.hired,true);assert.equal(bestShiftEarnings(loaded.r),100);
  wallet.money=19;startStaffShift(k,wallet);assert.equal(k.staff.onDuty,false);assert.equal(wallet.money,19);
  wallet.money=20;startStaffShift(k,wallet);assert.equal(k.staff.onDuty,true);assert.equal(wallet.money,0);
