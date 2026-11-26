@@ -1,3 +1,4 @@
+import {recordDrinkSale} from './shift-summary.js';
 import {availableRecipes,recipeForCup,containsIngredient} from './recipes.js';
 import {fridgeAvailable} from './fridge.js';
 import {firstIceOrder} from './ice-onboarding.js';
@@ -37,7 +38,7 @@ export function nextCustomer(customers,kitchen={},extraHeld=null,random=Math.ran
  return{phase:first?'arriving':'queued',elapsed:0,order:first,...(size>1?{items}:{}),totalItems:size,delivered:0,patience:CUSTOMER_PATIENCE};
 }
 export function initialCustomers(kitchen={},roundNumber=1){
- const customers={active:0,nextOrder:0,roundNumber,doubleIssued:false,tripleIssued:false,paidBy:0,served:0,money:0,people:[]};
+ const customers={active:0,nextOrder:0,roundNumber,doubleIssued:false,tripleIssued:false,paidBy:0,served:0,money:0,drinkSales:{},people:[]};
  customers.people=Array.from({length:4},(_,i)=>i===0?nextCustomer(customers,kitchen):{phase:'queued',elapsed:0,order:'coffee'});return customers;
 }
 export function tickCustomers(customers,kitchen,dt,extraHeld=null,freezePatience=false){let changed=false;dt=Math.max(0,dt);
@@ -46,7 +47,7 @@ export function tickCustomers(customers,kitchen,dt,extraHeld=null,freezePatience
   if(p.phase==='waiting'&&p.elapsed>=(p.patience??CUSTOMER_PATIENCE)){customers.active=-1;p.phase='angry';p.elapsed=0;changed=true}
   else if(p.phase==='waiting'&&isDrink(kitchen.loose['order-counter'])&&(p.items??[p.order??'coffee']).includes((recipeForCup(kitchen.loose['order-counter'])??(kitchen.loose['order-counter']==='iced-matcha'?'iced-matcha':null)))){
    const drink=kitchen.loose['order-counter'],bonus=hasMilk(drink)?1:0;delete kitchen.loose['order-counter'];
-   customers.money+=(containsIngredient(drink,'matcha')?10:customerMood(p).price)+bonus;customers.paidBy=i;p.delivered=(p.delivered??0)+1;changed=true;
+   const payment=(containsIngredient(drink,'matcha')?10:customerMood(p).price)+bonus;customers.money+=payment;recordDrinkSale(customers,drink,payment);customers.paidBy=i;p.delivered=(p.delivered??0)+1;changed=true;
    if(p.items){p.items.splice(p.items.indexOf(drink),1);if(p.items.length)p.order=p.items[0]}
    if(!p.items?.length){customers.served++;customers.active=-1;p.phase='walking';p.elapsed=0}
   }
