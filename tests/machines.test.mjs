@@ -170,3 +170,17 @@ test('owned matcha stations can buy $40 automation without an $80 profit record'
  const wallet={money:39};assert.equal(purchaseMachine(s,wallet,item.id,null,4,60).ok,false);assert.equal(wallet.money,39);
  wallet.money=40;assert.equal(purchaseMachine(s,wallet,item.id,null,4,60).ok,true);assert.equal(wallet.money,0);assert.equal(s.stations.at(-1).level,2);
 });
+
+test('automatic coffee and matcha return original cups without affecting other slots or machines',()=>{
+ for(const [type,input,tick] of [['coffee','cold:matcha-latte',tickCoffee],['matcha','iced-coffee',tickAutoMatcha]]){
+  const s=fresh();add(s,type,type+'-a',5,'counter-2');add(s,type,type+'-b',2,'counter-4');
+  put(s,type+'-a','clean');put(s,type+'-a',input);put(s,type+'-b','clean');tick(s,.2);
+  const a=s.stations.at(-2),b=s.stations.at(-1),other=JSON.stringify(b);
+  put(s,type+'-a',null);assert.equal(s.held,input);assert.equal(a.slots[1].production,null);assert.ok(a.slots[0].production);assert.equal(JSON.stringify(b),other);
+  tick(s,10);put(s,type+'-a',null);assert.equal(s.held,type);assert.equal(a.slots[0].production,null);
+ }
+});
+test('automatic coffee allows taking back milk while it steams',()=>{
+ const s=fresh();add(s,'coffee','coffee-a',2,'counter-2');put(s,'coffee-a','milk');
+ assert.ok(machineView(s,'coffee-a').milk);put(s,'coffee-a',null);assert.equal(s.held,'milk');assert.equal(machineView(s,'coffee-a').milk,null);
+});

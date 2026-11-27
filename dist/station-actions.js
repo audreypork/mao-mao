@@ -20,7 +20,6 @@ export function useStation(state,target,extraHeld=null){
   if(state.held)return null;
   if(state.brew?.waiting){state.brew.waiting=false;return state.brew.manual?'coffee':null}
   if(state.brew?.manual)return 'coffee';
-  if(state.brew?.remaining>0&&(state.upgrades?.coffee??0)<2)return null;
   interactCup(state,target.id);return null;
  }
  if((station?.type??station?.id)==='matcha'){if(state.held){interactCup(state,target.id);return null}interactCup(state,target.id);return state.matcha&&!state.matcha.automatic&&!state.matcha.poured&&!state.held?'matcha':null}

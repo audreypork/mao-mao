@@ -47,7 +47,10 @@ export function resetMachines(kitchen){for(const m of kitchen.stations??[])if(m.
 export function machineSlots(state,prefix){return state.machine?state.machine.slots.map((_,i)=>prefix+(i?i+1:'')):null}
 export function forMachines(kitchen,type,callback,skip=null){let changed=false;for(const m of kitchen.stations??[])if(m.type===type&&m.id!==skip){if(type==='matcha'){for(let i=0;i<m.slots.length;i++)changed=callback(machineView(kitchen,m.id,i))||changed}else changed=callback(machineView(kitchen,m.id))||changed}return changed}
 
-export function matchaSlot(machine,held){return Math.max(0,machine.slots.findIndex(s=>held==='milk'?s.production&&canAddIngredient(s.production.drink??'matcha','milk'):held?!s.production:s.production?.poured))}
+export function matchaSlot(machine,held){
+ if(!held){const ready=machine.slots.findIndex(s=>s.production?.poured);if(ready>=0)return ready;const busy=machine.slots.findLastIndex(s=>s.production?.automatic);if(busy>=0)return busy;return Math.max(0,machine.slots.findIndex(s=>s.production))}
+ return Math.max(0,machine.slots.findIndex(s=>held==='milk'?s.production&&canAddIngredient(s.production.drink??'matcha','milk'):!s.production));
+}
 
 // A recipe-independent projection for renderers and future station transfers.
 // The current recipes retain their detailed gesture progress in `production`.
