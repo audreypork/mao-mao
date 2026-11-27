@@ -24,17 +24,17 @@ test('automatic upgrade requires a matcha station and charges once',()=>{
 });
 test('automatic matcha accepts milk once and produces a milk matcha',()=>{
  const s=kitchen(true);s.held='clean';useStation(s,target);
- takeFridgeMilk(s);useStation(s,target);assert.equal(s.held,null);assert.equal(s.matcha.drink,'matcha-latte');
+ takeFridgeMilk(s);useStation(s,target);assert.equal(s.held,null);assert.equal(s.matcha.drink,'matcha');assert.equal(s.matcha.milkRemaining,3);
  s.held='milk';useStation(s,target);assert.equal(s.held,'milk');s.held=null;
  tickAutoMatcha(s,4);useStation(s,target);assert.equal(s.held,'matcha-latte');assert.equal(s.matcha,null);
 });
 test('manual matcha has a built-in milk steamer without an automatic upgrade',()=>{
  const s=kitchen();s.held='clean';useStation(s,target);takeFridgeMilk(s);assert.equal(cupAction(s,target.id),'Steam milk into matcha');useStation(s,target);
- assert.equal(s.held,null);assert.equal(s.matcha.drink,'matcha-latte');
- prepareMatcha(s,'scoop');prepareMatcha(s,'water');for(let i=0;i<13;i++)prepareMatcha(s,'whisk',.08);prepareMatcha(s,'pour');useStation(s,target);assert.equal(s.held,'matcha-latte');assert.equal(s.brew,null);
+ assert.equal(s.held,null);assert.equal(s.matcha.drink,'matcha');assert.equal(s.matcha.milkRemaining,3);
+ prepareMatcha(s,'scoop');prepareMatcha(s,'water');for(let i=0;i<13;i++)prepareMatcha(s,'whisk',.08);prepareMatcha(s,'pour');tickAutoMatcha(s,3);useStation(s,target);assert.equal(s.held,'matcha-latte');assert.equal(s.brew,null);
 });
 test('finished matcha can return to its own station for hot milk',()=>{
- const s=kitchen();s.held='matcha';useStation(s,target);takeFridgeMilk(s);useStation(s,target);useStation(s,target);assert.equal(s.held,'matcha-latte');assert.equal(s.matcha,null);
+ const s=kitchen();s.held='matcha';useStation(s,target);takeFridgeMilk(s);useStation(s,target);tickAutoMatcha(s,3);useStation(s,target);assert.equal(s.held,'matcha-latte');assert.equal(s.matcha,null);
 });
 test('coffee station adds prepared milk to matcha without adding coffee',()=>{
  for(const drink of ['matcha']){const s=kitchen(true);s.held=drink;s.milk={steamed:true,amount:1};

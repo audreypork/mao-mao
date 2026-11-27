@@ -1,4 +1,4 @@
-import {syncFridgeState} from './fridge.js';
+import {syncFridgeState} from './fridge.js?v=barista-handoff1';
 export const STARTER_ITEMS=Object.freeze([
  {id:'counter-2',type:'piece',title:'Counter',art:'counter'},
  {id:'cups',type:'station',title:'Cup station',art:'cups'},

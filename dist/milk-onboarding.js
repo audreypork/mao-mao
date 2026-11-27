@@ -1,4 +1,4 @@
-import {fridgeAvailable} from './fridge.js';
+import {fridgeAvailable} from './fridge.js?v=barista-handoff1';
 // Stored with the kitchen so the first milk lesson is shared by both players.
 export function firstMilkOrder(kitchen){
  if(!fridgeAvailable(kitchen)||kitchen.milkLesson?.complete)return false;

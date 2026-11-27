@@ -1,16 +1,17 @@
-import {createCupContents,visibleCup} from './cup-contents.js';
-import {cupGlass} from './cup-glass.js';
-import {drinkColor} from './drinks.js';
-import {createContextGuidance} from './station-guidance.js?v=merged-perf2';
+import {createCupContents,visibleCup} from './cup-contents.js?v=barista-handoff1';
+import {createSteam,animateSteam} from './drink-steam.js?v=barista-handoff1';
+import {cupGlass} from './cup-glass.js?v=barista-handoff1';
+import {drinkColor,isHotDrink} from './drinks.js?v=barista-handoff1';
+import {createContextGuidance} from './station-guidance.js?v=barista-handoff1';
 import * as THREE from 'three';
-import {prepareMatcha} from './matcha.js?v=staff-sheet1';
+import {prepareMatcha} from './matcha.js?v=barista-handoff1';
 export function createMatchaCloseup({state,refresh,clearInput,focusGame}){
  const root=document.createElement('div');root.className='station-closeup coffee-3d matcha-closeup';root.hidden=true;
  root.innerHTML='<section class="coffee-focus" tabindex="-1" role="dialog" aria-modal="true" aria-label="Matcha station"><div class="coffee-scene"><canvas aria-label="Matcha bowl and bamboo whisk. Drag back and forth over the bowl to whisk."></canvas><div class="coffee-drop" aria-hidden="true"></div></div><p class="coffee-instruction" role="status" hidden></p></section>';
  document.body.append(root);const canvas=root.querySelector('canvas'),drop=root.querySelector('.coffee-drop'),focusTarget=root.querySelector('section'),message=root.querySelector('p');
  message.hidden=true;
  const guidance=createContextGuidance(root.querySelector('.coffee-scene'));
- let active=false,renderer,scene,camera,tea,whisk,powder,cupFill,raf,last=0,drag=null,phase=0,bowlGroup,cupGroup,scoop,jug;
+ let active=false,renderer,scene,camera,tea,whisk,powder,cupFill,raf,last=0,drag=null,phase=0,bowlGroup,cupGroup,scoop,jug,bowlSteam,cupSteam;
  const darkTea=new THREE.Color('#52752d'),readyTea=new THREE.Color('#90b34d');
  const ray=new THREE.Raycaster(),point=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.37);
  function init(){if(renderer)return;renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.toneMapping=THREE.ACESFilmicToneMapping;scene=new THREE.Scene();scene.background=new THREE.Color('#e5dfc8');camera=new THREE.PerspectiveCamera(35,1,.1,20);camera.position.set(.10,2.4,4.6);camera.lookAt(0,.2,0);scene.add(new THREE.HemisphereLight('#fff7df','#8a9674',2.5));const light=new THREE.DirectionalLight('#fff5df',3);light.position.set(-3,6,4);scene.add(light);
@@ -43,6 +44,7 @@ export function createMatchaCloseup({state,refresh,clearInput,focusGame}){
 
   function regroup(objects,position){const g=new THREE.Group();g.position.copy(position);scene.add(g);scene.updateMatrixWorld(true);objects.forEach(o=>g.attach(o));return g}
   bowlGroup=regroup([bowlMesh,tea,powder],new THREE.Vector3(-.25,.36,.16));cupGroup=regroup([cupMesh,cupFill,handle],new THREE.Vector3(.9,.20,.48));jug=regroup(kettleParts,new THREE.Vector3(.9,.26,-.4));
+  bowlSteam=createSteam(THREE,{height:.5,width:.3});bowlSteam.position.y=.06;bowlGroup.add(bowlSteam);cupSteam=createSteam(THREE);cupSteam.position.y=.18;cupGroup.add(cupSteam);
   scoop=new THREE.Group();scoop.position.set(-1,.54,-.18);scene.add(scoop);const stem=mesh(new THREE.CapsuleGeometry(.018,.29,4,12),bamboo,0,.09,0,scoop);stem.rotation.z=-.45;const spoon=mesh(new THREE.SphereGeometry(1,24,12),bamboo,.075,-.06,0,scoop);spoon.scale.set(.072,.026,.047);const load=mesh(new THREE.SphereGeometry(1,20,12),green,.075,-.038,0,scoop);load.scale.set(.050,.023,.033);scoop.userData.load=load;
   for(const obj of [scoop,jug,whisk,bowlGroup,cupGroup])obj.userData.home=obj.position.clone();whisk.userData.home.set(-.90,.10,.48);whisk.position.copy(whisk.userData.home);
  }
@@ -59,12 +61,12 @@ export function createMatchaCloseup({state,refresh,clearInput,focusGame}){
  function resetDrag(){if(drag){drag.object.position.copy(drag.home);drag.object.rotation.set(0,0,0);drag=null}drop.classList.remove('near')}
  canvas.onpointerdown=e=>{if(drag||!active)return;const object=expected();if(!object)return;aim(e);scene.updateMatrixWorld(true);if(!ray.intersectObject(object,true).length)return;const stirring=object===whisk&&state.matcha.whiskPlaced;const dragPlane=new THREE.Plane().setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()),object.position);const hit=ray.ray.intersectPlane(dragPlane,new THREE.Vector3());if(!hit)return;drag={id:e.pointerId,object,home:object.position.clone(),plane:dragPlane,offset:object.position.clone().sub(hit),start:{x:e.clientX,y:e.clientY},stirring,p:stirring?bowlPoint(e):null};canvas.setPointerCapture(e.pointerId)};
  canvas.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;if(drag.stirring){const p=bowlPoint(e);if(!p){drag.p=null;return}if(drag.p){const distance=p.distanceTo(drag.p);phase+=distance*8;advance(Math.min(.035,distance*.12))}if(drag){drag.p=p;whisk.position.set(p.x,.32,p.z);whisk.rotation.z=Math.sin(phase)*.1}return}aim(e);const p=ray.ray.intersectPlane(drag.plane,new THREE.Vector3());if(p)drag.object.position.copy(p).add(drag.offset);const at=project(drag.object.position),to=project(target());const near=Math.hypot(at.x-to.x,at.y-to.y)<dropRadius();drop.classList.toggle('near',near);if(drag.object===whisk&&state.matcha?.step===2&&near){state.matcha.whiskPlaced=true;drag.stirring=true;drag.home.set(-.25,.32,.16);drag.p=bowlPoint(e);whisk.position.set(drag.p?.x??-.25,.32,drag.p?.z??.16);sync()}};
- canvas.onpointerup=e=>{if(!drag||drag.id!==e.pointerId)return;const d=drag,to=project(target()),at=project(d.object.position),valid=!d.stirring&&Math.hypot(at.x-to.x,at.y-to.y)<dropRadius()&&Math.hypot(e.clientX-d.start.x,e.clientY-d.start.y)>12;resetDrag();if(valid){const m=state.matcha;if(d.object===scoop)prepareMatcha(state,'scoop');else if(d.object===jug)prepareMatcha(state,'water');else if(d.object===whisk)m.whiskPlaced=true;else if(d.object===bowlGroup){prepareMatcha(state,'pour');guidance.complete();refresh();close();return}else if(d.object===cupGroup){if(state.held){message.textContent='Free your hands before taking the matcha.';return}state.held=state.matcha.drink??'matcha';state.matcha=null;refresh();close();return}}sync()};
+ canvas.onpointerup=e=>{if(!drag||drag.id!==e.pointerId)return;const d=drag,to=project(target()),at=project(d.object.position),valid=!d.stirring&&Math.hypot(at.x-to.x,at.y-to.y)<dropRadius()&&Math.hypot(e.clientX-d.start.x,e.clientY-d.start.y)>12;resetDrag();if(valid){const m=state.matcha;if(d.object===cupGroup&&m.milkRemaining>0)return;if(d.object===scoop)prepareMatcha(state,'scoop');else if(d.object===jug)prepareMatcha(state,'water');else if(d.object===whisk)m.whiskPlaced=true;else if(d.object===bowlGroup){prepareMatcha(state,'pour');guidance.complete();refresh();close();return}else if(d.object===cupGroup){if(state.held){message.textContent='Free your hands before taking the matcha.';return}state.held=state.matcha.drink??'matcha';state.matcha=null;refresh();close();return}}sync()};
  canvas.onpointercancel=canvas.onlostpointercapture=()=>{resetDrag();if(active)sync()};
  function stop(){resetDrag();if(active)sync()}window.addEventListener('blur',stop);document.addEventListener('visibilitychange',stop);
  function close(){if(state.matcha?.poured)guidance.complete();guidance.hide();stop();active=false;root.hidden=true;cancelAnimationFrame(raf);clearInput();focusGame()}
  root.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();close()}if(e.key==='Tab'){e.preventDefault();focusTarget.focus()}};
- function draw(now){if(!active)return;last=now;const at=project(target());drop.style.left=at.x+'px';drop.style.top=at.y+'px';const pouring=state.matcha?.ready&&!state.matcha.poured;drop.style.width=pouring?dropRadius()*2+'px':'';drop.style.height=pouring?dropRadius()*2+'px':'';const object=expected();if(object)guidance.show(message.textContent,project(object.position.clone().add(new THREE.Vector3(0,.18,0))));else guidance.hide();renderer.render(scene,camera);raf=requestAnimationFrame(draw)}
+ function draw(now){if(!active)return;last=now;const at=project(target());drop.style.left=at.x+'px';drop.style.top=at.y+'px';const pouring=state.matcha?.ready&&!state.matcha.poured;drop.style.width=pouring?dropRadius()*2+'px':'';drop.style.height=pouring?dropRadius()*2+'px':'';const object=expected();if(object)guidance.show(message.textContent,project(object.position.clone().add(new THREE.Vector3(0,.18,0))));else guidance.hide();bowlSteam.visible=!!state.matcha&&state.matcha.step>=2&&!state.matcha.poured;cupSteam.visible=!!state.matcha?.poured&&isHotDrink(state.matcha.drink??'matcha');animateSteam(scene,now/1000);renderer.render(scene,camera);raf=requestAnimationFrame(draw)}
  new ResizeObserver(resize).observe(canvas);
  return{get active(){return active},close,open(){guidance.begin('matcha');clearInput();active=true;root.hidden=false;init();resize();sync();focusTarget.focus();last=performance.now();raf=requestAnimationFrame(draw)}};
 }

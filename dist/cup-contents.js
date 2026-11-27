@@ -1,5 +1,5 @@
-import {ingredients,cupFromIngredients,isColdMilkCup} from './recipes.js';
-import {drinkColor,hasEspressoMatcha,hasMilk,hasFoam} from './drinks.js';
+import {ingredients,cupFromIngredients,isColdMilkCup} from './recipes.js?v=barista-handoff1';
+import {drinkColor,hasEspressoMatcha,hasMilk,hasFoam} from './drinks.js?v=barista-handoff1';
 // Production records describe the eventual drink. While a station is preparing
 // its ingredient, show the ingredients that are physically already in the cup.
 export function visibleCup(type,production){

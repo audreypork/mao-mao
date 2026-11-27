@@ -1,8 +1,8 @@
-import {completedShifts,shiftHistoryLabel} from './shifts.js';
-import {migrateFridgeSave} from './fridge.js';
-import {migrateMachines,validMachines} from './machines.js';
-import {restartRound} from './rounds.js?v=round4-ten';
-import {initialCustomers} from './customers.js?v=matcha-milk2';
+import {completedShifts,shiftHistoryLabel} from './shifts.js?v=barista-handoff1';
+import {migrateFridgeSave} from './fridge.js?v=barista-handoff1';
+import {migrateMachines,validMachines} from './machines.js?v=barista-handoff1';
+import {restartRound} from './rounds.js?v=barista-handoff1';
+import {initialCustomers} from './customers.js?v=barista-handoff1';
 export const SAVE_SLOTS=3;
 const PREFIX='purr-game-v1-';
 const copy=value=>JSON.parse(JSON.stringify(value));

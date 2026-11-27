@@ -1,4 +1,4 @@
-import {canAddIngredient} from './recipes.js';
+import {canAddIngredient} from './recipes.js?v=barista-handoff1';
 // Machine-owned production. Views adapt the established gesture APIs without
 // moving player inventory, lessons, or the shared pantry into a machine.
 export const MACHINE_TYPES=['coffee','matcha','sink'];
@@ -58,7 +58,7 @@ export function machineSlotState(machine,index){
  const slot=machine.slots[index],p=slot?.production;
  if(!p)return{input:slot?.input??null,progress:0,output:null};
  if(machine.type==='sink')return{input:slot.input,progress:p==='clean'?1:1-slot.remaining/2,output:p==='clean'?'clean':null};
- const ready=machine.type==='coffee'?!p.manual&&p.remaining===0:p.poured;
+ const ready=machine.type==='coffee'?!p.manual&&p.remaining===0:p.poured&&!(p.milkRemaining>0);
  return{input:slot.input,progress:machine.type==='coffee'?1-p.remaining/2.5:p.progress??0,output:ready?(p.drink??machine.type):null};
 }
 export function validMachines(kitchen){

@@ -44,7 +44,7 @@ play.addEventListener('click',()=>{
   },matchMedia('(prefers-reduced-motion: reduce)').matches?0:350);
 });
 retry.addEventListener('click',()=>location.reload());
-import('./game.js?v=cup-art1').catch(error=>{
+import('./game.js?v=barista-handoff1').catch(error=>{
   console.error('Unable to open the café',error);
   failed=true;stopVillage();progress.hidden=true;play.hidden=true;retry.hidden=false;
   status.classList.remove('sr-only');
@@ -53,7 +53,7 @@ import('./game.js?v=cup-art1').catch(error=>{
 });
 
 // The decorative scene must never prevent the actual game from opening.
-import('./opening-village.js?v=room-village4').then(({createOpeningVillage})=>{
+import('./opening-village.js?v=barista-handoff1').then(({createOpeningVillage})=>{
   if(failed||leaving||screen.classList.contains('is-loaded'))return;
   village=createOpeningVillage(document.getElementById('openingVillage'));
 }).catch(error=>console.warn('Loading miniature unavailable',error));

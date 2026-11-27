@@ -1,3 +1,4 @@
+import {tickAutoMatcha} from '../dist/matcha.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -42,7 +43,7 @@ test('unlimited milk prepares drinks independently on additional coffee and matc
  for(let i=0;i<3;i++){k.held='clean';useStation(k,{kind:'counter',id:'counter-2'})}tickCoffee(k,3);
  for(let i=0;i<3;i++){assert.equal(takeFridgeMilk(k),true);useStation(k,{kind:'counter',id:'counter-2'});tickAutoMilk(k,3)}
  assert.ok(k.stations.find(m=>m.id==='coffee-2').slots.every(s=>s.production.drink==='latte'));assert.equal(k.brew,null);
- k.held='clean';useStation(k,{kind:'counter',id:'counter-4'});takeFridgeMilk(k);useStation(k,{kind:'counter',id:'counter-4'});assert.equal(machineView(k,'matcha-2').matcha.drink,'matcha-latte');
+ k.held='clean';useStation(k,{kind:'counter',id:'counter-4'});takeFridgeMilk(k);useStation(k,{kind:'counter',id:'counter-4'});tickAutoMatcha(k,3);assert.equal(machineView(k,'matcha-2').matcha.drink,'matcha-latte');
  assert.equal(k.groceryMilk,undefined);
 });
 test('legacy saves migrate stock, freezer and Clover stages without changing money or machines',()=>{

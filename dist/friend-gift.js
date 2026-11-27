@@ -1,5 +1,5 @@
-import {unlockedByProfit} from './progression.js';
-import {syncFridgeState} from './fridge.js';
+import {unlockedByProfit} from './progression.js?v=barista-handoff1';
+import {syncFridgeState} from './fridge.js?v=barista-handoff1';
 // Equipment unlocks use best completed-shift profit, independent of day count.
 export function fridgeGiftEligible(round){return !!round&&unlockedByProfit(round,'fridge')}
 export function canCallClover(round,unlocked=false){return ['ready','finished'].includes(round?.phase)&&(unlocked||fridgeGiftEligible(round))}

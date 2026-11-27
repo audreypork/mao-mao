@@ -1,7 +1,8 @@
-import {ingredients,containsIngredient,addIngredient,recipeForCup,cupFromIngredients,isColdMilkCup} from './recipes.js';
-import {iceAvailable} from './ice-dispenser.js';
+import {ingredients,containsIngredient,addIngredient,recipeForCup,cupFromIngredients,isColdMilkCup} from './recipes.js?v=barista-handoff1';
+import {iceAvailable} from './ice-dispenser.js?v=barista-handoff1';
 export const baseDrink=kind=>typeof kind==='string'?kind.replace(/^iced-/,''):kind;
 export const isDrink=kind=>(ingredients(kind)?.length??0)>0;
+export const isHotDrink=kind=>isDrink(kind)&&!isColdMilkCup(kind)&&!containsIngredient(kind,'ice');
 export const hasEspressoMatcha=kind=>containsIngredient(kind,'coffee')&&containsIngredient(kind,'matcha');
 export const hasFoam=kind=>!isColdMilkCup(kind)&&containsIngredient(kind,'milk')&&!containsIngredient(kind,'ice')&&!containsIngredient(kind,'matcha');
 export const hasMilk=kind=>containsIngredient(kind,'milk');

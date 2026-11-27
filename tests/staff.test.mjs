@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {hireBarista,assignStaff,removeStaff,confirmStaff,staffMembers,staffStations,startStaffShift,endStaffShift,tickStaff,staffPosition,staffPath} from '../dist/staff.js';
 import {initialStations,tickCoffee,interactCup} from '../dist/stations.js';
-import {migrateMachines,createMachine,machineView} from '../dist/machines.js';
+import {migrateMachines,createMachine,machineView,forMachines} from '../dist/machines.js';
+import {tickAutoMilk} from '../dist/milk.js';
 import {tickAutoMatcha} from '../dist/matcha.js';
 import {initialLayout,occupied,tileAt} from '../dist/layout.js';
 import {createPhone,HIRING_LINE} from '../dist/phone.js';
@@ -17,7 +18,7 @@ test('multiple hires require unlocked hiring, separate stations and affordable t
  const wallet={money:60};startStaffShift(k,wallet);assert.equal(wallet.money,0);assert.ok(team.every(p=>p.onDuty));endStaffShift(k);assert.ok(team.every(p=>!p.onDuty));
 });
 function scene(){const k=kitchen(),layout=initialLayout();layout.push({id:'fridge',kind:'fridge',column:5,row:3,rotation:3});k.fridgePlaced=true;return{k,layout}}
-function advance(k,layout,customers,seconds,{locks=[],extra=null,players=[]}={}){for(let t=0;t<seconds-1e-8;t+=.1){tickCoffee(k,.1);tickAutoMatcha(k,.1);tickStaff(k,customers,.1,locks,extra,layout,players)}}
+function advance(k,layout,customers,seconds,{locks=[],extra=null,players=[]}={}){for(let t=0;t<seconds-1e-8;t+=.1){forMachines(k,'coffee',v=>{tickCoffee(v,.1);tickAutoMilk(v,.1)},locks[0]);forMachines(k,'matcha',v=>tickAutoMatcha(v,.1),locks[0]);tickStaff(k,customers,.1,locks,extra,layout,players)}}
 test('assignments persist and staff physically carry cups to their exact machine',()=>{
  const {k,layout}=scene();hireBarista(k,round,100);hireBarista(k,round,100);const [a,b]=staffMembers(k);
  assert.equal(assignStaff(k,round,a.id,'coffee-2').ok,true);assert.equal(b.machineId,'coffee');assert.equal(assignStaff(k,{phase:'playing'},a.id,'matcha').ok,false);

@@ -1,5 +1,5 @@
-import {cloverDogArt} from './clover-story.js?v=starter-milk10';
-import {HIRING_TARGET,BARISTA_WAGE,bestShiftEarnings} from './staff.js?v=staff-sheet1';
+import {cloverDogArt} from './clover-story.js?v=barista-handoff1';
+import {HIRING_TARGET,BARISTA_WAGE,bestShiftEarnings} from './staff.js?v=barista-handoff1';
 export const HIRING_LINE="Hey, hey! Clover here. I can see you're getting busy. I have a few friends that could help. Give me a call whenever you want to schedule them in.";
 export function createPhone({savedState,getState,portrait=()=>'',onPause=()=>{},onRing=()=>{},onStopRing=()=>{},onSpeak=()=>{},onStopSpeaking=()=>{},onHire,onJob,onRemove,onDone=()=>({ok:true}),onStartShift=()=>{}}){
  const button=document.getElementById('openPhone'),dialog=document.createElement('dialog');dialog.className='cafe-phone-dialog phone-conversation';dialog.setAttribute('aria-label','Clover');

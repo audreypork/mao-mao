@@ -1,4 +1,4 @@
-import {unlockedByProfit} from './progression.js';
+import {unlockedByProfit} from './progression.js?v=barista-handoff1';
 export function isMatchaUnlock(round){return round.phase==='finished'&&unlockedByProfit(round,'matcha')&&!round.matchaUnlockShown}
 export function createMatchaUnlock({portrait,onCelebrate=()=>{}}){
  const dialog=document.createElement('dialog');

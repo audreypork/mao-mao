@@ -1,4 +1,4 @@
-import {createMachine,slotCount} from './machines.js';
+import {createMachine,slotCount} from './machines.js?v=barista-handoff1';
 const names={coffee:'Coffee machine',matcha:'Matcha station',sink:'Sink'};
 export function machineCatalogue(kitchen,roundNumber=null,bestProfit=0){
  const items=[];

@@ -22,8 +22,8 @@ for(const type of ['coffee','matcha'])for(const level of [1,2])test(type+' level
 });
 test('milk added during matcha prep is visible without showing unpoured matcha',()=>{
  const state={held:'milk',matcha:{inputCup:'coffee',drink:'coffee+matcha',step:0,progress:0,ready:false}};
- assert.equal(addMatchaMilk(state),true);assert.equal(visibleCup('matcha',state.matcha),'latte');state.matcha.poured=true;assert.equal(visibleCup('matcha',state.matcha),'dirty-matcha-latte');
- const empty={held:'milk',matcha:{inputCup:'clean',drink:'matcha',step:0,progress:0,ready:false}};addMatchaMilk(empty);assert.equal(visibleCup('matcha',empty.matcha),'milk');assert.equal(cupLayers('milk')[0].color,'#f5e9cb');
+ assert.equal(addMatchaMilk(state),true);assert.equal(visibleCup('matcha',state.matcha),'coffee');tickAutoMatcha(state,3);assert.equal(visibleCup('matcha',state.matcha),'latte');state.matcha.poured=true;assert.equal(visibleCup('matcha',state.matcha),'dirty-matcha-latte');
+ const empty={held:'milk',matcha:{inputCup:'clean',drink:'matcha',step:0,progress:0,ready:false}};addMatchaMilk(empty);tickAutoMatcha(empty,3);assert.equal(visibleCup('matcha',empty.matcha),'milk');assert.equal(cupLayers('milk')[0].color,'#f5e9cb');
 });
 test('shared 3D contents retain coffee, milk, matcha and ice and reuse unchanged meshes',()=>{
  const g=createCupContents(THREE);g.setCup('dirty-iced-matcha-latte');const colors=g.children.map(m=>m.material.color.getHexString());for(const color of ['58301c','f5e9cb','90b34d','d4edf1'])assert.ok(colors.includes(color));assert.equal(g.children.filter(m=>m.userData.ice).length,2);

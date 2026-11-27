@@ -1,4 +1,4 @@
-import {savedGameLabel} from './save-games.js?v=kitchen-saves2';
+import {savedGameLabel} from './save-games.js?v=barista-handoff1';
 export function createSaveMenu({store,getGame,canSave,canLoad=()=>true,onLaunch,onOpen=()=>{},onClose=()=>{}}){
  const dialog=document.createElement('dialog');dialog.className='save-menu';dialog.setAttribute('aria-labelledby','save-menu-title');
  dialog.innerHTML='<header><h2 id="save-menu-title">Saved games</h2><button class="save-close" aria-label="Close saved games">×</button></header><div class="save-slots"></div><p class="save-status" role="status"></p><div class="save-confirm" hidden><p></p><button class="save-confirm-yes">Confirm</button><button class="save-confirm-no">Cancel</button></div>';

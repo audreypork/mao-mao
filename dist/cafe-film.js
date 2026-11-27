@@ -1,10 +1,10 @@
 // Film scene uses the original game geometry, materials, rigs, and station assets.
 import * as THREE from 'three';
-import {createCatBarista} from './character-art.js?v=frog-wrap1';
-import {stationArt} from './station-art.js';
-import {gardenTree} from './garden-art.js';
-import {GRID,centerOf,CUSTOMER_ENTRY} from './layout.js';
-import {createCountertopSync} from './countertop-sync.js';
+import {createCatBarista} from './character-art.js?v=barista-handoff1';
+import {stationArt} from './station-art.js?v=barista-handoff1';
+import {gardenTree} from './garden-art.js?v=barista-handoff1';
+import {GRID,centerOf,CUSTOMER_ENTRY} from './layout.js?v=barista-handoff1';
+import {createCountertopSync} from './countertop-sync.js?v=barista-handoff1';
 const scene=new THREE.Scene();scene.background=new THREE.Color('#eee9dc');
 const renderer=new THREE.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setSize(1280,1100);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
 const aspect=1280/1100,half=7.4,camera=new THREE.OrthographicCamera(-half*aspect,half*aspect,half,-half,.1,100);const target=new THREE.Vector3(-1.25,.25,0);camera.position.set(Math.sin(.68)*Math.cos(.74)*20,Math.sin(.74)*20,Math.cos(.68)*Math.cos(.74)*20).add(target);camera.lookAt(target);

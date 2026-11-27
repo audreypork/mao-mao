@@ -1,7 +1,9 @@
-import {GRID,centerOf,occupied,tileAt} from './layout.js';
-import {bestShiftProfit} from './progression.js';
-import {ingredients,RECIPES,addIngredient,isColdMilkCup} from './recipes.js';
-import {machineSlotState,machineSpeed} from './machines.js';
+import {startAutoMilk} from './milk.js?v=barista-handoff1';
+import {addMatchaMilk} from './matcha.js?v=barista-handoff1';
+import {GRID,centerOf,occupied,tileAt} from './layout.js?v=barista-handoff1';
+import {bestShiftProfit} from './progression.js?v=barista-handoff1';
+import {ingredients,RECIPES,addIngredient,isColdMilkCup} from './recipes.js?v=barista-handoff1';
+import {machineSlotState,machineView} from './machines.js?v=barista-handoff1';
 export const BARISTA_WAGE=20;
 export const HIRING_TARGET=100;
 export function bestShiftEarnings(round){return bestShiftProfit(round)}
@@ -194,6 +196,7 @@ function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,play
   const p=ownedProduction(machine,person);if(!p){finishTask(person,machine);return false}
   if(!machineSlotState(machine,task.slot).output)return false;
   if(!liveOrders.includes(task.recipe)||!hotMilkNeeded(task.recipe,p.drink)){finishTask(person,machine);return false}
+  if(machine.type==='coffee'&&machine.milk?.amount>0&&machine.milk.targetToken&&!machine.slots.some(s=>s.production?.staffToken===machine.milk.targetToken)){machine.milk.targetToken=task.token;task.phase='steam';return true}
   const fridge=layout.find(p=>p.kind==='fridge'&&!p.stored&&staffPath(layout,person.motion,approach(layout,p)));if(!fridge)return false;
   task.fridge=fridge.id;task.phase='milk-fetch';return false;
  }
@@ -203,13 +206,13 @@ function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,play
  }
  if(task.phase==='milk-deliver'){
   if(!walk(person,layout,home,dt,players)||lockedIds.includes(machine.id))return false;
-  facePiece(person,piece);task.phase='steam';task.remaining=3;return false;
+  facePiece(person,piece);const view=machineView(kitchen,machine.id,task.slot);const hands=new Proxy(view,{get:(s,key)=>key==='held'?person.held:s[key],set:(s,key,value)=>{if(key==='held')person.held=value;else s[key]=value;return true}});
+  const started=machine.type==='coffee'?startAutoMilk(hands):addMatchaMilk(hands);if(!started)return false;
+  if(machine.type==='coffee')machine.milk.targetToken=task.token;task.phase='steam';return true;
  }
  if(task.phase==='steam'){
   if(lockedIds.includes(machine.id))return false;const p=ownedProduction(machine,person);
-  if(!p||!hotMilkNeeded(task.recipe,p.drink)){task.phase='return';return false}
-  task.remaining=Math.max(0,task.remaining-dt*machineSpeed(machine));if(task.remaining>0)return false;
-  p.drink=addIngredient(p.drink,'milk');person.held=null;finishTask(person,machine);return true;
+  if(!p||ingredients(p.drink)?.includes('milk')){finishTask(person,machine);return true}return false;
  }
  return false;
 }

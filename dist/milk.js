@@ -1,14 +1,14 @@
-import {canAddIngredient,addIngredient,containsIngredient,addColdMilk} from './recipes.js';
-import {fridgeAvailable} from './fridge.js';
-import {forMachines,machineSpeed} from './machines.js';
-import {coffeeSlots} from './stations.js?v=matcha-milk2';
+import {canAddIngredient,addIngredient,containsIngredient,addColdMilk} from './recipes.js?v=barista-handoff1';
+import {fridgeAvailable} from './fridge.js?v=barista-handoff1';
+import {forMachines,machineSpeed} from './machines.js?v=barista-handoff1';
+import {coffeeSlots} from './stations.js?v=barista-handoff1';
 const milkSpeed=state=>state.machine?machineSpeed(state.machine):state.upgrades?.coffee>=3?2:1;
 // Milk preparation is stored separately so leaving the station preserves your work.
 export function freshMilk(){return{type:'regular',amount:0,temperature:20,texture:0,steamed:false,poured:0}}
 export function milkState(state){return state.milk??=(freshMilk())}
 export function milkStep(state){const milk=milkState(state);return milk.steamed?'pour':milk.amount>=1?'steam':'fill'}
 export function canSteam(state){return !state.brew||(!state.brew.manual&&state.brew.remaining<=0)}
-export function milkCoffeeTarget(state){return coffeeSlots(state).map(key=>state[key]).find(brew=>brew&&!brew.manual&&brew.remaining<=0&&canAddIngredient(brew.drink??'coffee','milk')&&!containsIngredient(brew.drink,'ice'))}
+export function milkCoffeeTarget(state){return coffeeSlots(state).map(key=>state[key]).find(brew=>brew&&(!state.milk?.targetToken||brew.staffToken===state.milk.targetToken)&&!brew.manual&&brew.remaining<=0&&canAddIngredient(brew.drink??'coffee','milk')&&!containsIngredient(brew.drink,'ice'))}
 export function canPourMilk(state){return !!milkCoffeeTarget(state)}
 export function prepareMilk(state,dt,{filling=false,steaming=false,depth=.5,pouring=false}={}){
  const milk=milkState(state);dt=Math.max(0,Math.min(.1,dt));const step=milkStep(state);
