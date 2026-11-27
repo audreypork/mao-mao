@@ -6,7 +6,7 @@ import {bestShiftProfit} from './progression.js';
 import {completedShifts} from './shifts.js';
 import {hireBarista,assignStaff,removeStaff,confirmStaff,staffMembers,staffStations,staffPosition,startStaffShift,endStaffShift,tickStaff} from './staff.js?v=hot-steam1';
 import {syncFridgeState} from './fridge.js';
-import {renderMachineContents,createMachineTimers} from './machine-render.js?v=hot-steam1';
+import {renderMachineContents,createMachineTimers} from './machine-render.js?v=cup-art1';
 import {migrateMachines,bindMachineAliases,machineView,forMachines} from './machines.js?v=hot-steam1';
 import {purchaseMachine,canAddMachine} from './machine-shop.js';
 import {iceLessonHint,iceLessonPaused} from './ice-onboarding.js';
@@ -39,7 +39,7 @@ import {createTouchControls} from './touch.js?v=merged-perf2';
 import {inventoryItems,kitchenReady,storageReason,createInventoryAutoOpen} from './inventory.js?v=first-setup1';
 import {upgradePortrait} from './shop-art.js?v=merged-perf2';
 import {applyKitchenEdit,moveUpgradeVote,agreedUpgrade} from './cooperation.js?v=merged-perf2';
-import {cupVisualKey} from './network-performance.js?v=hot-steam1';
+import {cupVisualKey} from './network-performance.js?v=cup-art1';
 import {moveCharacter,clearOfPlayer,findPlayerSpawn} from './player-movement.js?v=merged-perf2';
 import {createMultiplayer} from './multiplayer.js?v=hot-steam1';
 import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease,recoverHeldItem} from './multiplayer-state.js?v=hot-steam1';
@@ -51,8 +51,8 @@ import {milkCarton,milkJug} from './milk-art.js?v=merged-perf2';
 import {tickAutoMilk,takeFridgeMilk} from './milk.js?v=hot-steam1';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=merged-perf2';
-import {createStationCloseups} from './closeups.js?v=hot-steam1';
-import {createCafeAudio} from './audio.js?v=hot-steam1';
+import {createStationCloseups} from './closeups.js?v=cup-art1';
+import {createCafeAudio} from './audio.js?v=cup-art1';
 import {createCatBarista,createHumanCustomer} from './character-art.js?v=frog-wrap1';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=matcha-milk2';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=startup-fix1';
@@ -63,7 +63,7 @@ let catCustomisation=null,touchControls=null;
 const upgrades={...initialUpgrades(),...savedGame?.upgrades};let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
 const round=savedGame?.round??initialRound();round.target=earningsTarget(round.number||1);round.remaining=Math.min(90,round.remaining);
 import {coffeeSlots,sinkSlots,washTimerKey,initialStations,rotateCounterContents,availableStationCounters,stationAt,stationPlacement,moveStation,tickCoffee,tickAutoSink} from './stations.js?v=hot-steam1';
-import {stationArt} from './station-art.js?v=hot-steam1';
+import {stationArt} from './station-art.js?v=cup-art1';
 import {setKitchenExpanded,GRID,FOOTPRINT,CUSTOMER_ENTRY,centerOf,clampedTileAt,kitchenTileAt,initialLayout,validatePlacement,movePiece,rotatePiece,fridgeBlockers,collisionBounds} from './layout.js?v=merged-perf2';
 const $=id=>document.getElementById(id), canvas=$('world');
 const cafeAudio=createCafeAudio($('soundBtn'));
@@ -643,7 +643,7 @@ function updateCustomers(){if(round.phase!=='playing'){customerModels.forEach(c=
  if(p.phase==='leaving'||p.phase==='angry'){from=p.phase==='angry'?serving:returning;to=entry;t=Math.min(1,p.elapsed/1.7);moving=true}
  if(p.phase==='queued'){from=[-5.55,2.8+i*.16];to=from}
  customer.model.visible=!edit.active&&(p.phase!=='queued'||i===customers.people.findIndex(p=>p.phase==='queued'));
- customer.model.position.set(THREE.MathUtils.lerp(from[0],to[0],t),.10,THREE.MathUtils.lerp(from[1],to[1],t));customer.model.rotation.y=moving?Math.atan2(to[0]-from[0],to[1]-from[1]):Math.PI/2;customer.model.children[0].position.y=moving?Math.abs(Math.sin(time*11))*.035:0;const seated=upgrades.gardenSeating&&p.phase==='drinking';customer.limbs.leftLeg.rotation.x=seated?-Math.PI/2:moving?Math.sin(time*11)*.40:0;customer.limbs.rightLeg.rotation.x=seated?-Math.PI/2:moving?-Math.sin(time*11)*.40:0;customer.model.position.y=seated?.164:.10;const holding=['walking','drinking','returning'].includes(p.phase);customer.drink.visible=holding;customer.drink.traverse(m=>{if(m.userData.steam)m.visible=isHotDrink(p.order);if(m.userData.drinkSurface){if(!m.userData.ownDrinkMaterial){m.material=m.material.clone();m.userData.ownDrinkMaterial=true}m.material.color.set(drinkColor(p.order))}});customer.drink.position.y=1.05*1.4+(p.phase==='drinking'?Math.sin(p.elapsed*7)*.035:0);customer.limbs.leftArm.rotation.x=holding?-1.1:0;customer.limbs.rightArm.rotation.x=holding?-1.1:0;}
+ customer.model.position.set(THREE.MathUtils.lerp(from[0],to[0],t),.10,THREE.MathUtils.lerp(from[1],to[1],t));customer.model.rotation.y=moving?Math.atan2(to[0]-from[0],to[1]-from[1]):Math.PI/2;customer.model.children[0].position.y=moving?Math.abs(Math.sin(time*11))*.035:0;const seated=upgrades.gardenSeating&&p.phase==='drinking';customer.limbs.leftLeg.rotation.x=seated?-Math.PI/2:moving?Math.sin(time*11)*.40:0;customer.limbs.rightLeg.rotation.x=seated?-Math.PI/2:moving?-Math.sin(time*11)*.40:0;customer.model.position.y=seated?.164:.10;const holding=['walking','drinking','returning'].includes(p.phase);customer.drink.visible=holding;customer.drink.userData.cupContents?.setCup(p.order);customer.drink.traverse(m=>{if(m.userData.steam)m.visible=isHotDrink(p.order)});customer.drink.position.y=1.05*1.4+(p.phase==='drinking'?Math.sin(p.elapsed*7)*.035:0);customer.limbs.leftArm.rotation.x=holding?-1.1:0;customer.limbs.rightArm.rotation.x=holding?-1.1:0;}
  for(let i=0;i<angryBadges.length;i++){const el=angryBadges[i];el.hidden=edit.active||customers.people[i].phase!=='angry';if(!el.hidden){const model=customerModels[i].model,v=new THREE.Vector3(model.position.x,inFirstPerson()?2.05:2.68,model.position.z).project(camera);el.hidden=inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1);el.style.left=((v.x+1)*viewport.width/2)+'px';el.style.top=((1-v.y)*innerHeight/2)+'px'}}
  const bubble=$('customerOrder');bubble.hidden=edit.active||customers.active<0;if(bubble.hidden)return;const mood=customerMood(customers.people[customers.active]);bubble.dataset.mood=mood.range;bubble.querySelector('.patience-meter i').style.width=(mood.remaining/mood.patience*100)+'%';const person=customers.people[customers.active],items=person.items??[person.order??'coffee'];let art=bubble.querySelector('.order-items');if(!art){art=document.createElement('div');art.className='order-items';bubble.querySelector('svg').replaceWith(art)}const signature=items.join(',');if(art.dataset.items!==signature){art.dataset.items=signature;art.innerHTML=items.map(drink=>'<span title="'+drinkName(drink)+'">'+customerOrderArt(drink)+'</span>').join('')}bubble.dataset.drink=items[0];bubble.classList.toggle('multi-order',person.totalItems>1);bubble.setAttribute('aria-label',items.map(drinkName).join(', ')+' remaining; '+(person.delivered??0)+' served: '+mood.range+', '+Math.ceil(mood.remaining)+' seconds remaining');const model=customerModels[customers.active].model,v=new THREE.Vector3(model.position.x,inFirstPerson()?2.05:2.68,model.position.z).project(camera);if(inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1)){bubble.hidden=true;return}const bubbleMargin=person.totalItems>1?98:66;bubble.style.left=Math.max(bubbleMargin,Math.min(viewport.width-bubbleMargin,(v.x+1)*viewport.width/2))+'px';bubble.style.top=Math.max(118,(1-v.y)*innerHeight/2)+'px'}
 

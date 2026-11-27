@@ -1,10 +1,11 @@
+import {visibleCup,cupLayers} from './cup-contents.js';
 // Rendering consumes machine records; no production is advanced here.
 export function renderMachineContents({kitchen,models,art,milkJug,items}){
  for(const machine of kitchen.stations){if(!machine.slots)continue;const model=models.get(machine.id);if(!model)continue;
   if(machine.milkSupply){const jug=milkJug();jug.scale.setScalar(.6);jug.userData.liquid.visible=(machine.milk?.amount??0)>0;jug.userData.foam.visible=!!machine.milk?.steamed;model.add(jug);jug.position.set(.46,.12,.27);items.push(jug);if(machine.milk?.remaining>0&&art.steam){const steam=art.steam();steam.position.set(.46,.37,.27);model.add(steam);items.push(steam)}}
   machine.slots.forEach((slot,i)=>{const p=slot.production;if(!p)return;const sink=machine.type==='sink',steaming=p.milkRemaining>0,ready=sink?p==='clean':machine.type==='coffee'?p.remaining===0:p.poured;
    if(steaming&&art.steam){const steam=art.steam();steam.position.set(.45,.29,.08);model.add(steam);items.push(steam)}
-   const cup=art.cup(sink&&p==='dirty',!sink&&ready,p.drink??machine.type);model.add(cup);const x=(i-(machine.slots.length-1)/2)*.32;
+   const kind=sink?'clean':visibleCup(machine.type,p);const cup=art.cup(sink&&p==='dirty',!sink&&cupLayers(kind).length>0,kind);model.add(cup);const x=(i-(machine.slots.length-1)/2)*.32;
    cup.position.set(x,sink?-.155:machine.type==='coffee'?.22:.07,sink?-.12:.25);if(sink){cup.rotation.x=Math.PI/2;cup.rotation.z=.30}else cup.rotation.y=-Math.PI/2;
    cup.traverse(child=>child.userData.stationId=machine.id);items.push(cup);
   });

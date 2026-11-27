@@ -1,4 +1,5 @@
 import {createSteam} from './drink-steam.js?v=hot-steam1';
+import {createCupContents} from './cup-contents.js';
 import {cupGlass} from './cup-glass.js';
 import {containsIngredient} from './recipes.js';
 import {drinkColor,hasMilk,hasEspressoMatcha,hasFoam,isHotDrink} from './drinks.js?v=hot-steam1';
@@ -11,18 +12,8 @@ export function stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label}){
  const shell=new THREE.Mesh(new THREE.LatheGeometry(profile,32),cupBlue);shell.castShadow=false;shell.receiveShadow=false;g.add(shell);
  torus(.094,.010,cupBlue,0,.195,0,g).rotation.x=Math.PI/2;
  torus(.056,.015,cupBlue,.118,.11,0,g);
- if(filled){
- const layered=hasEspressoMatcha(kind);
- const layers=layered?(hasMilk(kind)?[[.05,.09,'#f5e9cb'],[.09,.14,'#90b34d'],[.14,.17,'#58301c']]:[[.05,.14,'#42672c'],[.14,.17,'#58301c']]):[[.05,.168,drinkColor(kind)]];
- for(const [bottom,top,color] of layers){const radius=y=>.064+(y-.045)*.15;const body=cylinder(radius(top),radius(bottom),top-bottom,mat('cupLiquid-'+color,color,.65),0,(top+bottom)/2,0,g);if(!layered)body.userData.drinkSurface=true}
- const liquid=cylinder(.083,.083,.006,mat('drink-'+kind,drinkColor(kind),.65),0,.168,0,g);liquid.userData.drinkSurface=true;if(hasFoam(kind))cylinder(.035,.035,.003,M.cream,0,.174,0,g)}
- if(filled&&hasEspressoMatcha(kind)){
- // A broad espresso half-top remains visible beside green matcha and ice.
- const espresso=new THREE.Mesh(new THREE.CircleGeometry(.081,32,0,Math.PI),mat('dirtyMatchaEspresso','#58301c',.65));
- espresso.rotation.x=-Math.PI/2;espresso.position.y=.179;g.add(espresso);
- }
- if(filled&&containsIngredient(kind,'ice')){for(const [x,z] of [[-.035,.015],[.025,-.025]])box(.045,.025,.045,mat('ice','#d4edf1',.2),x,.185,z,g)}
- else if(dirty){
+ if(filled){const contents=createCupContents(THREE);contents.setCup(kind);g.userData.cupContents=contents;g.add(contents)}
+ if(!filled&&dirty){
  // Broad residue stays legible from the isometric gameplay camera.
  torus(.094,.016,cupStain,0,.197,0,g).rotation.x=Math.PI/2;
  const stainedInside=new THREE.Mesh(new THREE.LatheGeometry([[.080,.18],[.065,.05]].map(([x,y])=>new THREE.Vector2(x,y)),32),cupStain);g.add(stainedInside);
