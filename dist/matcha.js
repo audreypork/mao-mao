@@ -10,10 +10,10 @@ export function prepareMatcha(state,action,amount=0){const m=state.matcha;if(!m)
 
 export function finishMatcha(state){if(!state.matcha?.poured||state.held)return false;state.held=state.matcha.drink??'matcha';state.matcha=null;return true}
 
-// Iced cups accept cold milk directly, including at the manual station.
+// Every matcha station includes a steamer. Fridge milk is the cold route.
 export function canAddMatchaMilk(state){
  const m=state.matcha;
- return !!m&&canAddIngredient(m.drink??'matcha','milk')&&!!(state.upgrades?.matchaAuto||(m.poured&&containsIngredient(m.drink,'ice')));
+ return !!m&&canAddIngredient(m.drink??'matcha','milk')&&!containsIngredient(m.drink??'matcha','ice');
 }
 export function addMatchaMilk(state){
  if(state.held!=='milk'||!canAddMatchaMilk(state))return false;
