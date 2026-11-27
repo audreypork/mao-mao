@@ -56,10 +56,18 @@ export function createCafeAudio(button){
  }
  let milkPourBuffer;
  function milkPour(){
-  if(!milkPourBuffer){const rate=ctx.sampleRate,duration=.65,length=Math.ceil(rate*duration);milkPourBuffer=ctx.createBuffer(1,length,rate);const samples=milkPourBuffer.getChannelData(0);let flow=0,body=0;
-   for(let i=0;i<length;i++){const t=i/rate,white=Math.random()*2-1;flow+=.25*(white-flow);body+=.055*(white-body);const envelope=Math.min(1,t/.05,(duration-t)/.13);const glug=Math.pow(Math.max(0,Math.sin(t*43)),5)*Math.sin(2*Math.PI*(210-t*90)*t);samples[i]=envelope*(flow*.45+body*.6+glug*.12)}
+  if(!milkPourBuffer){const rate=ctx.sampleRate,duration=.65,length=Math.ceil(rate*duration);milkPourBuffer=ctx.createBuffer(1,length,rate);const samples=milkPourBuffer.getChannelData(0);let body=0;
+   // A quiet liquid trickle with rounded bubbles, rather than broadband steam hiss.
+   for(let i=0;i<length;i++){
+    const t=i/rate;body+=(1-Math.exp(-2*Math.PI*180/rate))*(Math.random()*2-1-body);
+    const envelope=Math.max(0,Math.min(1,t/.06,(duration-t)/.16));let bubbles=0;
+    for(const [at,hz] of [[.06,340],[.17,290],[.29,390],[.4,310],[.49,430]]){
+     const age=t-at;if(age>=0&&age<.1)bubbles+=Math.sin(2*Math.PI*(hz*age-650*age*age))*(1-Math.exp(-age*300))*Math.exp(-age*45);
+    }
+    samples[i]=envelope*(body*.12+bubbles*.14);
+   }
   }
-  const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=milkPourBuffer;gain.gain.value=.8;source.connect(gain);gain.connect(fx);source.onended=()=>{source.disconnect();gain.disconnect()};source.start();
+  const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=milkPourBuffer;gain.gain.value=.25;source.connect(gain);gain.connect(fx);source.onended=()=>{source.disconnect();gain.disconnect()};source.start();
  }
  // Matching pickup/drop timbre, with the same pitch glide played in opposite directions.
  function itemPop(pickingUp){
