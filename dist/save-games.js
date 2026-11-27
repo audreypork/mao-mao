@@ -1,6 +1,6 @@
 import {completedShifts,shiftHistoryLabel} from './shifts.js';
 import {migrateFridgeSave} from './fridge.js';
-import {migrateMachines,validMachines} from './machines.js';
+import {migrateMachines,validMachines} from './machines.js?v=hot-steam1';
 import {restartRound} from './rounds.js?v=round4-ten';
 import {initialCustomers} from './customers.js?v=matcha-milk2';
 export const SAVE_SLOTS=3;

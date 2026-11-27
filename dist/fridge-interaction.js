@@ -1,5 +1,5 @@
 import {canAddIngredient} from './recipes.js';
-import {isDrink} from './drinks.js';
+import {isDrink} from './drinks.js?v=hot-steam1';
 import {centerOf,FOOTPRINT} from './layout.js';
 // Measure reach from the full footprint, independently of door rotation or facing.
 export function nearbyDrinkFixture(layout,player,kitchen){

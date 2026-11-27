@@ -2,6 +2,7 @@ import {ingredients,containsIngredient,addIngredient,recipeForCup,cupFromIngredi
 import {iceAvailable} from './ice-dispenser.js';
 export const baseDrink=kind=>typeof kind==='string'?kind.replace(/^iced-/,''):kind;
 export const isDrink=kind=>(ingredients(kind)?.length??0)>0;
+export const isHotDrink=kind=>isDrink(kind)&&!isColdMilkCup(kind)&&!containsIngredient(kind,'ice');
 export const hasEspressoMatcha=kind=>containsIngredient(kind,'coffee')&&containsIngredient(kind,'matcha');
 export const hasFoam=kind=>!isColdMilkCup(kind)&&containsIngredient(kind,'milk')&&!containsIngredient(kind,'ice')&&!containsIngredient(kind,'matcha');
 export const hasMilk=kind=>containsIngredient(kind,'milk');
