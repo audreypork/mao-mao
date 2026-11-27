@@ -102,13 +102,15 @@ function neededOrders(kitchen,customers,job,extraHeld){
  return orders;
 }
 function sources(kitchen,recipe,job,lockedIds){
- const list=[],valid=cup=>{const parts=ingredients(cup);return parts&&(!isColdMilkCup(cup)||RECIPES[recipe].includes('ice'))&&!parts.includes(job)&&parts.every(i=>RECIPES[recipe].includes(i))&&!(job==='coffee'&&RECIPES[recipe].includes('matcha')&&!parts.includes('matcha'))};
+ const list=[],valid=cup=>{const parts=ingredients(cup);return parts&&(!isColdMilkCup(cup)||RECIPES[recipe].includes('ice'))&&!parts.includes(job)&&parts.every(i=>RECIPES[recipe].includes(i))&&!(job==='coffee'&&RECIPES[recipe].includes('matcha')&&!parts.includes('matcha')&&staffMembers(kitchen).some(p=>p.onDuty&&p.job==='matcha'))};
  for(const machine of kitchen.stations){if(!machine.counter||lockedIds.includes(machine.id))continue;
   if((machine.type??machine.id)==='cups'&&machine.cups>0&&valid('clean'))list.push({kind:'holder',id:machine.id,counter:machine.counter,rotation:machine.rotation,cup:'clean'});
   for(let index=0;index<(machine.slots?.length??0);index++){const cup=machineSlotState(machine,index).output;if(cup&&valid(cup))list.push({kind:'machine',id:machine.id,counter:machine.counter,rotation:machine.rotation,index,cup})}
  }
  for(const [counter,cup] of Object.entries(kitchen.loose))if(!['order-counter','return-counter'].includes(counter)&&valid(cup))list.push({kind:'loose',counter,cup});
- return list.sort((a,b)=>ingredients(b.cup).length-ingredients(a.cup).length);
+ // Wait for an existing mixed-drink base instead of starting a parallel cup.
+ const pendingBase=RECIPES[recipe].includes('coffee')&&RECIPES[recipe].includes('matcha')&&kitchen.stations.some(m=>m.slots?.some(s=>s.production&&valid(s.production.drink)&&ingredients(s.production.drink).length>0));
+ return list.filter(s=>!pendingBase||s.cup!=='clean').sort((a,b)=>ingredients(b.cup).length-ingredients(a.cup).length);
 }
 function takeSource(kitchen,source,lockedIds){
  if(source.kind==='loose'){if(kitchen.loose[source.counter]!==source.cup)return false;delete kitchen.loose[source.counter];return true}
@@ -123,6 +125,15 @@ function returnTargets(kitchen,layout,person,lockedIds){
 }
 function ownedProduction(machine,person){const t=person.task,p=machine?.slots?.[t?.slot]?.production;return p?.staffToken===t?.token&&p?.staffOwner===person.id?p:null}
 function finishTask(person,machine){const p=ownedProduction(machine,person);if(p){delete p.staffOwner;delete p.staffToken}person.task=null}
+// Claim player-started work without replacing its cup or preparation progress.
+function claimProduction(person,machine,index,recipe){
+ const p=machine.slots[index].production;
+ const token=(person.serial??0)+1;person.serial=token;
+ p.staffOwner=person.id;p.staffToken=token;
+ person.task={recipe,job:machine.type,phase:'brew',slot:index,token};
+ if(machine.type==='coffee'&&p.manual){p.manual=false;p.waiting=false;p.prep=4}
+ if(machine.type==='matcha'&&!p.poured&&!p.automatic){p.automatic=true;p.remaining=p.ready?0:4*(1-(p.progress??0))}
+}
 function hotMilkNeeded(recipe,drink){const target=RECIPES[recipe],parts=ingredients(drink);return target?.includes('milk')&&!target.includes('ice')&&parts&&!parts.includes('milk')&&target.filter(i=>i!=='milk').every(i=>parts.includes(i))}
 export function tickStaff(kitchen,customers,dt,lockedIds=[],extraHeld=null,layout=[],players=[]){
  if(!layout.length)return false;let changed=false;
@@ -135,6 +146,11 @@ export function tickStaff(kitchen,customers,dt,lockedIds=[],extraHeld=null,layou
 function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,players){
  const machine=kitchen.stations.find(m=>m.id===person.machineId&&m.counter),piece=layout.find(p=>p.id===machine?.counter),home=approach(layout,piece,machine?.rotation);
  const liveOrders=waitingOrders(customers);let task=person.task;
+ // A player may supply the order while the worker is fetching its cup.
+ if(task&&['fetch','deliver'].includes(task.phase)&&machine?.slots.some(s=>{const p=s.production,parts=ingredients(p?.drink??(p?machine.type:null));return p&&!p.staffOwner&&parts&&(!isColdMilkCup(p.drink)||RECIPES[task.recipe].includes('ice'))&&parts.every(i=>RECIPES[task.recipe].includes(i))})){
+  if(person.held)task.phase='return';else finishTask(person,machine);
+ }
+
  if(task&&['fetch','deliver'].includes(task.phase)&&!liveOrders.includes(task.recipe)){if(person.held)task.phase='return';else finishTask(person,machine)}
  task=person.task;
  if(task&&['milk-fetch','milk-deliver','steam'].includes(task.phase)&&(!ownedProduction(machine,person)||!liveOrders.includes(task.recipe))){if(person.held)task.phase='return';else finishTask(person,machine)}
@@ -148,7 +164,14 @@ function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,play
  }
  if(!machine||!home)return false;
  if(!task){
-  if(lockedIds.includes(machine.id)||!machine.slots.some(s=>!s.production))return false;
+  if(lockedIds.includes(machine.id))return false;
+  for(let index=0;index<machine.slots.length;index++){
+   const p=machine.slots[index].production;if(!p||p.staffOwner)continue;
+   const drink=p.drink??machine.type,parts=ingredients(drink);
+   const recipe=liveOrders.find(r=>parts&&(!isColdMilkCup(drink)||RECIPES[r].includes('ice'))&&parts.every(i=>RECIPES[r].includes(i))&&(!machineSlotState(machine,index).output||hotMilkNeeded(r,drink)));
+   if(recipe){if(!walk(person,layout,home,dt,players))return false;claimProduction(person,machine,index,recipe);return true}
+  }
+  if(!machine.slots.some(s=>!s.production))return false;
   const orders=neededOrders(kitchen,customers,machine.type,extraHeld);
   for(const recipe of orders){const source=sources(kitchen,recipe,machine.type,lockedIds).find(s=>staffPath(layout,person.motion,approach(layout,layout.find(p=>p.id===s.counter),s.rotation)));
    if(source&&staffPath(layout,person.motion,home)){person.task={recipe,job:machine.type,phase:'fetch',source};break}}

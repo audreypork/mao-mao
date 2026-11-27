@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {hireBarista,assignStaff,removeStaff,confirmStaff,staffMembers,staffStations,startStaffShift,endStaffShift,tickStaff,staffPosition,staffPath} from '../dist/staff.js';
-import {initialStations,tickCoffee} from '../dist/stations.js';
+import {initialStations,tickCoffee,interactCup} from '../dist/stations.js';
 import {migrateMachines,createMachine,machineView} from '../dist/machines.js';
 import {tickAutoMatcha} from '../dist/matcha.js';
 import {initialLayout,occupied,tileAt} from '../dist/layout.js';
@@ -108,4 +108,36 @@ test('a player in the pickup path makes staff wait, then resume when the path cl
 
 test('a cold milk cup does not fulfill a hot latte demand',()=>{
  const {k,layout}=scene();hireBarista(k,round,100);startStaffShift(k,{money:100},layout);k.held='cold:latte';advance(k,layout,{people:[{phase:'waiting',order:'latte'}]},35);assert.equal(k.brew.drink,'latte');assert.equal(k.held,'cold:latte');
+});
+
+
+test('staff resume player-started manual coffee and matcha and add hot milk',()=>{
+ for(const job of ['coffee','matcha']){
+  const {k,layout}=scene();hireBarista(k,round,100);const worker=staffMembers(k)[0];assignStaff(k,round,worker.id,job);startStaffShift(k,{money:100},layout);
+  const machine=k.stations.find(m=>m.id===job);k.held='clean';interactCup(k,machine.counter);
+  const production=machine.slots[0].production;
+  advance(k,layout,{people:[{phase:'waiting',order:job==='coffee'?'latte':'matcha-latte'}]},40);
+  assert.equal(machine.slots[0].production,production);assert.equal(production.drink,job==='coffee'?'latte':'matcha-latte');assert.equal(k.stations.find(m=>m.id==='cups').cups,3);
+ }
+});
+test('a dropped coffee supersedes a cup fetch and gets milk without another brew',()=>{
+ for(const carrying of [false,true]){
+  const {k,layout}=scene();hireBarista(k,round,100);startStaffShift(k,{money:100},layout);const worker=staffMembers(k)[0],customers={people:[{phase:'waiting',order:'latte'}]};
+  advance(k,layout,customers,.1);if(carrying)for(let i=0;i<100&&!worker.held;i++)advance(k,layout,customers,.1);
+  k.held='coffee';interactCup(k,'counter-1');advance(k,layout,customers,40);
+  assert.equal(k.brew.drink,'latte');assert.equal(worker.held,null);assert.equal(k.stations.find(m=>m.id==='cups').cups,3);
+ }
+});
+test('a lone coffee barista starts a dirty drink and resumes the returned mixed base',()=>{
+ const {k,layout}=scene();hireBarista(k,round,100);startStaffShift(k,{money:100},layout);const customers={people:[{phase:'waiting',order:'dirty-matcha-latte'}]};
+ advance(k,layout,customers,15);assert.equal(k.brew.drink,'coffee');
+ k.brew=null;k.held='coffee+matcha';interactCup(k,'counter-1');advance(k,layout,customers,30);
+ assert.equal(k.brew.drink,'dirty-matcha-latte');assert.equal(k.stations.find(m=>m.id==='cups').cups,2);
+});
+
+test('matcha staff wait for a player-started coffee base for a dirty order',()=>{
+ const {k,layout}=scene();hireBarista(k,round,100);hireBarista(k,round,100);assignStaff(k,round,staffMembers(k)[1].id,'matcha');startStaffShift(k,{money:100},layout);
+ k.held='clean';interactCup(k,'counter-1');advance(k,layout,{people:[{phase:'waiting',order:'dirty-matcha-latte'}]},50);
+ const drinks=k.stations.flatMap(m=>m.slots??[]).filter(s=>s.production).map(s=>s.production.drink);
+ assert.deepEqual(drinks,['dirty-matcha-latte']);assert.equal(k.stations.find(m=>m.id==='cups').cups,3);
 });
