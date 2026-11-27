@@ -12,6 +12,8 @@ Open `http://localhost:5173`. Use WASD or the arrow keys to move, F to interact,
 
 In first-person view, click the kitchen to capture the mouse for continuous turning. Mouse look requires browser pointer lock; if capture is unavailable in an embedded preview, open the game in a desktop browser. Escape releases captured mouse control.
 
+Only the initial kitchen setup requires every inventory item to be placed. After the first shift starts, stored furniture, spare machines and new rewards may remain in inventory without blocking later shifts. Reward inventory panels can be closed.
+
 ## Saved games
 
 Choose one of three browser-local slots after opening the café. Each slot displays its round and cash, and stores the character look, kitchen layout, purchases, ingredients, and kitchen preparation progress. Slots show completed shifts (days played) and current cash as **X shifts played • $XX**. Older saves made during service return to preparation for that same round, with its starting cash and milk.

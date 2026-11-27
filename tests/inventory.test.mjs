@@ -100,3 +100,10 @@ test('inventory snapping only targets tiles inside the current kitchen bounds',(
  setKitchenExpanded(true);
  try{assert.deepEqual(kitchenTileAt(minX+7*size,minZ),{column:7,row:0});assert.equal(kitchenTileAt(minX+8*size,minZ),null)}finally{setKitchenExpanded(false)}
 });
+
+
+test('only the initial setup requires an empty inventory, including after loading or retrying',()=>{
+ const layout=initialLayout(),kitchen=initialStations();layout.find(p=>p.id==='counter-2').stored=true;kitchen.stations.find(s=>s.id==='coffee').counter=null;
+ assert.equal(kitchenReady(layout,kitchen,{number:0,phase:'ready'}),false);
+ for(const round of [{number:1,phase:'finished'},{number:1,phase:'ready',retrying:true},{number:4,phase:'ready'}])assert.equal(kitchenReady(layout,kitchen,JSON.parse(JSON.stringify(round))),true);
+});
