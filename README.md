@@ -96,17 +96,17 @@ Coffee and matcha machines accept compatible partially filled cups. Dirty matcha
 
 ## Fridge and hiring phone
 
-Every matcha station includes a milk steamer: adding a carton at the station makes hot matcha milk, including on manual equipment. Taking a matcha cup to the fridge adds cold milk instead.
+Every matcha station includes a milk steamer: adding a carton at the station makes hot matcha milk, including on manual equipment. Taking a matcha cup to the fridge adds cold milk instead. Successful fridge pours play a short milk-pouring sound, and carton pickup has its own cue; both respect mute.
 
 The fridge supplies unlimited milk after placement and arrives as a $25-profit inventory reward, without a call. At $100 completed-shift profit, Clover calls with her portrait, typed dialogue and speech sounds. Start opens a minimal timesheet: named staff portraits, individual station assignments, $20 per shift, a wage total, ＋ Hire, remove buttons and Done.
 
 Each placed coffee or matcha machine has a numbered assignment (Coffee 1, Coffee 2, Matcha 1). Players can hire one cat per machine while they can afford total wages. Assigning an occupied machine swaps the two staff assignments. Done brings the cats into the kitchen at their assigned machines. Hiring and assignments persist in saves. Wages are deducted at the start of each worked shift; no debt is incurred if funds are insufficient. Removed or stored machines do not silently redirect staff to a different machine.
 
-Staff make the assigned ingredient only when waiting orders need it, using real clean cups and normal production time. Existing drinks and in-progress cups count toward demand. Players collect, finish and serve the drinks. The host owns staffing and production in co-op; protocol 20 requires both players to refresh.
+Staff reserve waiting orders, walk along clear floor to collect real cups, carry them to their assigned machine, and use normal brewing time. For hot lattes they walk to a placed fridge, carry milk back and steam it at their station. Cold orders receive unmilked coffee or matcha bases for players to finish with cold milk and ice. Existing drinks, carried cups and in-progress work count toward demand. Blocked paths, player-occupied machines and missing supplies make staff wait. Players collect and serve the drinks. The host owns staffing and production in co-op; protocol 21 requires both players to refresh.
 
 Automatic matcha costs $40, and its automatic upgrade unlocks at $80 profit in one shift. Existing saved machines without a purchase-shift record remain upgradeable. Ice additions play a short clinking sound and respect mute.
 
-Run all tests with `node --test tests/*.mjs`. Staff appear with a short arrival animation; walking and carrying animations remain future polish.
+Run all tests with `node --test tests/*.mjs`. Staff appear with a short arrival animation, walk between stations and visibly carry cups or milk.
 
 Player-facing text uses shifts. `round` remains an internal compatibility key for difficulty, saves and multiplayer. `shiftsCompleted` counts every finished shift, including missed targets; abandoned/restarted shifts do not count. Legacy saves infer completed days from their saved number because historical retries were not recorded.
 
