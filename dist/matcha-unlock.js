@@ -20,6 +20,7 @@ export function createMatchaUnlock({portrait,onCelebrate=()=>{}}){
  return{show(round){
   if(dialog.open||round.phase!=='finished')return false;
   queue=[];currentRound=round;
+  if(unlockedByProfit(round,'fridge')&&!round.fridgeUnlockShown)queue.push({id:'fridge',flag:'fridgeUnlockShown',title:'Fridge',copy:'You earned a fridge by reaching $25 profit in one shift!',action:'Your reward is in your inventory. Place it to start making milk drinks.'});
   if(isMatchaUnlock(round))queue.push({id:'matcha',flag:'matchaUnlockShown',title:'Matcha station',copy:'You reached $60 profit in one shift. Matcha sells for $10.',action:'Available to buy for $30 in the shop.'});
   if(unlockedByProfit(round,'ice')&&!round.iceUnlockShown)queue.push({id:'ice-dispenser',flag:'iceUnlockShown',title:'Ice dispenser',copy:'You reached $80 profit in one shift.',action:'Added to your inventory. Place it to start making iced drinks.'});
   if(!queue.length)return false;
