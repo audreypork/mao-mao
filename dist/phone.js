@@ -1,33 +1,42 @@
 import {cloverDogArt} from './clover-story.js?v=starter-milk10';
-import {bestShiftEarnings,HIRING_TARGET,BARISTA_WAGE} from './staff.js';
-export function createPhone({savedState,getState,onPause=()=>{},onRing=()=>{},onStopRing=()=>{},onHire,onJob=()=>({ok:false}),onStartShift=()=>{},onSchedule=()=>({ok:false})}){
- const button=document.getElementById('openPhone'),dialog=document.createElement('dialog');dialog.className='cafe-phone-dialog phone-conversation';dialog.setAttribute('aria-label','Clover · Staff & shifts');
- dialog.innerHTML=`<div class="cafe-phone hiring-phone"><div class="phone-status"><span>Staff</span><span class="phone-island"></span><span>☎</span></div><button class="phone-close" aria-label="Close phone">×</button><section class="phone-call" hidden><div class="friend-avatar call-avatar">${cloverDogArt}</div><p>Incoming call…</p><h2>Clover</h2><button class="phone-answer">Pick up</button></section><section class="phone-intro"><h2>Hire & assign</h2><p class="hiring-introduction" hidden></p><div class="hiring-portrait" aria-hidden="true">☕</div><h3>Cat barista</h3><p>Choose coffee or matcha for this shift. Your barista makes it when an order needs it; you collect and serve it.</p><p class="hiring-price"></p><p class="hiring-status" role="status"></p><button class="phone-next">Hire barista</button><fieldset class="staff-jobs" hidden><legend>Job for this shift</legend><div class="staff-job-options"><button type="button" class="staff-coffee">☕ Coffee</button><button type="button" class="staff-matcha">🍵 Matcha</button></div><p class="staff-job-hint"></p></fieldset><button class="staff-start" hidden>Start shift</button><button class="staff-schedule" hidden>Give barista time off</button><p class="hiring-note">Uses clean cups and the normal brewing time. $20 per shift.</p></section><div class="phone-home"></div></div>`;
- document.body.append(dialog);const find=s=>dialog.querySelector(s);let focus=null,introduced=!!savedState?.hiringCallAnswered,calling=false,preparing=false;
- function close(){preparing=false;onStopRing();button.classList.remove('ringing');calling=false;dialog.close();onPause(false);focus?.focus()}
- function update(){const state=getState(),unlocked=bestShiftEarnings(state.round)>=HIRING_TARGET;
-  button.disabled=!!state.busy||state.round.phase==='playing'||!unlocked;
-  button.title=unlocked?'Clover · Staff & shifts':'Hire a barista · make $100 profit in one shift';button.setAttribute('aria-label',button.title);button.classList.toggle('phone-locked',!unlocked);
-  find('.hiring-price').textContent='$'+BARISTA_WAGE+' per shift · paid when the shift starts';
-  find('.hiring-status').textContent=state.staff?.hired?(state.staff.scheduled===false?'Off duty · no wage charged':state.money<BARISTA_WAGE?'Hired · needs $20 to work the next shift':'Hired · ready for the next shift'):'Help for your growing café';
-  find('.phone-next').disabled=!!state.staff?.hired||!unlocked||state.round.phase==='playing'||!!state.busy;
-  find('.phone-next').textContent=state.staff?.hired?'Hired':'Hire barista';
-  find('.staff-schedule').hidden=!state.staff?.hired;find('.staff-schedule').disabled=!unlocked||state.round.phase==='playing'||!!state.busy;find('.staff-schedule').textContent=state.staff?.scheduled===false?'Schedule barista to work':'Give barista time off';
-  find('.staff-jobs').hidden=!state.staff?.hired;
-  for(const job of ['coffee','matcha']){const option=find('.staff-'+job);option.disabled=!state.staff?.hired||state.busy||state.round.phase==='playing'||!(state.jobs??['coffee']).includes(job);option.setAttribute('aria-pressed',String((state.staff?.job??'coffee')===job))}
-  find('.staff-job-hint').textContent=(state.jobs??['coffee']).includes('matcha')?'Choose one job before opening the café.':'Place a matcha station to assign matcha.';
-  find('.staff-start').hidden=!preparing;find('.staff-start').disabled=!!state.busy||(!state.jobs?.includes(state.staff?.job??'coffee')&&state.staff?.scheduled!==false);
-  if(unlocked&&!introduced&&!dialog.open&&!state.busy&&state.round.phase!=='playing'){
-   calling=true;focus=document.activeElement;find('.phone-call').hidden=false;find('.phone-intro').hidden=true;find('.phone-close').hidden=true;onPause(true);dialog.showModal();button.classList.add('ringing');onRing();find('.phone-answer').focus();
-  }
-  if(dialog.open&&(!unlocked||state.round.phase==='playing'))close();
+import {HIRING_TARGET,BARISTA_WAGE,bestShiftEarnings} from './staff.js?v=staff-sheet1';
+export const HIRING_LINE="Hey, hey! Clover here. I can see you're getting busy. I have a few friends that could help. Give me a call whenever you want to schedule them in.";
+export function createPhone({savedState,getState,portrait=()=>'',onPause=()=>{},onRing=()=>{},onStopRing=()=>{},onSpeak=()=>{},onStopSpeaking=()=>{},onHire,onJob,onRemove,onDone=()=>({ok:true}),onStartShift=()=>{}}){
+ const button=document.getElementById('openPhone'),dialog=document.createElement('dialog');dialog.className='cafe-phone-dialog phone-conversation';dialog.setAttribute('aria-label','Clover');
+ dialog.innerHTML=`<div class="cafe-phone staffing-phone"><div class="phone-status"><span>☎</span><span class="phone-island"></span><span>▰</span></div><button class="phone-close" aria-label="Close">×</button><section class="phone-call" hidden><div class="friend-avatar call-avatar">${cloverDogArt}</div><h2>Clover</h2><button class="phone-answer">Pick up</button></section><section class="phone-intro" hidden><div class="friend-avatar">${cloverDogArt}</div><h2 class="friend-label">Clover</h2><p class="friend-message" aria-hidden="true"></p><p class="friend-announcement sr-only" role="status"></p><button class="phone-next">Start</button></section><section class="staff-sheet" hidden><h2>This shift</h2><table><thead><tr><th>Staff</th><th>Station</th><th>Per shift</th><th aria-label="Remove"></th></tr></thead><tbody></tbody><tfoot><tr><th colspan="2" scope="row">Total wages</th><td class="staff-total"></td><td></td></tr></tfoot></table><button class="staff-hire">＋ Hire</button><p class="staff-error" role="alert" hidden></p><button class="staff-done">Done</button></section><div class="phone-home"></div></div>`;
+ document.body.append(dialog);const find=s=>dialog.querySelector(s);let introduced=!!savedState?.staffCallComplete,screen='sheet',typing=false,timer=null,index=0,focus=null,preparing=false,renderKey='';
+ const reduced=()=>globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches??false;
+ function stopSpeech(){clearTimeout(timer);typing=false;find('.phone-intro').classList.remove('speaking');onStopSpeaking()}
+ function showScreen(value){screen=value;for(const [key,name] of [['.phone-call','call'],['.phone-intro','intro'],['.staff-sheet','sheet']])find(key).hidden=name!==value;find('.phone-close').hidden=value!=='sheet'}
+ function finishLine(){stopSpeech();find('.friend-message').textContent=HIRING_LINE;find('.friend-announcement').textContent=HIRING_LINE}
+ function speak(){stopSpeech();index=0;find('.friend-message').textContent='';find('.friend-announcement').textContent='';if(reduced()){finishLine();return}typing=true;find('.phone-intro').classList.add('speaking');
+  const type=()=>{if(!dialog.open||document.hidden){stopSpeech();return}const letter=HIRING_LINE[index++];find('.friend-message').textContent=HIRING_LINE.slice(0,index);if(/[a-z]/i.test(letter)&&index%2===0)onSpeak(index);if(index===HIRING_LINE.length){finishLine();return}timer=setTimeout(type,/[.!?]/.test(letter)?160:26)};type();
  }
- button.onclick=()=>{update();if(button.disabled||dialog.open)return;focus=document.activeElement;onPause(true);dialog.showModal();find('.phone-next').focus()};
- find('.phone-close').onclick=()=>{if(!calling)close()};dialog.addEventListener('cancel',e=>{e.preventDefault();if(!calling)close()});
- find('.phone-answer').onclick=()=>{if(!calling)return;introduced=true;calling=false;onStopRing();button.classList.remove('ringing');find('.phone-call').hidden=true;find('.phone-intro').hidden=false;find('.phone-close').hidden=false;find('.hiring-introduction').hidden=false;find('.hiring-introduction').textContent='Clover: You made $100 profit in one shift! Call me on this phone to hire staff and manage their shifts! Your first hire is a barista. Choose coffee or matcha at the start of each shift, and they will make it whenever an order needs it. Between shifts, you can schedule them to work or give them time off. They earn $20 for each shift they work.';find('.phone-next').focus()};
- find('.phone-next').onclick=()=>{update();if(calling||find('.phone-next').disabled)return;const result=onHire();update();if(!result?.ok)find('.hiring-status').textContent=result?.message??'Could not hire. Try again.'};
- find('.staff-schedule').onclick=()=>{update();const state=getState();if(calling||!state.staff?.hired||find('.staff-schedule').disabled)return;const result=onSchedule(state.staff.scheduled===false);update();if(!result?.ok)find('.hiring-status').textContent=result?.message??'Could not change the schedule.'};
- for(const job of ['coffee','matcha'])find('.staff-'+job).onclick=()=>{update();if(calling||find('.staff-'+job).disabled)return;const result=onJob(job);update();if(!result?.ok)find('.hiring-status').textContent=result?.message??'Could not assign job.'};
- find('.staff-start').onclick=()=>{update();if(calling||find('.staff-start').disabled)return;close();onStartShift()};
- update();return{prepareShift(){update();if(button.disabled||calling)return false;preparing=true;focus=document.activeElement;onPause(true);if(!dialog.open)dialog.showModal();update();find('.staff-start').focus();return true},update,close,get snapshot(){return{...savedState,kind:'hiring',baristaIntroduced:introduced,hiringCallAnswered:introduced}},get awaitingPlacement(){return false},get active(){return dialog.open}};
+ function close(){preparing=false;stopSpeech();onStopRing();button.classList.remove('ringing');dialog.close();onPause(false);focus?.focus()}
+ function open(call=false){focus=document.activeElement;onPause(true);showScreen(call?'call':'sheet');dialog.showModal();if(call){button.classList.add('ringing');onRing();find('.phone-answer').focus()}else{renderKey='';update();find('.staff-done').focus()}}
+ function result(value){find('.staff-error').hidden=value?.ok!==false;find('.staff-error').textContent=value?.ok===false?(value.message??'Please try again.') : '';renderKey='';update()}
+ function update(){const state=getState(),unlocked=bestShiftEarnings(state.round)>=HIRING_TARGET,team=state.members??[],stations=state.stations??[],blocked=!!state.busy||state.round.phase==='playing';
+  button.disabled=!unlocked||blocked;button.title='Clover';button.setAttribute('aria-label','Clover');button.classList.toggle('phone-locked',!unlocked);
+  const total=team.length*BARISTA_WAGE;find('.staff-total').textContent='$'+total;
+  find('.staff-hire').disabled=blocked||!unlocked||stations.length<=team.length||state.money<total+BARISTA_WAGE;
+  find('.staff-done').disabled=blocked||state.money<total||team.some(p=>!stations.some(m=>m.id===p.machineId));
+  const key=JSON.stringify([team.map(p=>[p.id,p.name,p.face,p.machineId]),stations,blocked]);
+  if(key!==renderKey){renderKey=key;const body=find('tbody');body.replaceChildren();for(const person of team){
+   const row=document.createElement('tr'),identity=document.createElement('td'),face=document.createElement('img'),name=document.createElement('span');face.src=portrait(person);face.alt='';name.textContent=person.name;identity.className='staff-identity';identity.append(face,name);
+   const assignment=document.createElement('td'),select=document.createElement('select');select.setAttribute('aria-label',person.name+' station');select.disabled=blocked;
+   if(!stations.some(m=>m.id===person.machineId)){const option=document.createElement('option');option.value='';option.textContent='—';select.append(option)}
+   for(const machine of stations){const option=document.createElement('option');option.value=machine.id;option.textContent=machine.label;select.append(option)}select.value=person.machineId??'';select.onchange=()=>result(onJob(person.id,select.value));assignment.append(select);
+   const cost=document.createElement('td');cost.textContent='$'+BARISTA_WAGE;const removeCell=document.createElement('td'),remove=document.createElement('button');remove.textContent='×';remove.className='staff-remove';remove.setAttribute('aria-label','Remove '+person.name);remove.disabled=blocked;remove.onclick=()=>result(onRemove(person.id));removeCell.append(remove);row.append(identity,assignment,cost,removeCell);body.append(row);
+  }}
+  if(dialog.open&&(!unlocked||state.round.phase==='playing'))close();
+  if(unlocked&&!introduced&&!dialog.open&&!blocked)open(true);
+ }
+ button.onclick=()=>{update();if(!button.disabled&&!dialog.open)open()};
+ find('.phone-close').onclick=()=>{if(screen==='sheet')close()};dialog.addEventListener('cancel',e=>{e.preventDefault();if(screen==='sheet')close()});
+ find('.phone-answer').onclick=()=>{onStopRing();button.classList.remove('ringing');showScreen('intro');speak();find('.phone-next').focus()};
+ find('.phone-next').onclick=()=>{if(typing){finishLine();return}introduced=true;showScreen('sheet');update();find('.staff-hire').focus()};
+ find('.staff-hire').onclick=()=>{update();if(screen==='sheet'&&!find('.staff-hire').disabled)result(onHire())};
+ find('.staff-done').onclick=()=>{update();if(screen!=='sheet'||find('.staff-done').disabled)return;const r=onDone();if(!r?.ok){result(r);return}const start=preparing;close();if(start)onStartShift()};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSpeech();else if(dialog.open&&screen==='intro')finishLine()});window.addEventListener('pagehide',()=>{stopSpeech();onStopRing()});
+ update();return{update,close,prepareShift(){update();if(button.disabled||screen!=='sheet')return false;preparing=true;if(!dialog.open)open();return true},get snapshot(){return{kind:'staff',staffCallComplete:introduced}},get awaitingPlacement(){return false},get active(){return dialog.open}};
 }

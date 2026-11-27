@@ -1,94 +1,59 @@
-import {tickAutoMatcha} from '../dist/matcha.js';
-import {initialLayout,GRID,occupied,tileAt} from '../dist/layout.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {hireBarista,setStaffJob,staffPosition,setStaffScheduled,startStaffShift,tickStaff,bestShiftEarnings} from '../dist/staff.js';
-import {initialRound,startRound,tickRound} from '../dist/rounds.js';
+import {hireBarista,assignStaff,removeStaff,confirmStaff,staffMembers,staffStations,startStaffShift,endStaffShift,tickStaff,staffPosition} from '../dist/staff.js';
 import {initialStations,tickCoffee} from '../dist/stations.js';
 import {migrateMachines,createMachine,machineView} from '../dist/machines.js';
-import {initialCustomers,tickCustomers} from '../dist/customers.js';
-import {purchaseMachine,machineCatalogue} from '../dist/machine-shop.js';
-import {createPhone} from '../dist/phone.js';
+import {tickAutoMatcha} from '../dist/matcha.js';
+import {initialLayout,occupied,tileAt} from '../dist/layout.js';
+import {createPhone,HIRING_LINE} from '../dist/phone.js';
 import {phoneHarness} from './helpers/phone-dom.mjs';
-test('hiring needs $100 earned in one completed shift, persists across shifts, and costs $20 per worked shift',()=>{
- const k=initialStations(),r=initialRound(),wallet={money:500};startRound(r,wallet.money);
- tickRound(r,89,599);assert.equal(bestShiftEarnings(r),0);assert.equal(hireBarista(k,r).ok,false);
- tickRound(r,1,600);wallet.money=600;assert.equal(bestShiftEarnings(r),100);assert.equal(hireBarista(k,r).ok,true);assert.equal(hireBarista(k,r).ok,false);
- startStaffShift(k,wallet);assert.equal(wallet.money,580);assert.equal(k.staff.onDuty,true);startRound(r,wallet.money);tickRound(r,90,580);assert.equal(r.earned,0);assert.equal(bestShiftEarnings(r),100);
- const loaded=JSON.parse(JSON.stringify({k,r}));assert.equal(loaded.k.staff.hired,true);assert.equal(bestShiftEarnings(loaded.r),100);
- wallet.money=19;startStaffShift(k,wallet);assert.equal(k.staff.onDuty,false);assert.equal(wallet.money,19);
- wallet.money=20;startStaffShift(k,wallet);assert.equal(k.staff.onDuty,true);assert.equal(wallet.money,0);
+const round={phase:'finished',earned:100};
+function kitchen(){const k=initialStations();migrateMachines(k);k.stations.push(createMachine('coffee','coffee-2',{counter:'counter-2'}),createMachine('matcha','matcha',{counter:'counter-4'}));return k}
+test('multiple hires require unlocked hiring, separate stations and affordable total wages',()=>{
+ const k=kitchen();assert.equal(hireBarista(k,{phase:'finished',earned:99},100).ok,false);assert.equal(hireBarista(k,{...round,phase:'playing'},100).ok,false);
+ assert.equal(hireBarista(k,round,20).ok,true);assert.equal(hireBarista(k,round,39).ok,false);assert.equal(hireBarista(k,round,60).ok,true);assert.equal(hireBarista(k,round,60).ok,true);assert.equal(hireBarista(k,round,100).ok,false);
+ const team=staffMembers(k);assert.equal(new Set(team.map(p=>p.id)).size,3);assert.equal(team[0].present,false);
+ assert.equal(confirmStaff(k,round,59).ok,false);assert.equal(confirmStaff(k,round,60).ok,true);assert.ok(team.every(p=>p.present));
+ const wallet={money:60};startStaffShift(k,wallet);assert.equal(wallet.money,0);assert.ok(team.every(p=>p.onDuty));endStaffShift(k);assert.ok(team.every(p=>!p.onDuty));
 });
-test('barista brews on demand with real cups and normal brewing time, without serving or washing',()=>{
- const k=initialStations();migrateMachines(k);k.staff={hired:true,onDuty:true};
- const c={people:[{phase:'waiting',items:['coffee','latte']}]};
- assert.equal(tickStaff(k,c,0,['coffee']),false);
- assert.equal(tickStaff(k,c,0),true);assert.equal(k.stations.find(m=>m.id==='cups').cups,2);
- assert.equal(k.brew.remaining,2.5);assert.equal(k.brew.manual,false);
- assert.equal(tickStaff(k,c,0),false);tickCoffee(k,2.5);
- assert.equal(k.brew.remaining,0);assert.equal(k.loose['order-counter'],undefined);
- k.held=k.brew.drink;k.brew=null;
- assert.equal(tickStaff(k,c,0),true);tickCoffee(k,2.5);
- k.stations.push(createMachine('coffee','coffee-2',{counter:'counter-2'}));
- assert.equal(tickStaff(k,c,10),false);
- k.returns=['dirty'];c.people=[];assert.equal(tickStaff(k,c,10),false);assert.equal(k.returns.length,1);
+test('assignments swap exact machines, persist through save and do not fall back to other machines',()=>{
+ const k=kitchen();hireBarista(k,round,100);hireBarista(k,round,100);const [a,b]=staffMembers(k);
+ assert.equal(assignStaff(k,round,a.id,'coffee-2').ok,true);assert.equal(b.machineId,'coffee');assert.equal(assignStaff(k,{phase:'playing'},a.id,'matcha').ok,false);
+ assert.equal(assignStaff(k,round,a.id,'missing').ok,false);const copy=JSON.parse(JSON.stringify(k));startStaffShift(copy,{money:100});
+ assert.equal(staffMembers(copy)[0].machineId,'coffee-2');removeStaff(copy,round,b.id);
+ const customers={people:[{phase:'waiting',order:'coffee'}]};assert.equal(tickStaff(copy,customers,0,['coffee-2']),false);assert.equal(tickStaff(copy,customers,0),true);
+ assert.equal(copy.stations.find(m=>m.id==='coffee').slots[0].production,null);assert.equal(copy.stations.find(m=>m.id==='coffee-2').slots[0].production.remaining,2.5);
+ assert.equal(tickStaff(copy,customers,0),false);tickCoffee(copy,2.5);assert.equal(copy.loose['order-counter'],undefined);
 });
-test('barista counts guest drinks and waits for clean cups and available equipment',()=>{
- const k=initialStations();migrateMachines(k);k.staff={onDuty:true};const c={people:[{phase:'waiting',order:'latte'}]};
- assert.equal(tickStaff(k,c,0,[],'coffee'),false);
- k.stations.find(m=>m.id==='cups').cups=0;assert.equal(tickStaff(k,c,0),false);
- k.loose['counter-4']='clean';assert.equal(tickStaff(k,c,0),true);assert.equal(k.loose['counter-4'],undefined);
- k.brew=null;k.sinkCup='clean';assert.equal(tickStaff(k,c,0,['sink']),false);assert.equal(tickStaff(k,c,0),true);assert.equal(k.sinkCup,null);
+test('matcha and coffee workers use real cups and normal production, without duplicate demand',()=>{
+ const k=kitchen();hireBarista(k,round,100);hireBarista(k,round,100);const team=staffMembers(k);assignStaff(k,round,team[1].id,'matcha');startStaffShift(k,{money:100});
+ const customers={people:[{phase:'waiting',items:['coffee','matcha-latte']}]};assert.equal(tickStaff(k,customers,0),true);assert.equal(k.stations.find(m=>m.id==='cups').cups,1);
+ assert.equal(tickStaff(k,customers,10),false);tickAutoMatcha(k,4);assert.equal(machineView(k,'matcha').matcha.poured,true);
+ k.returns=['dirty'];customers.people=[];assert.equal(tickStaff(k,customers,10),false);assert.equal(k.returns.length,1);
 });
-test('Clover introduces phone hiring once, after blocking dialogs close',()=>{
- const h=phoneHarness(createPhone),state={round:{phase:'finished',earned:99},money:200,staff:null,busy:false};let hired=0;
- try{const ui=h.make({getState:()=>state,onHire:()=>{hired++;state.staff={hired:true};return{ok:true}}});ui.phone.update();assert.equal(ui.button.disabled,true);ui.button.onclick();assert.equal(ui.phone.active,false);
- state.round.earned=100;state.busy=true;ui.phone.update();assert.equal(ui.phone.active,false);state.busy=false;ui.phone.update();assert.equal(ui.phone.active,true);assert.equal(ui.nodes.get('.phone-call').hidden,false);assert.equal(ui.phone.snapshot.hiringCallAnswered,false);ui.nodes.get('.phone-next').onclick();assert.equal(hired,0);ui.nodes.get('.phone-answer').onclick();assert.equal(ui.nodes.get('.phone-call').hidden,true);assert.match(ui.nodes.get('.hiring-introduction').textContent,/Clover.*phone/);assert.equal(ui.phone.snapshot.baristaIntroduced,true);ui.phone.close();ui.phone.update();assert.equal(ui.button.disabled,false);assert.equal(ui.phone.active,false);ui.button.onclick();assert.equal(ui.phone.active,true);ui.nodes.get('.phone-next').onclick();assert.equal(hired,1);assert.equal(ui.nodes.get('.phone-next').disabled,true);assert.match(ui.dialog.innerHTML,/Cat barista/);
- state.round.phase='playing';ui.phone.update();assert.equal(ui.phone.active,false);assert.equal(ui.button.disabled,true);
+test('legacy hire migrates; stored machines never charge wages or silently reassign',()=>{
+ const k=kitchen();k.staff={hired:true,job:'matcha',onDuty:false};const p=staffMembers(k)[0];assert.equal(p.machineId,'matcha');assert.equal(p.present,true);
+ k.stations.find(m=>m.id==='matcha').counter=null;const wallet={money:100};startStaffShift(k,wallet);assert.equal(wallet.money,100);assert.equal(p.onDuty,false);
+ assert.equal(confirmStaff(k,round,100).ok,false);assert.equal(removeStaff(k,round,p.id).ok,true);assert.equal(staffMembers(k).length,0);
+});
+test('staff stand at the operating side and use distinct clear floor tiles',()=>{
+ const k=kitchen(),layout=initialLayout();hireBarista(k,round,100);hireBarista(k,round,100);const team=staffMembers(k),first=staffPosition(k,layout,team[0]);assert.deepEqual(tileAt(first.x,first.z),{column:2,row:1});
+ const second=staffPosition(k,layout,team[1],[first]);assert.notDeepEqual(tileAt(first.x,first.z),tileAt(second.x,second.z));assert.equal(occupied(layout,second.column,second.row),undefined);
+});
+test('station labels distinguish individual machines and remain stable when one is stored',()=>{
+ const k=kitchen();assert.deepEqual(staffStations(k).map(m=>m.label),['Coffee 1','Coffee 2','Matcha 1']);k.stations[0].counter=null;assert.equal(staffStations(k)[0].label,'Coffee 2');
+});
+test('Clover types approved dialogue with speech sounds, then Start opens the minimal timesheet',()=>{
+ const h=phoneHarness(createPhone),k=kitchen();let voices=0;const state={round,money:100,members:[],stations:staffStations(k),busy:false};
+ try{const ui=h.make({getState:()=>state,onSpeak:()=>voices++,onHire:()=>({ok:true})});assert.equal(ui.phone.active,true);ui.nodes.get('.phone-answer').onclick();assert.equal(ui.nodes.get('.friend-message').textContent,'H');h.advance(12000);assert.equal(ui.nodes.get('.friend-message').textContent,HIRING_LINE);assert.ok(voices>0);
+ ui.nodes.get('.phone-next').onclick();assert.equal(ui.phone.snapshot.staffCallComplete,true);assert.equal(ui.nodes.get('.staff-sheet').hidden,false);assert.match(ui.dialog.innerHTML,/clover-mouth/);assert.doesNotMatch(ui.dialog.innerHTML,/Hire & assign|normal brewing|Give barista|Start shift/);
  }finally{h.restore()}
 });
-test('automatic matcha costs $40 with no additional profit gate',()=>{
- const k=initialStations();k.upgrades={matcha:true};migrateMachines(k);const wallet={money:200};
- const bought=purchaseMachine(k,wallet,'machine:new:matcha',null,4);assert.equal(bought.ok,true);assert.equal(wallet.money,170);
- const id='machine:upgrade:'+bought.machineId;assert.ok(!machineCatalogue(k,4,60).find(m=>m.id===id).locked);
- assert.equal(purchaseMachine(k,wallet,id,null,4,60).ok,true);assert.equal(wallet.money,130);assert.equal(k.stations.at(-1).level,2);
-});
-
-test('phone shift scheduling persists and time off costs no wages',()=>{
- const k={staff:{hired:true}},r={phase:'finished'},wallet={money:100};
- assert.equal(setStaffScheduled(k,{phase:'playing'},false).ok,false);
- assert.equal(setStaffScheduled(k,r,false).ok,true);
- const loaded=JSON.parse(JSON.stringify(k));startStaffShift(loaded,wallet);assert.equal(loaded.staff.onDuty,false);assert.equal(wallet.money,100);
- assert.equal(setStaffScheduled(loaded,r,true).ok,true);startStaffShift(loaded,wallet);assert.equal(loaded.staff.onDuty,true);assert.equal(wallet.money,80);
-});
-test('phone toggles work schedule after hiring',()=>{
- const h=phoneHarness(createPhone),state={round:{phase:'finished',earned:100},money:100,staff:{hired:true},busy:false};
- try{const ui=h.make({savedState:{hiringCallAnswered:true},getState:()=>state,onSchedule:scheduled=>{state.staff.scheduled=scheduled;return{ok:true}}});
- ui.nodes.get('.staff-schedule').onclick();assert.equal(state.staff.scheduled,false);assert.match(ui.nodes.get('.hiring-status').textContent,/no wage/);
- ui.nodes.get('.staff-schedule').onclick();assert.equal(state.staff.scheduled,true);
- state.round.phase='playing';ui.nodes.get('.staff-schedule').onclick();assert.equal(state.staff.scheduled,true);
- }finally{h.restore()}
-});
-
-test('assigned matcha barista prepares only needed matcha using cups and normal production',()=>{
- const k=initialStations();migrateMachines(k);k.staff={hired:true,onDuty:true};const r={phase:'finished'};
- assert.equal(setStaffJob(k,r,'matcha').ok,false);
- k.stations.push(createMachine('matcha','matcha',{counter:'counter-2'}));assert.equal(setStaffJob(k,r,'matcha').ok,true);
- assert.equal(setStaffJob(k,{phase:'playing'},'coffee').ok,false);
- const c={people:[{phase:'waiting',items:['coffee','matcha-latte']}]};
- assert.equal(tickStaff(k,c,0,['matcha']),false);assert.equal(tickStaff(k,c,0),true);assert.equal(k.brew,null);
- const m=machineView(k,'matcha');assert.equal(m.matcha.remaining,4);assert.equal(m.matcha.drink,'matcha');assert.equal(tickStaff(k,c,0),false);
- tickAutoMatcha(k,4);assert.equal(m.matcha.poured,true);assert.equal(tickStaff(k,c,0),false);
-});
-test('staff positions remain on clear kitchen floor after rearranging stations',()=>{
- const k=initialStations();migrateMachines(k);k.staff={hired:true,job:'coffee'};const layout=initialLayout();
- for(const [column,row] of [[2,0],[5,4],[0,0]]){Object.assign(layout.find(p=>p.id==='counter-1'),{column,row});const at=staffPosition(k,layout),tile=tileAt(at.x,at.z);assert.ok(tile.column>=0&&tile.column<GRID.columns&&tile.row>=0&&tile.row<GRID.rows);assert.equal(occupied(layout,tile.column,tile.row),undefined)}
-});
-test('start of shift phone lets player select a job before confirming',()=>{
- const h=phoneHarness(createPhone),state={round:{phase:'finished',earned:100},money:100,staff:{hired:true},jobs:['coffee','matcha'],busy:false};let starts=0;
- try{const ui=h.make({savedState:{hiringCallAnswered:true},getState:()=>state,onJob:job=>{state.staff.job=job;return{ok:true}},onStartShift:()=>starts++});
- assert.equal(ui.phone.prepareShift(),true);assert.equal(ui.phone.active,true);assert.equal(starts,0);
- ui.nodes.get('.staff-matcha').onclick();assert.equal(state.staff.job,'matcha');ui.nodes.get('.staff-start').onclick();assert.equal(starts,1);assert.equal(ui.phone.active,false);
- state.jobs=['coffee'];ui.phone.prepareShift();assert.equal(ui.nodes.get('.staff-matcha').disabled,true);assert.equal(ui.nodes.get('.staff-start').disabled,true);ui.nodes.get('.staff-coffee').onclick();assert.equal(ui.nodes.get('.staff-start').disabled,false);
+test('timesheet hires, assigns, totals and removes rows; Done confirms presence',()=>{
+ const h=phoneHarness(createPhone),k=kitchen();let confirmed=0;
+ try{const ui=h.make({savedState:{staffCallComplete:true},getState:()=>({round,money:100,members:staffMembers(k),stations:staffStations(k),busy:false}),onHire:()=>hireBarista(k,round,100),onJob:(id,m)=>assignStaff(k,round,id,m),onRemove:id=>removeStaff(k,round,id),onDone:()=>{confirmed++;return confirmStaff(k,round,100)}});
+ ui.button.onclick();ui.nodes.get('.staff-hire').onclick();ui.nodes.get('.staff-hire').onclick();assert.equal(ui.nodes.get('.staff-total').textContent,'$40');assert.equal(ui.nodes.get('tbody').children.length,2);
+ const select=ui.nodes.get('tbody').children[0].children[1].children[0];select.value='matcha';select.onchange();assert.equal(staffMembers(k)[0].machineId,'matcha');
+ ui.nodes.get('tbody').children[1].children[3].children[0].onclick();assert.equal(ui.nodes.get('.staff-total').textContent,'$20');ui.nodes.get('.staff-done').onclick();assert.equal(confirmed,1);assert.equal(staffMembers(k)[0].present,true);assert.equal(ui.phone.active,false);
  }finally{h.restore()}
 });

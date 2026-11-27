@@ -28,16 +28,13 @@ test('automatic matcha accepts milk once and produces a milk matcha',()=>{
  s.held='milk';useStation(s,target);assert.equal(s.held,'milk');s.held=null;
  tickAutoMatcha(s,4);useStation(s,target);assert.equal(s.held,'matcha-latte');assert.equal(s.matcha,null);
 });
-test('manual matcha rejects milk without consuming it and still makes plain matcha',()=>{
- const s=kitchen();s.held='clean';useStation(s,target);takeFridgeMilk(s);useStation(s,target);
- assert.equal(s.held,'milk');assert.equal(s.matcha.drink,'matcha');assert.match(cupAction(s,target.id),/cold milk/);
- s.held=null;prepareMatcha(s,'scoop');prepareMatcha(s,'water');for(let i=0;i<13;i++)prepareMatcha(s,'whisk',.08);prepareMatcha(s,'pour');useStation(s,target);assert.equal(s.held,'matcha');
+test('manual matcha has a built-in milk steamer without an automatic upgrade',()=>{
+ const s=kitchen();s.held='clean';useStation(s,target);takeFridgeMilk(s);assert.equal(cupAction(s,target.id),'Steam milk into matcha');useStation(s,target);
+ assert.equal(s.held,null);assert.equal(s.matcha.drink,'matcha-latte');
+ prepareMatcha(s,'scoop');prepareMatcha(s,'water');for(let i=0;i<13;i++)prepareMatcha(s,'whisk',.08);prepareMatcha(s,'pour');useStation(s,target);assert.equal(s.held,'matcha-latte');assert.equal(s.brew,null);
 });
-for(const drink of ['matcha','iced-matcha'])test('return '+drink+' to add milk without brewing again',()=>{
- const s=kitchen(true);s.held=drink;assert.equal(cupAction(s,target.id),'Put matcha back');useStation(s,target);
- assert.equal(s.held,null);assert.equal(s.matcha.poured,true);assert.equal(s.matcha.drink,drink);
- s.held='matcha';useStation(s,target);assert.equal(s.held,'matcha');assert.equal(s.matcha.drink,drink);s.held=null;
- takeFridgeMilk(s);useStation(s,target);useStation(s,target);assert.equal(s.held,drink+'-latte');assert.equal(s.matcha,null);
+test('finished matcha can return to its own station for hot milk',()=>{
+ const s=kitchen();s.held='matcha';useStation(s,target);takeFridgeMilk(s);useStation(s,target);useStation(s,target);assert.equal(s.held,'matcha-latte');assert.equal(s.matcha,null);
 });
 test('coffee station adds prepared milk to matcha without adding coffee',()=>{
  for(const drink of ['matcha']){const s=kitchen(true);s.held=drink;s.milk={steamed:true,amount:1};
@@ -80,19 +77,9 @@ test('co-op patches preserve milk matcha and reject invalid recipes',()=>{
  resetRoundCups(guest);assert.equal(guest.matcha,null);
 });
 
-// Cold milk must work with the base station, without visiting the steam wand.
-test('manual iced matcha uses fridge milk without steaming',()=>{
- const s=kitchen();s.held='clean';useStation(s,target);
- prepareMatcha(s,'scoop');prepareMatcha(s,'water');
- for(let i=0;i<13;i++)prepareMatcha(s,'whisk',.08);
- prepareMatcha(s,'pour');useStation(s,target);
- useStation(s,{kind:'ice-dispenser'});assert.equal(s.held,'iced-matcha');
- useStation(s,target);assert.equal(s.matcha.poured,true);
- assert.equal(takeFridgeMilk(s),true);
- assert.equal(cupAction(s,target.id),'Add cold milk to iced matcha');
- useStation(s,target);assert.equal(s.held,null);
- useStation(s,target);assert.equal(s.held,'iced-matcha-latte');
- assert.equal(s.milk,null);assert.equal(s.brew,null);
+test('fridge adds cold milk while matcha station rejects milk for an iced cup',()=>{
+ const s=kitchen();s.held='matcha';useStation(s,{kind:'fridge'});assert.equal(s.held,'cold:matcha-latte');useStation(s,{kind:'ice-dispenser'});assert.equal(s.held,'iced-matcha-latte');
+ s.held='iced-matcha';useStation(s,target);takeFridgeMilk(s);useStation(s,target);assert.equal(s.held,'milk');assert.equal(s.matcha.drink,'iced-matcha');assert.equal(cupAction(s,target.id),'Add cold milk at the fridge');
 });
 
 test('manual matcha needs half as much whisk movement while automatic timing is unchanged',()=>{
