@@ -52,7 +52,7 @@ import {tickAutoMilk,takeFridgeMilk} from './milk.js?v=dirty-milk1';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
 import {createStationCloseups} from './closeups.js?v=barista-handoff1';
-import {createCafeAudio} from './audio.js?v=barista-handoff1';
+import {createCafeAudio} from './audio.js?v=milk-audio2';
 import {createCatBarista,createHumanCustomer} from './character-art.js?v=barista-handoff1';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=barista-handoff1';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=barista-handoff1';
