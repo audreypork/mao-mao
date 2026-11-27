@@ -23,7 +23,7 @@ export function storeInventoryItem(layout,kitchen,type,id){
  else{layout.find(p=>p.id===id).stored=true;syncFridgeState(kitchen,layout)}
  return{ok:true};
 }
-export function kitchenReady(layout,kitchen){return !layout.some(p=>p.stored&&!p.fixed)&&!kitchen.stations.some(s=>!s.counter)}
+export function kitchenReady(layout,kitchen,round={number:0}){return (round.number??0)>0||!layout.some(p=>p.stored&&!p.fixed)&&!kitchen.stations.some(s=>!s.counter)}
 
 // Each completed round gets one automatic opening opportunity, even when empty.
 export function createInventoryAutoOpen(){
