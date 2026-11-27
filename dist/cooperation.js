@@ -1,7 +1,7 @@
 import {syncFridgeState} from './fridge.js?v=barista-handoff1';
 import {storeInventoryItem} from './inventory.js?v=barista-handoff1';
 import {movePiece} from './layout.js?v=barista-handoff1';
-import {moveStation,rotateCounterContents} from './stations.js?v=barista-handoff1';
+import {moveStation,rotateCounterContents} from './stations.js?v=dirty-milk1';
 export function applyKitchenEdit(layout,kitchen,edit){
  if(edit?.type==='store')return storeInventoryItem(layout,kitchen,edit.itemType,edit.id);
  if(!edit||!Number.isInteger(edit.rotation)||edit.rotation<0||edit.rotation>3)return{ok:false,reason:'Invalid placement.'};

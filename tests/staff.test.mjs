@@ -133,7 +133,7 @@ test('a lone coffee barista starts a dirty drink and resumes the returned mixed 
  const {k,layout}=scene();hireBarista(k,round,100);startStaffShift(k,{money:100},layout);const customers={people:[{phase:'waiting',order:'dirty-matcha-latte'}]};
  advance(k,layout,customers,15);assert.equal(k.brew.drink,'coffee');
  k.brew=null;k.held='coffee+matcha';interactCup(k,'counter-1');advance(k,layout,customers,30);
- assert.equal(k.brew.drink,'dirty-matcha-latte');assert.equal(k.stations.find(m=>m.id==='cups').cups,2);
+ assert.equal(k.brew?.drink??k.held,'dirty-matcha-latte');assert.equal(k.stations.find(m=>m.id==='cups').cups,2);
 });
 
 test('matcha staff wait for a player-started coffee base for a dirty order',()=>{
@@ -141,4 +141,29 @@ test('matcha staff wait for a player-started coffee base for a dirty order',()=>
  k.held='clean';interactCup(k,'counter-1');advance(k,layout,{people:[{phase:'waiting',order:'dirty-matcha-latte'}]},50);
  const drinks=k.stations.flatMap(m=>m.slots??[]).filter(s=>s.production).map(s=>s.production.drink);
  assert.deepEqual(drinks,['dirty-matcha-latte']);assert.equal(k.stations.find(m=>m.id==='cups').cups,3);
+});
+
+test('lone coffee staff prepare milk while the shot is away and keep it separate',()=>{
+ const {k,layout}=scene();hireBarista(k,round,100);startStaffShift(k,{money:100},layout);const worker=staffMembers(k)[0],customers={people:[{phase:'waiting',order:'dirty-matcha-latte'}]};
+ for(let i=0;i<200&&!(worker.task?.prepMilk&&k.brew?.remaining===0);i++)advance(k,layout,customers,.1);
+ assert.equal(worker.task.prepMilk,true);assert.equal(k.brew.drink,'coffee');
+ interactCup(k,'counter-1');assert.equal(k.held,'coffee');advance(k,layout,customers,20);
+ assert.equal(k.milk.steamed,true);assert.equal(k.milk.amount,1);assert.equal(k.held,'coffee');assert.equal(k.brew,null);assert.equal(worker.held,null);
+ // Even putting plain coffee back must not automatically make a latte.
+ interactCup(k,'counter-1');assert.equal(k.held,null);advance(k,layout,customers,5);
+ assert.equal(k.brew.drink,'coffee');assert.equal(k.milk.amount,1);
+ k.brew=null;k.held='coffee+matcha';interactCup(k,'counter-1');
+ assert.equal(k.held,'dirty-matcha-latte');assert.equal(k.milk,null);assert.equal(k.stations.find(m=>m.id==='cups').cups,2);
+});
+test('the second base station steams milk in either dirty-drink handoff direction',()=>{
+ for(const first of ['coffee','matcha']){
+  const {k,layout}=scene();hireBarista(k,round,100);hireBarista(k,round,100);assignStaff(k,round,staffMembers(k)[1].id,'matcha');startStaffShift(k,{money:100},layout);
+  const second=first==='coffee'?'matcha':'coffee',customers={people:[{phase:'waiting',order:'dirty-matcha-latte'}]};k.held='clean';interactCup(k,k.stations.find(m=>m.id===first).counter);
+  const milkWorkers=new Set();for(let i=0;i<500;i++){advance(k,layout,customers,.1);for(const p of staffMembers(k))if(p.held==='milk'||p.task?.phase==='steam')milkWorkers.add(p.job)}
+  assert.deepEqual([...milkWorkers],[second]);assert.equal(k.stations.find(m=>m.id===second).slots[0].production.drink,'dirty-matcha-latte');assert.equal(k.stations.find(m=>m.id==='cups').cups,3);
+ }
+});
+test('lone coffee staff never pre-steam milk for iced dirty matcha',()=>{
+ const {k,layout}=scene();hireBarista(k,round,100);startStaffShift(k,{money:100},layout);advance(k,layout,{people:[{phase:'waiting',order:'dirty-iced-matcha-latte'}]},35);
+ assert.equal(k.brew.drink,'coffee');assert.equal(k.milk,null);assert.equal(staffMembers(k)[0].held,null);
 });

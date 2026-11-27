@@ -1,4 +1,4 @@
-import {addIngredient,canAddIngredient,containsIngredient} from './recipes.js?v=barista-handoff1';
+import {RECIPES,ingredients,addIngredient,canAddIngredient,containsIngredient} from './recipes.js?v=barista-handoff1';
 import {machineSpeed,matchaSlot,machineView,machineSlots,forMachines} from './machines.js?v=barista-handoff1';
 import {isDrink} from './drinks.js?v=barista-handoff1';
 import {addMatchaMilk,canAddMatchaMilk} from './matcha.js?v=barista-handoff1';
@@ -16,7 +16,7 @@ export function washTimerKey(slot){return 'washRemaining'+slot.slice('sinkCup'.l
 function interactCoffee(state){
   const slots=coffeeSlots(state),empty=slots.find(key=>!state[key]);
  if(isDrink(state.held)&&empty&&(containsIngredient(state.held,'coffee')&&canAddIngredient(state.held,'milk')||containsIngredient(state.held,'matcha')&&state.milk?.steamed&&canAddIngredient(state.held,'milk'))){
-  if(state.milk?.steamed&&state.milk.amount>0&&!containsIngredient(state.held,'ice')&&canAddIngredient(state.held,'milk')){state.held=addIngredient(state.held,'milk');state.milk=null;state.milkSupply=false}
+  if(state.milk?.steamed&&state.milk.amount>0&&(!state.milk.targetRecipe||RECIPES[state.milk.targetRecipe]?.filter(i=>i!=='milk').every(i=>ingredients(state.held)?.includes(i)))&&!containsIngredient(state.held,'ice')&&canAddIngredient(state.held,'milk')){state.held=addIngredient(state.held,'milk');state.milk=null;state.milkSupply=false}
   else{state[empty]={remaining:0,manual:false,waiting:false,prep:5,drink:state.held};state.held=null}
   return true;
  }

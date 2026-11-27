@@ -1,4 +1,4 @@
-import {startAutoMilk} from './milk.js?v=barista-handoff1';
+import {startAutoMilk} from './milk.js?v=dirty-milk1';
 import {addMatchaMilk} from './matcha.js?v=barista-handoff1';
 import {GRID,centerOf,occupied,tileAt} from './layout.js?v=barista-handoff1';
 import {bestShiftProfit} from './progression.js?v=barista-handoff1';
@@ -136,6 +136,9 @@ function claimProduction(person,machine,index,recipe){
  if(machine.type==='coffee'&&p.manual){p.manual=false;p.waiting=false;p.prep=4}
  if(machine.type==='matcha'&&!p.poured&&!p.automatic){p.automatic=true;p.remaining=p.ready?0:4*(1-(p.progress??0))}
 }
+function prepDirtyMilk(kitchen,machine,recipe,drink){
+ return machine.type==='coffee'&&recipe==='dirty-matcha-latte'&&ingredients(drink)?.includes('coffee')&&!ingredients(drink).includes('matcha')&&!ingredients(drink).includes('milk')&&!(machine.milk?.amount>0)&&!staffMembers(kitchen).some(p=>p.onDuty&&p.job==='matcha');
+}
 function hotMilkNeeded(recipe,drink){const target=RECIPES[recipe],parts=ingredients(drink);return target?.includes('milk')&&!target.includes('ice')&&parts&&!parts.includes('milk')&&target.filter(i=>i!=='milk').every(i=>parts.includes(i))}
 export function tickStaff(kitchen,customers,dt,lockedIds=[],extraHeld=null,layout=[],players=[]){
  if(!layout.length)return false;let changed=false;
@@ -155,7 +158,7 @@ function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,play
 
  if(task&&['fetch','deliver'].includes(task.phase)&&!liveOrders.includes(task.recipe)){if(person.held)task.phase='return';else finishTask(person,machine)}
  task=person.task;
- if(task&&['milk-fetch','milk-deliver','steam'].includes(task.phase)&&(!ownedProduction(machine,person)||!liveOrders.includes(task.recipe))){if(person.held)task.phase='return';else finishTask(person,machine)}
+ if(task&&['milk-fetch','milk-deliver','steam'].includes(task.phase)&&((!task.prepMilk&&!ownedProduction(machine,person))||!liveOrders.includes(task.recipe))){if(person.held)task.phase='return';else finishTask(person,machine)}
  task=person.task;
  if(task?.phase==='return'){
   const target=returnTargets(kitchen,layout,person,lockedIds).find(s=>staffPath(layout,person.motion,approach(layout,layout.find(p=>p.id===s.counter),s.rotation)));
@@ -170,7 +173,7 @@ function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,play
   for(let index=0;index<machine.slots.length;index++){
    const p=machine.slots[index].production;if(!p||p.staffOwner)continue;
    const drink=p.drink??machine.type,parts=ingredients(drink);
-   const recipe=liveOrders.find(r=>parts&&(!isColdMilkCup(drink)||RECIPES[r].includes('ice'))&&parts.every(i=>RECIPES[r].includes(i))&&(!machineSlotState(machine,index).output||hotMilkNeeded(r,drink)));
+   const recipe=liveOrders.find(r=>parts&&(!isColdMilkCup(drink)||RECIPES[r].includes('ice'))&&parts.every(i=>RECIPES[r].includes(i))&&(!machineSlotState(machine,index).output||hotMilkNeeded(r,drink)||prepDirtyMilk(kitchen,machine,r,drink)));
    if(recipe){if(!walk(person,layout,home,dt,players))return false;claimProduction(person,machine,index,recipe);return true}
   }
   if(!machine.slots.some(s=>!s.production))return false;
@@ -194,11 +197,12 @@ function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,play
  if(task.phase==='brew'){
   facePiece(person,piece);
   const p=ownedProduction(machine,person);if(!p){finishTask(person,machine);return false}
-  if(!machineSlotState(machine,task.slot).output)return false;
-  if(!liveOrders.includes(task.recipe)||!hotMilkNeeded(task.recipe,p.drink)){finishTask(person,machine);return false}
-  if(machine.type==='coffee'&&machine.milk?.amount>0&&machine.milk.targetToken&&!machine.slots.some(s=>s.production?.staffToken===machine.milk.targetToken)){machine.milk.targetToken=task.token;task.phase='steam';return true}
+  const earlyMilk=prepDirtyMilk(kitchen,machine,task.recipe,p.drink);
+  if(!earlyMilk&&!machineSlotState(machine,task.slot).output)return false;
+  if(!liveOrders.includes(task.recipe)||(!earlyMilk&&!hotMilkNeeded(task.recipe,p.drink))){finishTask(person,machine);return false}
+  if(machine.type==='coffee'&&machine.milk?.amount>0&&(!machine.milk.targetRecipe||machine.milk.targetRecipe===task.recipe)&&(!machine.milk.targetToken||!machine.slots.some(s=>s.production?.staffToken===machine.milk.targetToken))){machine.milk.targetToken=task.token;task.phase='steam';return true}
   const fridge=layout.find(p=>p.kind==='fridge'&&!p.stored&&staffPath(layout,person.motion,approach(layout,p)));if(!fridge)return false;
-  task.fridge=fridge.id;task.phase='milk-fetch';return false;
+  task.prepMilk=earlyMilk;task.fridge=fridge.id;task.phase='milk-fetch';return false;
  }
  if(task.phase==='milk-fetch'){
   const fridge=layout.find(p=>p.id===task.fridge&&!p.stored),target=approach(layout,fridge);if(!target)return false;
@@ -208,11 +212,11 @@ function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,play
   if(!walk(person,layout,home,dt,players)||lockedIds.includes(machine.id))return false;
   facePiece(person,piece);const view=machineView(kitchen,machine.id,task.slot);const hands=new Proxy(view,{get:(s,key)=>key==='held'?person.held:s[key],set:(s,key,value)=>{if(key==='held')person.held=value;else s[key]=value;return true}});
   const started=machine.type==='coffee'?startAutoMilk(hands):addMatchaMilk(hands);if(!started)return false;
-  if(machine.type==='coffee')machine.milk.targetToken=task.token;task.phase='steam';return true;
+  if(machine.type==='coffee'){machine.milk.targetRecipe=task.recipe;if(!task.prepMilk)machine.milk.targetToken=task.token}task.phase='steam';return true;
  }
  if(task.phase==='steam'){
   if(lockedIds.includes(machine.id))return false;const p=ownedProduction(machine,person);
-  if(!p||ingredients(p.drink)?.includes('milk')){finishTask(person,machine);return true}return false;
+  if(task.prepMilk?(!machine.milk||machine.milk.steamed):(!p||ingredients(p.drink)?.includes('milk'))){finishTask(person,machine);return true}return false;
  }
  return false;
 }
