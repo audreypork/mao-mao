@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {addFridgeMilk} from '../dist/milk.js';
 import {createCafeAudio} from '../dist/audio.js';
 
 test('coffee audio plays on demand, stops on exit, respects mute and starts extraction once',async()=>{
  const saved=Object.fromEntries(['window','document','localStorage','setInterval','clearInterval'].map(key=>[key,globalThis[key]]));
  const sources=[],oscillators=[],handlers={},buttonHandlers={},attributes={};
- const param=()=>({value:0,setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){},setTargetAtTime(){},cancelScheduledValues(){}});
- const node=()=>({gain:param(),frequency:param(),Q:param(),connect(){},disconnect(){},start(){this.started=true},stop(){this.stopped=true}});
+ const param=()=>({value:0,setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){},setTargetAtTime(value){this.target=value},cancelScheduledValues(){}});
+ const node=()=>({gain:param(),frequency:param(),Q:param(),connect(destination){this.destination=destination},disconnect(){},start(){this.started=true},stop(){this.stopped=true}});
  class AudioContext{
   state='running';currentTime=0;sampleRate=44100;destination={};
   createGain(){return node()}
@@ -33,8 +34,18 @@ test('coffee audio plays on demand, stops on exit, respects mute and starts extr
   const afterSteam=sources.length;audio.update(state,customers,false,false,false);assert.equal(sources.length,afterSteam);
   state.milk.remaining=0;audio.update(state,customers,false,false,false);assert.equal(steam.stopped,true);
   state.held='coffee';audio.update(state,customers,false,false,false);const beforeIce=sources.length;state.held='iced-coffee';audio.update(state,customers,false,false,false);assert.equal(sources.length,beforeIce+1);const ice=sources.at(-1);assert.ok(ice.started);assert.equal(ice.buffer.getChannelData(0).length,30870);assert.ok(ice.buffer.getChannelData(0).some(sample=>Math.abs(sample)>.1));audio.update(state,customers,false,false,false);assert.equal(sources.length,beforeIce+1);
-  state.held='coffee';audio.update(state,customers,false,false,false);const beforeMilk=sources.length;state.held='cold:latte';audio.update(state,customers,false,false,false);assert.equal(sources.length,beforeMilk+1);const pour=sources.at(-1);assert.equal(pour.buffer.getChannelData(0).length,28665);assert.ok(pour.started);assert.ok(pour.buffer.getChannelData(0).some(x=>Math.abs(x)>.01));audio.update(state,customers,false,false,false);assert.equal(sources.length,beforeMilk+1);
+  state.held='coffee';audio.update(state,customers,false,false,false);const beforeMilk=sources.length;state.fridgePlaced=true;assert.equal(addFridgeMilk(state),true);assert.equal(state.held,'cold:latte');audio.update(state,customers,false,false,false);assert.equal(sources.length,beforeMilk+1);const pour=sources.at(-1);assert.equal(pour.buffer.getChannelData(0).length,28665);assert.ok(pour.started);assert.ok(pour.buffer.getChannelData(0).some(x=>Math.abs(x)>.01));audio.update(state,customers,false,false,false);assert.equal(sources.length,beforeMilk+1);
   state.held=null;audio.update(state,customers,false,false,false);const beforeCarton=sources.length;state.held='milk';audio.update(state,customers,false,false,false);assert.equal(sources.length,beforeCarton+1);audio.update(state,customers,false,false,false);assert.equal(sources.length,beforeCarton+1);
+  // Both station types use the same steam loop and gain, even when active together.
+  const stations=[{id:'coffee-1',type:'coffee',slots:[],milk:{remaining:3}},{id:'matcha-1',type:'matcha',slots:[{production:null}]}];
+  state.machineVersion=1;state.stations=stations;audio.update(state,customers,false,false,false);
+  const coffeeSteam=sources.at(-1),steamGain=coffeeSteam.destination.destination.destination.gain.target;
+  assert.equal(coffeeSteam.loop,true);assert.ok(steamGain<=.08);
+  stations[0].milk.remaining=0;audio.update(state,customers,false,false,false);assert.ok(coffeeSteam.stopped);
+  stations[1].slots[0].production={milkRemaining:3};audio.update(state,customers,false,false,false);
+  const matchaSteam=sources.at(-1);assert.equal(matchaSteam.destination.destination.destination.gain.target,steamGain);
+  const together=sources.length;stations[0].milk.remaining=3;audio.update(state,customers,false,false,false);assert.equal(sources.length,together);
+  stations[0].milk.remaining=0;stations[1].slots[0].production=null;audio.update(state,customers,false,false,false);
   const beforeChatter=oscillators.length;await audio.cloverSpeak(2);assert.ok(oscillators.length>beforeChatter);const chatter=oscillators.at(-1);audio.stopCloverSpeech();assert.equal(chatter.stopped,true);
   buttonHandlers.click();const mutedSpeech=oscillators.length;await audio.cloverSpeak(4);assert.equal(oscillators.length,mutedSpeech);const before=sources.length;await audio.coffeeAction('grind');await audio.kitchenPlace();assert.equal(sources.length,before);
   state.held='latte';audio.update(state,customers,false,false,false);const mutedIce=oscillators.length;state.held='iced-latte';audio.update(state,customers,false,false,false);assert.equal(oscillators.length,mutedIce);

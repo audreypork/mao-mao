@@ -4,7 +4,7 @@ import {phoneRingtoneSamples} from './phone-ringtone.js?v=barista-handoff1';
 export function createCafeAudio(button){
  let ctx,master,music,fx,noise,muted=false,timer,nextBeat=0,beat=0,previous=null,lastStep=0;
  // Balance sustained textures below brief cues; equal gain does not mean equal loudness.
- const levels={wash:.035,brew:.42,milk:.22,item:.24,voice:.18,slurp:.22,ready:.18,returned:.16,step:.14};
+ const levels={wash:.035,brew:.42,milk:.07,item:.24,voice:.18,slurp:.22,ready:.18,returned:.16,step:.14};
  const loops=new Map();
  let grindNoise,coffeeGeneration=0;
  const coffeeSources=new Set(),cloverSources=new Set();let cloverGeneration=0;
@@ -67,7 +67,7 @@ export function createCafeAudio(button){
     samples[i]=envelope*(body*.12+bubbles*.14);
    }
   }
-  const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=milkPourBuffer;gain.gain.value=.25;source.connect(gain);gain.connect(fx);source.onended=()=>{source.disconnect();gain.disconnect()};source.start();
+  const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=milkPourBuffer;gain.gain.value=.45;source.connect(gain);gain.connect(fx);source.onended=()=>{source.disconnect();gain.disconnect()};source.start();
  }
  // Matching pickup/drop timbre, with the same pitch glide played in opposite directions.
  function itemPop(pickingUp){
@@ -132,7 +132,7 @@ export function createCafeAudio(button){
   for(let i=0;i<data.length;i++){const t=i/rate,white=Math.random()*2-1;smooth+=.12*(white-smooth);data[i]=(white-smooth)*.65*(.78+.12*Math.sin(2*Math.PI*13*t)+.10*Math.sin(2*Math.PI*23*t))}
   return milkNoise;
  }
- // One looping noise source per active machine, faded only when its state changes.
+ // One loop per sound type: coffee and matcha share the same quiet milk steam.
  function machine(name,active){
   const existing=loops.get(name),at=ctx.currentTime;
   if(existing&&!active){existing.gain.gain.cancelScheduledValues(at);existing.gain.gain.setTargetAtTime(0,at,.025);existing.source.stop(at+.16);loops.delete(name)}
@@ -140,7 +140,7 @@ export function createCafeAudio(button){
   if(name==='steam'){pop(180,.25);rustle(.16,.12,700)}
   const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),soften=ctx.createBiquadFilter(),gain=ctx.createGain();
   source.buffer=name==='steam'?brewingBuffer():name==='milk'?steamingBuffer():washingBuffer();source.loop=true;filter.type='highpass';filter.frequency.value=name==='steam'?65:name==='milk'?650:140;filter.Q.value=.55;
-  soften.type='lowpass';soften.frequency.value=name==='steam'?2800:name==='milk'?6500:4600;
+  soften.type='lowpass';soften.frequency.value=name==='steam'?2800:name==='milk'?3200:4600;
   gain.gain.setValueAtTime(0,at);gain.gain.setTargetAtTime(name==='steam'?levels.brew:name==='milk'?levels.milk:levels.wash,at,.06);
   source.connect(filter);filter.connect(soften);soften.connect(gain);gain.connect(fx);source.start(at);
   source.onended=()=>{source.disconnect();filter.disconnect();soften.disconnect();gain.disconnect()};loops.set(name,{source,gain});
