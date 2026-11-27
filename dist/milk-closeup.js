@@ -1,8 +1,10 @@
+import {createCupContents} from './cup-contents.js';
+import {addIngredient} from './recipes.js';
 import {cupGlass} from './cup-glass.js';
 import {createContextGuidance} from './station-guidance.js?v=merged-perf2';
 import * as THREE from 'three';
 import {milkCarton,milkJug} from './milk-art.js?v=merged-perf2';
-import {milkState,milkStep,prepareMilk,canSteam,canPourMilk,takeFridgeMilk} from './milk.js?v=hot-steam1';
+import {milkState,milkStep,prepareMilk,canSteam,canPourMilk,takeFridgeMilk,milkCoffeeTarget} from './milk.js?v=hot-steam1';
 export function createMilkCloseup({state,refresh,clearInput,focusGame}){
  const stylesheet=document.createElement('link');stylesheet.rel='stylesheet';stylesheet.href=new URL('./milk.css?v=merged-perf2',import.meta.url).href;document.head.append(stylesheet);
  const root=document.createElement('div');root.className='station-closeup coffee-3d milk-closeup';root.hidden=true;
@@ -22,7 +24,7 @@ export function createMilkCloseup({state,refresh,clearInput,focusGame}){
  const path=new THREE.CatmullRomCurve3([new THREE.Vector3(.99,1.38,-.12),new THREE.Vector3(1.2,1.2,.35),new THREE.Vector3(.95,1,.65)]);machine.add(new THREE.Mesh(new THREE.TubeGeometry(path,30,.028,12,false),steel));
  const knob=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.08,24),dark);knob.rotation.x=Math.PI/2;knob.position.set(1.03,1.35,.02);machine.add(knob);
  jug=milkJug();room.add(jug);carton=milkCarton();carton.scale.setScalar(1.6);scene.add(carton);
- cup=new THREE.Group();room.add(cup);cup.position.set(.22,.25,.42);const profile=[[0,0],[.14,0],[.20,.32],[.18,.35],[.16,.32],[.12,.04],[0,.04]].map(p=>new THREE.Vector2(...p));const blue=cupGlass(THREE);cup.add(new THREE.Mesh(new THREE.LatheGeometry(profile,36),blue));const handle=new THREE.Mesh(new THREE.TorusGeometry(.10,.025,12,24),blue);handle.position.set(.25,.17,0);cup.add(handle);coffee=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.01,32),mat('#633b28'));coffee.position.y=.28;cup.add(coffee);
+ cup=new THREE.Group();room.add(cup);cup.position.set(.22,.25,.42);const profile=[[0,0],[.14,0],[.20,.32],[.18,.35],[.16,.32],[.12,.04],[0,.04]].map(p=>new THREE.Vector2(...p));const blue=cupGlass(THREE);cup.add(new THREE.Mesh(new THREE.LatheGeometry(profile,36),blue));const handle=new THREE.Mesh(new THREE.TorusGeometry(.10,.025,12,24),blue);handle.position.set(.25,.17,0);cup.add(handle);coffee=createCupContents(THREE,{bottom:.04,top:.28,radiusBottom:.12,radiusTop:.16});cup.add(coffee);
  stream=new THREE.Mesh(new THREE.CylinderGeometry(.017,.021,1,12),mat('#fff5dd'));scene.add(stream);stream.visible=false;
  steam=new THREE.Group();scene.add(steam);for(let i=0;i<15;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.027,10,8),new THREE.MeshBasicMaterial({color:'#fffdf3',transparent:true,opacity:.45,depthWrite:false}));steam.add(p)}
  fridge=new THREE.Group();scene.add(fridge);box(1.9,2.5,.13,cream,0,1.3,-.7,fridge);for(const x of [-.96,.96])box(.12,2.6,1,cream,x,1.3,-.2,fridge);box(2,.12,1,cream,0,2.6,-.2,fridge);box(2,.12,1,cream,0,.02,-.2,fridge);for(const y of [.6,1.3,2])box(1.8,.055,.85,steel,0,y,-.18,fridge);
@@ -54,7 +56,7 @@ export function createMilkCloseup({state,refresh,clearInput,focusGame}){
   if(steaming){steam.visible=true;steam.children.forEach((p,i)=>{const t=(elapsed*.7+i/15)%1;p.position.set(jug.position.x+Math.sin(i*2.4+elapsed)*.10,jug.position.y+.4+t*.45,jug.position.z+Math.cos(i*2.4)*.08);p.scale.setScalar(.6+t);p.material.opacity=(1-t)*.5})}
   const pouring=near&&step==='pour'&&canPourMilk(state);if(pouring){jug.rotation.z=-.85;drawStream(jug.position.clone().add(new THREE.Vector3(-.20,.25,0)),new THREE.Vector3(.22,.54,.42))}
   const result=prepareMilk(state,dt,{filling:near&&step==='fill',steaming,depth,pouring});if(result==='scalded'){scalded=1.5;pourMotion=null;cancelDrag()}if(result==='done'){guidance.complete();refresh();close();return}if(step!==milkStep(state)){pourMotion=null;cancelDrag()}
-  jug.userData.foam.visible=milk.texture>.1;jug.userData.liquid.visible=milk.amount>0;jug.userData.liquid.position.y=.05+milk.amount*.25;jug.userData.liquid.rotation.y=elapsed*(steaming?4:0);cup.visible=canPourMilk(state);coffee.material.color.set(milk.poured>0?'#b78654':'#633b28');
+  jug.userData.foam.visible=milk.texture>.1;jug.userData.liquid.visible=milk.amount>0;jug.userData.liquid.position.y=.05+milk.amount*.25;jug.userData.liquid.rotation.y=elapsed*(steaming?4:0);cup.visible=canPourMilk(state);const targetDrink=milkCoffeeTarget(state)?.drink??'clean';coffee.setCup(milk.poured>0?(addIngredient(targetDrink,'milk')??targetDrink):targetDrink);
   const pct=step==='fill'?milk.amount:step==='steam'?Math.min((milk.temperature-20)/40,milk.texture/.85):milk.poured;bar.querySelector('i').style.width=Math.min(100,pct*100)+'%';bar.setAttribute('aria-valuenow',String(Math.round(pct*100)));
   gauge.querySelector('i').style.bottom=((milk.temperature-20)/60*100)+'%';gauge.querySelector('output').textContent=Math.round(milk.temperature)+'°';gauge.setAttribute('aria-valuenow',String(Math.round(milk.temperature)));gauge.classList.toggle('good',steaming&&depth>=.25&&depth<=.75);gauge.classList.toggle('hot',milk.temperature>70);
  }

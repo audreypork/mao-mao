@@ -1,4 +1,5 @@
 import {createSteam,animateSteam} from './drink-steam.js?v=hot-steam1';
+import {createCupContents,visibleCup} from './cup-contents.js';
 import {cupGlass} from './cup-glass.js';
 import {drinkColor,isHotDrink} from './drinks.js?v=hot-steam1';
 import {createContextGuidance} from './station-guidance.js?v=merged-perf2';
@@ -37,7 +38,7 @@ export function createMatchaCloseup({state,refresh,clearInput,focusGame}){
   // Compact milk steamer built into the matcha station.
   const steel=mat('#aab8b5');mesh(new THREE.BoxGeometry(.28,.48,.26),cream,1.45,.29,-.30);mesh(new THREE.CylinderGeometry(.07,.07,.04,24),charcoal,1.45,.56,-.30);
   const wandPath=new THREE.CatmullRomCurve3([new THREE.Vector3(1.45,.48,-.14),new THREE.Vector3(1.45,.48,.08),new THREE.Vector3(1.38,.26,.16)]);mesh(new THREE.TubeGeometry(wandPath,20,.024,12,false),steel);mesh(new THREE.CylinderGeometry(.12,.09,.19,32),steel,1.38,.15,.16);
-  const cupProfile=[[0,.02],[.13,.02],[.17,.32],[.15,.33],[.12,.05],[0,.05]].map(([x,y])=>new THREE.Vector2(x,y));const cupMesh=mesh(new THREE.LatheGeometry(cupProfile,40),cupGlass(THREE),.90,.06,.48);cupFill=mesh(new THREE.CylinderGeometry(.14,.14,.006,32),mat('#90b34d'),.9,.34,.48);const handle=mesh(new THREE.TorusGeometry(.085,.019,12,24),cupGlass(THREE),1.09,.23,.48);
+  const cupProfile=[[0,.02],[.13,.02],[.17,.32],[.15,.33],[.12,.05],[0,.05]].map(([x,y])=>new THREE.Vector2(x,y));const cupMesh=mesh(new THREE.LatheGeometry(cupProfile,40),cupGlass(THREE),.90,.06,.48);cupFill=createCupContents(THREE,{bottom:.05,top:.28,radiusBottom:.12,radiusTop:.14});cupFill.position.set(.9,.06,.48);scene.add(cupFill);const handle=mesh(new THREE.TorusGeometry(.085,.019,12,24),cupGlass(THREE),1.09,.23,.48);
   whisk=new THREE.Group();scene.add(whisk);mesh(new THREE.CylinderGeometry(.047,.055,.37,16),bamboo,0,.45,0,whisk);
   for(let i=0;i<20;i++){const a=i/20*Math.PI*2,points=[[.04,.28],[.15,.17],[.17,.05],[.10,.02]].map(([r,y])=>new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r));mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),16,.008,6,false),bamboo,0,0,0,whisk)}
 
@@ -53,7 +54,7 @@ export function createMatchaCloseup({state,refresh,clearInput,focusGame}){
  // Give the bowl a generous pour target, shared by the hint and release check.
  function dropRadius(){return state.matcha?.ready&&!state.matcha.poured?110:65}
  function project(p){const v=p.clone().project(camera),r=canvas.getBoundingClientRect();return{x:(v.x+1)*r.width/2,y:(1-v.y)*r.height/2}}
- function sync(){const m=state.matcha;message.textContent=!m?'Place a clean cup at this station.':m.ready?(m.poured?'Drag your cup to the dashed circle.':'Drag the bowl to the cup to pour.'):m.step===0?'Drag the matcha scoop into the bowl.':m.step===1?'Drag the kettle over the bowl to pour.':m.whiskPlaced?'Move the whisk back and forth.':'Drag the bamboo whisk into the bowl.';powder.visible=!!m&&m.step===1;tea.visible=!!m&&m.step>=2&&!m.poured;tea.material.color.copy(darkTea).lerp(readyTea,m?.progress??0);cupFill.visible=!!m?.poured;cupFill.material.color.set(drinkColor(m?.drink??'matcha'));scoop.userData.load.visible=!!m&&m.step===0;drop.hidden=!m||(m.step===2&&m.whiskPlaced&&!m.ready);if(!drag){whisk.position.copy(m?.whiskPlaced&&!m.ready?new THREE.Vector3(-.25,.32,.16):whisk.userData.home)}}
+ function sync(){const m=state.matcha;message.textContent=!m?'Place a clean cup at this station.':m.ready?(m.poured?'Drag your cup to the dashed circle.':'Drag the bowl to the cup to pour.'):m.step===0?'Drag the matcha scoop into the bowl.':m.step===1?'Drag the kettle over the bowl to pour.':m.whiskPlaced?'Move the whisk back and forth.':'Drag the bamboo whisk into the bowl.';powder.visible=!!m&&m.step===1;tea.visible=!!m&&m.step>=2&&!m.poured;tea.material.color.copy(darkTea).lerp(readyTea,m?.progress??0);cupFill.setCup(visibleCup('matcha',m));scoop.userData.load.visible=!!m&&m.step===0;drop.hidden=!m||(m.step===2&&m.whiskPlaced&&!m.ready);if(!drag){whisk.position.copy(m?.whiskPlaced&&!m.ready?new THREE.Vector3(-.25,.32,.16):whisk.userData.home)}}
  function advance(amount){if(prepareMatcha(state,'whisk',amount)){if(state.matcha.ready){resetDrag();refresh()}sync()}}
  function aim(e){const r=canvas.getBoundingClientRect();point.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(point,camera)}
  function bowlPoint(e){aim(e);const p=ray.ray.intersectPlane(plane,new THREE.Vector3());return p&&Math.hypot(p.x+.25,p.z-.16)<.52?p:null}
