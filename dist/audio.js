@@ -1,4 +1,4 @@
-import {addIngredient,containsIngredient} from './recipes.js';
+import {addIngredient,containsIngredient,addColdMilk} from './recipes.js';
 import {phoneRingtoneSamples} from './phone-ringtone.js?v=merged-perf2';
 // Original rhythmic café music and synthesized Foley: no audio downloads.
 export function createCafeAudio(button){
@@ -53,6 +53,13 @@ export function createCafeAudio(button){
   osc.frequency.setValueAtTime(frequency,at);osc.frequency.exponentialRampToValueAtTime(frequency*.48,at+.13);
   gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(volume,at+.006);gain.gain.exponentialRampToValueAtTime(.0001,at+.16);
   osc.connect(gain);gain.connect(bus);osc.start(at);osc.stop(at+.18);osc.onended=()=>{osc.disconnect();gain.disconnect()};
+ }
+ let milkPourBuffer;
+ function milkPour(){
+  if(!milkPourBuffer){const rate=ctx.sampleRate,duration=.65,length=Math.ceil(rate*duration);milkPourBuffer=ctx.createBuffer(1,length,rate);const samples=milkPourBuffer.getChannelData(0);let flow=0,body=0;
+   for(let i=0;i<length;i++){const t=i/rate,white=Math.random()*2-1;flow+=.25*(white-flow);body+=.055*(white-body);const envelope=Math.min(1,t/.05,(duration-t)/.13);const glug=Math.pow(Math.max(0,Math.sin(t*43)),5)*Math.sin(2*Math.PI*(210-t*90)*t);samples[i]=envelope*(flow*.45+body*.6+glug*.12)}
+  }
+  const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=milkPourBuffer;gain.gain.value=.8;source.connect(gain);gain.connect(fx);source.onended=()=>{source.disconnect();gain.disconnect()};source.start();
  }
  // Matching pickup/drop timbre, with the same pitch glide played in opposite directions.
  function itemPop(pickingUp){
@@ -199,12 +206,13 @@ export function createCafeAudio(button){
   const machines=state.machineVersion?state.stations.filter(m=>m.slots):null;
   if(machines)current.outputs=Object.fromEntries(machines.flatMap(m=>m.slots.map((slot,i)=>[m.id+':'+i,slot.production==='clean'||!!(slot.production&&(slot.production.poured||(!slot.production.manual&&slot.production.remaining===0)))])));
   const audible=ctx?.state==='running'&&!muted&&!paused;
-  if(ctx){machine('milk',audible&&(machines?machines.some(m=>m.milk?.remaining>0):state.milk?.remaining>0));machine('steam',audible&&(machines?machines.filter(m=>m.type==='coffee').flatMap(m=>m.slots.map(s=>s.production)):[state.brew,state.brew2]).some(b=>b&&b.remaining>0&&!b.manual&&!b.waiting));machine('wash',audible&&(machines?machines.some(m=>m.type==='sink'&&m.slots.some(s=>s.production==='dirty')&&(m.level>1||washing)):washing&&(current.sink==='dirty'||current.sink2==='dirty')))}
+  if(ctx){machine('milk',audible&&((machines?machines.some(m=>m.milk?.remaining>0):state.milk?.remaining>0)||(state.staff?.members??(state.staff?.hired?[state.staff]:[])).some(p=>p.onDuty&&p.task?.phase==='steam')));machine('steam',audible&&(machines?machines.filter(m=>m.type==='coffee').flatMap(m=>m.slots.map(s=>s.production)):[state.brew,state.brew2]).some(b=>b&&b.remaining>0&&!b.manual&&!b.waiting));machine('wash',audible&&(machines?machines.some(m=>m.type==='sink'&&m.slots.some(s=>s.production==='dirty')&&(m.level>1||washing)):washing&&(current.sink==='dirty'||current.sink2==='dirty')))}
   if(audible&&previous){
    if(previous.held&&current.held&&!containsIngredient(previous.held,'ice')&&addIngredient(previous.held,'ice')===current.held){iceClatter()}
    if(current.money>previous.money)happyCustomer();
    const coffeeToOut=['coffee','matcha'].includes(previous.held)&&(current.out===previous.held&&previous.out!==previous.held||current.money>previous.money);
-   if(!previous.held&&current.held)itemPop(true);
+   if(previous.held&&current.held&&addColdMilk(previous.held)===current.held)milkPour();
+   if(!previous.held&&current.held){itemPop(true);if(current.held==='milk')rustle(.12,.10,650)}
    if(previous.held&&!current.held&&!coffeeToOut)itemPop(false);
    if(machines?Object.entries(current.outputs).some(([id,ready])=>ready&&previous.outputs?.[id]===false):(current.brew===0&&previous.brew>0)||(current.sink==='clean'&&previous.sink==='dirty')||(current.brew2===0&&previous.brew2>0)||(current.sink2==='clean'&&previous.sink2==='dirty'))pop(190,levels.ready);
    if(current.returns>previous.returns)pop(120,levels.returned);
