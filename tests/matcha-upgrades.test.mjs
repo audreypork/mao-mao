@@ -47,9 +47,9 @@ test('milk matcha can be served with manual equipment',()=>{
  const s=kitchen(),c=initialCustomers();c.people[0]={phase:'waiting',elapsed:0,order:'matcha-latte'};
  s.loose['order-counter']='matcha-latte';tickCustomers(c,s,.1);assert.equal(c.served,1);assert.equal(s.loose['order-counter'],undefined);
 });
-test('plain automatic matcha works and preserves empty hands while mixing',()=>{
+test('plain automatic matcha can be taken back while mixing',()=>{
  const s=kitchen(true);s.held='clean';useStation(s,target);
- useStation(s,target);assert.equal(s.held,null);tickAutoMatcha(s,4);useStation(s,target);assert.equal(s.held,'matcha');
+ useStation(s,target);assert.equal(s.held,'clean');assert.equal(s.matcha,null);useStation(s,target);tickAutoMatcha(s,4);useStation(s,target);assert.equal(s.held,'matcha');
 });
 test('ice dispenser chills coffee and cold-milk drinks',()=>{
  const s=kitchen(),w={money:100};
