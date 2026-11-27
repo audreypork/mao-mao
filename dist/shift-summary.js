@@ -1,4 +1,4 @@
-import {drinkName} from './drinks.js';
+import {drinkName} from './drinks.js?v=hot-steam1';
 import {shiftProfit} from './progression.js';
 export function recordDrinkSale(customers,drink,amount){
  const sales=customers.drinkSales??={};

@@ -1,5 +1,5 @@
 import {containsIngredient} from './recipes.js';
-import {drinkColor,hasMilk,hasEspressoMatcha,hasFoam} from './drinks.js';
+import {drinkColor,hasMilk,hasEspressoMatcha,hasFoam} from './drinks.js?v=hot-steam1';
 // Glass shows the drink colour and espresso / matcha / milk layers.
 export function customerOrderArt(kind){
  // Stronger contrast at the small order-bubble size; milk matcha keeps its light green.

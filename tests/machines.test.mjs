@@ -100,7 +100,7 @@ test('stored purchases reserve counters and failed purchases leave the wallet in
 test('steamed milk targets only the selected manual matcha machine and survives a co-op patch',()=>{
  const s=fresh(),a=add(s,'matcha','matcha-a',1,'counter-2'),b=add(s,'matcha','matcha-b',1,'counter-4');
  put(s,'matcha-a','matcha');put(s,'matcha-b','matcha');
- put(s,'matcha-a','milk');assert.equal(a.matcha.drink,'matcha-latte');
+ put(s,'matcha-a','milk');assert.equal(a.matcha.drink,'matcha');assert.equal(a.matcha.milkRemaining,3);tickAutoMatcha(s,3);assert.equal(a.matcha.drink,'matcha-latte');
  assert.equal(b.matcha.drink,'matcha');assert.equal(s.milk,null);
  const guest=fresh();add(guest,'matcha','matcha-a',1,'counter-2');
  assert.equal(applyStationPatch(guest,'matcha',stationPatch(s,'matcha','matcha-a'),'matcha-a'),true);

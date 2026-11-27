@@ -2,7 +2,7 @@ import {recordDrinkSale} from './shift-summary.js';
 import {availableRecipes,recipeForCup,containsIngredient} from './recipes.js';
 import {fridgeAvailable} from './fridge.js';
 import {firstIceOrder} from './ice-onboarding.js';
-import {isDrink,chooseTemperature,hasMilk} from './drinks.js';
+import {isDrink,chooseTemperature,hasMilk} from './drinks.js?v=hot-steam1';
 import {firstMilkOrder} from './milk-onboarding.js?v=merged-perf2';
 export const COFFEE_PRICE=5;
 export const DRINK_PRICES={'iced-latte':8,matcha:10,'matcha-latte':12,'iced-matcha-latte':12,'dirty-matcha-latte':17,'dirty-iced-matcha-latte':16};

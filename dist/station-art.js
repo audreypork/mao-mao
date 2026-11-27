@@ -1,6 +1,7 @@
+import {createSteam} from './drink-steam.js?v=hot-steam1';
 import {cupGlass} from './cup-glass.js';
 import {containsIngredient} from './recipes.js';
-import {drinkColor,hasMilk,hasEspressoMatcha,hasFoam} from './drinks.js';
+import {drinkColor,hasMilk,hasEspressoMatcha,hasFoam,isHotDrink} from './drinks.js?v=hot-steam1';
 export function stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label}){
  const steel=mat('stationSteel','#aab8b5',.27,.65),dark=mat('basin','#536b69',.35,.3);
  const matchaGreen=mat('matchaDrink','#90b34d',.65);
@@ -29,6 +30,7 @@ export function stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label}){
  cylinder(.035,.035,.003,M.coffee,.012,.052,-.01,g);
  for(const [angle,end] of [[.5,.09],[2.4,.12],[4.5,.075]]){const points=[[.108,.192],[.105,.16],[.095,end]].map(([r,y])=>[Math.cos(angle)*r,y,Math.sin(angle)*r]);pipe(points,.013,cupStain,g)}
  }
+ if(filled&&!dirty&&isHotDrink(kind)){const steam=createSteam(THREE);steam.position.y=.20;g.add(steam)}
  return g}
 
  function tray(g){box(1.12,.04,.94,steel,0,.025,0,g);for(const x of [-.55,.55])box(.025,.045,.94,steel,x,.065,0,g);for(const z of [-.46,.46])box(1.12,.045,.025,steel,0,.065,z,g)}
@@ -70,5 +72,5 @@ export function stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label}){
  }
  return g}
  function setLevel(model,level=0){if(model.userData.automatic)model.userData.automatic.visible=level>=1;if(model.userData.dual)model.userData.dual.visible=model.userData.sink?level===3:level>=2;if(model.userData.triple)model.userData.triple.visible=level>=4;if(model.userData.manualHandle)model.userData.manualHandle.visible=level<1}
- return{cup,station,setLevel};
+ return{steam:()=>createSteam(THREE),cup,station,setLevel};
 }
