@@ -1,5 +1,5 @@
-import {machineCatalogue} from './machine-shop.js?v=machine-rewards1';
-import {upgradeVoters} from './cooperation.js?v=barista-handoff1';
+import {machineCatalogue} from './machine-shop.js?v=place-sell1';
+import {upgradeVoters} from './cooperation.js?v=place-sell1';
 import {catPortrait} from './cat-portrait.js?v=barista-handoff1';
 import {UPGRADES,upgradeStatus,catalogueItems,SHOP_SECTIONS,LOCKED_SHOP_SECTIONS,kitchenUnlocked,KITCHEN_LOCK_MESSAGE,upgradeLockReason} from './upgrades.js?v=barista-handoff1';
 import {upgradePortrait} from './shop-art.js?v=barista-handoff1';
@@ -57,7 +57,7 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
    }
    if(locked){const notice=document.createElement('p');notice.className='shop-section-notice';notice.textContent='🔒 '+reason;section.append(notice)}
    const items=document.createElement('div');items.className='shop-items';section.append(items);scroller.append(section);
-  const sectionItems=[...catalogueItems(upgrades,name).filter(item=>!kitchen||(!item.key&&!item.tree)),...(kitchen&&name==='Stations'?machineCatalogue(kitchen,getRound(),getProfit(),getLayout()):[])];
+  const sectionItems=[...catalogueItems(upgrades,name).filter(item=>!kitchen||(!item.key&&!item.tree&&item.id!=='counter')),...(kitchen?machineCatalogue(kitchen,getRound(),getProfit(),getLayout()).filter(item=>item.tab===name):[])];
   const isOwned=item=>item.ownedMachine||['owned','equipped','equip'].includes(item.machine?'buy':upgradeStatus(upgrades,item,getProfit()));
   sectionItems.sort((a,b)=>Number(!!isOwned(b))-Number(!!isOwned(a)));
   for(const item of sectionItems){

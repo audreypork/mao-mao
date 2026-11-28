@@ -17,13 +17,9 @@ export function storageReason(layout,kitchen,type,id){
  if(kitchen.stations.some(s=>s.counter===id)||kitchen.loose[id])return 'Remove the item on top before storing this counter.';
  return null;
 }
-export function storeInventoryItem(layout,kitchen,type,id){
- const reason=storageReason(layout,kitchen,type,id);if(reason)return{ok:false,reason};
- if(type==='station')kitchen.stations.find(s=>s.id===id).counter=null;
- else{layout.find(p=>p.id===id).stored=true;syncFridgeState(kitchen,layout)}
- return{ok:true};
-}
-export function kitchenReady(layout,kitchen,round={number:0}){return (round.number??0)>0||!layout.some(p=>p.stored&&!p.fixed)&&!kitchen.stations.some(s=>!s.counter)}
+// Kept as a rejecting adapter for old multiplayer clients and saved UI actions.
+export function storeInventoryItem(){return{ok:false,reason:'Storage is no longer available. Place or sell this item.'}}
+export function kitchenReady(layout,kitchen){return !layout.some(p=>p.stored&&!p.fixed)&&!kitchen.stations.some(s=>!s.counter)}
 
 // Each completed round gets one automatic opening opportunity, even when empty.
 export function createInventoryAutoOpen(){

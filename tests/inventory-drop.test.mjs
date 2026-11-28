@@ -35,7 +35,7 @@ test('inventory stations land on the counter under the cursor at different camer
 test('floating item actions stay visible without intercepting a drop while dragging',()=>{
  const control={hidden:false,style:{},offsetWidth:120,offsetHeight:28},model=new THREE.Group();
  const camera=new THREE.PerspectiveCamera(45,1.5,.1,100);camera.position.set(0,5,10);camera.lookAt(0,0,0);camera.updateMatrixWorld();
- const context=vm.createContext({THREE,camera,storageNoticeItem:null,storageNoticeUntil:0,performance,
+ const context=vm.createContext({resaleValue:()=>0,THREE,camera,storageNoticeItem:null,storageNoticeUntil:0,performance,
   canvas:{getBoundingClientRect:()=>({left:0,top:0,right:900,bottom:600,width:900,height:600})},
   edit:{active:true,dragging:true,station:'coffee'},countertops:{stations:[{id:'coffee',type:'coffee'}]},layout:[],stationModels:new Map([['coffee',model]]),
   phone:null,shop:null,catCustomisation:null,pauseMenu:null,$:id=>id==='itemStorageControl'?control:{}});

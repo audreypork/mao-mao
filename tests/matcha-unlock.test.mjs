@@ -39,17 +39,17 @@ test('each unlock uses its own artwork and announces each free machine',()=>{
  try{
   const ui=createMatchaUnlock({portrait:id=>{seen.push(id);return '/'+id+'.png'}}),round={phase:'finished',earned:80,shiftCosts:0,fridgeUnlockShown:true};
   assert.equal(ui.show(round),true);assert.equal(nodes.get('img').src,'/matcha.png');assert.match(nodes.get('.matcha-unlock-shop').textContent,/first station is free/);
-  nodes.get('button').onclick();assert.equal(nodes.get('img').src,'/ice-dispenser.png');assert.equal(nodes.get('img').alt,'Ice dispenser');assert.match(nodes.get('.matcha-unlock-shop').textContent,/inventory/);
+  nodes.get('button').onclick();assert.equal(nodes.get('img').src,'/ice-dispenser.png');assert.equal(nodes.get('img').alt,'Ice dispenser');assert.match(nodes.get('.matcha-unlock-shop').textContent,/Place your reward/);
   nodes.get('button').onclick();assert.equal(ui.active,false);assert.equal(ui.show(round),false);assert.deepEqual(seen,['matcha','ice-dispenser']);
  }finally{globalThis.document=old}
 });
 
-test('fridge is announced as an inventory reward once without a phone call',()=>{
+test('fridge is announced as a placement reward once without a phone call',()=>{
  const old=globalThis.document,nodes=new Map();
  const dialog={open:false,setAttribute(){},querySelector(key){if(!nodes.has(key))nodes.set(key,{});return nodes.get(key)},showModal(){this.open=true},close(){this.open=false}};
  globalThis.document={createElement:()=>dialog,body:{append(){}}};
  try{const ui=createMatchaUnlock({portrait:id=>'/'+id+'.png'}),round={phase:'finished',earned:25};
- assert.equal(ui.show(round),true);assert.equal(nodes.get('img').src,'/fridge.png');assert.match(nodes.get('.matcha-unlock-shop').textContent,/reward.*inventory/);
+ assert.equal(ui.show(round),true);assert.equal(nodes.get('img').src,'/fridge.png');assert.match(nodes.get('.matcha-unlock-shop').textContent,/Place your reward/);
  nodes.get('button').onclick();assert.equal(ui.active,false);assert.equal(ui.show(round),false);
  }finally{globalThis.document=old}
 });

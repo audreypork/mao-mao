@@ -1,3 +1,4 @@
+import {sellMachine} from '../dist/machine-shop.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {initialStations} from '../dist/stations.js';
@@ -38,7 +39,7 @@ test('fridge gives milk only, ice needs an earned and placed dispenser',()=>{
  assert.equal(applyKitchenEdit(layout,k,{type:'piece',id:'ice-dispenser',column:4,row:3,rotation:0}).ok,true);
  assert.equal(iceAvailable(k),true);assert.ok(availableRecipes(k).includes('iced-latte'));
  useStation(k,{id:'ice-dispenser',kind:'ice-dispenser'});assert.equal(k.held,'iced-latte');
- storeInventoryItem(layout,k,'piece','ice-dispenser');assert.equal(iceAvailable(k),false);
+ sellMachine(k,{money:0},'ice-dispenser',layout);assert.equal(iceAvailable(k),false);
 });
 test('dispenser, profit and existing fridge survive saves and migration',()=>{
  const layout=initialLayout(),k=initialStations(),upgrades=initialUpgrades(),r={...initialRound(),bestProfit:80};k.upgrades=upgrades;
