@@ -35,6 +35,18 @@ test('coffee audio plays on demand, stops on exit, respects mute and starts extr
   state.milk.remaining=0;audio.update(state,customers,false,false,false);assert.equal(steam.stopped,true);
   state.held='coffee';audio.update(state,customers,false,false,false);const beforeIce=sources.length;state.held='iced-coffee';audio.update(state,customers,false,false,false);assert.equal(sources.length,beforeIce+1);const ice=sources.at(-1);assert.ok(ice.started);assert.equal(ice.buffer.getChannelData(0).length,30870);assert.ok(ice.buffer.getChannelData(0).some(sample=>Math.abs(sample)>.1));audio.update(state,customers,false,false,false);assert.equal(sources.length,beforeIce+1);
   state.held='coffee';audio.update(state,customers,false,false,false);const beforeMilk=sources.length;state.fridgePlaced=true;assert.equal(addFridgeMilk(state),true);assert.equal(state.held,'cold:latte');audio.update(state,customers,false,false,false);assert.equal(sources.length,beforeMilk+1);const pour=sources.at(-1);assert.equal(pour.buffer.getChannelData(0).length,28665);assert.ok(pour.started);assert.ok(pour.buffer.getChannelData(0).some(x=>Math.abs(x)>.01));audio.update(state,customers,false,false,false);assert.equal(sources.length,beforeMilk+1);
+  // Every cold-drink route gets exactly one audible pour, with no repeat on idle frames.
+  assert.equal(pour.destination.gain.value,1.1);
+  const samples=pour.buffer.getChannelData(0);
+  const rms=Math.sqrt(samples.reduce((sum,x)=>sum+x*x,0)/samples.length);
+  assert.ok(rms*pour.destination.gain.value>.05,'liquid cue must remain audible through the effects bus');
+  for(const cup of ['iced-coffee','iced-matcha','coffee+matcha+ice','matcha','coffee+matcha']){
+   state.held=cup;audio.update(state,customers,false,false,false);const before=sources.length;
+   assert.equal(addFridgeMilk(state),true);audio.update(state,customers,false,false,false);
+   assert.equal(sources.length,before+1,cup);assert.equal(sources.at(-1).buffer,pour.buffer);
+   audio.update(state,customers,false,false,false);assert.equal(sources.length,before+1);
+   assert.equal(addFridgeMilk(state),false);audio.update(state,customers,false,false,false);assert.equal(sources.length,before+1);
+  }
   state.held=null;audio.update(state,customers,false,false,false);const beforeCarton=sources.length;state.held='milk';audio.update(state,customers,false,false,false);assert.equal(sources.length,beforeCarton+1);audio.update(state,customers,false,false,false);assert.equal(sources.length,beforeCarton+1);
   // Both station types use the same steam loop and gain, even when active together.
   const stations=[{id:'coffee-1',type:'coffee',slots:[],milk:{remaining:3}},{id:'matcha-1',type:'matcha',slots:[{production:null}]}];
