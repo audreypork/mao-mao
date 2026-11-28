@@ -123,3 +123,10 @@ Clover offers three saved candidates per completed-shift cycle, with distinct mo
 Recruitment has two pages: choose one cat (or skip), then assign machines. Selection is locked for the shift after hiring or skipping; closing and reopening cannot return to candidates. Work radii are fixed personal capabilities, never editable.
 
 Each waiting drink has a stable ticket ID and one staff owner, claimed before travel or preparation. Tickets bind to real cups across machine handoffs, including dirty matcha. Staff can prepare different tickets in parallel and be reassigned through Clover during a shift without resetting an existing cup. Speech bubbles explain blocked paths, missing clean cups, busy stations and full machines, and clear when work resumes. Hiring remains between shifts only. Co-op protocol 26 requires both players to reload.
+
+
+### Animal customer and employee art
+
+Customers now use four business-mouse models with round pink ears, whiskers, thin tails, suits and ties. Hired employees use dog models with floppy ears, muzzles and short tails; their phone portraits use the same models. The playable and co-op cats retain their customization. These are native procedural 3D assets using the existing rounded geometry and materials, not external sprite sheets; no replacement art files are outstanding.
+
+Mice share the baristas’ rounded bodies, short legs and limb pivots, with suit colors and ties replacing aprons. Cup rendering uses the shorter rig’s hand height. Dogs share the barista clothing, recoloring and animation rig, including trouser deformation and blinking. Customer phases, staffing tasks, paths, collision, saves and multiplayer state are unchanged by this art update. Preview idle/walk and rotation at `characters.html`. Rig compatibility is covered by `tests/animal-character-rigs.test.mjs`.

@@ -28,10 +28,10 @@ function rig(skin,shirt,trousers,shoes){
 }
 const ink='#302720';
 export const CAT_EXPRESSIONS=['relaxed','happy','curious','sleepy','button','sparkle','wink','googly','blep','gremlin'];
-function face(head,skin,cat=false){
+function face(head,skin,cat=false,customMuzzle=false){
  if(!cat){for(const side of [-1,1]){oval(head,ink,side*.15,.018,.34,.052,.068,.021);oval(head,'#f7e4cd',side*.15-.011,.041,.36,.009,.012,.004);oval(head,'#da9987',side*.24,-.075,.286,.036,.018,.008)}oval(head,skin,0,-.075,.364,.027,.018,.016);curve(head,ink,[[-.024,-.125,.344],[0,-.136,.342],[.024,-.125,.344]],.0045);return}
  for(const side of [-1,1])furPatch(head,'#e99389',side*.25,-.085,.040,.018);
- oval(head,'#9e634f',0,-.108,headSurface(0,-.108)+.006,.022,.018,.010);
+ if(!customMuzzle)oval(head,'#9e634f',0,-.108,headSurface(0,-.108)+.006,.022,.018,.010);
  const expressions=new Map();
  for(const name of CAT_EXPRESSIONS){const root=group(head);expressions.set(name,root);
   if(['button','sparkle','wink','googly','blep','gremlin'].includes(name)){
@@ -56,6 +56,7 @@ function face(head,skin,cat=false){
      oval(root,ink,px,py,.389,name==='blep'?.016:.024,name==='blep'?.016:.024,.014);
     }
    }
+   if(customMuzzle)continue;
    if(name==='googly'||name==='blep'){
     curve(root,ink,[[-.047,-.116,.364],[0,-.139,.381],[.049,-.115,.364]],.007);
     oval(root,'#e68f99',name==='googly'?.018:0,-.151,.385,.024,.036,.007);
@@ -83,6 +84,7 @@ function face(head,skin,cat=false){
     if(name==='curious')curve(root,ink,[[x-.055,.135,.33],[x,.15+(side<0?.025:0),.34],[x+.055,.14,.33]],.006);
    }
   }
+  if(customMuzzle)continue;
   const smile=name==='happy'?.029:name==='relaxed'?.013:0;
   curve(root,ink,[[0,-.09,.376],[0,-.112,.368],[-.025,-.132,.364],[-.050,-.128+smile,.358]],.0045);
   curve(root,ink,[[0,-.112,.368],[.025,-.132,.364],[.050,-.128+smile,.358]],.0045);
@@ -97,14 +99,14 @@ function face(head,skin,cat=false){
  };return setExpression;
 }
 // A single head/neck skin: blend cross-sections so no separate neck rim exists.
-function blendedHeadGeometry(){
+function blendedHeadGeometry(roundness=2.35){
  const vertices=[],indices=[],rows=128,cols=96,bottom=.68,top=1.16+.375*.93;
  const smoothMax=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.max(a,b)+h*h*k*.25};
  for(let j=0;j<=rows;j++){
-  const y=bottom+(top-bottom)*j/rows,latitude=(y-1.16)/(.375*.93),headRadius=Math.pow(Math.max(0,1-Math.abs(latitude)**2.35),1/2.35);
+  const y=bottom+(top-bottom)*j/rows,latitude=(y-1.16)/(.375*.93),headRadius=Math.pow(Math.max(0,1-Math.abs(latitude)**roundness),1/roundness);
   const neckWeight=1-THREE.MathUtils.smoothstep(y,.91,1.02),neckX=(.15+4*(y-.85)**2)*neckWeight,neckZ=(.10+2.5*(y-.85)**2)*neckWeight;
   const rx=smoothMax(.455*1.10*headRadius,neckX,.045),rz=smoothMax(.375*1.04*headRadius,neckZ,.035);
-  for(let i=0;i<=cols;i++){const a=i/cols*Math.PI*2,power=THREE.MathUtils.lerp(1,2/2.35,THREE.MathUtils.smoothstep(y,.90,1.02)),c=Math.cos(a),sn=Math.sin(a);vertices.push(Math.sign(c)*Math.abs(c)**power*rx/1.10,(y-1.16)/.93,Math.sign(sn)*Math.abs(sn)**power*rz/1.04);if(j&&i){const n=j*(cols+1)+i;indices.push(n,n-cols-1,n-1,n-1,n-cols-1,n-cols-2)}}
+  for(let i=0;i<=cols;i++){const a=i/cols*Math.PI*2,power=THREE.MathUtils.lerp(1,2/roundness,THREE.MathUtils.smoothstep(y,.90,1.02)),c=Math.cos(a),sn=Math.sin(a);vertices.push(Math.sign(c)*Math.abs(c)**power*rx/1.10,(y-1.16)/.93,Math.sign(sn)*Math.abs(sn)**power*rz/1.04);if(j&&i){const n=j*(cols+1)+i;indices.push(n,n-cols-1,n-1,n-1,n-cols-1,n-cols-2)}}
  }
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.setIndex(indices);geo.computeVertexNormals();return geo;
 }
@@ -187,7 +189,9 @@ function animateTrousers(mesh,limbs){
   positions.needsUpdate=true;normals.needsUpdate=true;
  };
 }
-export function createCatBarista(){const fur='#eea34b',stripe='#cd8038',apron='#ac604b';const r=rig(fur,'#414242','#416c91','#e9d8b8'),{body}=r;
+export function createCatBarista(){return createBarista(false)}
+export function createDogBarista(){return createBarista(true)}
+function createBarista(dog,business=null){const fur='#eea34b',stripe='#cd8038',apron='#ac604b';const r=rig(fur,'#414242','#416c91','#e9d8b8'),{body}=r;
  // Loose shirt and apron share coordinates while keeping independent silhouettes.
  const torso=body.children[0],garment=group(body);garment.add(torso);torso.geometry=looseShirtGeometry();torso.scale.set(.25,.335,.22);
  garment.scale.set(1.55,1.05,1.15);garment.position.y=-.20;
@@ -209,6 +213,7 @@ export function createCatBarista(){const fur='#eea34b',stripe='#cd8038',apron='#
  const jeans=group(body),trousers=new THREE.Mesh(continuousTrouserGeometry(),material('#416c91'));trousers.castShadow=true;jeans.add(trousers);const updateTrousers=animateTrousers(trousers,r.limbs);
  const shirtDetails=group(body);
 
+ if(!business){
  const apronWidth=()=>1.02;
  clothPanel(garment,apron,.35,.96,apronWidth,.008,.075);
  clothPanel(garment,'#b96c52',.47,.635,()=>.40,.012,.035);
@@ -227,15 +232,46 @@ export function createCatBarista(){const fur='#eea34b',stripe='#cd8038',apron='#
  badge.add(new THREE.Mesh(new THREE.ShapeGeometry(badgeShape,24),material('#f2c98a')));
  for(const side of [-1,1])oval(badge,'#795238',side*.014,.003,.002,.0035,.008,.001);
  for(const mesh of badge.children){mesh.geometry=mesh.geometry.clone();const a=mesh.geometry.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i)*mesh.scale.x+mesh.position.x,y=a.getY(i)*mesh.scale.y+mesh.position.y+.80,z=.22*Math.sqrt(Math.max(0,shirtRadius((y-.64)/.335)**2-(x/.25)**2))+.017+mesh.position.z+a.getZ(i)*mesh.scale.z;a.setXYZ(i,x,y-.80,z)}mesh.position.set(0,0,0);mesh.scale.set(1,1,1);mesh.geometry.computeVertexNormals()}
+ }else{
+  clothPanel(garment,'#f6e7ce',.61,.95,()=>.25,.012);
+  for(const side of [-1,1]){
+   const lapel=roundedPanel(garment,business.suit,side*.075,.80,.195,.055,.23,.012,.01);lapel.rotation.z=side*.26;
+  }
+  const tie=clothPanel(garment,business.tie,.64,.90,()=>.065,.025);tie.name='business-tie';
+  oval(garment,business.tie,0,.91,.16,.025,.024,.018);
+  for(const y of [.56,.48])oval(garment,'#d8c7a5',0,y,.231,.009,.009,.006);
+ }
  // Keep fabric, pocket and stitching coordinated when the shop equips an apron colour.
  const fabricMaterials=new Map(),tones={'ac604b':1,'b96c52':1.10,'cc8a6b':1.25,'9c5442':.86};
  body.traverse(mesh=>{if(!mesh.material)return;const tint=mat=>{const tone=tones[mat.color?.getHexString()];if(tone===undefined)return mat;if(!fabricMaterials.has(mat))fabricMaterials.set(mat,{material:mat.clone(),tone});return fabricMaterials.get(mat).material};mesh.material=Array.isArray(mesh.material)?mesh.material.map(tint):tint(mesh.material)});
  r.setApronColor=color=>{for(const entry of fabricMaterials.values())entry.material.color.set(color).multiplyScalar(entry.tone)};
  // Head and neck share one flowing surface, buried inside the shirt at the base.
- const head=group(body,0,1.1512,0);head.scale.set(1.012,.8556,.80);oval(head,fur,0,0,0,1,1,1).geometry=blendedHeadGeometry();furPatch(head,'#f8cf8c',0,-.16,.145,.095);r.setExpression=face(head,fur,true);
- const ears=[-1,1].map(side=>catEar(head,side));
+ const head=group(body,0,1.1512,0);head.scale.set(1.012,.8556,.80);oval(head,fur,0,0,0,1,1,1).geometry=blendedHeadGeometry(business?2:2.35);if(!dog&&!business)furPatch(head,'#f8cf8c',0,-.16,.145,.095);r.setExpression=face(head,fur,true,dog||!!business);
+ if(business){
+  // Round cheeks share the barista head height and short neck.
+  r.setExpression('relaxed');
+  const snout=group(head,0,-.09,.36);snout.name='mouse-snout';
+  oval(snout,fur,0,0,.055,.135,.095,.19);
+  oval(snout,'#bd8582',0,.014,.235,.035,.025,.024);
+  curve(snout,ink,[[-.047,-.040,.205],[0,-.057,.224],[.047,-.040,.205]],.004);
+  // Matching lifted brows and half-lidded eyes keep the discerning expression symmetrical.
+  for(const side of [-1,1])curve(head,ink,[[side*.105,.14,.345],[side*.15,.168,.345],[side*.205,.14,.332]],.005);
+ }
+ const ears=[-1,1].map(side=>{
+  if(business){const ear=group(head,side*.33,.29,-.025);ear.name='mouse-ear';oval(ear,fur,0,0,0,.205,.215,.09);oval(ear,'#d9a79d',0,0,.075,.145,.155,.025);return ear}
+  if(!dog)return catEar(head,side);
+  const ear=group(head,side*.39,.16,-.015);ear.name='dog-ear';ear.rotation.z=side*.18;
+  oval(ear,stripe,0,-.16,0,.14,.29,.105);
+  oval(ear,'#df9781',0,-.20,.087,.075,.16,.025);return ear;
+ });
+ if(dog){
+  const muzzle=group(head,0,-.13,.36);muzzle.name='dog-muzzle';
+  oval(muzzle,'#f8cf8c',0,0,0,.17,.085,.070);
+  oval(muzzle,ink,0,.04,.065,.048,.032,.027);
+  curve(muzzle,ink,[[-.045,-.020,.065],[0,-.035,.065],[.045,-.020,.065]],.0045);
+ }
  // Three flat tapered forehead markings, each with a slightly different sweep.
- for(const [cx,bottom,top,width,bend] of [[-.108,.225,.35,.023,-.012],[0,.195,.367,.028,.009],[.111,.235,.348,.021,.014]]){
+ for(const [cx,bottom,top,width,bend] of ((dog||business)?[]:[[-.108,.225,.35,.023,-.012],[0,.195,.367,.028,.009],[.111,.235,.348,.021,.014]])){
   const vertices=[],indices=[],rows=32,cols=12;
   for(let j=0;j<=rows;j++){const t=j/rows,y=bottom+(top-bottom)*t,w=width*Math.pow(Math.sin(t*Math.PI/2),.65)*(1+.07*Math.sin(t*8)),center=cx+bend*Math.sin(t*Math.PI);
    for(let i=0;i<=cols;i++){const x=center+(i/cols*2-1)*w;vertices.push(x,y,headSurface(x,y)+.003);if(j&&i){const n=j*(cols+1)+i;indices.push(n,n-1,n-cols-1,n-1,n-cols-2,n-cols-1)}}}
@@ -244,20 +280,40 @@ export function createCatBarista(){const fur='#eea34b',stripe='#cd8038',apron='#
  // Reference whiskers: three fine, shallow curves fanning down each cheek.
  for(const side of [-1,1]){
   const whiskers=[[[.32,-.080,.270],[.415,-.066,.275],[.51,-.100,.260]],[[.315,-.120,.260],[.410,-.123,.270],[.50,-.160,.260]],[[.30,-.160,.250],[.390,-.170,.265],[.47,-.215,.255]]];
-  for(const points of whiskers){
+  if(business){
+   // Fine tapered whiskers emerge from the snout, in a mirrored fan of varied lengths.
+   for(const [y,tipX,tipY,tipZ] of [[-.075,.32,-.045,.54],[-.105,.30,-.135,.53]]){
+    const path=new THREE.QuadraticBezierCurve3(new THREE.Vector3(side*.105,y,.53),new THREE.Vector3(side*tipX*.65,y,tipZ+.045),new THREE.Vector3(side*tipX,tipY,tipZ));
+    const geo=new THREE.TubeGeometry(path,24,.005,10,false),a=geo.attributes.position;
+    for(let row=0;row<=24;row++){const center=path.getPointAt(row/24),taper=1-.25*row/24;for(let col=0;col<=10;col++){const i=row*11+col;a.setXYZ(i,center.x+(a.getX(i)-center.x)*taper,center.y+(a.getY(i)-center.y)*taper,center.z+(a.getZ(i)-center.z)*taper)}}
+    geo.computeVertexNormals();const whisker=new THREE.Mesh(geo,material(ink));whisker.name='mouse-whisker';head.add(whisker);
+   }
+  }
+  for(const points of ((dog||business)?[]:whiskers)){
    const [start,control,end]=points.map(([x,y,z],i)=>new THREE.Vector3(side*x,y,i===0?headSurface(x,y)+.005:z));
    const path=new THREE.QuadraticBezierCurve3(start,control,end);
    const mesh=new THREE.Mesh(new THREE.TubeGeometry(path,48,.0045,12,false),material(ink));mesh.castShadow=true;head.add(mesh);
    for(const point of [start,end])oval(head,ink,point.x,point.y,point.z,.0045,.0045,.0045);
   }
  }
+ if(business){
+  // A subtle, uniform face narrowing; leave the short neck untouched.
+  head.updateMatrixWorld(true);const toHead=head.matrixWorld.clone().invert(),point=new THREE.Vector3();
+  head.traverse(mesh=>{if(!mesh.isMesh)return;const intoHead=new THREE.Matrix4().multiplyMatrices(toHead,mesh.matrixWorld),back=intoHead.clone().invert();mesh.geometry=mesh.geometry.clone();const a=mesh.geometry.attributes.position;
+   for(let i=0;i<a.count;i++){point.fromBufferAttribute(a,i).applyMatrix4(intoHead);point.x*=1-.06*THREE.MathUtils.smoothstep(point.y,-.48,-.27);point.applyMatrix4(back);a.setXYZ(i,point.x,point.y,point.z)}
+   mesh.geometry.computeVertexNormals();
+  });
+ }
  const tail=group(body,0,.36,-.15);
- const tailPath=new THREE.CatmullRomCurve3([[0,0,0],[.12,.015,-.20],[.34,.13,-.30],[.43,.33,-.26],[.38,.46,-.19]].map(p=>new THREE.Vector3(...p)));
+ if(business){curve(tail,'#cfaaa0',[[0,0,0],[.12,-.10,-.19],[.34,-.17,-.26],[.45,-.12,-.18]],.022)}else{
+ const tailPath=new THREE.CatmullRomCurve3((dog?[[0,0,0],[0,.06,-.15],[.06,.20,-.23],[.09,.30,-.20]]:[[0,0,0],[.12,.015,-.20],[.34,.13,-.30],[.43,.33,-.26],[.38,.46,-.19]]).map(p=>new THREE.Vector3(...p)));
  // Stripe colours share one continuous skin; no rings or overlay geometry.
  const tailGeometry=new THREE.TubeGeometry(tailPath,96,.105,32,false);tailGeometry.clearGroups();
- for(let i=0;i<96;i++){const t=(i+.5)/96,band=[.40,.64,.84].some(start=>t>=start&&t<start+.055);tailGeometry.addGroup(i*32*6,32*6,band?1:0)}
+ for(let i=0;i<96;i++){const t=(i+.5)/96,band=!dog&&[.40,.64,.84].some(start=>t>=start&&t<start+.055);tailGeometry.addGroup(i*32*6,32*6,band?1:0)}
  const tailMesh=new THREE.Mesh(tailGeometry,[material(fur),material(stripe)]);tailMesh.castShadow=true;tail.add(tailMesh);
- oval(tail,fur,.38,.46,-.19,.105,.105,.105);
+ oval(tail,fur,...(dog?[.09,.30,-.20]:[.38,.46,-.19]),.105,.105,.105);
+ }
+ r.model.userData.species=business?'mouse':dog?'dog':'cat';
  // Clone recolourable materials per cat, keeping customers and the preview independent.
  const palette=new Map();body.traverse(mesh=>{if(!mesh.material)return;const recolor=mat=>{const key=mat.color?.getHexString();if(!['eea34b','cd8038','f8cf8c'].includes(key))return mat;if(!palette.has(mat))palette.set(mat,{material:mat.clone(),key});return palette.get(mat).material};mesh.material=Array.isArray(mesh.material)?mesh.material.map(recolor):recolor(mesh.material)});
  r.setFurColors=colors=>{for(const entry of palette.values())entry.material.color.set(colors[entry.key==='eea34b'?0:entry.key==='cd8038'?1:2])};
@@ -289,3 +345,16 @@ export function createHumanCustomer(index=0){const p=people[index%people.length]
  capsule(r.body,p.skin,0,1.00,0,.09,.12);
  r.body.scale.y=1.4;head.scale.y=1/1.4;head.position.y-=.045;
  r.head=head;return r}
+
+// Business customers share the barista silhouette and animation joints.
+const businessMice=[
+ {fur:'#b3a69a',suit:'#535f70',tie:'#ac604b'},
+ {fur:'#b18b70',suit:'#65755d',tie:'#d8ae63'},
+ {fur:'#ddd1bb',suit:'#776574',tie:'#879cba'},
+ {fur:'#858b94',suit:'#806b5e',tie:'#bc7d79'}
+];
+export function createBusinessMouseCustomer(index=0){
+ const p=businessMice[((index%4)+4)%4],r=createBarista(false,p);
+ r.setFurColors([p.fur,p.fur,'#ead8c2']);r.setShirtColor(p.suit);r.setPantsColor(p.suit);r.setShoesColor('#493b32');
+ return r;
+}
