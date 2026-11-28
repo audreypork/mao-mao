@@ -1,5 +1,5 @@
 import {ingredients,containsIngredient,addIngredient,recipeForCup,cupFromIngredients,isColdMilkCup} from './recipes.js?v=barista-handoff1';
-import {iceAvailable} from './ice-dispenser.js?v=barista-handoff1';
+import {iceAvailable} from './ice-dispenser.js?v=machine-rewards1';
 export const baseDrink=kind=>typeof kind==='string'?kind.replace(/^iced-/,''):kind;
 export const isDrink=kind=>(ingredients(kind)?.length??0)>0;
 export const isHotDrink=kind=>isDrink(kind)&&!isColdMilkCup(kind)&&!containsIngredient(kind,'ice');

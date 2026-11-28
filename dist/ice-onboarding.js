@@ -1,5 +1,5 @@
 import {containsIngredient} from './recipes.js?v=barista-handoff1';
-import {iceAvailable} from './ice-dispenser.js?v=barista-handoff1';
+import {iceAvailable} from './ice-dispenser.js?v=machine-rewards1';
 import {isDrink} from './drinks.js?v=barista-handoff1';
 // Shared kitchen progress survives retries, saves and co-op snapshots.
 export function firstIceOrder(kitchen){

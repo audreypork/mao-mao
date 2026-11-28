@@ -1,4 +1,4 @@
-import {syncFridgeState} from './fridge.js?v=barista-handoff1';
+import {syncFridgeState} from './fridge.js?v=machine-rewards1';
 import {storeInventoryItem} from './inventory.js?v=barista-handoff1';
 import {movePiece} from './layout.js?v=barista-handoff1';
 import {moveStation,rotateCounterContents} from './stations.js?v=dirty-milk1';

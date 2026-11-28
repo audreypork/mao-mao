@@ -1,4 +1,4 @@
-import {iceDispenserArt} from './ice-dispenser.js?v=barista-handoff1';
+import {iceDispenserArt} from './ice-dispenser.js?v=machine-rewards1';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
 import {stationArt} from './station-art.js?v=barista-handoff1';

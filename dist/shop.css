@@ -81,3 +81,11 @@
 .shop-portrait>.shop-stars{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:4;gap:4px;padding:7px 10px;background:#fff9ed;border-radius:18px;color:#66735d;font-size:23px;white-space:nowrap;box-shadow:0 2px 8px #344c4620}
 .shop-portrait>.shop-stars .earned{color:#98701f}
 .shop-portrait>.shop-stars[hidden]{display:none}
+
+/* A grid of independent machine cards, with purchase and resale actions. */
+.simple-catalogue .shop-items{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.simple-catalogue .shop-card{display:flex;flex-direction:column}
+.simple-catalogue .shop-portrait{aspect-ratio:1.8;min-height:140px;height:auto}
+.simple-catalogue .shop-card .shop-sell{background:transparent;border:1px solid #7f9d70;color:#416342}
+@media(min-width:1100px){.upgrade-shop.simple-catalogue{width:min(1100px,calc(100vw - 24px))}.simple-catalogue .shop-items{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.simple-catalogue .shop-items{grid-template-columns:1fr}}

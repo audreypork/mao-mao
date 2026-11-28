@@ -1,5 +1,5 @@
 import {createCloverStory,cloverDogArt,fridgeGiftArt} from './clover-story.js?v=barista-handoff1';
-import {canCallClover} from './friend-gift.js?v=barista-handoff1';
+import {canCallClover} from './friend-gift.js?v=machine-rewards1';
 export function createPhone({savedState,getState,onPause,onRing,onStopRing=()=>{},onGift=()=>({ok:true}),onPlaceFridge=()=>{},onSpeak=()=>{},onStopSpeaking=()=>{},onCelebrate=()=>{}}){
  const button=document.getElementById('openPhone'),dialog=document.createElement('dialog');dialog.className='cafe-phone-dialog';dialog.setAttribute('aria-label','Pocket phone');
  dialog.innerHTML=`<div class="cafe-phone"><div class="phone-status"><span>9:41 ✦</span><span class="phone-island"></span><span>▰ ▰</span></div><button class="phone-close" aria-label="Close phone">×</button><section class="phone-call"><div class="friend-avatar call-avatar">${cloverDogArt}</div><p>Incoming call…</p><h2>Clover</h2><button class="phone-answer">Pick up</button></section><section class="phone-intro" hidden aria-label="A call from Clover"><div class="friend-avatar">${cloverDogArt}</div><h2 class="friend-label">Clover</h2><div class="friend-message" aria-hidden="true"></div><p class="friend-announcement sr-only" role="status"></p><button class="phone-next">Continue</button><p class="gift-notice" role="status"></p></section><div class="phone-home"></div></div>`;

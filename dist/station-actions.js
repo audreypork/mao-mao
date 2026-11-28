@@ -1,4 +1,4 @@
-import {matchaSlot,machineView} from './machines.js?v=barista-handoff1';
+import {matchaSlot,machineView} from './machines.js?v=machine-rewards1';
 import {coffeeLessonHint} from './coffee-onboarding.js?v=barista-handoff1';
 import {milkLessonHint} from './milk-onboarding.js?v=barista-handoff1';
 import {iceDrink,isDrink} from './drinks.js?v=barista-handoff1';

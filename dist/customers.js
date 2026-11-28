@@ -1,6 +1,6 @@
 import {recordDrinkSale} from './shift-summary.js?v=barista-handoff1';
 import {availableRecipes,recipeForCup,containsIngredient} from './recipes.js?v=barista-handoff1';
-import {fridgeAvailable} from './fridge.js?v=barista-handoff1';
+import {fridgeAvailable} from './fridge.js?v=machine-rewards1';
 import {firstIceOrder} from './ice-onboarding.js?v=barista-handoff1';
 import {isDrink,chooseTemperature,hasMilk} from './drinks.js?v=barista-handoff1';
 import {firstMilkOrder} from './milk-onboarding.js?v=barista-handoff1';

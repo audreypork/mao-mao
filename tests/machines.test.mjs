@@ -91,10 +91,11 @@ test('duplicate IDs and invalid slot capacities cannot overwrite a saved game',(
  assert.throws(()=>store.save(0,game,{overwrite:true}));assert.equal(data.get('purr-game-v1-0'),before);
  s.stations.pop();s.stations[0].slots.push({production:null,remaining:2});assert.throws(()=>store.save(0,game,{overwrite:true}));
 });
-test('stored purchases reserve counters and failed purchases leave the wallet intact',()=>{
+test('additional machines can be bought into inventory when counters are full',()=>{
  const s=fresh(),layout=[{id:'counter-2',kind:'counter'}],wallet={money:100};
  assert.equal(purchaseMachine(s,wallet,'machine:new:coffee',layout).ok,true);
- assert.equal(purchaseMachine(s,wallet,'machine:new:sink',layout).ok,false);assert.equal(wallet.money,70);
+ assert.equal(purchaseMachine(s,wallet,'machine:new:sink',layout).ok,true);assert.equal(wallet.money,40);assert.equal(s.stations.at(-1).counter,null);
+ wallet.money=0;assert.equal(purchaseMachine(s,wallet,'machine:new:sink',layout).ok,false);assert.equal(wallet.money,0);
 });
 
 test('steamed milk targets only the selected manual matcha machine and survives a co-op patch',()=>{

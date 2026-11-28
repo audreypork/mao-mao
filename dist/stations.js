@@ -1,5 +1,5 @@
 import {RECIPES,ingredients,addIngredient,canAddIngredient,containsIngredient} from './recipes.js?v=barista-handoff1';
-import {machineSpeed,matchaSlot,machineView,machineSlots,forMachines} from './machines.js?v=barista-handoff1';
+import {machineSpeed,matchaSlot,machineView,machineSlots,forMachines} from './machines.js?v=machine-rewards1';
 import {isDrink} from './drinks.js?v=barista-handoff1';
 import {addMatchaMilk,canAddMatchaMilk} from './matcha.js?v=barista-handoff1';
 export const STATION_NAMES={coffee:'Coffee machine',cups:'Clean cups',matcha:'Matcha station',sink:'Sink'};

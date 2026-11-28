@@ -1,4 +1,4 @@
-import {machineView} from './machines.js?v=barista-handoff1';
+import {machineView} from './machines.js?v=machine-rewards1';
 import {needsGuidance} from './station-guidance.js?v=barista-handoff1';
 import {createMatchaCloseup} from './matcha-closeup.js?v=barista-handoff1';
 import {createCoffeeCloseup} from './coffee-closeup.js?v=barista-handoff1';
