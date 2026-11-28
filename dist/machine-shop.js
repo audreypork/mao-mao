@@ -38,6 +38,7 @@ export function canAddMachine(kitchen,layout){return layout.filter(p=>p.kind==='
 export function sellMachine(kitchen,wallet,id,layout=[]){
  const machine=kitchen.stations.find(m=>m.id===id&&(m.slots||m.id==='cups')),piece=layout?.find(p=>p.id===id&&!p.fixed&&fixtures.includes(p.kind)),owned=machine??piece;
  if(!owned)return{ok:false,message:'Machine not owned.'};
+ if(resaleValue(owned)<=0)return{ok:false,message:'Free items cannot be sold.'};
  if(piece&&(kitchen.stations.some(s=>s.counter===id)||kitchen.loose[id]))return{ok:false,message:'Move or sell the item on this counter first.'};
  if(machine?.slots?.some(s=>s.production)||machine?.milkSupply)return{ok:false,message:'Empty this machine before selling it.'};
  const type=machine?(machine.type??machine.id):piece.kind;(kitchen.machineUnlocks??={})[type]=true;
