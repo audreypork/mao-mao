@@ -8,23 +8,39 @@ export const BARISTA_WAGE=20;
 export const HIRING_TARGET=100;
 export function bestShiftEarnings(round){return bestShiftProfit(round)}
 const NAMES=['Mochi','Miso','Maple','Bean','Coco','Peach','Sesame','Olive'];
+// The saved shortlist belongs to a completed-shift count, including retries.
+export function recruitCandidates(kitchen,round){
+ const key=Math.max(0,round.shiftsCompleted??round.number??0),staff=kitchen.staff??={};
+ if(staff.shortlistRound!==key||!Array.isArray(staff.shortlist)){
+  staff.shortlistRound=key;staff.shortlist=Array.from({length:3},(_,i)=>({candidateId:'candidate-'+key+'-'+i,name:NAMES[(key*3+i)%NAMES.length],face:(key*3+i)%NAMES.length,speed:[1.8,2.3,2.8][i],maxRadius:[6,5,4][i],specialty:(key+i)%2?'matcha':'coffee'}));
+ }return staff.shortlist;
+}
+export function setStaffRadius(kitchen,round,id,radius){
+ const person=staffMembers(kitchen).find(p=>p.id===id);
+ if(round.phase==='playing'||!person||!Number.isInteger(radius)||radius<1||radius>person.maxRadius)return{ok:false,message:'Choose a radius within this cat’s limit.'};
+ person.workRadius=radius;return{ok:true};
+}
+// One specialty tip per served drink; multiple matching hires do not stack.
+export function specialtyTip(kitchen,drink){return staffMembers(kitchen).some(p=>p.onDuty&&p.specialty===p.job&&ingredients(drink)?.includes(p.specialty)&&kitchen.stations.some(m=>m.id===p.machineId&&m.counter))?1:0}
 export function staffStations(kitchen){const counts={coffee:0,matcha:0};return kitchen.stations.filter(m=>['coffee','matcha'].includes(m.type??m.id)).map(m=>({id:m.id,type:m.type??m.id,placed:!!m.counter,label:((m.type??m.id)==='coffee'?'Coffee':'Matcha')+' '+(++counts[m.type??m.id])})).filter(m=>m.placed)}
 export function staffMembers(kitchen){
  const team=kitchen.staff?.members??(kitchen.staff?.hired?[kitchen.staff]:[]);
- for(const [i,person] of team.entries()){person.id??='staff-'+(i+1);person.name??=NAMES[i%NAMES.length];person.face??=i%NAMES.length;person.present??=true;
+ for(const [i,person] of team.entries()){person.id??='staff-'+(i+1);person.name??=NAMES[i%NAMES.length];person.face??=i%NAMES.length;person.present??=true;person.speed??=2.3;person.maxRadius??=8;person.workRadius??=person.maxRadius;
   if(person.machineId===undefined)person.machineId=staffStations(kitchen).find(m=>m.type===(person.job??'coffee'))?.id??null;
  }
  return team;
 }
-export function hireBarista(kitchen,round,money=Infinity){
+export function hireBarista(kitchen,round,money=Infinity,candidateId=null){
  if(round.phase==='playing')return{ok:false,message:'Hire between shifts.'};
  if(bestShiftEarnings(round)<HIRING_TARGET)return{ok:false,message:'Hiring unlocks at $100 profit.'};
  const members=staffMembers(kitchen),stations=staffStations(kitchen),machine=stations.find(m=>!members.some(p=>p.machineId===m.id));
  if(!machine)return{ok:false,message:'All stations are staffed.'};
  if(money<(members.length+1)*BARISTA_WAGE)return{ok:false,message:'Not enough for this shift’s wages.'};
+ const candidates=recruitCandidates(kitchen,round),candidate=candidates.find(c=>candidateId?c.candidateId===candidateId:!members.some(p=>p.candidateId===c.candidateId));
+ if(!candidate||members.some(p=>p.candidateId===candidate.candidateId))return{ok:false,message:'Choose an available candidate.'};
  const serial=kitchen.staff?.nextId??members.length+1;
- const person={id:'staff-'+serial,name:NAMES[(serial-1)%NAMES.length],face:(serial-1)%NAMES.length,hired:true,role:'barista',machineId:machine.id,job:machine.type,onDuty:false,present:false};
- kitchen.staff={members:[...members,person],nextId:serial+1};return{ok:true};
+ const person={id:'staff-'+serial,name:NAMES[(serial-1)%NAMES.length],face:(serial-1)%NAMES.length,...candidate,workRadius:candidate.maxRadius,hired:true,role:'barista',machineId:machine.id,job:machine.type,onDuty:false,present:false};
+ kitchen.staff={...kitchen.staff,members:[...members,person],nextId:serial+1};return{ok:true};
 }
 export function confirmStaff(kitchen,round,money){
  const members=staffMembers(kitchen);if(round.phase==='playing'||members.length*BARISTA_WAGE>money||members.some(p=>!staffStations(kitchen).some(m=>m.id===p.machineId)))return{ok:false};
@@ -33,7 +49,7 @@ export function confirmStaff(kitchen,round,money){
 export function removeStaff(kitchen,round,id){
  if(round.phase==='playing')return{ok:false};
  const members=staffMembers(kitchen);if(!members.some(p=>p.id===id))return{ok:false};
- kitchen.staff={members:members.filter(p=>p.id!==id),nextId:kitchen.staff?.nextId??members.length+1};return{ok:true};
+ kitchen.staff={...kitchen.staff,members:members.filter(p=>p.id!==id),nextId:kitchen.staff?.nextId??members.length+1};return{ok:true};
 }
 export function assignStaff(kitchen,round,id,machineId){
  if(round.phase==='playing')return{ok:false};
@@ -71,20 +87,23 @@ const openTile=(layout,p)=>p.column>=0&&p.column<GRID.columns&&p.row>=0&&p.row<G
 function approach(layout,piece,rotation){
  if(!piece||piece.stored)return null;const [dx,dz]=directions[rotation??piece.rotation??0];const p={column:piece.column+dx,row:piece.row+dz};return openTile(layout,p)?p:null;
 }
-export function staffPath(layout,position,destination){
+export function staffPath(layout,position,destination,bounds=null){
+ const within=p=>!bounds||Math.hypot(p.column-bounds.column,p.row-bounds.row)<=bounds.radius+1e-8;
+ if(!within(destination??{}))return null;
  if(!position||!destination||!openTile(layout,destination))return null;
  const start=tileAt(position.x,position.z);if(!openTile(layout,start))return null;
  const queue=[start],seen=new Map([[cellKey(start),null]]);let found=false;
  for(let i=0;i<queue.length;i++){const p=queue[i];if(cellKey(p)===cellKey(destination)){found=true;break}
-  for(const [dx,dz] of directions){const next={column:p.column+dx,row:p.row+dz},key=cellKey(next);if(openTile(layout,next)&&!seen.has(key)){seen.set(key,p);queue.push(next)}}
+  for(const [dx,dz] of directions){const next={column:p.column+dx,row:p.row+dz},key=cellKey(next);if(openTile(layout,next)&&within(next)&&!seen.has(key)){seen.set(key,p);queue.push(next)}}
  }
  if(!found)return null;const path=[];let at=destination;while(at){path.unshift(centerOf(at.column,at.row));at=seen.get(cellKey(at))}return path;
 }
+function workerPath(person,layout,target){return staffPath(layout,person.motion,target,person.workArea)}
 function walk(person,layout,target,dt,players){
- const path=staffPath(layout,person.motion,target);if(!path)return false;
+ const path=workerPath(person,layout,target);if(!path)return false;
  // Recenter only along the current corridor, never cut diagonally through a corner.
  if(path.length>1){const next=path[1];if((Math.abs(next.x-person.motion.x)<.001||Math.abs(next.z-person.motion.z)<.001)&&Math.hypot(next.x-person.motion.x,next.z-person.motion.z)<=GRID.size+.001)path.shift()}
- let budget=Math.max(0,dt)*WALK_SPEED;
+ let budget=Math.max(0,dt)*(person.speed??WALK_SPEED);
  for(const point of path){const dx=point.x-person.motion.x,dz=point.z-person.motion.z,distance=Math.hypot(dx,dz);if(distance<.001)continue;if(budget<=0)return false;
   const amount=Math.min(distance,budget),x=person.motion.x+dx/distance*amount,z=person.motion.z+dz/distance*amount;
   if(players.some(p=>Math.hypot(x-p.x,z-p.z)<.55&&Math.hypot(x-p.x,z-p.z)<Math.hypot(person.motion.x-p.x,person.motion.z-p.z)))return false;
@@ -150,6 +169,7 @@ export function tickStaff(kitchen,customers,dt,lockedIds=[],extraHeld=null,layou
 }
 function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,players){
  const machine=kitchen.stations.find(m=>m.id===person.machineId&&m.counter),piece=layout.find(p=>p.id===machine?.counter),home=approach(layout,piece,machine?.rotation);
+ person.workArea=home?{...home,radius:Math.min(person.workRadius??8,person.maxRadius??8)}:null;
  const liveOrders=waitingOrders(customers);let task=person.task;
  // A player may supply the order while the worker is fetching its cup.
  if(task&&['fetch','deliver'].includes(task.phase)&&machine?.slots.some(s=>{const p=s.production,parts=ingredients(p?.drink??(p?machine.type:null));return p&&!p.staffOwner&&parts&&(!isColdMilkCup(p.drink)||RECIPES[task.recipe].includes('ice'))&&parts.every(i=>RECIPES[task.recipe].includes(i))})){
@@ -161,7 +181,7 @@ function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,play
  if(task&&['milk-fetch','milk-deliver','steam'].includes(task.phase)&&((!task.prepMilk&&!ownedProduction(machine,person))||!liveOrders.includes(task.recipe))){if(person.held)task.phase='return';else finishTask(person,machine)}
  task=person.task;
  if(task?.phase==='return'){
-  const target=returnTargets(kitchen,layout,person,lockedIds).find(s=>staffPath(layout,person.motion,approach(layout,layout.find(p=>p.id===s.counter),s.rotation)));
+  const target=returnTargets(kitchen,layout,person,lockedIds).find(s=>workerPath(person,layout,approach(layout,layout.find(p=>p.id===s.counter),s.rotation)));
   if(!target)return false;if(!walk(person,layout,approach(layout,layout.find(p=>p.id===target.counter),target.rotation),dt,players))return false;
   if(target.kind==='holder'){const holder=kitchen.stations.find(m=>m.id===target.id);if(holder.cups>=(kitchen.upgrades?.cups??3))return false;holder.cups++}
   else if(target.kind==='loose'){if(kitchen.loose[target.counter])return false;kitchen.loose[target.counter]=person.held}
@@ -178,12 +198,12 @@ function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,play
   }
   if(!machine.slots.some(s=>!s.production))return false;
   const orders=neededOrders(kitchen,customers,machine.type,extraHeld);
-  for(const recipe of orders){const source=sources(kitchen,recipe,machine.type,lockedIds).find(s=>staffPath(layout,person.motion,approach(layout,layout.find(p=>p.id===s.counter),s.rotation)));
-   if(source&&staffPath(layout,person.motion,home)){person.task={recipe,job:machine.type,phase:'fetch',source};break}}
+  for(const recipe of orders){const source=sources(kitchen,recipe,machine.type,lockedIds).find(s=>workerPath(person,layout,approach(layout,layout.find(p=>p.id===s.counter),s.rotation)));
+   if(source&&workerPath(person,layout,home)){person.task={recipe,job:machine.type,phase:'fetch',source};break}}
   return false;
  }
  if(task.phase==='fetch'){
-  const source=task.source,target=approach(layout,layout.find(p=>p.id===source.counter),source.rotation);if(!target||!staffPath(layout,person.motion,target)){finishTask(person,machine);return false}
+  const source=task.source,target=approach(layout,layout.find(p=>p.id===source.counter),source.rotation);if(!target||!workerPath(person,layout,target)){finishTask(person,machine);return false}
   if(!walk(person,layout,target,dt,players))return false;
   facePiece(person,layout.find(p=>p.id===source.counter));
   if(!takeSource(kitchen,source,lockedIds)){finishTask(person,machine);return false}person.held=source.cup;task.phase='deliver';return true;
@@ -201,7 +221,7 @@ function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,play
   if(!earlyMilk&&!machineSlotState(machine,task.slot).output)return false;
   if(!liveOrders.includes(task.recipe)||(!earlyMilk&&!hotMilkNeeded(task.recipe,p.drink))){finishTask(person,machine);return false}
   if(machine.type==='coffee'&&machine.milk?.amount>0&&(!machine.milk.targetRecipe||machine.milk.targetRecipe===task.recipe)&&(!machine.milk.targetToken||!machine.slots.some(s=>s.production?.staffToken===machine.milk.targetToken))){machine.milk.targetToken=task.token;task.phase='steam';return true}
-  const fridge=layout.find(p=>p.kind==='fridge'&&!p.stored&&staffPath(layout,person.motion,approach(layout,p)));if(!fridge)return false;
+  const fridge=layout.find(p=>p.kind==='fridge'&&!p.stored&&workerPath(person,layout,approach(layout,p)));if(!fridge)return false;
   task.prepMilk=earlyMilk;task.fridge=fridge.id;task.phase='milk-fetch';return false;
  }
  if(task.phase==='milk-fetch'){
