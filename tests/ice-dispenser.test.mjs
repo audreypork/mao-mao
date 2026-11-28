@@ -39,6 +39,7 @@ test('fridge gives milk only, ice needs an earned and placed dispenser',()=>{
  assert.equal(applyKitchenEdit(layout,k,{type:'piece',id:'ice-dispenser',column:4,row:3,rotation:0}).ok,true);
  assert.equal(iceAvailable(k),true);assert.ok(availableRecipes(k).includes('iced-latte'));
  useStation(k,{id:'ice-dispenser',kind:'ice-dispenser'});assert.equal(k.held,'iced-latte');
+ layout.find(p=>p.kind==='ice-dispenser').purchaseValue=30;
  sellMachine(k,{money:0},'ice-dispenser',layout);assert.equal(iceAvailable(k),false);
 });
 test('dispenser, profit and existing fridge survive saves and migration',()=>{

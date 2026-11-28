@@ -36,6 +36,7 @@ test('fridge placement enables unlimited milk but never ice; selling removes acc
   kitchen.held=['coffee','latte','matcha','matcha-latte'][i%4];assert.equal(iceDrink(kitchen),false);kitchen.held=null;
  }
  assert.equal(kitchen.groceryMilk,undefined);assert.equal(chooseCustomerOrder(kitchen,null,()=>.99),'latte');
+ layout.find(p=>p.kind==='fridge').purchaseValue=30;
  assert.equal(sellMachine(kitchen,{money:0},'fridge',layout).ok,true);assert.equal(fridgeAvailable(kitchen),false);assert.equal(takeFridgeMilk(kitchen),false);
 });
 test('unlimited milk prepares drinks independently on additional coffee and matcha machines',()=>{
