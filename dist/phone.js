@@ -1,5 +1,5 @@
 import {cloverDogArt} from './clover-story.js?v=barista-handoff1';
-import {HIRING_TARGET,BARISTA_WAGE,bestShiftEarnings} from './staff.js?v=clover-recruit2';
+import {HIRING_TARGET,BARISTA_WAGE,bestShiftEarnings} from './staff.js?v=drink-owner2';
 export const HIRING_LINE="Hey, hey! Clover here. I can see you're getting busy. I have a few friends that could help. Give me a call whenever you want to schedule them in.";
 export function createPhone({savedState,getState,portrait=()=>'',onPause=()=>{},onRing=()=>{},onStopRing=()=>{},onSpeak=()=>{},onStopSpeaking=()=>{},onHire,onJob,onRemove,onSkip=()=>({ok:true}),onDone=()=>({ok:true}),onStartShift=()=>{}}){
  const button=document.getElementById('openPhone'),dialog=document.createElement('dialog');dialog.className='cafe-phone-dialog phone-conversation';dialog.setAttribute('aria-label','Clover');
@@ -13,25 +13,25 @@ export function createPhone({savedState,getState,portrait=()=>'',onPause=()=>{},
   const type=()=>{if(!dialog.open||document.hidden){stopSpeech();return}const letter=HIRING_LINE[index++];find('.friend-message').textContent=HIRING_LINE.slice(0,index);if(/[a-z]/i.test(letter)&&index%2===0)onSpeak(index);if(index===HIRING_LINE.length){finishLine();return}timer=setTimeout(type,/[.!?]/.test(letter)?160:26)};type();
  }
  function close(){preparing=false;stopSpeech();onStopRing();button.classList.remove('ringing');dialog.close();onPause(false);focus?.focus()}
- function selectionScreen(){const state=getState();return state.candidates&&!state.recruitmentDone&&!state.hiredThisShift?'recruit':'sheet'}
+ function selectionScreen(){const state=getState();return state.round.phase!=='playing'&&state.candidates&&!state.recruitmentDone&&!state.hiredThisShift?'recruit':'sheet'}
  function open(call=false){focus=document.activeElement;onPause(true);showScreen(call?'call':selectionScreen());dialog.showModal();if(call){button.classList.add('ringing');onRing();find('.phone-answer').focus()}else{renderKey='';update();find(screen==='recruit'?'.recruit-skip':'.staff-done').focus()}}
  function result(value){find('.staff-error').hidden=value?.ok!==false;find('.staff-error').textContent=value?.ok===false?(value.message??'Please try again.') : '';renderKey='';update()}
- function update(){const state=getState(),unlocked=bestShiftEarnings(state.round)>=HIRING_TARGET,team=state.members??[],stations=state.stations??[],blocked=!!state.busy||state.round.phase==='playing';
+ function update(){const state=getState(),unlocked=bestShiftEarnings(state.round)>=HIRING_TARGET,team=state.members??[],stations=state.stations??[],blocked=!!state.busy,playing=state.round.phase==='playing';
   button.disabled=!unlocked||blocked;button.title='Clover';button.setAttribute('aria-label','Clover');button.classList.toggle('phone-locked',!unlocked);
   const total=team.length*BARISTA_WAGE;find('.staff-total').textContent='$'+total;
-  const cannotHire=!!state.hiredThisShift||!!state.recruitmentDone||blocked||!unlocked||stations.length<=team.length||state.money<total+BARISTA_WAGE;find('.recruit-skip').disabled=blocked;
+  const cannotHire=playing||!!state.hiredThisShift||!!state.recruitmentDone||blocked||!unlocked||stations.length<=team.length||state.money<total+BARISTA_WAGE;find('.recruit-skip').disabled=blocked;
   if(screen==='recruit'&&(state.recruitmentDone||state.hiredThisShift))showScreen('sheet');
-  find('.staff-done').disabled=blocked||state.money<total||team.some(p=>!stations.some(m=>m.id===p.machineId));
-  const key=JSON.stringify([team.map(p=>[p.id,p.name,p.face,p.machineId,p.maxRadius]),state.candidates,state.hiredThisShift,state.recruitmentDone,stations,blocked,state.money]);
+  find('.staff-done').disabled=blocked||(!playing&&state.money<total)||team.some(p=>!stations.some(m=>m.id===p.machineId));
+  const key=JSON.stringify([team.map(p=>[p.id,p.name,p.face,p.machineId,p.maxRadius]),state.candidates,state.hiredThisShift,state.recruitmentDone,stations,blocked,playing,state.money]);
   const changed=key!==renderKey;if(changed){renderKey=key;const body=find('tbody');body.replaceChildren();for(const person of team){
    const row=document.createElement('tr'),identity=document.createElement('td'),face=document.createElement('img'),name=document.createElement('span');face.src=portrait(person);face.alt='';name.textContent=person.name+' · '+person.maxRadius+' tiles';identity.className='staff-identity';identity.append(face,name);
    const assignment=document.createElement('td'),select=document.createElement('select');select.setAttribute('aria-label',person.name+' station');select.disabled=blocked;
    if(!stations.some(m=>m.id===person.machineId)){const option=document.createElement('option');option.value='';option.textContent='—';select.append(option)}
    for(const machine of stations){const option=document.createElement('option');option.value=machine.id;option.textContent=machine.label;select.append(option)}select.value=person.machineId??'';select.onchange=()=>result(onJob(person.id,select.value));assignment.append(select);
-   const cost=document.createElement('td');cost.textContent='$'+BARISTA_WAGE;const removeCell=document.createElement('td'),remove=document.createElement('button');remove.textContent='×';remove.className='staff-remove';remove.setAttribute('aria-label','Remove '+person.name);remove.disabled=blocked;remove.onclick=()=>result(onRemove(person.id));removeCell.append(remove);row.append(identity,assignment,cost,removeCell);body.append(row);
+   const cost=document.createElement('td');cost.textContent='$'+BARISTA_WAGE;const removeCell=document.createElement('td'),remove=document.createElement('button');remove.textContent='×';remove.className='staff-remove';remove.setAttribute('aria-label','Remove '+person.name);remove.disabled=blocked||playing;remove.onclick=()=>result(onRemove(person.id));removeCell.append(remove);row.append(identity,assignment,cost,removeCell);body.append(row);
   }}
   if(changed){const list=find('.recruit-list');list.replaceChildren();for(const candidate of state.candidates??[]){const card=document.createElement('article'),face=document.createElement('img'),details=document.createElement('div'),hire=document.createElement('button');face.src=portrait(candidate);face.alt='';details.textContent=candidate.name+' · '+candidate.specialty+' +$1 tip · '+candidate.speed+' speed · '+candidate.maxRadius+' tiles max';hire.textContent=team.some(p=>p.candidateId===candidate.candidateId)?'Hired':'Hire';hire.setAttribute('aria-label','Hire '+candidate.name);hire.disabled=hire.textContent==='Hired'||cannotHire;hire.onclick=()=>{const r=onHire(candidate.candidateId);if(r?.ok)showScreen('sheet');result(r)};card.append(face,details,hire);list.append(card)}}
-  if(dialog.open&&(!unlocked||state.round.phase==='playing'))close();
+  if(dialog.open&&!unlocked)close();
   if(unlocked&&!introduced&&!dialog.open&&!blocked)open(true);
  }
  button.onclick=()=>{update();if(!button.disabled&&!dialog.open)open()};
