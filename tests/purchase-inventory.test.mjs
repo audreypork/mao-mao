@@ -34,14 +34,14 @@ function setup(){
  return context;
 }
 for(const id of ['matcha','counter']){
- test(id+' purchase stays in inventory until deliberately placed',()=>{
+ test(id+' purchase enters placement without opening an inventory',()=>{
   const c=setup();
   if(id==='counter')Object.assign(c.upgrades,{matcha:true,fridge:true});
   assert.equal(kitchenReady(c.layout,c.countertops),true);
   assert.equal(vm.runInContext("buyNow('"+id+"')",c).ok,true);
   const itemId=id==='counter'?'counter-extra':id;
   assert.ok(inventoryItems(c.layout,c.countertops).some(item=>item.id===itemId));
-  assert.equal(c.inventoryOpen,true);
+  assert.equal(c.inventoryOpen,false);
   assert.equal(c.inventoryDisabled,false);
   assert.equal(c.shopOpen,false);
   assert.equal(kitchenReady(c.layout,c.countertops),false);
@@ -58,7 +58,7 @@ test('failed purchases do not add inventory or open it',()=>{
  assert.equal(inventoryItems(c.layout,c.countertops).length,0);
  assert.equal(c.inventoryOpen,false);
 });
-test('guest purchases remain stored and open when the guest receives the purchase',()=>{
+test('guest purchases enter placement when the guest receives the purchase',()=>{
  const c=setup();
  assert.equal(vm.runInContext("buyNow('matcha',null,'guest')",c).ok,true);
  assert.equal(c.inventoryOpen,false);
@@ -68,6 +68,6 @@ test('guest purchases remain stored and open when the guest receives the purchas
  vm.runInContext(source.slice(source.indexOf('function applyPlanning('),source.indexOf("$('openShop').onclick")),c);
  c.next={revision:1,open:false,purchase:c.planning.purchase};
  vm.runInContext('applyPlanning(next)',c);
- assert.equal(c.inventoryOpen,true);
+ assert.equal(c.inventoryOpen,false);
  assert.equal(c.inventoryDisabled,false);
 });

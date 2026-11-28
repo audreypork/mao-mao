@@ -1,5 +1,5 @@
 import {syncFridgeState} from './fridge.js?v=machine-rewards1';
-import {storeInventoryItem} from './inventory.js?v=barista-handoff1';
+import {storeInventoryItem} from './inventory.js?v=place-sell1';
 import {movePiece} from './layout.js?v=barista-handoff1';
 import {moveStation,rotateCounterContents} from './stations.js?v=dirty-milk1';
 export function applyKitchenEdit(layout,kitchen,edit){

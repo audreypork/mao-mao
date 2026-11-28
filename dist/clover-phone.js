@@ -36,7 +36,7 @@ export function createPhone({savedState,getState,onPause,onRing,onStopRing=()=>{
  function finishGiftFlight(){giftFlying=false;celebration.hidden=true;celebration.classList.remove('flying');hero().style.transform='';story.finishCelebration();resumePending=true;update()}
  function flyGift(){
   giftBusy=false;giftFlying=true;story.finishCelebration();onPlaceFridge();celebration.classList.add('flying');
-  const target=document.querySelector('#inventoryItems [data-item="fridge"]')??button;
+  const target=document.querySelector('#placementPrompt')??button;
   const from=hero().getBoundingClientRect(),to=target.getBoundingClientRect();
   const animation=hero().animate?.([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${to.left+to.width/2-from.left-from.width/2}px,${to.top+to.height/2-from.top-from.height/2}px) scale(.12)`,opacity:0}],{duration:reduced()?1:800,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'});
   if(animation)animation.finished.then(()=>{if(!disposed)finishGiftFlight()}).catch(()=>{});else giftTimer=setTimeout(finishGiftFlight,0);

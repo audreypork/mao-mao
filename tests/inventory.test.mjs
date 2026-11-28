@@ -44,7 +44,7 @@ test('bin rotates through all orientations locally and through shared edits',()=
 test('occupied counters cannot be stored together with their contents',()=>{
  const layout=initialLayout(),kitchen=initialStations();
  const before=JSON.stringify({layout,kitchen});
- assert.deepEqual(applyKitchenEdit(layout,kitchen,{type:'store',itemType:'piece',id:'counter-1'}),{ok:false,reason:'Remove the item on top before storing this counter.'});
+ assert.deepEqual(applyKitchenEdit(layout,kitchen,{type:'store',itemType:'piece',id:'counter-1'}),{ok:false,reason:'Storage is no longer available. Place or sell this item.'});
  assert.equal(JSON.stringify({layout,kitchen}),before);
  kitchen.loose['counter-2']='clean';
  assert.equal(applyKitchenEdit(layout,kitchen,{type:'store',itemType:'piece',id:'counter-2'}).ok,false);
@@ -52,27 +52,10 @@ test('occupied counters cannot be stored together with their contents',()=>{
  assert.equal(applyKitchenEdit(layout,kitchen,{type:'store',itemType:'piece',id:'order-counter'}).ok,false);
 });
 
-test('stations and empty counters can be stored separately and placed again',()=>{
- const layout=initialLayout(),kitchen=initialStations();
- const coffee=kitchen.stations.find(s=>s.id==='coffee');coffee.rotation=2;
- assert.equal(applyKitchenEdit(layout,kitchen,{type:'store',itemType:'station',id:'coffee'}).ok,true);
- assert.equal(coffee.counter,null);assert.equal(coffee.rotation,2);
- assert.equal(applyKitchenEdit(layout,kitchen,{type:'store',itemType:'piece',id:'counter-1'}).ok,true);
- assert.deepEqual(new Set(inventoryItems(layout,kitchen).map(i=>i.id)),new Set(['counter-1','coffee']));
- assert.equal(kitchenReady(layout,kitchen),false);
- assert.equal(applyKitchenEdit(layout,kitchen,{type:'piece',id:'counter-1',column:2,row:0,rotation:0}).ok,true);
- assert.equal(applyKitchenEdit(layout,kitchen,{type:'station',id:'coffee',counter:'counter-1',rotation:2}).ok,true);
- assert.equal(kitchenReady(layout,kitchen),true);
-});
-
-test('stored fridges do not reserve floor space or block placement',()=>{
- const layout=initialLayout(),kitchen=initialStations();
- deliverFridge(layout,{number:2,phase:'finished',earned:25});Object.assign(layout.find(p=>p.id==='fridge'),{stored:false,column:5,row:0});
- layout.find(p=>p.id==='counter-2').stored=true;
- assert.equal(applyKitchenEdit(layout,kitchen,{type:'store',itemType:'piece',id:'fridge'}).ok,true);
- assert.equal(validatePlacement(layout,'counter-2',1,1),null);
- assert.equal(inventoryItems(layout,kitchen).find(i=>i.id==='fridge').art,'fridge');
- assert.equal(applyKitchenEdit(layout,kitchen,{type:'store',itemType:'station',id:'missing'}).ok,false);
+test('storage commands cannot remove placed equipment from the map',()=>{
+ const layout=initialLayout(),kitchen=initialStations(),before=JSON.stringify({layout,kitchen});
+ for(const [itemType,id] of [['station','coffee'],['piece','counter-2'],['piece','bin']])assert.equal(applyKitchenEdit(layout,kitchen,{type:'store',itemType,id}).ok,false);
+ assert.equal(JSON.stringify({layout,kitchen}),before);
 });
 
 test('fridge arrives once with the Clover call and can be placed away from an occupied starting tile',()=>{
@@ -102,8 +85,8 @@ test('inventory snapping only targets tiles inside the current kitchen bounds',(
 });
 
 
-test('only the initial setup requires an empty inventory, including after loading or retrying',()=>{
+test('unresolved placement blocks every shift, including loaded and retried rounds',()=>{
  const layout=initialLayout(),kitchen=initialStations();layout.find(p=>p.id==='counter-2').stored=true;kitchen.stations.find(s=>s.id==='coffee').counter=null;
  assert.equal(kitchenReady(layout,kitchen,{number:0,phase:'ready'}),false);
- for(const round of [{number:1,phase:'finished'},{number:1,phase:'ready',retrying:true},{number:4,phase:'ready'}])assert.equal(kitchenReady(layout,kitchen,JSON.parse(JSON.stringify(round))),true);
+ for(const round of [{number:1,phase:'finished'},{number:1,phase:'ready',retrying:true},{number:4,phase:'ready'}])assert.equal(kitchenReady(layout,kitchen,JSON.parse(JSON.stringify(round))),false);
 });
