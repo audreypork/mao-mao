@@ -17,7 +17,9 @@ function counter(x=0,z=0){
 const source=fs.readFileSync(new URL('../dist/game.js',import.meta.url),'utf8');
 test('counter joins update for drag, rotation, storage and replacement, but skip idle frames',()=>{
  const sync=createCountertopSync(),a=counter(),b=counter(1.55),models=[a,b];
+ a.userData.top.position.y=.895;a.userData.cabinet.position.y=.4675;
  assert.equal(sync(models,1.55),true);
+ assert.equal(a.userData.top.position.y,.895);assert.equal(a.userData.cabinet.position.y,.4675);
  assert.equal(a.userData.top.scale.x,(.745+.775)/1.49);
  assert.equal(sync(models,1.55),false);
  b.position.y=.13;assert.equal(sync(models,1.55),true);

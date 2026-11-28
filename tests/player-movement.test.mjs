@@ -4,10 +4,10 @@ import {moveCharacter,findPlayerSpawn,CAT_CLEARANCE} from '../dist/player-moveme
 const free=()=>true;
 test('head-on movement stops before the other cat, even across a large network step',()=>{
  const p=moveCharacter({x:-2,z:0},4,0,free,{x:0,z:0});
- assert.ok(p.x<=-CAT_CLEARANCE);assert.ok(p.x>-.8);
+ assert.ok(p.x<=-CAT_CLEARANCE);assert.ok(p.x>-CAT_CLEARANCE-.07);
 });
 test('cats can slide past each other without overlapping',()=>{
- const p=moveCharacter({x:-.8,z:0},1,1,free,{x:0,z:0});
+ const p=moveCharacter({x:-CAT_CLEARANCE-.08,z:0},1,1,free,{x:0,z:0});
  assert.ok(p.z>.9);assert.ok(Math.hypot(p.x,p.z)>=CAT_CLEARANCE);
 });
 test('simultaneous opposing inputs remain separated when resolved by the host',()=>{

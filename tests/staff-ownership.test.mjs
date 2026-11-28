@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {initialStations,tickCoffee} from '../dist/stations.js';
 import {migrateMachines,createMachine,forMachines} from '../dist/machines.js';
 import {initialLayout} from '../dist/layout.js';
-import {hireBarista,assignStaff,startStaffShift,tickStaff,staffMembers} from '../dist/staff.js';
+import {hireBarista as hireBase,recruitCandidates,assignStaff,startStaffShift,tickStaff,staffMembers} from '../dist/staff.js';
 import {tickAutoMatcha} from '../dist/matcha.js';
 import {tickAutoMilk} from '../dist/milk.js';
 function setup(orders=['coffee'],jobs=['coffee','coffee-2']){const k=initialStations();migrateMachines(k);k.stations.push(createMachine('coffee','coffee-2',{counter:'counter-2'}),createMachine('matcha','matcha',{counter:'counter-4'}));const layout=initialLayout();layout.push({id:'fridge',kind:'fridge',column:5,row:3,rotation:3});k.fridgePlaced=true;for(let i=0;i<jobs.length;i++){const r={phase:'finished',earned:100,shiftsCompleted:i};hireBarista(k,r,200);assignStaff(k,r,staffMembers(k)[i].id,jobs[i])}startStaffShift(k,{money:200},layout);return{k,layout,team:staffMembers(k),customers:{people:[{phase:'waiting',items:[...orders],order:orders[0]}]}}}
@@ -17,8 +17,11 @@ test('a reassigned lone barista carries the existing partial cup to the new mach
 test('two dirty matchas use separate cups and retain IDs across station handoffs',()=>{const s=setup(['dirty-matcha-latte','dirty-matcha-latte'],['coffee','matcha']);step(s);const ids=s.k.staff.drinks.map(d=>d.id),served=[];for(let i=0;i<1400&&served.length<2;i++){step(s);if(s.k.brew?.drink==='dirty-matcha-latte'){served.push(s.k.brew.drinkId);s.k.loose['order-counter']=s.k.brew.drink;s.k.brew=null;syncStaffOrders(s.k,s.customers,s.team,null);completeStaffDrink(s.k,s.customers.people[0]);delete s.k.loose['order-counter'];s.customers.people[0].items.shift()}}assert.deepEqual(new Set(served),new Set(ids));assert.equal(s.k.stations.find(m=>m.id==='cups').cups,1)});
 test('path, cleaning and full-machine blockers clear when resolved',()=>{
  const path=setup();path.layout.push({id:'block',kind:'counter',column:4,row:1});step(path);assert.equal(path.team[0].blocked,'Path blocked');path.layout.pop();step(path);assert.equal(path.team[0].blocked,null);
- const cleaning=setup();cleaning.k.stations.find(m=>m.id==='cups').cups=0;const sink=cleaning.k.stations.find(m=>m.type==='sink');sink.slots[0].production='dirty';step(cleaning);assert.equal(cleaning.team[0].blocked,'Waiting for clean cups');sink.slots[0].production='clean';step(cleaning);assert.equal(cleaning.team[0].blocked,null);
+ const cleaning=setup();cleaning.k.stations.find(m=>m.id==='cups').cups=0;const sink=cleaning.k.stations.find(m=>m.type==='sink');sink.counter='counter-1';sink.slots[0].production='dirty';step(cleaning);assert.equal(cleaning.team[0].blocked,'Waiting for clean cups');sink.slots[0].production='clean';step(cleaning);assert.equal(cleaning.team[0].blocked,null);
  const full=setup(['latte']);full.k.brew={drink:'iced-coffee',remaining:0,manual:false};step(full);assert.equal(full.team[0].blocked,'Machine full');full.k.brew=null;step(full);assert.equal(full.team[0].blocked,null);
 });
 
 test('a manual partial cup resumes after being moved to the reassigned machine',()=>{const s=setup(['latte'],['coffee']);s.k.brew={drink:'coffee',manual:true,waiting:false,prep:2,remaining:1.2};step(s,1,{production:false});const id=s.k.brew.drinkId;assignStaff(s.k,{phase:'playing'},s.team[0].id,'coffee-2');until(s,()=>s.k.stations.find(m=>m.id==='coffee-2').slots[0].production?.drink==='latte');assert.equal(s.k.stations.find(m=>m.id==='coffee-2').slots[0].production.drinkId,id);assert.equal(s.k.stations.find(m=>m.id==='cups').cups,3)});
+
+// Production scenarios use the rare broad area; ordinary 3×3 limits have dedicated coverage.
+function hireBarista(k,round,money,id){recruitCandidates(k,round,()=>.999);return hireBase(k,round,money,id)}
