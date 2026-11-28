@@ -1,14 +1,14 @@
 import {RECIPES,ingredients,canAddIngredient,addIngredient,containsIngredient,addColdMilk} from './recipes.js?v=barista-handoff1';
 import {fridgeAvailable} from './fridge.js?v=machine-rewards1';
 import {forMachines,machineSpeed} from './machines.js?v=machine-rewards1';
-import {coffeeSlots} from './stations.js?v=dirty-milk1';
+import {coffeeSlots} from './stations.js?v=ready-milk1';
 const milkSpeed=state=>state.machine?machineSpeed(state.machine):state.upgrades?.coffee>=3?2:1;
 // Milk preparation is stored separately so leaving the station preserves your work.
 export function freshMilk(){return{type:'regular',amount:0,temperature:20,texture:0,steamed:false,poured:0}}
 export function milkState(state){return state.milk??=(freshMilk())}
 export function milkStep(state){const milk=milkState(state);return milk.steamed?'pour':milk.amount>=1?'steam':'fill'}
 export function canSteam(state){return !state.brew||(!state.brew.manual&&state.brew.remaining<=0)}
-export function milkCoffeeTarget(state){return coffeeSlots(state).map(key=>state[key]).find(brew=>brew&&(!state.milk?.targetRecipe||RECIPES[state.milk.targetRecipe]?.filter(i=>i!=='milk').every(i=>ingredients(brew.drink)?.includes(i)))&&(!state.milk?.targetToken||brew.staffToken===state.milk.targetToken)&&!brew.manual&&brew.remaining<=0&&canAddIngredient(brew.drink??'coffee','milk')&&!containsIngredient(brew.drink,'ice'))}
+export function milkCoffeeTarget(state){return coffeeSlots(state).map(key=>state[key]).find(brew=>brew&&!brew.manual&&brew.remaining<=0&&canAddIngredient(brew.drink??'coffee','milk')&&!containsIngredient(brew.drink,'ice'))}
 export function canPourMilk(state){return !!milkCoffeeTarget(state)}
 export function prepareMilk(state,dt,{filling=false,steaming=false,depth=.5,pouring=false}={}){
  const milk=milkState(state);dt=Math.max(0,Math.min(.1,dt));const step=milkStep(state);
@@ -41,7 +41,10 @@ export function startAutoMilk(state){
 }
 export function tickAutoMilk(state,dt){
  if(state.machineVersion&&!state.machineView)return forMachines(state,'coffee',view=>tickAutoMilk(view,dt));
- const milk=state.milk;if(!milk||milk.amount<=0||milk.remaining===undefined)return false;
+ const milk=state.milk;if(!milk||milk.amount<=0)return false;
+ // A prepared jug belongs to this machine, not a recipe or staff task.
+ if(milk.steamed&&canPourMilk(state)){addMilkToTarget(state);state.milk=null;state.milkSupply=false;return true}
+ if(milk.remaining===undefined)return false;
  const wasSteamed=milk.steamed;
  milk.remaining=Math.max(0,milk.remaining-Math.max(0,dt)*milkSpeed(state));
  milk.temperature=20+(1-milk.remaining/3)*45;milk.texture=1-milk.remaining/3;

@@ -2,8 +2,8 @@ import {matchaSlot,machineView} from './machines.js?v=machine-rewards1';
 import {coffeeLessonHint} from './coffee-onboarding.js?v=barista-handoff1';
 import {milkLessonHint} from './milk-onboarding.js?v=barista-handoff1';
 import {iceDrink,isDrink} from './drinks.js?v=barista-handoff1';
-import {startAutoMilk,returnFridgeMilk,addFridgeMilk} from './milk.js?v=dirty-milk1';
-import {stationAt,interactCup} from './stations.js?v=dirty-milk1';
+import {startAutoMilk,returnFridgeMilk,addFridgeMilk} from './milk.js?v=ready-milk1';
+import {stationAt,interactCup} from './stations.js?v=ready-milk1';
 // One synchronous transaction, shared by the host's and guest's action requests.
 // Returns the close-up to open, if manual work is needed.
 export function useStation(state,target,extraHeld=null){
