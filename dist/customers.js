@@ -1,3 +1,4 @@
+import {specialtyTip} from './staff.js?v=clover-recruit2';
 import {recordDrinkSale} from './shift-summary.js?v=barista-handoff1';
 import {availableRecipes,recipeForCup,containsIngredient} from './recipes.js?v=barista-handoff1';
 import {fridgeAvailable} from './fridge.js?v=machine-rewards1';
@@ -49,7 +50,7 @@ export function tickCustomers(customers,kitchen,dt,extraHeld=null,freezePatience
   if(p.phase==='waiting'&&p.elapsed>=(p.patience??CUSTOMER_PATIENCE)){customers.active=-1;p.phase='angry';p.elapsed=0;changed=true}
   else if(p.phase==='waiting'&&isDrink(kitchen.loose['order-counter'])&&(p.items??[p.order??'coffee']).includes((recipeForCup(kitchen.loose['order-counter'])??(kitchen.loose['order-counter']==='iced-matcha'?'iced-matcha':null)))){
    const drink=kitchen.loose['order-counter'],bonus=hasMilk(drink)?1:0;delete kitchen.loose['order-counter'];
-   const payment=DRINK_PRICES[drink]??((containsIngredient(drink,'matcha')?10:customerMood(p).price)+bonus);customers.money+=payment;recordDrinkSale(customers,drink,payment);customers.paidBy=i;p.delivered=(p.delivered??0)+1;changed=true;
+   const tip=specialtyTip(kitchen,drink),payment=(DRINK_PRICES[drink]??((containsIngredient(drink,'matcha')?10:customerMood(p).price)+bonus))+tip;customers.specialtyTips=(customers.specialtyTips??0)+tip;customers.money+=payment;recordDrinkSale(customers,drink,payment);customers.paidBy=i;p.delivered=(p.delivered??0)+1;changed=true;
    if(p.items){p.items.splice(p.items.indexOf(drink),1);if(p.items.length)p.order=p.items[0]}
    if(!p.items?.length){customers.served++;customers.active=-1;p.phase='walking';p.elapsed=0}
   }
