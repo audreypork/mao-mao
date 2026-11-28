@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import {indexTrousers} from './index-trousers.js';
+import {createTrouserAnimation} from './trouser-animation.js';
 import {createCatAccessories} from './cat-accessories.js?v=barista-handoff1';
 
 // Shared rounded silhouettes and tiny facial features, sized for the existing kitchen.
@@ -175,20 +177,9 @@ function continuousTrouserGeometry(){
    else{const[a,b]=inside,[c,d]=outside,A=edge(a,c),B=edge(a,d),C=edge(b,c),D=edge(b,d);triangle(A,B,C);triangle(B,D,C)}
   }
  }
- const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));trouserGeometry=geo;return geo.clone();
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));trouserGeometry=indexTrousers(THREE,geo);return trouserGeometry.clone();
 }
-function animateTrousers(mesh,limbs){
- const positions=mesh.geometry.attributes.position,normals=mesh.geometry.attributes.normal,base=positions.array.slice(),baseNormals=normals.array.slice(),v=new THREE.Vector3(),n=new THREE.Vector3();let previous='';
- return()=>{
-  const left=limbs.leftLeg,right=limbs.rightLeg,key=[...left.rotation.toArray(),...right.rotation.toArray()].join(',');if(key===previous)return;previous=key;
-  for(let i=0;i<positions.count;i++){
-   const x=base[i*3],y=base[i*3+1],z=base[i*3+2],limb=x<0?left:right,weight=1-THREE.MathUtils.smoothstep(y,.12,.30);
-   v.set(x,y,z).sub(limb.position).applyEuler(limb.rotation).add(limb.position);positions.setXYZ(i,x+(v.x-x)*weight,y+(v.y-y)*weight,z+(v.z-z)*weight);
-   n.fromArray(baseNormals,i*3);v.copy(n).applyEuler(limb.rotation);n.lerp(v,weight).normalize();normals.setXYZ(i,n.x,n.y,n.z);
-  }
-  positions.needsUpdate=true;normals.needsUpdate=true;
- };
-}
+function animateTrousers(mesh,limbs){return createTrouserAnimation(THREE,mesh,limbs)}
 export function createCatBarista(){return createBarista(false)}
 export function createDogBarista(){return createBarista(true)}
 function createBarista(dog,business=null){const fur='#eea34b',stripe='#cd8038',apron='#ac604b';const r=rig(fur,'#414242','#416c91','#e9d8b8'),{body}=r;
