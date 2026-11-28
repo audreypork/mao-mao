@@ -15,17 +15,13 @@ export function recruitCandidates(kitchen,round){
   staff.shortlistRound=key;staff.shortlist=Array.from({length:3},(_,i)=>({candidateId:'candidate-'+key+'-'+i,name:NAMES[(key*3+i)%NAMES.length],face:(key*3+i)%NAMES.length,speed:[1.8,2.3,2.8][i],maxRadius:[6,5,4][i],specialty:(key+i)%2?'matcha':'coffee'}));
  }return staff.shortlist;
 }
-export function setStaffRadius(kitchen,round,id,radius){
- const person=staffMembers(kitchen).find(p=>p.id===id);
- if(round.phase==='playing'||!person||!Number.isInteger(radius)||radius<1||radius>person.maxRadius)return{ok:false,message:'Choose a radius within this cat’s limit.'};
- person.workRadius=radius;return{ok:true};
-}
+export function closeRecruitment(kitchen,round){if(round.phase==='playing')return{ok:false};recruitCandidates(kitchen,round);kitchen.staff.selectionRound=kitchen.staff.shortlistRound;return{ok:true}}
 // One specialty tip per served drink; multiple matching hires do not stack.
 export function specialtyTip(kitchen,drink){return staffMembers(kitchen).some(p=>p.onDuty&&p.specialty===p.job&&ingredients(drink)?.includes(p.specialty)&&kitchen.stations.some(m=>m.id===p.machineId&&m.counter))?1:0}
 export function staffStations(kitchen){const counts={coffee:0,matcha:0};return kitchen.stations.filter(m=>['coffee','matcha'].includes(m.type??m.id)).map(m=>({id:m.id,type:m.type??m.id,placed:!!m.counter,label:((m.type??m.id)==='coffee'?'Coffee':'Matcha')+' '+(++counts[m.type??m.id])})).filter(m=>m.placed)}
 export function staffMembers(kitchen){
  const team=kitchen.staff?.members??(kitchen.staff?.hired?[kitchen.staff]:[]);
- for(const [i,person] of team.entries()){person.id??='staff-'+(i+1);person.name??=NAMES[i%NAMES.length];person.face??=i%NAMES.length;person.present??=true;person.speed??=2.3;person.maxRadius??=8;person.workRadius??=person.maxRadius;
+ for(const [i,person] of team.entries()){person.id??='staff-'+(i+1);person.name??=NAMES[i%NAMES.length];person.face??=i%NAMES.length;person.present??=true;person.speed??=2.3;person.maxRadius??=8;
   if(person.machineId===undefined)person.machineId=staffStations(kitchen).find(m=>m.type===(person.job??'coffee'))?.id??null;
  }
  return team;
@@ -36,11 +32,11 @@ export function hireBarista(kitchen,round,money=Infinity,candidateId=null){
  const members=staffMembers(kitchen),stations=staffStations(kitchen),machine=stations.find(m=>!members.some(p=>p.machineId===m.id));
  if(!machine)return{ok:false,message:'All stations are staffed.'};
  if(money<(members.length+1)*BARISTA_WAGE)return{ok:false,message:'Not enough for this shift’s wages.'};
- const candidates=recruitCandidates(kitchen,round),candidate=candidates.find(c=>candidateId?c.candidateId===candidateId:!members.some(p=>p.candidateId===c.candidateId));
+ const candidates=recruitCandidates(kitchen,round);if((kitchen.staff.hiredRound===kitchen.staff.shortlistRound||kitchen.staff.selectionRound===kitchen.staff.shortlistRound))return{ok:false,message:'One new hire per shift.'};const candidate=candidates.find(c=>candidateId?c.candidateId===candidateId:!members.some(p=>p.candidateId===c.candidateId));
  if(!candidate||members.some(p=>p.candidateId===candidate.candidateId))return{ok:false,message:'Choose an available candidate.'};
  const serial=kitchen.staff?.nextId??members.length+1;
- const person={id:'staff-'+serial,name:NAMES[(serial-1)%NAMES.length],face:(serial-1)%NAMES.length,...candidate,workRadius:candidate.maxRadius,hired:true,role:'barista',machineId:machine.id,job:machine.type,onDuty:false,present:false};
- kitchen.staff={...kitchen.staff,members:[...members,person],nextId:serial+1};return{ok:true};
+ const person={id:'staff-'+serial,name:NAMES[(serial-1)%NAMES.length],face:(serial-1)%NAMES.length,...candidate,hired:true,role:'barista',machineId:machine.id,job:machine.type,onDuty:false,present:false};
+ kitchen.staff={...kitchen.staff,hiredRound:kitchen.staff.shortlistRound,members:[...members,person],nextId:serial+1};return{ok:true};
 }
 export function confirmStaff(kitchen,round,money){
  const members=staffMembers(kitchen);if(round.phase==='playing'||members.length*BARISTA_WAGE>money||members.some(p=>!staffStations(kitchen).some(m=>m.id===p.machineId)))return{ok:false};
@@ -169,7 +165,7 @@ export function tickStaff(kitchen,customers,dt,lockedIds=[],extraHeld=null,layou
 }
 function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,players){
  const machine=kitchen.stations.find(m=>m.id===person.machineId&&m.counter),piece=layout.find(p=>p.id===machine?.counter),home=approach(layout,piece,machine?.rotation);
- person.workArea=home?{...home,radius:Math.min(person.workRadius??8,person.maxRadius??8)}:null;
+ person.workArea=home?{...home,radius:person.maxRadius??8}:null;
  const liveOrders=waitingOrders(customers);let task=person.task;
  // A player may supply the order while the worker is fetching its cup.
  if(task&&['fetch','deliver'].includes(task.phase)&&machine?.slots.some(s=>{const p=s.production,parts=ingredients(p?.drink??(p?machine.type:null));return p&&!p.staffOwner&&parts&&(!isColdMilkCup(p.drink)||RECIPES[task.recipe].includes('ice'))&&parts.every(i=>RECIPES[task.recipe].includes(i))})){

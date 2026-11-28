@@ -1,4 +1,4 @@
-import {specialtyTip} from './staff.js?v=clover-recruit1';
+import {specialtyTip} from './staff.js?v=clover-recruit2';
 import {recordDrinkSale} from './shift-summary.js?v=barista-handoff1';
 import {availableRecipes,recipeForCup,containsIngredient} from './recipes.js?v=barista-handoff1';
 import {fridgeAvailable} from './fridge.js?v=machine-rewards1';

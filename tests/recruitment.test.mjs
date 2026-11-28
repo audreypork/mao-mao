@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {recruitCandidates,hireBarista,staffMembers,setStaffRadius,assignStaff,startStaffShift,tickStaff,staffPath,specialtyTip,removeStaff} from '../dist/staff.js';
+import {closeRecruitment,recruitCandidates,hireBarista,staffMembers,assignStaff,startStaffShift,tickStaff,staffPath,specialtyTip,removeStaff} from '../dist/staff.js';
 import {initialStations} from '../dist/stations.js';
 import {migrateMachines,createMachine} from '../dist/machines.js';
 import {initialLayout,centerOf} from '../dist/layout.js';
@@ -12,11 +12,9 @@ test('three distinct candidates stay stable across reopening, hiring, removal an
  const k=setup(),list=structuredClone(recruitCandidates(k,round));assert.equal(list.length,3);assert.equal(new Set(list.map(c=>c.speed)).size,3);assert.equal(new Set(list.map(c=>c.maxRadius)).size,3);assert.equal(new Set(list.map(c=>c.specialty)).size,2);
  assert.equal(hireBarista(k,round,100,list[1].candidateId).ok,true);assert.equal(hireBarista(k,round,100,list[1].candidateId).ok,false);assert.deepEqual(recruitCandidates(k,round),list);assert.deepEqual(recruitCandidates(JSON.parse(JSON.stringify(k)),round),list);removeStaff(k,round,staffMembers(k)[0].id);assert.deepEqual(recruitCandidates(k,round),list);assert.notDeepEqual(recruitCandidates(k,{...round,shiftsCompleted:6}),list);
 });
-test('assignment retains traits and radius rejects exceeding the personal cap',()=>{
- const k=setup(),c=recruitCandidates(k,round)[2];hireBarista(k,round,100,c.candidateId);const p=staffMembers(k)[0];assert.equal(p.speed,c.speed);assert.equal(p.specialty,c.specialty);assert.equal(setStaffRadius(k,round,p.id,c.maxRadius+1).ok,false);assert.equal(setStaffRadius(k,round,p.id,2).ok,true);assert.equal(setStaffRadius(k,round,p.id,NaN).ok,false);assignStaff(k,round,p.id,'matcha');assert.equal(p.workRadius,2);assert.equal(p.maxRadius,c.maxRadius);assert.equal(setStaffRadius(k,{...round,phase:'playing'},p.id,1).ok,false);
-});
+test('assignment preserves the cat’s fixed walking ability',()=>{const k=setup(),c=recruitCandidates(k,round)[2];hireBarista(k,round,100,c.candidateId);const p=staffMembers(k)[0];assignStaff(k,round,p.id,'matcha');assert.equal(p.maxRadius,c.maxRadius);assert.equal(p.speed,c.speed);assert.equal(p.specialty,c.specialty)});
 test('radius restricts both destinations and detours; unreachable cups stay put',()=>{
- const k=setup(),layout=initialLayout();hireBarista(k,round,100);const p=staffMembers(k)[0];setStaffRadius(k,round,p.id,1);startStaffShift(k,{money:100},layout);for(let i=0;i<100;i++)tickStaff(k,{people:[{phase:'waiting',order:'coffee'}]},.1,[],null,layout);assert.equal(k.stations.find(m=>m.id==='cups').cups,3);assert.equal(k.brew,null);
+ const k=setup(),layout=initialLayout();hireBarista(k,round,100);const p=staffMembers(k)[0];p.maxRadius=1;startStaffShift(k,{money:100},layout);for(let i=0;i<100;i++)tickStaff(k,{people:[{phase:'waiting',order:'coffee'}]},.1,[],null,layout);assert.equal(k.stations.find(m=>m.id==='cups').cups,3);assert.equal(k.brew,null);
  assert.equal(staffPath(layout,centerOf(2,1),{column:4,row:1},{column:2,row:1,radius:1}),null);
 });
 test('individual speed changes actual walking distance',()=>{
@@ -27,3 +25,7 @@ test('specialty tips require a matching staffed station and are included once in
  const customers={active:0,money:0,served:0,people:[{phase:'waiting',order:'coffee',elapsed:0}]};k.loose['order-counter']='coffee';tickCustomers(customers,k,0);assert.equal(customers.specialtyTips,1);assert.equal(customers.money,7);p.onDuty=false;k.staff.members.pop();assert.equal(specialtyTip(k,'coffee'),0);
 });
 test('Clover fridge gift remains eligible and idempotent',()=>{const k=setup(),layout=initialLayout();assert.equal(deliverFriendFridge(layout,{phase:'finished',earned:25},k).delivered,true);assert.equal(deliverFriendFridge(layout,{phase:'finished',earned:25},k).delivered,false);assert.equal(layout.filter(p=>p.kind==='fridge').length,1)});
+
+test('only one new hire per shift, including after removal and save reload',()=>{const k=setup(),list=recruitCandidates(k,round);assert.equal(hireBarista(k,round,100,list[0].candidateId).ok,true);assert.equal(hireBarista(k,round,100,list[1].candidateId).ok,false);removeStaff(k,round,staffMembers(k)[0].id);const restored=JSON.parse(JSON.stringify(k));assert.equal(hireBarista(restored,round,100,list[1].candidateId).ok,false);const next={...round,shiftsCompleted:6};assert.equal(hireBarista(restored,next,100,recruitCandidates(restored,next)[0].candidateId).ok,true)});
+
+test('skipping locks selection for the shift without preventing next shift hiring',()=>{const k=setup();closeRecruitment(k,round);assert.equal(hireBarista(k,round,100).ok,false);assert.equal(hireBarista(k,{...round,shiftsCompleted:6},100).ok,true)});
