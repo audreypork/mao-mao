@@ -22,7 +22,7 @@ test('an occupied counter cannot be sold or lose its station',()=>{
 });
 test('legacy pending items go straight to placement after reload without opening a drawer',()=>{
  const {kitchen,layout}=scene();kitchen.stations.find(s=>s.id==='coffee').counter=null;const loaded=JSON.parse(JSON.stringify({kitchen,layout})),nodes=new Map(),held=[];
- const context=vm.createContext({layout:loaded.layout,countertops:loaded.kitchen,inventoryItems,resaleValue,inventoryOpen:true,
+ const context=vm.createContext({layout:loaded.layout,countertops:loaded.kitchen,inventoryItems,resaleValue,inventoryOpen:true,document:{body:{classList:{contains:()=>false,toggle(){}}}},resize(){},
   edit:{active:true,dragging:false},round:{number:8,phase:'ready'},catCustomisation:null,phone:null,shop:null,multiplayer:null,shiftSummary:null,matchaUnlock:null,pauseMenu:null,purchasePlacement:false,
   $:id=>{if(!nodes.has(id))nodes.set(id,{});return nodes.get(id)},canvas:{getBoundingClientRect:()=>({left:0,top:0,width:900,height:600})},holdInventoryItem:item=>held.push(item.id)});
  vm.runInContext(source.slice(source.indexOf('function updateInventory(){'),source.indexOf('const planning=')),context);vm.runInContext('updateInventory()',context);
@@ -30,5 +30,16 @@ test('legacy pending items go straight to placement after reload without opening
  assert.equal(moveStation(loaded.kitchen,loaded.layout,'coffee','counter-1'),true);vm.runInContext('updateInventory()',context);assert.equal(nodes.get('placementPrompt').hidden,true);
 });
 test('inventory drawer is absent and the I action is Sell',()=>{
- const html=fs.readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');assert.doesNotMatch(html,/id="(?:openInventory|starterInventory)"/);assert.match(html,/Sell selected item \(I\)/);assert.match(html,/id="sellPlacement"/);
+ const html=fs.readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');assert.doesNotMatch(html,/id="openInventory"/);assert.match(html,/Sell selected item \(I\)/);assert.match(html,/id="sellPlacement"/);assert.match(html,/aria-label="Set up your café"/);assert.doesNotMatch(html,/>Inventory</);
+});
+test('setup tray completes once and does not return for later purchases',()=>{
+ const {kitchen,layout}=scene(),nodes=new Map(),round={number:0,phase:'ready'},classes=new Set();
+ const context=vm.createContext({layout,countertops:kitchen,inventoryItems,resaleValue,inventoryOpen:false,round,
+  edit:{active:true,dragging:false},catCustomisation:null,phone:null,shop:null,multiplayer:null,shiftSummary:null,matchaUnlock:null,pauseMenu:null,purchasePlacement:false,
+  document:{body:{classList:{contains:k=>classes.has(k),toggle:(k,v)=>v?classes.add(k):classes.delete(k)}}},resize(){},
+  $:id=>{if(!nodes.has(id))nodes.set(id,{children:[]});return nodes.get(id)},canvas:{getBoundingClientRect:()=>({left:0,top:0,width:900,height:600})},holdInventoryItem(){}});
+ vm.runInContext(source.slice(source.indexOf('function updateInventory(){'),source.indexOf('const planning=')),context);vm.runInContext('updateInventory()',context);
+ assert.equal(round.setupPlacementComplete,true);assert.equal(nodes.get('starterInventory').hidden,true);
+ purchaseMachine(kitchen,{money:100},'machine:new:coffee',layout);vm.runInContext('updateInventory()',context);
+ assert.equal(nodes.get('starterInventory').hidden,true);assert.equal(nodes.get('placementPrompt').hidden,false);
 });
