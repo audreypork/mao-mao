@@ -53,3 +53,6 @@
 .recruit-list article{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #cdd6c1;font-size:15px;line-height:1.5}.recruit-list img{width:48px;height:48px;object-fit:contain}.recruit-list button{padding:10px;border:1px solid #557854;border-radius:12px;background:#fffaf0;color:#304834}.staff-sheet select+select{margin-top:8px}
 
 .recruit-page{padding-top:38px;text-align:left}.recruit-page h2{font:600 26px Georgia,serif;text-align:center}.recruit-page .friend-avatar{width:68px;height:68px}.recruit-page .recruit-list article{min-height:95px}.recruit-page .recruit-list img{width:64px;height:64px}.recruit-skip{display:block;margin:22px auto 0;background:none;border:0;color:#46614f;font:600 16px sans-serif;padding:12px}
+
+.staff-blocked-bubble{position:fixed;z-index:20;transform:translate(-50%,-100%);max-width:180px;padding:9px 13px;border:1px solid #8ca184;border-radius:15px;background:#fffaf0;color:#304834;box-shadow:0 3px 8px #26382b22;font:600 14px/1.3 sans-serif;pointer-events:none}.staff-blocked-bubble:after{content:'';position:absolute;left:50%;bottom:-6px;width:10px;height:10px;transform:rotate(45deg);background:#fffaf0;border-right:1px solid #8ca184;border-bottom:1px solid #8ca184}.staff-blocked-bubble[hidden]{display:none}
+body:not(.between-rounds) .money-controls #openPhone{display:block}

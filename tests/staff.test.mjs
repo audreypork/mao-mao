@@ -19,7 +19,7 @@ function scene(){const k=kitchen(),layout=initialLayout();layout.push({id:'fridg
 function advance(k,layout,customers,seconds,{locks=[],extra=null,players=[]}={}){for(let t=0;t<seconds-1e-8;t+=.1){forMachines(k,'coffee',v=>{tickCoffee(v,.1);tickAutoMilk(v,.1)},locks[0]);forMachines(k,'matcha',v=>tickAutoMatcha(v,.1),locks[0]);tickStaff(k,customers,.1,locks,extra,layout,players)}}
 test('assignments persist and staff physically carry cups to their exact machine',()=>{
  const {k,layout}=scene();hireBarista(k,round,100);hireBarista(k,{...round,shiftsCompleted:1},100);const [a,b]=staffMembers(k);
- assert.equal(assignStaff(k,round,a.id,'coffee-2').ok,true);assert.equal(b.machineId,'coffee');assert.equal(assignStaff(k,{phase:'playing'},a.id,'matcha').ok,false);
+ assert.equal(assignStaff(k,round,a.id,'coffee-2').ok,true);assert.equal(b.machineId,'coffee');assert.equal(assignStaff(k,{phase:'playing'},a.id,'missing').ok,false);
  assert.equal(assignStaff(k,round,a.id,'missing').ok,false);const copy=JSON.parse(JSON.stringify(k));startStaffShift(copy,{money:100},layout);removeStaff(copy,round,b.id);
  const worker=staffMembers(copy)[0],customers={people:[{phase:'waiting',order:'coffee'}]};advance(copy,layout,customers,1,{locks:['coffee-2']});assert.equal(copy.stations.find(m=>m.id==='cups').cups,3);
  const start={...worker.motion};tickStaff(copy,customers,.1,[],null,layout);assert.equal(worker.task.phase,'fetch');assert.equal(worker.held,null);
