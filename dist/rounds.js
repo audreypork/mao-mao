@@ -21,6 +21,7 @@ export function tickRound(round,dt,money,paused=false,served=round.served){
 export function restartRound(round,wallet,kitchen){
  if(round.phase!=='playing')return false;
  wallet.money=round.startingMoney;
+ if(kitchen.staff){kitchen.staff.wagesDue=0;for(const person of kitchen.staff.members??[]){person.onDuty=false;person.task=null;person.held=null}}
  round.phase='ready';round.remaining=roundDuration(round.number);round.served=0;round.earned=0;round.result=null;round.retrying=true;
  resetRoundCups(kitchen);return true;
 }

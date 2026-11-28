@@ -69,15 +69,18 @@ export function staffPosition(kitchen,layout,person=staffMembers(kitchen)[0],use
  return{...at,column:tiles[0].column,row:tiles[0].row,angle:Math.atan2(target.x-at.x,target.z-at.z)};
 }
 export function startStaffShift(kitchen,wallet,layout=[]){
+ let wages=0;
  if(kitchen.staff)kitchen.staff.drinks=[];
  for(const person of staffMembers(kitchen)){
   person.task=null;person.blocked=null;person.held=null;person.moving=false;person.motion=layout.length?staffPosition(kitchen,layout,person):null;
   const placed=staffStations(kitchen).some(m=>m.id===person.machineId);
-  person.onDuty=placed&&person.scheduled!==false&&wallet.money>=BARISTA_WAGE;
-  if(person.onDuty)wallet.money-=BARISTA_WAGE;
+  person.onDuty=placed&&person.scheduled!==false&&wallet.money-wages>=BARISTA_WAGE;
+  if(person.onDuty)wages+=BARISTA_WAGE;
  }
+ if(kitchen.staff)kitchen.staff.wagesDue=wages;
+ return wages;
 }
-export function endStaffShift(kitchen){for(const person of staffMembers(kitchen)){person.onDuty=false;person.task=null;person.blocked=null;person.held=null;person.moving=false;person.motion=null}}
+export function endStaffShift(kitchen,wallet=null){const due=kitchen.staff?.wagesDue??0;if(wallet)wallet.money-=due;if(kitchen.staff)kitchen.staff.wagesDue=0;for(const person of staffMembers(kitchen)){person.onDuty=false;person.task=null;person.blocked=null;person.held=null;person.moving=false;person.motion=null}}
 // Movement and tasks are host-owned serialized state. No item moves until the
 // worker reaches it; the same physical inventory is shared with both players.
 const WALK_SPEED=2.3;
