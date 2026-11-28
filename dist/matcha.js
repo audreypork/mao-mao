@@ -1,5 +1,5 @@
 import {canAddIngredient,addIngredient,containsIngredient} from './recipes.js?v=barista-handoff1';
-import {forMachines,machineSpeed} from './machines.js?v=barista-handoff1';
+import {forMachines,machineSpeed} from './machines.js?v=machine-rewards1';
 // Matcha prep is separate from espresso so both stations can hold a drink.
 export function prepareMatcha(state,action,amount=0){const m=state.matcha;if(!m)return false;if(action==='pour'&&m.ready&&!m.poured){m.poured=true;return true}if(m.ready)return false;
  if(action==='scoop'&&m.step===0){m.step=1;return true}

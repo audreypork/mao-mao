@@ -37,9 +37,9 @@ export function migrateMachines(kitchen,upgrades=kitchen.upgrades??{}){
 }
 // Non-enumerable aliases keep old lessons working; serialized state has one owner.
 export function bindMachineAliases(kitchen){
- for(const type of MACHINE_TYPES){const machine=kitchen.stations.find(s=>s.type===type);if(!machine)continue;
+ for(const type of MACHINE_TYPES){const machine=kitchen.stations.find(s=>s.type===type);
   const fields=type==='coffee'?['brew','brew2','brew3','milk','milkSupply']:type==='matcha'?['matcha']:['sinkCup','sinkCup2','sinkCup3','washRemaining','washRemaining2','washRemaining3','washDetail'];
-  for(const key of fields)Object.defineProperty(kitchen,key,{configurable:true,enumerable:false,get(){return readField(kitchen.stations.find(s=>s.id===machine.id),key)},set(value){writeField(kitchen.stations.find(s=>s.id===machine.id),key,value)}});
+  for(const key of fields){if(!machine){delete kitchen[key];continue}Object.defineProperty(kitchen,key,{configurable:true,enumerable:false,get(){return readField(kitchen.stations.find(s=>s.id===machine.id),key)},set(value){writeField(kitchen.stations.find(s=>s.id===machine.id),key,value)}});}
  }
  return kitchen;
 }

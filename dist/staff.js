@@ -3,7 +3,7 @@ import {addMatchaMilk} from './matcha.js?v=barista-handoff1';
 import {GRID,centerOf,occupied,tileAt} from './layout.js?v=barista-handoff1';
 import {bestShiftProfit} from './progression.js?v=barista-handoff1';
 import {ingredients,RECIPES,addIngredient,isColdMilkCup} from './recipes.js?v=barista-handoff1';
-import {machineSlotState,machineView} from './machines.js?v=barista-handoff1';
+import {machineSlotState,machineView} from './machines.js?v=machine-rewards1';
 export const BARISTA_WAGE=20;
 export const HIRING_TARGET=100;
 export function bestShiftEarnings(round){return bestShiftProfit(round)}

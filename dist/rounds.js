@@ -1,6 +1,6 @@
 import {bestShiftProfit,shiftProfit} from './progression.js?v=barista-handoff1';
 import {completedShifts} from './shifts.js?v=barista-handoff1';
-import {resetMachines} from './machines.js?v=barista-handoff1';
+import {resetMachines} from './machines.js?v=machine-rewards1';
 export const ROUND_SECONDS=90;
 export function roundDuration(number=1){return earningsTarget(number)>=100?120:ROUND_SECONDS}
 export function earningsTarget(number){return [25,40,60,80,100,115,130,150][Math.max(0,Math.min(7,number-1))]}

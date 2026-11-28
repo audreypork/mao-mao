@@ -1,24 +1,29 @@
-import {createMachine,slotCount} from './machines.js?v=barista-handoff1';
-const names={coffee:'Coffee machine',matcha:'Matcha station',sink:'Sink'};
-export function machineCatalogue(kitchen,roundNumber=null,bestProfit=0){
+import {createMachine,slotCount,bindMachineAliases} from './machines.js?v=machine-rewards1';
+const names={coffee:'Coffee machine',matcha:'Matcha station',sink:'Sink',fridge:'Fridge','ice-dispenser':'Ice dispenser'};
+const fixtures=['fridge','ice-dispenser'];
+export const resaleValue=m=>m.purchaseValue??((m.id==='coffee'||m.id==='sink'||fixtures.includes(m.kind))?0:30);
+const artFor=type=>type==='matcha'||fixtures.includes(type)?type:type+'0';
+export function machineCatalogue(kitchen,roundNumber=null,bestProfit=0,layout=[]){
  const items=[];
  for(const type of Object.keys(names)){
-  if(type==='matcha'&&!kitchen.upgrades?.matcha)continue;
-  items.push({id:'machine:new:'+type,title:'Add '+names[type],description:'Manual · 1 slot',price:30,tab:'Stations',art:type==='matcha'?'matcha':type+'0',machine:true});
+  if(type==='matcha'&&!kitchen.upgrades?.matcha&&!kitchen.machineUnlocks?.matcha)continue;
+  if(fixtures.includes(type)&&!kitchen.machineUnlocks?.[type]&&!layout.some(p=>p.kind===type))continue;
+  items.push({id:'machine:new:'+type,title:names[type],description:fixtures.includes(type)?'Additional unit':'Manual · 1 slot',price:30,tab:'Stations',art:artFor(type),machine:true});
  }
  const benefits={1:'Makes drinks automatically',2:'Works 50% faster',3:'Adds a second slot',4:'Adds a third slot',5:'Fully upgraded'};
- for(const m of kitchen.stations.filter(m=>m.slots))items.push({id:'machine:upgrade:'+m.id,title:names[m.type]+' '+(kitchen.stations.filter(s=>s.type===m.type).indexOf(m)+1),description:m.type==='sink'&&m.level===1?'Washes cups automatically':benefits[m.level],currentLevel:m.level,ownedMachine:true,maxed:m.level===5,price:m.type==='matcha'&&m.level===1?40:[0,25,75,100,150][m.level],tab:'Stations',art:m.type==='matcha'?(m.level===1?'matcha':'matcha-auto'):m.type+Math.min(3,m.level-1),machine:true});
+ for(const m of kitchen.stations.filter(m=>m.slots))items.push({id:'machine:upgrade:'+m.id,title:names[m.type]+' '+(kitchen.stations.filter(s=>s.type===m.type).indexOf(m)+1),description:m.type==='sink'&&m.level===1?'Washes cups automatically':benefits[m.level],currentLevel:m.level,ownedMachine:true,sellId:m.id,sellPrice:resaleValue(m),maxed:m.level===5,price:m.type==='matcha'&&m.level===1?40:[0,25,75,100,150][m.level],tab:'Stations',art:m.type==='matcha'?(m.level===1?'matcha':'matcha-auto'):m.type+Math.min(3,m.level-1),machine:true});
+ for(const p of layout.filter(p=>fixtures.includes(p.kind)))items.push({id:'machine:owned:'+p.id,title:names[p.kind],description:p.stored?'In inventory':'Placed in café',ownedMachine:true,maxed:true,sellId:p.id,sellPrice:resaleValue(p),tab:'Stations',art:p.kind,machine:true});
  items.sort((a,b)=>Number(!!b.ownedMachine)-Number(!!a.ownedMachine));
  return items;
 }
 export function purchaseMachine(kitchen,wallet,id,layout=null,roundNumber=null,bestProfit=0){
- const item=machineCatalogue(kitchen,roundNumber,bestProfit).find(i=>i.id===id);if(!item||item.maxed)return{ok:false,message:'Machine upgrade unavailable.'};
+ if(id.startsWith('machine:sell:'))return sellMachine(kitchen,wallet,id.slice(13),layout);
+ const item=machineCatalogue(kitchen,roundNumber,bestProfit,layout??[]).find(i=>i.id===id);if(!item||item.maxed)return{ok:false,message:'Machine upgrade unavailable.'};
  if(item.locked)return{ok:false,message:item.locked};
  if(wallet.money<item.price)return{ok:false,message:'Not enough money yet.'};
- if(id.startsWith('machine:new:')&&layout&&!canAddMachine(kitchen,layout))return{ok:false,message:'You need another empty counter first.'};
  let machine;
- if(id.startsWith('machine:new:')){const type=id.slice(12);let n=2;while(kitchen.stations.some(m=>m.id===type+'-'+n))n++;machine=createMachine(type,type+'-'+n);if(roundNumber!=null)machine.purchasedRound=roundNumber;kitchen.stations.push(machine)}
- else{machine=kitchen.stations.find(m=>m.id===id.slice(16));machine.level++;while(machine.slots.length<slotCount(machine.level))machine.slots.push({input:null,production:null,remaining:2,detail:null})}
+ if(id.startsWith('machine:new:')){const type=id.slice(12);let n=2;while(kitchen.stations.some(m=>m.id===type+'-'+n)||layout?.some(m=>m.id===type+'-'+n))n++;if(fixtures.includes(type)){if(!layout)return{ok:false,message:'Layout unavailable.'};if(layout.length>=40)return{ok:false,message:'No room for more fixtures.'};machine={id:type+'-'+n,kind:type,column:1,row:0,rotation:0,stored:true};layout.push(machine)}else{machine=createMachine(type,type+'-'+n);kitchen.stations.push(machine)}machine.purchaseValue=item.price;if(roundNumber!=null)machine.purchasedRound=roundNumber}
+ else{machine=kitchen.stations.find(m=>m.id===id.slice(16));machine.purchaseValue=resaleValue(machine)+item.price;machine.level++;while(machine.slots.length<slotCount(machine.level))machine.slots.push({input:null,production:null,remaining:2,detail:null})}
  wallet.money-=item.price;
  // Recipe availability remains a shared menu capability, not machine capacity.
  if(machine.type==='matcha'&&machine.level>=2)kitchen.upgrades.matchaAuto=true;
@@ -26,3 +31,14 @@ export function purchaseMachine(kitchen,wallet,id,layout=null,roundNumber=null,b
 }
 
 export function canAddMachine(kitchen,layout){return layout.filter(p=>p.kind==='counter'&&!p.stored&&!kitchen.loose[p.id]&&!kitchen.stations.some(m=>m.counter===p.id)).length>kitchen.stations.filter(m=>!m.counter).length}
+
+export function sellMachine(kitchen,wallet,id,layout=[]){
+ const machine=kitchen.stations.find(m=>m.id===id&&m.slots),piece=layout?.find(p=>p.id===id&&fixtures.includes(p.kind)),owned=machine??piece;
+ if(!owned)return{ok:false,message:'Machine not owned.'};
+ if(machine?.slots.some(s=>s.production)||machine?.milkSupply)return{ok:false,message:'Empty this machine before selling it.'};
+ const type=machine?.type??piece.kind;(kitchen.machineUnlocks??={})[type]=true;
+ const value=resaleValue(owned);
+ if(machine)kitchen.stations.splice(kitchen.stations.indexOf(machine),1);else layout.splice(layout.indexOf(piece),1);
+ for(const member of kitchen.staff?.members??[])if(member.machineId===id){member.machineId=null;member.displayMachineId=null;member.present=false;member.scheduled=false;member.task=null}
+ bindMachineAliases(kitchen);wallet.money+=value;return{ok:true,cost:-value,sold:true,machineId:id,message:names[type]+' sold.'};
+}
