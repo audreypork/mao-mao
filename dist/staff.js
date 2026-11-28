@@ -1,5 +1,5 @@
 import {syncStaffOrders,canWorkDrink} from './staff-orders.js?v=drink-owner2';
-import {startAutoMilk} from './milk.js?v=dirty-milk1';
+import {startAutoMilk} from './milk.js?v=ready-milk1';
 import {addMatchaMilk} from './matcha.js?v=barista-handoff1';
 import {GRID,centerOf,occupied,tileAt} from './layout.js?v=barista-handoff1';
 import {bestShiftProfit} from './progression.js?v=barista-handoff1';

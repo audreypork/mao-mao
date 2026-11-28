@@ -49,7 +49,7 @@ import {applyCatLook,cleanLook} from './cat-customisation.js?v=barista-handoff1'
 let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
 import {createEmotes} from './emotes.js?v=barista-handoff1';
 import {milkCarton,milkJug} from './milk-art.js?v=barista-handoff1';
-import {tickAutoMilk,takeFridgeMilk} from './milk.js?v=dirty-milk1';
+import {tickAutoMilk,takeFridgeMilk} from './milk.js?v=ready-milk1';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
 import {createStationCloseups} from './closeups.js?v=barista-handoff1';
@@ -63,7 +63,7 @@ import {createCatCustomisation} from './cat-customisation.js?v=barista-handoff1'
 let catCustomisation=null,touchControls=null;
 const upgrades={...initialUpgrades(),...savedGame?.upgrades};let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
 const round=savedGame?.round??initialRound();round.target=earningsTarget(round.number||1);round.remaining=Math.min(90,round.remaining);
-import {coffeeSlots,sinkSlots,washTimerKey,initialStations,rotateCounterContents,availableStationCounters,stationAt,stationPlacement,moveStation,tickCoffee,tickAutoSink} from './stations.js?v=dirty-milk1';
+import {coffeeSlots,sinkSlots,washTimerKey,initialStations,rotateCounterContents,availableStationCounters,stationAt,stationPlacement,moveStation,tickCoffee,tickAutoSink} from './stations.js?v=ready-milk1';
 import {stationArt} from './station-art.js?v=barista-handoff1';
 import {setKitchenExpanded,GRID,FOOTPRINT,CUSTOMER_ENTRY,centerOf,clampedTileAt,kitchenTileAt,initialLayout,validatePlacement,movePiece,rotatePiece,fridgeBlockers,collisionBounds} from './layout.js?v=barista-handoff1';
 const $=id=>document.getElementById(id), canvas=$('world');

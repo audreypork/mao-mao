@@ -127,11 +127,10 @@ test('a dropped coffee supersedes a cup fetch and gets milk without another brew
   assert.equal(k.brew.drink,'latte');assert.equal(worker.held,null);assert.equal(k.stations.find(m=>m.id==='cups').cups,3);
  }
 });
-test('a lone coffee barista starts a dirty drink and resumes the returned mixed base',()=>{
+test('a lone coffee barista adds prepared milk to the finished coffee base',()=>{
  const {k,layout}=scene();hireBarista(k,round,100);startStaffShift(k,{money:100},layout);const customers={people:[{phase:'waiting',order:'dirty-matcha-latte'}]};
- advance(k,layout,customers,15);assert.equal(k.brew.drink,'coffee');
- k.brew=null;k.held='coffee+matcha';interactCup(k,'counter-1');advance(k,layout,customers,30);
- assert.equal(k.brew?.drink??k.held,'dirty-matcha-latte');assert.equal(k.stations.find(m=>m.id==='cups').cups,2);
+ advance(k,layout,customers,15);assert.equal(k.brew.drink,'latte');assert.equal(k.milk,null);
+ interactCup(k,'counter-1');assert.equal(k.held,'latte');assert.equal(k.stations.find(m=>m.id==='cups').cups,2);
 });
 
 test('matcha staff wait for a player-started coffee base for a dirty order',()=>{
@@ -147,11 +146,8 @@ test('lone coffee staff prepare milk while the shot is away and keep it separate
  assert.equal(worker.task.prepMilk,true);assert.equal(k.brew.drink,'coffee');
  interactCup(k,'counter-1');assert.equal(k.held,'coffee');advance(k,layout,customers,20);
  assert.equal(k.milk.steamed,true);assert.equal(k.milk.amount,1);assert.equal(k.held,'coffee');assert.equal(k.brew,null);assert.equal(worker.held,null);
- // Even putting plain coffee back must not automatically make a latte.
- interactCup(k,'counter-1');assert.equal(k.held,null);advance(k,layout,customers,5);
- assert.equal(k.brew.drink,'coffee');assert.equal(k.milk.amount,1);
- k.brew=null;k.held='coffee+matcha';interactCup(k,'counter-1');
- assert.equal(k.held,'dirty-matcha-latte');assert.equal(k.milk,null);assert.equal(k.stations.find(m=>m.id==='cups').cups,2);
+ // Prepared milk follows the returned cup, even before matcha is added.
+ interactCup(k,'counter-1');assert.equal(k.held,'latte');assert.equal(k.milk,null);assert.equal(k.stations.find(m=>m.id==='cups').cups,2);
 });
 test('the second base station steams milk in either dirty-drink handoff direction',()=>{
  for(const first of ['coffee','matcha']){
