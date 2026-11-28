@@ -1,6 +1,6 @@
 import {unlockedByProfit} from './progression.js?v=barista-handoff1';
 export function isMatchaUnlock(round){return round.phase==='finished'&&unlockedByProfit(round,'matcha')&&!round.matchaUnlockShown}
-export function createMatchaUnlock({portrait,onCelebrate=()=>{}}){
+export function createMatchaUnlock({portrait,ownsMachine=()=>false,onCelebrate=()=>{}}){
  const dialog=document.createElement('dialog');
  dialog.className='clover-celebration matcha-unlock';
  dialog.setAttribute('aria-labelledby','matcha-unlock-title');
@@ -11,6 +11,7 @@ export function createMatchaUnlock({portrait,onCelebrate=()=>{}}){
  function next(){
   const item=queue.shift();if(!item){dialog.close();return}
   currentRound[item.flag]=true;
+  if(currentRound.pendingMachineGifts)delete currentRound.pendingMachineGifts[item.id];
   const img=dialog.querySelector('img');img.src=portrait(item.id);img.alt=item.title;
   dialog.querySelector('#matcha-unlock-title').textContent=item.title+' unlocked';
   dialog.querySelector('#matcha-unlock-copy').textContent=item.copy;
@@ -20,6 +21,10 @@ export function createMatchaUnlock({portrait,onCelebrate=()=>{}}){
  return{show(round){
   if(dialog.open||round.phase!=='finished')return false;
   queue=[];currentRound=round;
+  // Only a newly delivered gift may announce an item already in the café.
+  for(const [id,flag,claimed] of [['fridge','fridgeUnlockShown','fridgeGiftClaimed'],['matcha','matchaUnlockShown',null],['ice-dispenser','iceUnlockShown','iceGiftClaimed']]){
+   if(!round.pendingMachineGifts?.[id]&&(ownsMachine(id)||round[claimed]))round[flag]=true;
+  }
   if(unlockedByProfit(round,'fridge')&&!round.fridgeUnlockShown)queue.push({id:'fridge',flag:'fridgeUnlockShown',title:'Fridge',copy:'You earned a fridge by reaching $25 profit in one shift!',action:'Your reward is in your inventory. Place it to start making milk drinks.'});
   if(isMatchaUnlock(round))queue.push({id:'matcha',flag:'matchaUnlockShown',title:'Matcha station',copy:'You reached $60 profit in one shift. Matcha sells for $10.',action:'Your first station is free. Place it from your inventory.'});
   if(unlockedByProfit(round,'ice')&&!round.iceUnlockShown)queue.push({id:'ice-dispenser',flag:'iceUnlockShown',title:'Ice dispenser',copy:'You reached $80 profit in one shift.',action:'Added to your inventory. Place it to start making iced drinks.'});

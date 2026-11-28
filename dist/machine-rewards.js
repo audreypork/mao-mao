@@ -1,7 +1,7 @@
 import {createMachine,bindMachineAliases} from './machines.js?v=machine-rewards1';
 import {unlockedByProfit} from './progression.js?v=barista-handoff1';
-import {deliverFriendFridge} from './friend-gift.js?v=machine-rewards1';
-import {deliverIceDispenser} from './ice-dispenser.js?v=machine-rewards1';
+import {deliverFriendFridge} from './friend-gift.js?v=gift-check1';
+import {deliverIceDispenser} from './ice-dispenser.js?v=gift-check1';
 // Ownership may drop to zero; unlocks and claimed gifts never do.
 export function grantMachineRewards(kitchen,layout,round){
  const unlocked=kitchen.machineUnlocks??={};let changed=false;
@@ -11,6 +11,7 @@ export function grantMachineRewards(kitchen,layout,round){
  unlocked.coffee=true;unlocked.sink=true;
  if(kitchen.upgrades?.matcha)unlocked.matcha=true;
  if(!unlocked.matcha&&unlockedByProfit(round,'matcha')){
+ (round.pendingMachineGifts??={})['matcha']=true;
   kitchen.stations.push({...createMachine('matcha','matcha'),purchaseValue:0});unlocked.matcha=true;changed=true;
  }
  if(unlocked.matcha)kitchen.upgrades.matcha=true;
