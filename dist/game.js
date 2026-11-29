@@ -116,8 +116,23 @@ const vertices=[];for(let c=0;c<=GRID.columns;c++){const x=GRID.minX+c*GRID.size
 const gridLines=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(vertices,3)),gridMaterial);gridLines.renderOrder=2;gridOverlay.add(gridLines);
 const tileHighlight=new THREE.Mesh(new THREE.PlaneGeometry(GRID.size-.04,GRID.size-.04),new THREE.MeshBasicMaterial({color:'#718f67',transparent:true,opacity:.45,side:THREE.DoubleSide,depthTest:false,depthWrite:false}));tileHighlight.rotation.x=-Math.PI/2;tileHighlight.renderOrder=3;tileHighlight.visible=false;scene.add(tileHighlight);
 // Real geometry gives the selection a reliable thickness on every browser.
-const interactionMarker=new THREE.Mesh(new THREE.RingGeometry(.19,.24,32),new THREE.MeshBasicMaterial({color:'#ffe6a0',transparent:true,opacity:.9,side:THREE.DoubleSide,depthTest:false,depthWrite:false}));interactionMarker.rotation.x=-Math.PI/2;interactionMarker.renderOrder=6;interactionMarker.visible=false;scene.add(interactionMarker);
-function updateInteractionMarker(){const enabled=gameStarted&&round.phase==='playing'&&!edit.active&&!stationCloseups.active&&!onboardingPaused()&&!phone?.active&&!shop?.active&&!catCustomisation.active&&!multiplayer?.active&&!planning.vote&&!emotes.active;const target=enabled?nearCounter():null;interactionMarker.visible=!!target;if(target){const c=centerOf(target.column,target.row);interactionMarker.position.set(c.x,1.19,c.z)}}
+const interactionShading=new Map();
+let shadedInteractionItem=null;
+function clearInteractionShading(){for(const [mesh,original] of interactionShading){const materials=Array.isArray(mesh.material)?mesh.material:[mesh.material];for(const material of materials)material.dispose();mesh.material=original}interactionShading.clear();shadedInteractionItem=null}
+function updateInteractionMarker(){
+ const enabled=gameStarted&&round.phase==='playing'&&!edit.active&&!stationCloseups.active&&!onboardingPaused()&&!phone?.active&&!shop?.active&&!catCustomisation.active&&!multiplayer?.active&&!planning.vote&&!emotes.active;
+ const target=enabled?nearCounter():null,station=target&&stationAt(countertops,target.id);
+ let item=null;
+ if(target){
+  const cups=cupModels.filter(c=>!c.userData.held&&(station?c.userData.stationId===station.id:c.parent===furniture.get(target.id)));
+  const ready=station?.slots?.findIndex(s=>station.type==='coffee'?s.production&&!s.production.manual&&s.production.remaining<=0:station.type==='matcha'?s.production?.poured&&!(s.production.milkRemaining>0):s.production==='clean');
+  const occupiedBefore=ready>=0?station.slots.slice(0,ready).filter(s=>s.production).length:0;
+  item=(!countertops.held&&cups[occupiedBefore])||(station&&stationModels.get(station.id))||furniture.get(target.id);
+ }
+ if(item===shadedInteractionItem)return;
+ clearInteractionShading();shadedInteractionItem=item;
+ item?.traverse(mesh=>{if(!mesh.isMesh)return;const original=mesh.material;const shade=material=>{const copy=material.clone();copy.color?.multiplyScalar(.95);return copy};interactionShading.set(mesh,original);mesh.material=Array.isArray(original)?original.map(shade):shade(original)});
+}
 const selectionOutline=new THREE.Group();selectionOutline.visible=false;scene.add(selectionOutline);
 const selectionEdges=new THREE.EdgesGeometry(new THREE.BoxGeometry(FOOTPRINT,1.15,FOOTPRINT));
 const edgePositions=selectionEdges.attributes.position;
@@ -394,6 +409,7 @@ function refreshCups(){
  if(shape===renderedCupShape)return;
  renderedCupShape=shape;
  const sharedMaterials=new Set(Object.values(mats));
+ clearInteractionShading();
  for(const model of cupModels)disposeModel(model,sharedMaterials);
  cupModels.length=0;
  const holder=countertops.stations.find(s=>s.id==='cups');
