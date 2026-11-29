@@ -3,7 +3,7 @@ import {coffeeLessonHint} from './coffee-onboarding.js?v=barista-handoff1';
 import {milkLessonHint} from './milk-onboarding.js?v=barista-handoff1';
 import {iceDrink,isDrink} from './drinks.js?v=barista-handoff1';
 import {startAutoMilk,returnFridgeMilk,addFridgeMilk} from './milk.js?v=ready-milk1';
-import {stationAt,interactCup} from './stations.js?v=ready-milk1';
+import {coffeeSlots,stationAt,interactCup} from './stations.js?v=ready-milk1';
 // One synchronous transaction, shared by the host's and guest's action requests.
 // Returns the close-up to open, if manual work is needed.
 export function useStation(state,target,extraHeld=null){
@@ -18,6 +18,7 @@ export function useStation(state,target,extraHeld=null){
   if(state.held==='milk'){startAutoMilk(state);return null}
   if(state.held==='clean'||isDrink(state.held)){interactCup(state,target.id);return null}
   if(state.held)return null;
+  if(coffeeSlots(state).some(key=>state[key]&&!state[key].manual&&state[key].remaining<=0)){interactCup(state,target.id);return null}
   if(state.brew?.waiting){state.brew.waiting=false;return state.brew.manual?'coffee':null}
   if(state.brew?.manual)return 'coffee';
   interactCup(state,target.id);return null;
