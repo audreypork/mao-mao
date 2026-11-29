@@ -77,10 +77,20 @@ export function staffWorkArea(kitchen,layout,person){
  if(!piece)return null;const [dx,dz]=directions[machine.rotation??0];
  return squareWorkArea({column:piece.column+dx,row:piece.row+dz},workerAreaSize(person));
 }
+export function staffMachineFront(kitchen,layout,person,at){
+ if(!person.onDuty||person.moving)return [];
+ const machine=kitchen.stations.find(m=>m.id===person.machineId),piece=layout.find(p=>!p.stored&&p.id===machine?.counter);
+ if(!piece)return [];
+ const c=centerOf(piece.column,piece.row),dx=c.x-at.x,dz=c.z-at.z,d=Math.hypot(dx,dz);
+ if(d<.75||d>1.65||(dx*Math.sin(at.angle??0)+dz*Math.cos(at.angle??0))/d<.8)return [];
+ const front=[];for(let reach=.15;reach<d-.70;reach+=.15)front.push({x:at.x+dx/d*reach,z:at.z+dz/d*reach,id:person.id+'-machine-front'});
+ return front;
+}
 export function staffWorldPositions(kitchen,layout,playing){
  const positions=[],used=[];
  for(const person of staffMembers(kitchen)){if(!person.present)continue;const at=playing&&person.motion?person.motion:staffPosition(kitchen,layout,{...person,machineId:person.displayMachineId??person.machineId},used);if(at){positions.push({...at,id:person.id});used.push(at)}}return positions;
 }
+export function staffCollisionPositions(kitchen,layout,playing){const positions=staffWorldPositions(kitchen,layout,playing);return positions.flatMap(at=>[at,...(playing?staffMachineFront(kitchen,layout,staffMembers(kitchen).find(p=>p.id===at.id),at):[])])}
 export function startStaffShift(kitchen,wallet,layout=[]){
  let wages=0;
  if(kitchen.staff)kitchen.staff.drinks=[];
@@ -115,14 +125,15 @@ export function staffPath(layout,position,destination,bounds=null){
  if(!found)return null;const path=[];let at=destination;while(at){path.unshift(centerOf(at.column,at.row));at=seen.get(cellKey(at))}return path;
 }
 function workerPath(person,layout,target){return staffPath(layout,person.motion,target,person.workArea)}
+function unreachableTask(person){const phase=person.task?.phase;return phase==='fetch'||phase==='plan'?'Cannot reach cup':phase==='milk-fetch'?'Cannot reach milk fridge':phase==='return'?'No reachable space to put this down':'Cannot reach machine'}
 function walk(person,layout,target,dt,players){
- const path=workerPath(person,layout,target);if(!path){person.blocked='Path blocked';return false}
+ const path=workerPath(person,layout,target);if(!path){person.blocked=unreachableTask(person);return false}
  // Recenter only along the current corridor, never cut diagonally through a corner.
  if(path.length>1){const next=path[1];if((Math.abs(next.x-person.motion.x)<.001||Math.abs(next.z-person.motion.z)<.001)&&Math.hypot(next.x-person.motion.x,next.z-person.motion.z)<=GRID.size+.001)path.shift()}
  let budget=Math.max(0,dt)*(person.speed??WALK_SPEED);
  for(const point of path){const dx=point.x-person.motion.x,dz=point.z-person.motion.z,distance=Math.hypot(dx,dz);if(distance<.001)continue;if(budget<=0)return false;
   const amount=Math.min(distance,budget),x=person.motion.x+dx/distance*amount,z=person.motion.z+dz/distance*amount;
-  if(!canPassActors(person.motion,{x,z},players)){person.blocked='Path blocked';return false}
+  if(!canPassActors(person.motion,{x,z},players)){person.blocked=unreachableTask(person)+' — someone is in the way';return false}
   person.motion.angle=Math.atan2(dx,dz);person.motion.x=x;person.motion.z=z;person.moving=true;budget-=amount;if(amount<distance)return false;
  }
  return true;
@@ -193,13 +204,13 @@ function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,play
  task=person.task;if(!task)return false;
  if(task?.phase==='return'){
   const target=returnTargets(kitchen,layout,person,lockedIds).find(s=>workerPath(person,layout,approach(layout,layout.find(p=>p.id===s.counter),s.rotation)));
-  if(!target){person.blocked='Path blocked';return false}if(!walk(person,layout,approach(layout,layout.find(p=>p.id===target.counter),target.rotation),dt,players))return false;
+  if(!target){person.blocked=unreachableTask(person);return false}if(!walk(person,layout,approach(layout,layout.find(p=>p.id===target.counter),target.rotation),dt,players))return false;
   if(target.kind==='resume'){const m=kitchen.stations.find(m=>m.id===target.id);m.slots[target.index].production={...task.resume,drinkId:task.drinkId};delete m.slots[target.index].production.staffOwner;delete m.slots[target.index].production.staffToken;m.slots[target.index].input=task.resume.inputCup??person.held}
   else if(target.kind==='holder'){const holder=kitchen.stations.find(m=>m.id===target.id);if(holder.cups>=(kitchen.upgrades?.cups??3))return false;holder.cups++}
   else if(target.kind==='loose'){if(kitchen.loose[target.counter])return false;kitchen.loose[target.counter]=person.held}
   person.held=null;finishTask(person,machine);return true;
  }
- if(!machine||!home){person.blocked='Path blocked';return false}
+ if(!machine||!home){person.blocked='Cannot reach machine';return false}
  if(task?.phase==='plan'){
   if(lockedIds.includes(machine.id)){person.blocked='Station busy';return false;}
   for(let index=0;index<machine.slots.length;index++){
@@ -212,11 +223,11 @@ function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,play
   const orders=ticket?[ticket.recipe]:[];
   for(const recipe of orders){const source=sources(kitchen,recipe,machine.type,lockedIds,ticket).find(s=>workerPath(person,layout,approach(layout,layout.find(p=>p.id===s.counter),s.rotation)));
    if(source&&workerPath(person,layout,home)){person.task={recipe,drinkId:ticket.id,job:machine.type,phase:'fetch',source};break}}
-  if(person.task.phase==='plan'){person.blocked=kitchen.stations.some(m=>m.type==='sink'&&m.slots?.some(s=>s.production==='dirty'))?'Waiting for clean cups':'Path blocked'}
+  if(person.task.phase==='plan'){person.blocked=kitchen.stations.some(m=>m.type==='sink'&&m.slots?.some(s=>s.production==='dirty'))?'Waiting for clean cups':'Cannot reach cup'}
   return false;
  }
  if(task.phase==='fetch'){
-  const source=task.source,target=approach(layout,layout.find(p=>p.id===source.counter),source.rotation);if(!target||!workerPath(person,layout,target)){person.blocked='Path blocked';return false}
+  const source=task.source,target=approach(layout,layout.find(p=>p.id===source.counter),source.rotation);if(!target||!workerPath(person,layout,target)){person.blocked=unreachableTask(person);return false}
   if(!walk(person,layout,target,dt,players))return false;
   facePiece(person,layout.find(p=>p.id===source.counter));
   const original=source.kind==='machine'?kitchen.stations.find(m=>m.id===source.id)?.slots[source.index]?.production:null;
@@ -235,7 +246,7 @@ function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,play
   if(!earlyMilk&&!machineSlotState(machine,task.slot).output)return false;
   if(!liveOrders.includes(task.recipe)||(!earlyMilk&&!hotMilkNeeded(task.recipe,p.drink))){finishTask(person,machine);return false}
   if(machine.type==='coffee'&&machine.milk?.amount>0&&(!machine.milk.targetRecipe||machine.milk.targetRecipe===task.recipe)&&(!machine.milk.targetToken||!machine.slots.some(s=>s.production?.staffToken===machine.milk.targetToken))){machine.milk.targetToken=task.token;task.phase='steam';return true}
-  const fridge=layout.find(p=>p.kind==='fridge'&&!p.stored&&workerPath(person,layout,approach(layout,p)));if(!fridge){person.blocked='Path blocked';return false;}
+  const fridge=layout.find(p=>p.kind==='fridge'&&!p.stored&&workerPath(person,layout,approach(layout,p)));if(!fridge){const placed=layout.filter(p=>p.kind==='fridge'&&!p.stored);person.blocked=!placed.length?'Place a milk fridge':placed.every(p=>!inWorkArea(person.workArea,approach(layout,p)??{}))?'Milk fridge outside my work area':'Cannot reach milk fridge';return false;}
   task.prepMilk=earlyMilk;task.fridge=fridge.id;task.phase='milk-fetch';return false;
  }
  if(task.phase==='milk-fetch'){
