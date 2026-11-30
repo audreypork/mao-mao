@@ -637,7 +637,14 @@ function updateStaff(dt){
  }
 }
 
-function updateCustomers(dt){if(round.phase!=='playing'){customerModels.forEach(c=>c.model.visible=false);angryBadges.forEach(el=>el.hidden=true);$('customerOrder').hidden=true;return}const serving=[CUSTOMER_LANE_X,0],entry=[CUSTOMER_LANE_X,3.42],returning=[CUSTOMER_LANE_X,1.55];for(let i=0;i<customerModels.length;i++){const customer=customerModels[i],p=customers.people[i],sip=[upgrades.gardenSeating?outdoor.minX+.70:-6.65,-1.8+i*.95];let from=serving,to=serving,t=1,moving=false;
+const nextOrderCard=document.createElement('aside');nextOrderCard.className='next-order-card';nextOrderCard.hidden=true;nextOrderCard.setAttribute('aria-label','Next order');document.body.append(nextOrderCard);
+function updateNextOrder(){
+ const next=customers.upcoming;nextOrderCard.hidden=round.phase!=='playing'||edit.active||!next?.order||stationCloseups.active||!!phone?.active||!!shop?.active||catCustomisation.active;
+ if(nextOrderCard.hidden)return;
+ const items=next.items??[next.order],signature=items.join(',');if(nextOrderCard.dataset.items===signature)return;
+ nextOrderCard.dataset.items=signature;nextOrderCard.innerHTML='<strong>Next order</strong><div class="next-order-drinks">'+items.map(drink=>'<span>'+customerOrderArt(drink)+'<small>'+drinkName(drink)+'</small></span>').join('')+'</div>';
+}
+function updateCustomers(dt){updateNextOrder();if(round.phase!=='playing'){customerModels.forEach(c=>c.model.visible=false);angryBadges.forEach(el=>el.hidden=true);$('customerOrder').hidden=true;return}const serving=[CUSTOMER_LANE_X,0],entry=[CUSTOMER_LANE_X,3.42],returning=[CUSTOMER_LANE_X,1.55];for(let i=0;i<customerModels.length;i++){const customer=customerModels[i],p=customers.people[i],sip=[upgrades.gardenSeating?outdoor.minX+.70:-6.65,-1.8+i*.95];let from=serving,to=serving,t=1,moving=false;
  if(p.phase==='arriving'){from=entry;to=serving;t=Math.min(1,p.elapsed/1.7);moving=true}
  if(p.phase==='walking'){from=serving;to=sip;t=Math.min(1,p.elapsed/1.2);moving=true}
  if(p.phase==='drinking'){from=sip;to=sip}

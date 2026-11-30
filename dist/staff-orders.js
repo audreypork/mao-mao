@@ -1,10 +1,12 @@
+import {preparationCustomers} from './order-queue.js';
 import {ingredients,RECIPES,isColdMilkCup} from './recipes.js?v=barista-handoff1';
 import {machineSlotState} from './machines.js?v=machine-rewards1';
 const compatible=(cup,recipe)=>{const parts=ingredients(cup);return parts&&(!isColdMilkCup(cup)||RECIPES[recipe]?.includes('ice'))&&parts.every(i=>RECIPES[recipe]?.includes(i))};
 // Each ticket survives staff changes; cup locations are reconciled from physical inventory.
 export function syncStaffOrders(k,customers,team,extraHeld){
  const staff=k.staff??={},previous=staff.drinks??[],live=[];
- for(const [customerIndex,customer] of customers.people.entries()){if(customer.phase!=='waiting'){customer.staffDrinkIds=[];continue}
+ for(const customer of customers.people)if(!['waiting','arriving'].includes(customer.phase))customer.staffDrinkIds=[];
+ for(const {index:customerIndex,customer} of preparationCustomers(customers)){
   const ids=[...(customer.staffDrinkIds??[])],next=[];
   for(const recipe of customer.items??[customer.order]){if(!RECIPES[recipe])continue;const i=ids.findIndex(x=>x.recipe===recipe&&previous.some(d=>d.id===x.id));let drink;
    if(i>=0){const old=ids.splice(i,1)[0];drink=previous.find(d=>d.id===old.id)}
@@ -42,4 +44,4 @@ export function canWorkDrink(d,person,k){
  const target=RECIPES[d.recipe];return !target.includes('ice')&&!parts.includes('milk')&&target.includes('milk')&&(target.filter(i=>i!=='milk').every(i=>parts.includes(i))||(job==='coffee'&&d.recipe==='dirty-matcha-latte'&&!k.staff.members.some(p=>p.onDuty&&p.job==='matcha')));
 }
 
-export function completeStaffDrink(k,customer){const d=k.staff?.drinks?.find(d=>d.location==='loose:order-counter');if(!d)return;customer.staffDrinkIds=(customer.staffDrinkIds??[]).filter(x=>x.id!==d.id);k.staff.drinks=k.staff.drinks.filter(x=>x.id!==d.id)}
+export function completeStaffDrink(k,customer){const d=k.staff?.drinks?.find(d=>d.location==='loose:order-counter'&&(customer.staffDrinkIds??[]).some(ticket=>ticket.id===d.id));if(!d)return;customer.staffDrinkIds=(customer.staffDrinkIds??[]).filter(x=>x.id!==d.id);k.staff.drinks=k.staff.drinks.filter(x=>x.id!==d.id)}
