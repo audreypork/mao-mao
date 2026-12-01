@@ -610,7 +610,25 @@ function updateRoundGoal(){
  document.body.classList.toggle('round-playing',playing);
 }
 function updateRoundUI(){updateRoundGoal();phone?.update();updateInventory();const ready=kitchenReady(layout,countertops,round);$('startRound').disabled=!ready;const startLabel='Start shift '+(completedShifts(round)+1);$('startRound').title=ready?startLabel:'Place or sell your new items first';$('startRound').setAttribute('aria-label',startLabel);$('startRound').classList.toggle('ready-to-play',ready&&round.number===0&&round.phase!=='playing'&&!edit.dragging&&!catCustomisation?.active&&!phone?.active&&!shop?.active&&!planning.vote&&!multiplayer?.active&&multiplayer?.role!=='guest');const playing=round.phase==='playing';$('openShop').hidden=false;$('openShop').disabled=playing||!!phone?.active||!!shop?.active;$('openShop').title=playing?'Upgrades · shop between shifts':'Upgrades';$('roundPanel').hidden=playing;$('roundClock').hidden=!playing;const seconds=Math.ceil(round.remaining);$('clockHand').setAttribute('transform','rotate('+((1-Math.max(0,Math.min(1,round.remaining/roundDuration(round.number))))*360)+' 32 32)');const paused=onboardingPaused()||recipeTrainingPaused();document.body.classList.toggle('milk-training',recipeTrainingPaused());$('roundClock').setAttribute('aria-label',(paused?'Paused for station onboarding. ':'')+seconds+' seconds remaining');$('roundClock').classList.toggle('urgent',seconds<=15&&!paused);$('roundClock').classList.toggle('paused',paused);$('roundClockPaused').hidden=!paused;$('trainingSign').hidden=!paused;document.body.classList.toggle('between-rounds',!playing)}
-const orderBadge=$('customerOrder');orderBadge.removeAttribute('role');orderBadge.insertAdjacentHTML('beforeend','<span class="patience-meter"><i></i></span>');
+function createOrderBubble(element=document.createElement('div')){
+ element.className='customer-order';element.removeAttribute('role');element.hidden=true;
+ element.innerHTML='<div class="order-items"></div><span class="patience-meter"><i></i></span>';
+ if(!element.parentNode)document.body.append(element);
+ return element;
+}
+const orderBadge=createOrderBubble($('customerOrder')),nextOrderBubble=createOrderBubble();
+function updateOrderBubble(bubble,person,model,{next=false,hidden=false}={}){
+ bubble.hidden=hidden||!person||!model?.visible;if(bubble.hidden)return;
+ const point=new THREE.Vector3(model.position.x,inFirstPerson()?2.05:2.68,model.position.z).project(camera);
+ if(point.z>1||point.z< -1||Math.abs(point.x)>1||Math.abs(point.y)>1){bubble.hidden=true;return}
+ const mood=customerMood(person),items=person.items??[person.order??'coffee'],art=bubble.querySelector('.order-items'),signature=items.join(',');
+ if(art.dataset.items!==signature){art.dataset.items=signature;art.innerHTML=items.map(drink=>'<span title="'+drinkName(drink)+'">'+customerOrderArt(drink)+'</span>').join('')}
+ bubble.dataset.drink=items[0];bubble.dataset.mood=mood.range;bubble.classList.toggle('multi-order',person.totalItems>1);
+ const meter=bubble.querySelector('.patience-meter');meter.style.visibility=next?'hidden':'visible';meter.querySelector('i').style.width=(mood.remaining/mood.patience*100)+'%';
+ bubble.setAttribute('aria-label',(next?'Next order: ':'')+items.map(drinkName).join(', ')+(next?'': ' remaining; '+(person.delivered??0)+' served: '+mood.range+', '+Math.ceil(mood.remaining)+' seconds remaining'));
+ const rect=canvas.getBoundingClientRect(),margin=person.totalItems>1?98:66;
+ bubble.style.left=(rect.left+Math.max(margin,Math.min(rect.width-margin,(point.x+1)*rect.width/2)))+'px';bubble.style.top=(rect.top+Math.max(118,(1-point.y)*rect.height/2))+'px';
+}
 const angryBadges=customers.people.map(()=>{const el=document.createElement('div');el.className='customer-angry';el.textContent='😠';el.hidden=true;document.body.append(el);return el});
 let displayedMoney=0,payingCustomer=0;
 function updateMoney(){const badge=$('moneyGain');badge.hidden=edit.active||round.phase!=='playing';if(customers.money!==displayedMoney){const gain=customers.money-displayedMoney;displayedMoney=customers.money;payingCustomer=customers.paidBy;$('moneyAmount').textContent='$'+displayedMoney.toLocaleString('en-AU');badge.textContent='+$'+gain;badge.getAnimations().forEach(animation=>animation.cancel());badge.animate([{opacity:1,transform:'translate(-50%,-100%)'},{opacity:0,transform:'translate(-50%,calc(-100% - 24px))'}],{duration:1400,easing:'ease-out',fill:'forwards'});}const model=customerModels[payingCustomer].model,v=new THREE.Vector3(model.position.x,2.56,model.position.z).project(camera);if(inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1)){badge.hidden=true;return}badge.style.left=Math.max(90,Math.min(viewport.width-90,(v.x+1)*viewport.width/2))+'px';badge.style.top=(Math.max(65,(1-v.y)*innerHeight/2)-55)+'px';}
@@ -637,17 +655,7 @@ function updateStaff(dt){
  }
 }
 
-const nextOrderCard=document.createElement('aside');nextOrderCard.className='next-order-bubble';nextOrderCard.hidden=true;nextOrderCard.setAttribute('aria-label','Next order');document.body.append(nextOrderCard);
-function updateNextOrder(){
- const next=customers.upcoming,index=customers.people.findIndex(p=>p.phase==='queued'),model=customerModels[index]?.model;nextOrderCard.hidden=!model?.visible||round.phase!=='playing'||edit.active||!next?.order||stationCloseups.active||!!phone?.active||!!shop?.active||catCustomisation.active;
- if(nextOrderCard.hidden)return;
- const point=new THREE.Vector3(model.position.x,inFirstPerson()?2.05:2.68,model.position.z).project(camera);
- if(point.z>1||point.z< -1||Math.abs(point.x)>1||Math.abs(point.y)>1){nextOrderCard.hidden=true;return}
- const rect=canvas.getBoundingClientRect();nextOrderCard.style.left=(rect.left+(point.x+1)*rect.width/2)+'px';nextOrderCard.style.top=(rect.top+(1-point.y)*rect.height/2)+'px';
- const items=next.items??[next.order],signature=items.join(',');if(nextOrderCard.dataset.items===signature)return;
- nextOrderCard.dataset.items=signature;nextOrderCard.innerHTML='<strong>Next order</strong><div class="next-order-drinks">'+items.map(drink=>'<span>'+customerOrderArt(drink)+'<small>'+drinkName(drink)+'</small></span>').join('')+'</div>';
-}
-function updateCustomers(dt){if(round.phase!=='playing'){nextOrderCard.hidden=true;customerModels.forEach(c=>c.model.visible=false);angryBadges.forEach(el=>el.hidden=true);$('customerOrder').hidden=true;return}const serving=[CUSTOMER_LANE_X,0],entry=[CUSTOMER_LANE_X,3.42],returning=[CUSTOMER_LANE_X,1.55];for(let i=0;i<customerModels.length;i++){const customer=customerModels[i],p=customers.people[i],sip=[upgrades.gardenSeating?outdoor.minX+.70:-6.65,-1.8+i*.95];let from=serving,to=serving,t=1,moving=false;
+function updateCustomers(dt){if(round.phase!=='playing'){nextOrderBubble.hidden=true;customerModels.forEach(c=>c.model.visible=false);angryBadges.forEach(el=>el.hidden=true);$('customerOrder').hidden=true;return}const serving=[CUSTOMER_LANE_X,0],entry=[CUSTOMER_LANE_X,3.42],returning=[CUSTOMER_LANE_X,1.55];for(let i=0;i<customerModels.length;i++){const customer=customerModels[i],p=customers.people[i],sip=[upgrades.gardenSeating?outdoor.minX+.70:-6.65,-1.8+i*.95];let from=serving,to=serving,t=1,moving=false;
  if(p.phase==='arriving'){from=entry;to=serving;t=Math.min(1,p.elapsed/1.7);moving=true}
  if(p.phase==='walking'){from=serving;to=sip;t=Math.min(1,p.elapsed/1.2);moving=true}
  if(p.phase==='drinking'){from=sip;to=sip}
@@ -656,9 +664,9 @@ function updateCustomers(dt){if(round.phase!=='playing'){nextOrderCard.hidden=tr
  if(p.phase==='queued'){from=[CUSTOMER_LANE_X,2.8+i*.16];to=from}
  customer.model.visible=!edit.active&&(p.phase!=='queued'||i===customers.people.findIndex(p=>p.phase==='queued'));
  customer.model.position.set(THREE.MathUtils.lerp(from[0],to[0],t),.10,THREE.MathUtils.lerp(from[1],to[1],t));customer.model.rotation.y=moving?Math.atan2(to[0]-from[0],to[1]-from[1]):Math.PI/2;customer.model.children[0].position.y=moving?Math.abs(Math.sin(time*11))*.035:0;const seated=upgrades.gardenSeating&&p.phase==='drinking';customer.limbs.leftLeg.rotation.x=seated?-Math.PI/2:moving?Math.sin(time*11)*.40:0;customer.limbs.rightLeg.rotation.x=seated?-Math.PI/2:moving?-Math.sin(time*11)*.40:0;customer.model.position.y=seated?.164:.10;const holding=['walking','drinking','returning'].includes(p.phase);customer.drink.visible=holding;customer.drink.userData.cupContents?.setCup(p.order);customer.drink.traverse(m=>{if(m.userData.steam)m.visible=isHotDrink(p.order)});customer.drink.position.y=.68+(p.phase==='drinking'?Math.sin(p.elapsed*7)*.035:0);customer.limbs.leftArm.rotation.x=holding?-1.1:0;customer.limbs.rightArm.rotation.x=holding?-1.1:0;customer.update(dt);}
- updateNextOrder();
+ updateOrderBubble(nextOrderBubble,customers.upcoming,customerModels[customers.people.findIndex(p=>p.phase==='queued')]?.model,{next:true,hidden:edit.active||stationCloseups.active||!!phone?.active||!!shop?.active||catCustomisation.active});
  for(let i=0;i<angryBadges.length;i++){const el=angryBadges[i];el.hidden=edit.active||customers.people[i].phase!=='angry';if(!el.hidden){const model=customerModels[i].model,v=new THREE.Vector3(model.position.x,inFirstPerson()?2.05:2.68,model.position.z).project(camera);el.hidden=inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1);el.style.left=((v.x+1)*viewport.width/2)+'px';el.style.top=((1-v.y)*innerHeight/2)+'px'}}
- const bubble=$('customerOrder');bubble.hidden=edit.active||customers.active<0;if(bubble.hidden)return;const mood=customerMood(customers.people[customers.active]);bubble.dataset.mood=mood.range;bubble.querySelector('.patience-meter i').style.width=(mood.remaining/mood.patience*100)+'%';const person=customers.people[customers.active],items=person.items??[person.order??'coffee'];let art=bubble.querySelector('.order-items');if(!art){art=document.createElement('div');art.className='order-items';bubble.querySelector('svg').replaceWith(art)}const signature=items.join(',');if(art.dataset.items!==signature){art.dataset.items=signature;art.innerHTML=items.map(drink=>'<span title="'+drinkName(drink)+'">'+customerOrderArt(drink)+'</span>').join('')}bubble.dataset.drink=items[0];bubble.classList.toggle('multi-order',person.totalItems>1);bubble.setAttribute('aria-label',items.map(drinkName).join(', ')+' remaining; '+(person.delivered??0)+' served: '+mood.range+', '+Math.ceil(mood.remaining)+' seconds remaining');const model=customerModels[customers.active].model,v=new THREE.Vector3(model.position.x,inFirstPerson()?2.05:2.68,model.position.z).project(camera);if(inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1)){bubble.hidden=true;return}const bubbleMargin=person.totalItems>1?98:66;bubble.style.left=Math.max(bubbleMargin,Math.min(viewport.width-bubbleMargin,(v.x+1)*viewport.width/2))+'px';bubble.style.top=Math.max(118,(1-v.y)*innerHeight/2)+'px'}
+ updateOrderBubble(orderBadge,customers.people[customers.active],customerModels[customers.active]?.model,{hidden:edit.active||customers.active<0});}
 
 // The host owns all shared state. The guest owns only movement and a leased close-up.
 const remotePlayer={x:.65,z:2.53,angle:0,held:null,look:null,moving:false};
