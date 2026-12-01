@@ -4,15 +4,15 @@ import {createStaffRangeArt} from './staff-range-art.js?v=worker-area1';
 import {grantMachineRewards} from './machine-rewards.js?v=gift-check1';
 import {animateSteam} from './drink-steam.js?v=barista-handoff1';
 import {catPortrait} from './cat-portrait.js?v=barista-handoff1';
-import {createShiftSummary} from './shift-summary.js?v=barista-handoff1';
+import {createShiftSummary} from './shift-summary.js?v=counter-profit1';
 import {iceDispenserArt,deliverIceDispenser} from './ice-dispenser.js?v=gift-check1';
-import {bestShiftProfit} from './progression.js?v=barista-handoff1';
+import {bestShiftProfit,shiftProfit} from './progression.js?v=barista-handoff1';
 import {completedShifts} from './shifts.js?v=barista-handoff1';
 import {closeRecruitment,recruitCandidates,hireBarista,assignStaff,removeStaff,confirmStaff,staffMembers,staffStations,staffPosition,staffWorkArea,staffCollisionPositions,startStaffShift,endStaffShift,tickStaff} from './staff.js?v=worker-counter-wages1';
 import {syncFridgeState} from './fridge.js?v=machine-rewards1';
 import {renderMachineContents,createMachineTimers} from './machine-render.js?v=barista-handoff1';
 import {migrateMachines,bindMachineAliases,machineView,forMachines} from './machines.js?v=machine-rewards1';
-import {purchaseMachine,canAddMachine,resaleValue} from './machine-shop.js?v=place-sell1';
+import {purchaseMachine,canAddMachine,resaleValue} from './machine-shop.js?v=counter-profit1';
 import {iceLessonHint,iceLessonPaused} from './ice-onboarding.js?v=barista-handoff1';
 import {nearbyDrinkFixture} from './fridge-interaction.js?v=barista-handoff1';
 import {createOnboardingCompletion} from './onboarding-completion.js?v=barista-handoff1';
@@ -59,9 +59,9 @@ import {createStationCloseups} from './closeups.js?v=barista-handoff1';
 import {createCafeAudio} from './audio.js?v=cold-milk-audio3';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=barista-handoff1';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=drink-owner2';
-import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=end-wages1';
+import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=counter-profit1';
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=barista-handoff1';
-import {createShop} from './shop.js?v=place-sell1';
+import {createShop} from './shop.js?v=counter-profit1';
 import {createCatCustomisation} from './cat-customisation.js?v=barista-handoff1';
 let catCustomisation=null,touchControls=null;
 const upgrades={...initialUpgrades(),...savedGame?.upgrades};let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
@@ -600,13 +600,13 @@ $('startRound').onclick=beginRound;
 function recipeTrainingPaused(){return round.phase==='playing'&&(coffeeLessonPaused(countertops,customers)||iceLessonPaused(countertops,customers)||milkLessonPaused(countertops,customers))}
 function onboardingPaused(){return round.phase==='playing'&&(stationCloseups.onboarding||!!(multiplayer?.role==='guest'?round.onboardingPaused:remoteLease?.onboarding))}
 function updateRoundGoal(){
- const playing=round.phase==='playing',goal=earningsTarget(round.number),earned=round.earned??0,met=earned>=goal;
+ const playing=round.phase==='playing',goal=earningsTarget(round.number),earned=shiftProfit(round),met=earned>=goal;
  const setText=(id,text)=>{if($(id).textContent!==text)$(id).textContent=text};
  $('roundGoal').hidden=!playing;
  $('roundGoal').classList.toggle('goal-met',met);
- $('roundGoal').setAttribute('aria-label','$'+earned+' of $'+goal+' earned');
- setText('roundGoalCount','$'+earned+' / $'+goal);
- setText('roundGoalSummary','Shift '+(completedShifts(round)+1)+' · Earn $'+earningsTarget(nextRoundNumber(round)));
+ $('roundGoal').setAttribute('aria-label','$'+earned+' of $'+goal+' profit');
+ setText('roundGoalCount','$'+earned+' / $'+goal+' profit');
+ setText('roundGoalSummary','Shift '+(completedShifts(round)+1)+' · Profit target $'+earningsTarget(nextRoundNumber(round)));
  document.body.classList.toggle('round-playing',playing);
 }
 function updateRoundUI(){updateRoundGoal();phone?.update();updateInventory();const ready=kitchenReady(layout,countertops,round);$('startRound').disabled=!ready;const startLabel='Start shift '+(completedShifts(round)+1);$('startRound').title=ready?startLabel:'Place or sell your new items first';$('startRound').setAttribute('aria-label',startLabel);$('startRound').classList.toggle('ready-to-play',ready&&round.number===0&&round.phase!=='playing'&&!edit.dragging&&!catCustomisation?.active&&!phone?.active&&!shop?.active&&!planning.vote&&!multiplayer?.active&&multiplayer?.role!=='guest');const playing=round.phase==='playing';$('openShop').hidden=false;$('openShop').disabled=playing||!!phone?.active||!!shop?.active;$('openShop').title=playing?'Upgrades · shop between shifts':'Upgrades';$('roundPanel').hidden=playing;$('roundClock').hidden=!playing;const seconds=Math.ceil(round.remaining);$('clockHand').setAttribute('transform','rotate('+((1-Math.max(0,Math.min(1,round.remaining/roundDuration(round.number))))*360)+' 32 32)');const paused=onboardingPaused()||recipeTrainingPaused();document.body.classList.toggle('milk-training',recipeTrainingPaused());$('roundClock').setAttribute('aria-label',(paused?'Paused for station onboarding. ':'')+seconds+' seconds remaining');$('roundClock').classList.toggle('urgent',seconds<=15&&!paused);$('roundClock').classList.toggle('paused',paused);$('roundClockPaused').hidden=!paused;$('trainingSign').hidden=!paused;document.body.classList.toggle('between-rounds',!playing)}

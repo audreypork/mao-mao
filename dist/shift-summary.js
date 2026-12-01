@@ -16,6 +16,7 @@ export function createShiftSummary({onOK}){
   for(const item of receipt.rows)row(item.name+' × '+item.count,'$'+item.earned);
   if(!receipt.rows.length)row('No drinks sold','$0');
   row('Total sales','$'+receipt.sales,'receipt-total');if(receipt.costs)row('Wages','−$'+receipt.costs);row('Profit','$'+receipt.profit,'receipt-profit');
+  row('Profit target','$'+round.target);row(round.result==='passed'?'Target met':'Target missed',round.result==='passed'?'Next target unlocked':'Retry this target');
   dialog.showModal();dialog.querySelector('button').focus();
  }};
 }
