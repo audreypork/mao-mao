@@ -5,7 +5,7 @@ export const ROUND_SECONDS=90;
 export function roundDuration(number=1){return earningsTarget(number)>=100?120:ROUND_SECONDS}
 export function earningsTarget(number){return [25,40,60,80,100,115,130,150][Math.max(0,Math.min(7,number-1))]}
 export function nextRoundNumber(round){return round.result==='failed'||round.retrying?round.number:round.number+1}
-export function roundResultText(round){return round.result?'Shift '+completedShifts(round)+' complete'+' · '+'$'+round.earned+' / $'+round.target+' earned · $'+shiftProfit(round)+' profit · '+round.served+' customers served':''}
+export function roundResultText(round){return round.result?'Shift '+completedShifts(round)+' complete'+' · '+'$'+shiftProfit(round)+' / $'+round.target+' profit · '+round.served+' customers served':''}
 export function initialRound(){return{phase:'ready',number:0,shiftsCompleted:0,remaining:roundDuration(),startingMoney:0,earned:0,target:earningsTarget(1),served:0,result:null}}
 export function startRound(round,money,shiftCosts=0){
  if(round.phase==='playing')return false;
@@ -16,7 +16,7 @@ export function tickRound(round,dt,money,paused=false,served=round.served){
  if(round.phase!=='playing'||paused)return false;
  round.served=served;round.earned=Math.max(0,money-round.startingMoney);round.remaining=Math.max(0,round.remaining-Math.max(0,dt));
  if(round.remaining>1e-8)return false;
- round.remaining=0;round.bestEarnings=Math.max(round.bestEarnings??0,round.earned);round.shiftsCompleted=completedShifts(round)+1;round.phase='finished';round.bestProfit=Math.max(round.bestProfit??0,shiftProfit(round));round.result=round.earned>=round.target?'passed':'failed';return true;
+ round.remaining=0;round.bestEarnings=Math.max(round.bestEarnings??0,round.earned);round.shiftsCompleted=completedShifts(round)+1;round.phase='finished';round.bestProfit=Math.max(round.bestProfit??0,shiftProfit(round));round.result=shiftProfit(round)>=round.target?'passed':'failed';return true;
 }
 export function restartRound(round,wallet,kitchen){
  if(round.phase!=='playing')return false;
