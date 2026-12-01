@@ -60,3 +60,5 @@ body:not(.between-rounds) .money-controls #openPhone{display:block}
 
 /* Keep all helper candidates accessible within the handset. */
 .recruit-page{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.recruit-list img,.recruit-list button{flex-shrink:0}.recruit-list article>div{min-width:0}
+.staff-profile-trigger{display:block;text-align:left;border:0;border-radius:8px;background:none;color:inherit;font:inherit;padding:0;cursor:help}.staff-profile-trigger:focus-visible{outline:2px solid #557854;outline-offset:4px}.staff-profile-trigger span{text-decoration:underline dotted #8ca184;text-underline-offset:4px}
+.staff-profile-card{position:fixed;inset:auto;margin:0;box-sizing:border-box;width:280px;max-width:calc(100vw - 24px);padding:16px 18px;border:1px solid #9fb5a0;border-radius:16px;background:#fffaf0;color:#304834;box-shadow:0 8px 28px #26382b33;font:14px/1.4 sans-serif;text-align:left}.staff-profile-card>strong{font-size:18px}.staff-profile-card dl{display:grid;grid-template-columns:1fr 1.4fr;gap:9px 12px;margin:12px 0 0}.staff-profile-card dt{font-weight:600}.staff-profile-card dd{margin:0}

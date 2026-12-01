@@ -35,7 +35,7 @@ import {deliverFriendFridge} from './friend-gift.js?v=gift-check1';
 import {needsGuidance,finishGuidance,guidanceSnapshot,restoreGuidance} from './station-guidance.js?v=barista-handoff1';
 import {customerOrderArt} from './customer-order-art.js?v=barista-handoff1';
 import {outputArt} from './station-output.js?v=barista-handoff1';
-import {createPhone} from './phone.js?v=worker-counter-wages1';
+import {createPhone} from './phone.js?v=staff-stats1';
 let phone=null;
 import {createMatchaUnlock} from './matcha-unlock.js?v=place-sell1';
 let matchaUnlock=null,shiftSummary=null;
