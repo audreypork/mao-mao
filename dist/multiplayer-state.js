@@ -1,7 +1,7 @@
 import {isDrink} from './drinks.js?v=barista-handoff1';
 import {machineView} from './machines.js?v=machine-rewards1';
 // Only the station being used may be changed by its remote operator.
-export const SESSION_VERSION=28;
+export const SESSION_VERSION=29;
 export const stationKey=type=>type==='milk'?'coffee':type;
 const fields={coffee:['brew','brew2','brew3'],milk:['brew','brew2','brew3','milk','milkSupply'],sink:['sinkCup','sinkCup2','sinkCup3','washRemaining','washRemaining2','washRemaining3','washDetail'],matcha:['matcha'],fridge:[]};
 export const stationFields=type=>fields[type]??[];
@@ -34,6 +34,6 @@ export function makeLease(type,round,id=stationKey(type)){return{type,key:id,rou
 export function acceptsLease(lease,message,round){return !!lease&&message?.token===lease.token&&lease.round===round&&message.round===round}
 // Unlimited ingredients need no recovery; cups use the existing recovery queue.
 export function recoverHeldItem(kitchen,player,queue){
- if(player.held&&player.held!=='milk')queue.push(player.held);
- player.held=null;
+ for(const cup of [player.held,player.trayDrink])if(cup&&cup!=='milk')queue.push(cup);
+ player.held=null;player.trayDrink=null;kitchen.guestTrayDrink=null;
 }

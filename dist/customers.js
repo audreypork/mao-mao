@@ -1,4 +1,4 @@
-import {completeStaffDrink} from './staff-orders.js?v=drink-owner2';
+import {completeStaffDrink} from './staff-orders.js?v=serving-tray1';
 import {specialtyTip} from './staff.js?v=performance1';
 import {recordDrinkSale} from './shift-summary.js?v=counter-profit1';
 import {availableRecipes,recipeForCup,containsIngredient} from './recipes.js?v=barista-handoff1';

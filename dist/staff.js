@@ -4,7 +4,7 @@ import {tickServer,tickWasher} from './staff-service.js';
 import {preparationCustomers} from './order-queue.js';
 import {workerAreaSize,rollWorkerArea,squareWorkArea,inWorkArea} from './staff-area.js?v=worker-area1';
 import {canPassActors} from './player-movement.js?v=worker-counter-wages1';
-import {syncStaffOrders,canWorkDrink} from './staff-orders.js?v=drink-owner2';
+import {syncStaffOrders,canWorkDrink} from './staff-orders.js?v=serving-tray1';
 import {startAutoMilk} from './milk.js?v=ready-milk1';
 import {addMatchaMilk} from './matcha.js?v=barista-handoff1';
 import {GRID,centerOf,occupied,tileAt} from './layout.js?v=barista-handoff1';

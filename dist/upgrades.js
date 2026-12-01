@@ -2,8 +2,9 @@ export const SHOP_SECTIONS=['Stations','Kitchen','Garden','Automations','Locatio
 export const LOCKED_SHOP_SECTIONS=['Automations','Locations'];
 export const KITCHEN_LOCK_MESSAGE='kitchen expansion is locked until matcha is purchased and the fridge is unlocked';
 export const kitchenUnlocked=u=>!!u.matcha&&!!u.fridge;
-export function initialUpgrades(){return{matcha:false,matchaAuto:false,matchaSpeed:false,fridge:false,coffee:0,sink:0,kitchenExpansion:false,gardenExpansion:false,gardenTrees:false,gardenSeating:false,cups:3,extraCounter:false,dash:false,ownedPaint:false,paint:'sage',ownedAprons:[],apron:'terracotta'}}
+export function initialUpgrades(){return{tray:false,matcha:false,matchaAuto:false,matchaSpeed:false,fridge:false,coffee:0,sink:0,kitchenExpansion:false,gardenExpansion:false,gardenTrees:false,gardenSeating:false,cups:3,extraCounter:false,dash:false,ownedPaint:false,paint:'sage',ownedAprons:[],apron:'terracotta'}}
 export const UPGRADES=[
+ {id:'tray',tab:'Stations',group:'Serving',title:'Serving tray',description:'Carry two drinks at once · swap drinks with Q or tap',price:200,flag:'tray'},
  {id:'kitchen-expand',tab:'Kitchen',title:'Renovation',description:'Add 10 tiles',price:1000,flag:'kitchenExpansion'},
  {id:'garden-expand',tab:'Garden',requires:'kitchenExpansion',title:'Bigger garden',description:'Add 10 grass tiles · 2 × 5 → 4 × 5',price:150,flag:'gardenExpansion'},
  {id:'garden-seating',tab:'Garden',requires:'kitchenExpansion',title:'Garden seating',description:'Four chairs for customers to sit and sip',price:100,flag:'gardenSeating'},

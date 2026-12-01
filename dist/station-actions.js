@@ -1,3 +1,4 @@
+import {withTrayPickup} from './tray.js?v=serving-tray1';
 import {matchaSlot,machineView} from './machines.js?v=machine-rewards1';
 import {coffeeLessonHint} from './coffee-onboarding.js?v=barista-handoff1';
 import {milkLessonHint} from './milk-onboarding.js?v=barista-handoff1';
@@ -7,6 +8,12 @@ import {stationAt,interactCup} from './stations.js?v=ready-milk1';
 // One synchronous transaction, shared by the host's and guest's action requests.
 // Returns the close-up to open, if manual work is needed.
 export function useStation(state,target,extraHeld=null){
+ if(state.machineView)return performStation(state,target,extraHeld);
+ const machine=stationAt(state,target.id),type=machine?.type??machine?.id;
+ const ready=type==='coffee'?(machine.slots?.some(s=>s.production&&!s.production.manual&&s.production.remaining<=0)??[state.brew,state.brew2,state.brew3].some(p=>p&&!p.manual&&p.remaining<=0)):type==='matcha'?(machine.slots?.some(s=>s.production?.poured&&!(s.production.milkRemaining>0))??(state.matcha?.poured&&!(state.matcha.milkRemaining>0))):!machine&&target.kind!=='bin'&&isDrink(state.loose[target.id]);
+ return withTrayPickup(state,!!ready,()=>performStation(state,target,extraHeld));
+}
+function performStation(state,target,extraHeld=null){
  const machine=stationAt(state,target.id);if(machine?.slots&&!state.machineView)return useStation(machineView(state,machine.id,machine.type==='matcha'?matchaSlot(machine,state.held):0),target,extraHeld);
  const lesson=coffeeLessonHint(state,{extraHeld})??milkLessonHint(state,{extraHeld});
  const targetStation=stationAt(state,target.id),targetName=targetStation?.type??targetStation?.id??target.kind;
