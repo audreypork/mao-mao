@@ -19,7 +19,7 @@ test('hiring and candidate buttons use the chosen candidate wage',()=>{
  const h=phoneHarness(createPhone);try{
  const ui=h.make({savedState:{staffCallComplete:true},getState:()=>({round,money:20,members:[],stations:[{id:'coffee',label:'Coffee'}],candidates}),onHire:()=>({ok:true})});
  ui.button.onclick();const cards=ui.nodes.get('.recruit-list').children;
- assert.deepEqual(cards.map(c=>c.children[2].disabled),[false,false,true]);
+ assert.deepEqual(cards.map(c=>c.children[2].disabled),[false,false,true,true,true]);
  for(let i=0;i<3;i++)assert.ok(cards[i].children[1].textContent.includes('$'+[15,20,25][i]+'/day'));
  }finally{h.restore()}
 });

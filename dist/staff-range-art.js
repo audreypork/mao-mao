@@ -7,7 +7,7 @@ export function createStaffRangeArt({scene,canvas,getCamera,getWorkers,getArea,g
  const blocked=new THREE.MeshBasicMaterial({color:'#c9aa7c',transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide});
  const edge=new THREE.LineBasicMaterial({color:'#416e59',transparent:true,opacity:.9,depthWrite:false});
  const geo=new THREE.PlaneGeometry(GRID.size-.055,GRID.size-.055),edges=new THREE.EdgesGeometry(geo);
- const cells=Array.from({length:25},()=>{const cell=new THREE.Group(),mesh=new THREE.Mesh(geo,fill),outline=new THREE.LineSegments(edges,edge);cell.add(mesh,outline);cell.rotation.x=-Math.PI/2;root.add(cell);return{cell,mesh}});
+ const cells=Array.from({length:49},()=>{const cell=new THREE.Group(),mesh=new THREE.Mesh(geo,fill),outline=new THREE.LineSegments(edges,edge);cell.add(mesh,outline);cell.rotation.x=-Math.PI/2;root.add(cell);return{cell,mesh}});
  const caption=document.createElement('div');caption.hidden=true;caption.style.cssText='position:fixed;pointer-events:none;z-index:20;padding:8px 12px;border-radius:10px;background:#fff9eb;color:#385444;font:14px system-ui;box-shadow:0 2px 8px #0002';document.body.append(caption);
  const broadPhase=new THREE.Sphere(new THREE.Vector3(),1.1);
  const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let cursor=null;

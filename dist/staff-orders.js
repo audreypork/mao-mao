@@ -16,7 +16,7 @@ export function syncStaffOrders(k,customers,team,extraHeld){
  }
  staff.drinks=live;const cups=[];
  for(const m of k.stations)if(['coffee','matcha'].includes(m.type))for(let i=0;i<m.slots.length;i++){const p=m.slots[i].production;if(p)cups.push({key:m.id+':'+i,cup:p.drink??m.type,p,machineId:m.id,ready:!!machineSlotState(m,i).output})}
- for(const p of team)if(p.held&&p.held!=='milk')cups.push({key:'staff:'+p.id,cup:p.held,id:p.task?.drinkId,worker:p.id,ready:true});
+ for(const p of team)if(p.role!=='washer'&&p.held&&p.held!=='milk')cups.push({key:'staff:'+p.id,cup:p.held,id:p.task?.drinkId,worker:p.id,ready:true});
  for(const [key,cup] of [['player',k.held],['guest',extraHeld],...Object.entries(k.loose).map(([id,cup])=>['loose:'+id,cup])])if(ingredients(cup)?.length)cups.push({key,cup,ready:true});
  const claimed=new Set();
  for(const d of live){const old=d.location;d.location=null;d.cup=null;d.ready=false;d.machineId=null;
