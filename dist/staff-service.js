@@ -19,9 +19,9 @@ function clearTask(ctx){const ticket=ctx.drinks.find(d=>d.id===ctx.person.task?.
 function freeCounter(ctx){return ctx.layout.find(p=>p.kind==='counter'&&!p.stored&&!ctx.kitchen.loose[p.id]&&!ctx.kitchen.stations.some(s=>s.counter===p.id)&&route(ctx,p.id,p.rotation))}
 function recoverDrink(ctx){
  const {person,kitchen}=ctx;if(!person.held){clearTask(ctx);return false}
- const counter=freeCounter(ctx);if(!counter){person.blocked='Need an empty counter for this drink';return false}
+ const counter=freeCounter(ctx);if(!counter){person.blocked='Need bench';return false}
  if(!go(ctx,counter.id,counter.rotation,'Cannot put this drink down'))return false;
- if(kitchen.loose[counter.id])return false;kitchen.loose[counter.id]=person.held;person.held=null;clearTask(ctx);return true;
+ if(kitchen.loose[counter.id])return false;kitchen.loose[counter.id]=person.held;const ticket=ctx.drinks.find(d=>d.id===person.task?.drinkId);if(ticket){ticket.location='loose:'+counter.id;ticket.cup=person.held;ticket.machineId=null}person.held=null;clearTask(ctx);return true;
 }
 function serverCanFinish(cup,recipe){
  const missing=missingIngredients(cup,recipe);if(!missing||!ingredients(cup)?.length)return false;
@@ -57,7 +57,7 @@ export function tickServer(ctx){
  if(!person.task){
   if(person.held)return recoverDrink(ctx);
   let found=false;
-  for(const d of drinks){if(d.owner&&d.owner!==person.id)continue;const source=drinkSource(ctx,d);if(!source)continue;found=true;
+  for(const d of [...drinks].sort((a,b)=>Number(customers.people[b.customerIndex]?.phase==='waiting')-Number(customers.people[a.customerIndex]?.phase==='waiting'))){if(d.owner&&d.owner!==person.id)continue;const source=drinkSource(ctx,d);if(!source)continue;if(customers.people[d.customerIndex]?.phase!=='waiting'&&source.kind==='loose'&&missingIngredients(source.cup,d.recipe)?.length===0)continue;found=true;
    if(!route(ctx,source.counter,source.rotation))continue;
    // Reserve the ticket, not a copy of its cup. Revalidate after walking.
    ticket=d;d.owner=person.id;person.task={phase:'fetch',drinkId:d.id,recipe:d.recipe,source};break;
@@ -85,7 +85,7 @@ export function tickServer(ctx){
   const drink=addIngredient(person.held,'ice');if(!drink)return false;person.held=drink;return true;
  }
  const customer=customers.people[ticket.customerIndex];
- if(!customer||customer.phase!=='waiting'){person.blocked='Waiting for this customer';return false}
+ if(!customer||customer.phase!=='waiting')return recoverDrink(ctx);
  if(!(customer.items??[customer.order]).includes(recipeForCup(person.held))){return recoverDrink(ctx)}
  if(kitchen.loose['order-counter']){person.blocked='Serving counter occupied';return false}
  if(!go(ctx,'order-counter',1,'Cannot reach serving counter'))return false;

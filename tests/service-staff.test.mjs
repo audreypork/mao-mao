@@ -65,7 +65,7 @@ test('hiring UI permits a server and washer when all coffee machines are staffed
 });
 
 test('server prepares the next ticket but does not serve it to the current customer',()=>{
- const s=scene('matcha');hire(s,'server');open(s);s.c.upcoming={phase:'queued',order:'coffee',elapsed:0};coffee(s);until(s,()=>s.k.staff.members[0].held==='coffee');step(s,40);assert.equal(s.k.loose['order-counter'],undefined);assert.equal(s.k.staff.members[0].blocked,'Waiting for this customer');
+ const s=scene('matcha');hire(s,'server');open(s);s.c.upcoming={phase:'queued',order:'coffee',elapsed:0};coffee(s);until(s,()=>s.k.staff.members[0].held==='coffee');step(s,40);assert.equal(s.k.loose['order-counter'],undefined);assert.equal(s.k.staff.members[0].blocked,'Need bench');
  const next=s.c.upcoming;s.c.people[0].phase='walking';s.c.people.push(next);next.phase='waiting';s.c.active=1;s.c.upcoming=null;until(s,()=>s.k.loose['order-counter']==='coffee');
 });
 test('server retains a cup while ice is inaccessible and finishes after access returns',()=>{
@@ -140,4 +140,17 @@ test('washer keeps the drink when every side of the bin is blocked',()=>{
  const s=scene(),w=hire(s,'washer');s.layout.push({id:'bin-blocker',kind:'counter',column:2,row:3},{id:'bin-side-blocker',kind:'counter',column:3,row:4});
  s.k.returns=['coffee'];open(s);until(s,()=>w.held==='coffee');step(s,100);
  assert.equal(w.held,'coffee');assert.equal(w.blocked,'Cannot reach bin');assert.equal(s.k.sinkCup,null);
+});
+
+
+test('server parks a future order on a bench and then serves the current customer',()=>{
+ const s=scene('matcha');const server=hire(s,'server');open(s);s.c.upcoming={phase:'queued',order:'coffee',elapsed:0};coffee(s);
+ until(s,()=>server.held==='coffee');step(s,30);assert.equal(server.blocked,'Need bench');
+ s.layout.push({id:'spare-bench',kind:'counter',column:4,row:4,rotation:2});
+ until(s,()=>s.k.loose['spare-bench']==='coffee');assert.equal(server.held,null);
+ step(s,40);assert.equal(server.held,null);assert.equal(s.k.loose['spare-bench'],'coffee');
+ s.k.loose['coffee-counter']='matcha';until(s,()=>s.k.loose['order-counter']==='matcha');
+ assert.equal(s.k.loose['spare-bench'],'coffee');assert.equal(server.held,null);
+ delete s.k.loose['order-counter'];s.c.people[0].phase='walking';const next=s.c.upcoming;s.c.people.push(next);next.phase='waiting';s.c.active=1;s.c.upcoming=null;
+ until(s,()=>s.k.loose['order-counter']==='coffee');assert.equal(s.k.loose['spare-bench'],undefined);
 });
