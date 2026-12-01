@@ -615,11 +615,11 @@ $('startRound').onclick=beginRound;
 function recipeTrainingPaused(){return round.phase==='playing'&&(coffeeLessonPaused(countertops,customers)||iceLessonPaused(countertops,customers)||milkLessonPaused(countertops,customers))}
 function onboardingPaused(){return round.phase==='playing'&&(stationCloseups.onboarding||!!(multiplayer?.role==='guest'?round.onboardingPaused:remoteLease?.onboarding))}
 function updateRoundGoal(){
- const playing=round.phase==='playing',goal=earningsTarget(round.number),earned=shiftProfit(round),met=earned>=goal;
+ const playing=round.phase==='playing',goal=earningsTarget(round.number),earned=round.earned??0,met=shiftProfit(round)>=goal;
  const setText=(id,text)=>{if($(id).textContent!==text)$(id).textContent=text};
  $('roundGoal').hidden=!playing;
  $('roundGoal').classList.toggle('goal-met',met);
- $('roundGoal').setAttribute('aria-label','$'+earned+' of $'+goal+' profit');
+ $('roundGoal').setAttribute('aria-label','$'+earned+' in sales; $'+goal+' profit goal. Wages deducted at the end of the day.');
  setText('roundGoalCount','$'+earned+' / $'+goal);
  setText('roundGoalSummary','Shift '+(completedShifts(round)+1)+' · Profit target $'+earningsTarget(nextRoundNumber(round)));
  document.body.classList.toggle('round-playing',playing);
