@@ -4,7 +4,7 @@ import {tickServer,tickWasher} from './staff-service.js?v=washer-bin1';
 import {preparationCustomers} from './order-queue.js';
 import {workerAreaSize,rollWorkerArea,squareWorkArea,inWorkArea} from './staff-area.js?v=worker-area1';
 import {canPassActors} from './player-movement.js?v=worker-counter-wages1';
-import {syncStaffOrders,canWorkDrink} from './staff-orders.js?v=tray-cups1';
+import {syncStaffOrders,canWorkDrink} from './staff-orders.js?v=dirty-handoff2';
 import {startAutoMilk} from './milk.js?v=ready-milk1';
 import {addMatchaMilk} from './matcha.js?v=barista-handoff1';
 import {GRID,centerOf,occupied,tileAt} from './layout.js?v=barista-handoff1';
@@ -159,7 +159,7 @@ function walk(person,layout,target,dt,players,reach=0){
 function facePiece(person,piece){if(!piece)return;const at=centerOf(piece.column,piece.row);person.motion.angle=Math.atan2(at.x-person.motion.x,at.z-person.motion.z)}
 function waitingOrders(customers){return preparationCustomers(customers).flatMap(({customer:p})=>p.items??[p.order]).filter(r=>RECIPES[r])}
 function sources(kitchen,recipe,job,lockedIds,ticket=null){
- const list=[],valid=cup=>{const parts=ingredients(cup);return parts&&(!isColdMilkCup(cup)||RECIPES[recipe].includes('ice'))&&!parts.includes(job)&&parts.every(i=>RECIPES[recipe].includes(i))&&!(job==='coffee'&&RECIPES[recipe].includes('matcha')&&!parts.includes('matcha')&&staffMembers(kitchen).some(p=>p.onDuty&&p.job==='matcha'))};
+ const list=[],valid=cup=>{const parts=ingredients(cup);return parts&&(!isColdMilkCup(cup)||RECIPES[recipe].includes('ice'))&&!parts.includes(job)&&parts.every(i=>RECIPES[recipe].includes(i))};
  for(const machine of kitchen.stations){if(!machine.counter||lockedIds.includes(machine.id))continue;
   if((machine.type??machine.id)==='cups'&&machine.cups>0&&valid('clean'))list.push({kind:'holder',id:machine.id,counter:machine.counter,rotation:machine.rotation,cup:'clean'});
   for(let index=0;index<(machine.slots?.length??0);index++){const p=machine.slots[index].production,resume=!!ticket&&p?.drinkId===ticket.id&&ingredients(p.drink)?.includes(job),cup=resume?p.drink:machineSlotState(machine,index).output;if(cup&&(resume||valid(cup)))list.push({kind:'machine',id:machine.id,counter:machine.counter,rotation:machine.rotation,index,cup,resume})}
@@ -191,7 +191,7 @@ function claimProduction(person,machine,index,recipe,drinkId){
  if(machine.type==='matcha'&&!p.poured&&!p.automatic){p.automatic=true;p.remaining=p.ready?0:4*(1-(p.progress??0))}
 }
 function prepDirtyMilk(kitchen,machine,recipe,drink){
- return machine.type==='coffee'&&recipe==='dirty-matcha-latte'&&ingredients(drink)?.includes('coffee')&&!ingredients(drink).includes('matcha')&&!ingredients(drink).includes('milk')&&!(machine.milk?.amount>0)&&!staffMembers(kitchen).some(p=>p.onDuty&&p.job==='matcha');
+ return machine.type==='coffee'&&recipe==='dirty-matcha-latte'&&ingredients(drink)?.includes('coffee')&&!ingredients(drink).includes('matcha')&&!ingredients(drink).includes('milk');
 }
 function hotMilkNeeded(recipe,drink){const target=RECIPES[recipe],parts=ingredients(drink);return target?.includes('milk')&&!target.includes('ice')&&parts&&!parts.includes('milk')&&target.filter(i=>i!=='milk').every(i=>parts.includes(i))}
 export function tickStaff(kitchen,customers,dt,lockedIds=[],extraHeld=null,layout=[],players=[]){

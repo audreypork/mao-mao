@@ -37,11 +37,17 @@ export function canWorkDrink(d,person,k){
  if(!RECIPES[d.recipe]?.includes(job))return false;
  if(d.machineId&&d.machineId!==machine.id&&k.staff.members.some(p=>p.onDuty&&p.id!==person.id&&p.machineId===d.machineId&&p.job===job&&(!p.task||p.task.drinkId===d.id)))return false;
  if(d.location&&(d.location==='player'||d.location==='guest'||d.location.startsWith('loose:order-counter')||d.location.startsWith('staff:')&&d.location!=='staff:'+person.id))return false;
- if(!parts.length&&job==='coffee'&&RECIPES[d.recipe].includes('matcha')&&k.staff.members.some(p=>p.onDuty&&p.job==='matcha'))return false;
+ // Finish the other station's pending base before starting another two-base cup.
+ // Otherwise two single-slot machines can fill up while each waits for the other.
+ if(!parts.length&&RECIPES[d.recipe].includes('coffee')&&RECIPES[d.recipe].includes('matcha')&&(k.staff.drinks??[]).some(other=>{
+  if(other.id===d.id||!RECIPES[other.recipe]?.includes(job))return false;
+  const contents=ingredients(other.cup)??[],owner=k.staff.members.find(p=>p.id===other.owner);
+  return !contents.includes(job)&&(contents.some(i=>i==='coffee'||i==='matcha')||owner&&owner.job!==job);
+ }))return false;
  if(!parts.includes(job))return !d.location||d.ready;
  // Continue a partly prepared cup or add the hot milk after all bases are present.
  if(!d.ready)return true;
- const target=RECIPES[d.recipe];return !target.includes('ice')&&!parts.includes('milk')&&target.includes('milk')&&(target.filter(i=>i!=='milk').every(i=>parts.includes(i))||(job==='coffee'&&d.recipe==='dirty-matcha-latte'&&!k.staff.members.some(p=>p.onDuty&&p.job==='matcha')));
+ const target=RECIPES[d.recipe];return !target.includes('ice')&&!parts.includes('milk')&&target.includes('milk')&&(target.filter(i=>i!=='milk').every(i=>parts.includes(i))||(job==='coffee'&&d.recipe==='dirty-matcha-latte'));
 }
 
 export function completeStaffDrink(k,customer){const d=k.staff?.drinks?.find(d=>d.location==='loose:order-counter'&&(customer.staffDrinkIds??[]).some(ticket=>ticket.id===d.id));if(!d)return;customer.staffDrinkIds=(customer.staffDrinkIds??[]).filter(x=>x.id!==d.id);k.staff.drinks=k.staff.drinks.filter(x=>x.id!==d.id)}

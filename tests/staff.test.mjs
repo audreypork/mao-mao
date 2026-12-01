@@ -94,8 +94,8 @@ test('timesheet assigns, totals and removes existing hires; Done confirms presen
  }finally{h.restore()}
 });
 
-test('dirty hot matcha transfers one cup between the two stations, then adds hot milk',()=>{
- const {k,layout}=scene();hireBarista(k,round,100);hireBarista(k,{...round,shiftsCompleted:1},100);assignStaff(k,round,staffMembers(k)[1].id,'matcha');startStaffShift(k,{money:100},layout);
+test('matcha-first dirty latte transfers one cup to coffee, then adds hot milk',()=>{
+ const {k,layout}=scene();hireBarista(k,round,100);hireBarista(k,{...round,shiftsCompleted:1},100);assignStaff(k,round,staffMembers(k)[1].id,'matcha');k.staff.members.reverse();startStaffShift(k,{money:100},layout);
  const customers={people:[{phase:'waiting',order:'dirty-matcha-latte'}]};advance(k,layout,customers,50);
  assert.equal(k.brew.drink,'dirty-matcha-latte');assert.equal(machineView(k,'matcha').matcha,null);assert.equal(k.stations.find(m=>m.id==='cups').cups,2);
 });
@@ -149,12 +149,12 @@ test('lone coffee staff prepare milk while the shot is away and keep it separate
  // Prepared milk follows the returned cup, even before matcha is added.
  interactCup(k,'counter-1');assert.equal(k.held,'latte');assert.equal(k.milk,null);assert.equal(k.stations.find(m=>m.id==='cups').cups,2);
 });
-test('the second base station steams milk in either dirty-drink handoff direction',()=>{
+test('coffee steams milk before or after matcha depending on which base starts',()=>{
  for(const first of ['coffee','matcha']){
   const {k,layout}=scene();hireBarista(k,round,100);hireBarista(k,{...round,shiftsCompleted:1},100);assignStaff(k,round,staffMembers(k)[1].id,'matcha');startStaffShift(k,{money:100},layout);
   const second=first==='coffee'?'matcha':'coffee',customers={people:[{phase:'waiting',order:'dirty-matcha-latte'}]};k.held='clean';interactCup(k,k.stations.find(m=>m.id===first).counter);
   const milkWorkers=new Set();for(let i=0;i<500;i++){advance(k,layout,customers,.1);for(const p of staffMembers(k))if(p.held==='milk'||p.task?.phase==='steam')milkWorkers.add(p.job)}
-  assert.deepEqual([...milkWorkers],[second]);assert.equal(k.stations.find(m=>m.id===second).slots[0].production.drink,'dirty-matcha-latte');assert.equal(k.stations.find(m=>m.id==='cups').cups,3);
+  assert.deepEqual([...milkWorkers],['coffee']);assert.equal(k.stations.find(m=>m.id===second).slots[0].production.drink,'dirty-matcha-latte');assert.equal(k.stations.find(m=>m.id==='cups').cups,3);
  }
 });
 test('lone coffee staff never pre-steam milk for iced dirty matcha',()=>{
