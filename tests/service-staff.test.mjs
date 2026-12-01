@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {initialStations,tickAutoSink} from '../dist/stations.js';
 import {migrateMachines,forMachines,machineSlotState} from '../dist/machines.js';
-import {recruitCandidates,hireBarista,staffMembers,staffStations,confirmStaff,assignStaff,startStaffShift,endStaffShift,tickStaff,baristaWage,staffWorkArea} from '../dist/staff.js';
+import {recruitCandidates,hireBarista,staffMembers,staffStations,confirmStaff,assignStaff,startStaffShift,endStaffShift,tickStaff,baristaWage,staffWorkArea,staffWorldPositions} from '../dist/staff.js';
 import {centerOf} from '../dist/layout.js';
 import {workerAreaSize,inWorkArea} from '../dist/staff-area.js';
 import {createPhone} from '../dist/phone.js';
@@ -93,4 +93,19 @@ test('washer treats unfinished drinks and clean cups placed in Out as returns',(
  const s=scene();const w=hire(s,'washer');s.k.stations.find(m=>m.id==='cups').cups=0;s.k.returns=['clean','matcha','coffee'];open(s);
  until(s,()=>s.k.stations.find(m=>m.id==='cups').cups===3);
  assert.deepEqual(s.k.returns,[]);assert.equal(w.held,null);assert.equal(s.k.sinkCup,null);
+});
+
+
+test('hired Server appears beside serving counter before phone confirmation and after loading',()=>{
+ const s=scene(),server=hire(s,'server');
+ assert.equal(server.present,true);assert.equal(server.onDuty,false);
+ const positions=staffWorldPositions(s.k,s.layout,false);
+ assert.equal(positions.length,1);assert.equal(positions[0].id,server.id);
+ assert.equal(positions[0].column,1);assert.equal(positions[0].row,2);
+ const restored=JSON.parse(JSON.stringify(s.k));restored.staff.members[0].present=false;
+ assert.equal(staffMembers(restored)[0].present,true);
+ assert.equal(staffWorldPositions(restored,s.layout,false).length,1);
+ startStaffShift(restored,{money:200},s.layout);
+ assert.equal(staffMembers(restored)[0].onDuty,true);
+ assert.equal(staffWorldPositions(restored,s.layout,true).length,1);
 });

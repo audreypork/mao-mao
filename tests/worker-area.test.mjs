@@ -38,7 +38,7 @@ test('ordinary workers brew within 3×3, and relocation updates their displayed 
  recruitCandidates(k,round,()=>.1);hireBarista(k,round,100);const p=staffMembers(k)[0];p.present=true;startStaffShift(k,{money:100},layout);
  const area=staffWorkArea(k,layout,p);for(let i=0;i<200;i++){tickStaff(k,{people:[{phase:'waiting',order:'coffee'}]},.1,[],null,layout);tickCoffee(k,.1)}
  assert.equal(k.brew.drink,'coffee');assert.deepEqual(p.workArea,area);
- assert.equal(staffWorldPositions(k,layout,true).length,1);p.present=false;assert.equal(staffWorldPositions(k,layout,true).length,0);
+ assert.equal(staffWorldPositions(k,layout,true).length,1);p.present=false;assert.equal(staffWorldPositions(k,layout,true).length,1);
  k.stations.find(m=>m.type==='coffee').counter='counter-4';assert.notDeepEqual(staffWorkArea(k,layout,p),area);
 });
 test('players cannot walk, dash or take a network-sized step through any worker',()=>{

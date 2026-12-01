@@ -40,7 +40,7 @@ export function staffStations(kitchen,role='barista'){
 }
 export function staffMembers(kitchen){
  const team=kitchen.staff?.members??(kitchen.staff?.hired?[kitchen.staff]:[]);
- for(const [i,person] of team.entries()){person.id??='staff-'+(i+1);person.name??=NAMES[i%NAMES.length];person.face??=i%NAMES.length;person.present??=true;person.speed??=2.3;person.role=staffRole(person);person.workAreaSize=workerAreaSize(person);
+ for(const [i,person] of team.entries()){person.id??='staff-'+(i+1);person.name??=NAMES[i%NAMES.length];person.face??=i%NAMES.length;if(person.hired)person.present=true;else person.present??=true;person.speed??=2.3;person.role=staffRole(person);person.workAreaSize=workerAreaSize(person);
   if(person.machineId===undefined)person.machineId=staffStations(kitchen,staffRole(person)).find(m=>m.type===(person.job??(staffRole(person)==='washer'?'sink':staffRole(person)==='server'?'server':'coffee')))?.id??null;
  }
  return team;
@@ -55,7 +55,7 @@ export function hireBarista(kitchen,round,money=Infinity,candidateId=null){
  if(!machine)return{ok:false,message:role==='washer'?'Place an unstaffed sink first.':'All stations are staffed.'};
  if(money<totalStaffWages(members)+baristaWage(candidate))return{ok:false,message:'Not enough for this shift’s wages.'};
  const serial=kitchen.staff?.nextId??members.length+1;
- const person={id:'staff-'+serial,name:NAMES[(serial-1)%NAMES.length],face:(serial-1)%NAMES.length,...candidate,hired:true,role,machineId:machine.id,job:machine.type,onDuty:false,present:false};
+ const person={id:'staff-'+serial,name:NAMES[(serial-1)%NAMES.length],face:(serial-1)%NAMES.length,...candidate,hired:true,role,machineId:machine.id,job:machine.type,onDuty:false,present:true};
  kitchen.staff={...kitchen.staff,hiredRound:kitchen.staff.shortlistRound,members:[...members,person],nextId:serial+1};return{ok:true};
 }
 export function confirmStaff(kitchen,round,money){
