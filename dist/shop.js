@@ -1,9 +1,9 @@
 import {machineCatalogue} from './machine-shop.js?v=counter-profit1';
 import {upgradeVoters} from './cooperation.js?v=place-sell1';
 import {catPortrait} from './cat-portrait.js?v=barista-handoff1';
-import {UPGRADES,upgradeStatus,catalogueItems,SHOP_SECTIONS,LOCKED_SHOP_SECTIONS,kitchenUnlocked,KITCHEN_LOCK_MESSAGE,upgradeLockReason} from './upgrades.js?v=serving-tray1';
-import {upgradePortrait} from './shop-art.js?v=serving-tray1';
-export {catalogueItems} from './upgrades.js?v=serving-tray1';
+import {UPGRADES,upgradeStatus,catalogueItems,SHOP_SECTIONS,LOCKED_SHOP_SECTIONS,kitchenUnlocked,KITCHEN_LOCK_MESSAGE,upgradeLockReason} from './upgrades.js?v=tray-cups1';
+import {upgradePortrait} from './shop-art.js?v=tray-cups1';
+export {catalogueItems} from './upgrades.js?v=tray-cups1';
 export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=>{},canBuy=()=>true,getRound=()=>0,getProfit=()=>0,getLayout=()=>[]}){
  const root=document.createElement('dialog');root.className='upgrade-shop simple-catalogue';root.setAttribute('aria-labelledby','shop-title');
  root.innerHTML='<header><div class="shop-heading"><h2 id="shop-title">Upgrades</h2></div><div class="money-badge" aria-label="Available money"><span class="coin-icon" aria-hidden="true">$</span><span class="shop-wallet-amount" role="status" aria-live="polite"></span></div></header><div class="shop-body"><nav aria-label="Upgrade sections"></nav><div class="shop-scroll" tabindex="0" aria-label="All upgrades"></div></div><footer><p class="shop-message" role="status"></p><button class="shop-continue">Done</button></footer>';

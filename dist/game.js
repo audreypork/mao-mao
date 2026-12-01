@@ -1,4 +1,4 @@
-import {settleTray,swapTrayDrinks} from './tray.js?v=serving-tray1';
+import {settleTray,swapTrayDrinks,isTrayCup} from './tray.js?v=tray-cups1';
 import {createFrameGate} from './performance-budget.js?v=performance1';
 import {staffSpecies,staffRole} from './staff-roles.js';
 import {COUNTER_TOP,COUNTER_CUP_Y,CABINET_HEIGHT,CABINET_CENTER,CHARACTER_RADIUS,CUSTOMER_LANE_X,clearOfFurniture} from './counter-dimensions.js?v=counter-height2';
@@ -44,13 +44,13 @@ let matchaUnlock=null,shiftSummary=null;
 import {steerJoystick} from './joystick-steering.js?v=barista-handoff1';
 import {createTouchControls} from './touch.js?v=barista-handoff1';
 import {inventoryItems,kitchenReady} from './inventory.js?v=place-sell1';
-import {upgradePortrait} from './shop-art.js?v=serving-tray1';
+import {upgradePortrait} from './shop-art.js?v=tray-cups1';
 import {applyKitchenEdit,moveUpgradeVote,agreedUpgrade} from './cooperation.js?v=place-sell1';
-import {cupVisualKey} from './network-performance.js?v=serving-tray1';
+import {cupVisualKey} from './network-performance.js?v=tray-cups1';
 import {moveCharacter,clearOfPlayer,findPlayerSpawn} from './player-movement.js?v=worker-counter-wages1';
-import {createMultiplayer} from './multiplayer.js?v=serving-tray1';
-import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease,recoverHeldItem} from './multiplayer-state.js?v=serving-tray1';
-import {useStation} from './station-actions.js?v=serving-tray1';
+import {createMultiplayer} from './multiplayer.js?v=tray-cups1';
+import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease,recoverHeldItem} from './multiplayer-state.js?v=tray-cups1';
+import {useStation} from './station-actions.js?v=tray-cups1';
 import {applyCatLook,cleanLook} from './cat-customisation.js?v=barista-handoff1';
 let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
 import {createEmotes} from './emotes.js?v=barista-handoff1';
@@ -62,9 +62,9 @@ import {createStationCloseups} from './closeups.js?v=barista-handoff1';
 import {createCafeAudio} from './audio.js?v=cold-milk-audio3';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=barista-handoff1';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=drink-owner2';
-import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=serving-tray1';
-import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=serving-tray1';
-import {createShop} from './shop.js?v=serving-tray1';
+import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=tray-cups1';
+import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=tray-cups1';
+import {createShop} from './shop.js?v=tray-cups1';
 import {createCatCustomisation} from './cat-customisation.js?v=barista-handoff1';
 let catCustomisation=null,touchControls=null;
 const upgrades={...initialUpgrades(),...savedGame?.upgrades};let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
@@ -399,13 +399,13 @@ for(const station of countertops.stations){const model=art.station(station.type?
 function carriedItem(kind){return kind==='milk'?milkCarton():art.cup(kind==='dirty',isDrink(kind),kind)}
 const traySwap=document.createElement('button');traySwap.id='swapTray';traySwap.hidden=true;traySwap.type='button';traySwap.onclick=swapCarriedDrinks;document.body.append(traySwap);
 function carriedLoad(held,spare=null){
- if(!spare&&(!upgrades.tray||!isDrink(held)))return carriedItem(held);
+ if(!spare&&(!upgrades.tray||!isTrayCup(held)))return carriedItem(held);
  const load=new THREE.Group();box(.85,.045,.43,M.wood,0,0,0,load);for(const z of [-.21,.21])box(.85,.065,.035,M.olive,0,.04,z,load);
  for(const [i,kind] of [held,spare].filter(Boolean).entries()){const cup=carriedItem(kind);cup.position.set(spare?(i? .22:-.22):0,.035,0);load.add(cup)}return load;
 }
 let renderedCupShape=null;
 function refreshCups(){
- settleTray(countertops);traySwap.hidden=!countertops.trayDrink;traySwap.textContent='Swap drinks · Q';traySwap.setAttribute('aria-label','Swap drinks. Holding '+drinkName(countertops.held)+', tray '+drinkName(countertops.trayDrink));
+ settleTray(countertops);traySwap.hidden=!countertops.trayDrink;traySwap.textContent='Swap cups · Q';traySwap.setAttribute('aria-label','Swap cups. Holding '+drinkName(countertops.held)+', tray '+drinkName(countertops.trayDrink));
  const shape=cupVisualKey(countertops);
  if(shape===renderedCupShape)return;
  renderedCupShape=shape;

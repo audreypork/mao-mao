@@ -35,13 +35,34 @@ test('tray collects finished coffee and matcha from separate machines',()=>{
  const matcha=createMachine('matcha','matcha',{counter:'counter-2'});matcha.slots[0].production={poured:true,drink:'matcha'};k.stations.push(matcha);
  useStation(k,target('counter-2'));assert.equal(k.held,'matcha');assert.equal(k.trayDrink,'latte');assert.equal(matcha.slots[0].production,null);
 });
-test('without the upgrade hands stay single capacity; tray does not steal unfinished drinks or clean cups',()=>{
+test('without the upgrade hands stay single capacity; tray does not steal unfinished drinks',()=>{
  const k=kitchen(false);k.held='coffee';k.loose.a='latte';useStation(k,target('a'));assert.equal(k.trayDrink,undefined);assert.equal(k.loose.a,'latte');
- k.upgrades.tray=true;useStation(k,target('counter-3'));assert.equal(k.held,'coffee');assert.equal(k.stations[1].cups,3);
+ k.upgrades.tray=true;
  k.stations[0].slots[0].production={manual:false,remaining:2,drink:'coffee'};useStation(k,target('counter-1'));assert.equal(k.held,'coffee');assert.equal(k.trayDrink,undefined);assert.equal(k.stations[0].slots[0].production.remaining,2);
 });
 test('tray survives state serialization; shift reset and disconnect recover both slots',()=>{
  const k=kitchen();k.held='latte';k.trayDrink='matcha';const copy=JSON.parse(JSON.stringify(k));assert.equal(copy.trayDrink,'matcha');
  const guest={held:'coffee',trayDrink:'iced-latte'},queue=[];assert.equal(swapTrayDrinks(guest,k.upgrades),true);assert.equal(swapTrayDrinks(guest,k.upgrades),true);recoverHeldItem(k,guest,queue);assert.deepEqual(queue,['coffee','iced-latte']);assert.equal(guest.trayDrink,null);assert.equal(k.held,'latte');
  resetRoundCups(k);assert.equal(k.held,null);assert.equal(k.trayDrink,null);assert.equal(k.upgrades.tray,true);
+});
+
+test('tray collects two empty cups and loads them into separate machines',()=>{
+ const k=kitchen();k.stations.push(createMachine('coffee','coffee-2',{counter:'counter-2'}));
+ useStation(k,target('counter-3'));useStation(k,target('counter-3'));
+ assert.equal(k.held,'clean');assert.equal(k.trayDrink,'clean');assert.equal(k.stations[1].cups,1);
+ useStation(k,target('counter-1'));assert.equal(k.held,'clean');assert.equal(k.trayDrink,null);assert.ok(k.stations[0].slots[0].production);
+ useStation(k,target('counter-2'));assert.equal(k.held,null);assert.ok(k.stations.at(-1).slots[0].production);
+});
+test('tray carries mixed empty/full cups and collects washed cups',()=>{
+ const k=kitchen();k.held='latte';useStation(k,target('counter-3'));
+ assert.equal(k.held,'clean');assert.equal(k.trayDrink,'latte');assert.equal(k.stations[1].cups,2);
+ useStation(k,target('empty'));assert.equal(k.held,'latte');assert.equal(k.loose.empty,'clean');
+ const sink=k.stations.find(s=>s.type==='sink');sink.slots[0].production='clean';
+ useStation(k,target('counter-6'));assert.equal(k.held,'clean');assert.equal(k.trayDrink,'latte');assert.equal(sink.slots[0].production,null);
+});
+test('tray collects two dirty cups from returns and washes them without losing either',()=>{
+ const k=kitchen();k.returns=['dirty','dirty'];useStation(k,target('return-counter'));useStation(k,target('return-counter'));
+ assert.equal(k.held,'dirty');assert.equal(k.trayDrink,'dirty');assert.equal(k.returns.length,0);
+ useStation(k,target('counter-6'));assert.equal(k.held,'dirty');assert.equal(k.trayDrink,null);assert.equal(k.stations.find(s=>s.type==='sink').slots[0].production,'dirty');
+ useStation(k,target('spare-counter'));assert.equal(k.held,null);assert.equal(k.loose['spare-counter'],'dirty');
 });
