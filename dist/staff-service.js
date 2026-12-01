@@ -121,7 +121,6 @@ export function tickWasher(ctx){
   const m=kitchen.stations.find(m=>m.id===person.task.sinkId&&m.counter);if(!m){clearTask(ctx);return false}
   return washAtSink(ctx,m,person.task.index);
  }
- if(!cupTray(ctx)){if(kitchen.returns.length||kitchen.stations.some(m=>stationType(m)==='sink'&&m.slots?.some(s=>s.production))||Object.values(kitchen.loose).some(c=>['dirty','clean'].includes(c)))person.blocked='Cup tray full or outside my work area';return false}
  const ready=sinkSource(ctx,'clean')??sinkSource(ctx,'dirty');
  if(ready){person.task={phase:'wash',sinkId:ready.m.id,index:ready.index};return washAtSink(ctx,ready.m,ready.index)}
  if(kitchen.returns.length){

@@ -77,3 +77,20 @@ test('player collecting a reserved drink cancels the server fetch without duplic
 test('washer leaves fresh drinks alone and does not claim customer tickets',()=>{
  const s=scene();hire(s,'washer');open(s);s.k.stations.find(m=>m.id==='cups').cups=1;s.k.loose['coffee-counter']='coffee';step(s,100);assert.equal(s.k.loose['coffee-counter'],'coffee');assert.equal(s.k.staff.members[0].held,null);assert.ok(s.k.staff.drinks.every(d=>d.owner===null));
 });
+
+test('washer clears drinks from Out even when the clean cup tray is full',()=>{
+ const s=scene();const w=hire(s,'washer');s.k.returns=['iced-latte'];open(s);
+ until(s,()=>w.held==='iced-latte');assert.deepEqual(s.k.returns,[]);
+ until(s,()=>w.held==='dirty');
+ until(s,()=>w.held==='clean');step(s,30);
+ assert.equal(w.held,'clean');assert.equal(s.k.stations.find(m=>m.id==='cups').cups,3);
+ assert.equal(w.blocked,'Cup tray full or outside my work area');
+ s.k.stations.find(m=>m.id==='cups').cups=2;until(s,()=>w.held===null);
+ assert.equal(s.k.stations.find(m=>m.id==='cups').cups,3);
+});
+
+test('washer treats unfinished drinks and clean cups placed in Out as returns',()=>{
+ const s=scene();const w=hire(s,'washer');s.k.stations.find(m=>m.id==='cups').cups=0;s.k.returns=['clean','matcha','coffee'];open(s);
+ until(s,()=>s.k.stations.find(m=>m.id==='cups').cups===3);
+ assert.deepEqual(s.k.returns,[]);assert.equal(w.held,null);assert.equal(s.k.sinkCup,null);
+});
