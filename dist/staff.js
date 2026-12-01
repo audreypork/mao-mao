@@ -1,3 +1,4 @@
+import {createRouteCache} from './performance-budget.js?v=performance1';
 import {staffRole} from './staff-roles.js';
 import {tickServer,tickWasher} from './staff-service.js';
 import {preparationCustomers} from './order-queue.js';
@@ -138,7 +139,9 @@ export function staffPath(layout,position,destination,bounds=null,avoid=[]){
  }
  if(!found)return null;const path=[];let at=destination;while(at){path.unshift(centerOf(at.column,at.row));at=seen.get(cellKey(at))}return path;
 }
-function workerPath(person,layout,target){return staffPath(layout,person.motion,target,person.workArea)}
+const routeCaches=new WeakMap();
+function prepareRoutes(layout){let cache=routeCaches.get(layout);if(!cache){cache=createRouteCache();routeCaches.set(layout,cache)}cache.prepare(layout,GRID.columns,GRID.rows);return cache}
+function workerPath(person,layout,target){if(!person.motion||!target)return null;const cache=routeCaches.get(layout)??prepareRoutes(layout);return cache.get(tileAt(person.motion.x,person.motion.z),target,person.workArea,()=>staffPath(layout,person.motion,target,person.workArea))}
 function unreachableTask(person){if(staffRole(person)!=='barista')return person.task?.destinationLabel??'Cannot reach work area';const phase=person.task?.phase;return phase==='fetch'||phase==='plan'?'Cannot reach cup':phase==='milk-fetch'?'Cannot reach milk fridge':phase==='return'?'No reachable space to put this down':'Cannot reach machine'}
 function walk(person,layout,target,dt,players,reach=0){
  const path=(reach?staffPath(layout,person.motion,target,person.workArea,players):null)??workerPath(person,layout,target);if(!path){person.blocked=unreachableTask(person);return false}
@@ -192,7 +195,7 @@ function prepDirtyMilk(kitchen,machine,recipe,drink){
 }
 function hotMilkNeeded(recipe,drink){const target=RECIPES[recipe],parts=ingredients(drink);return target?.includes('milk')&&!target.includes('ice')&&parts&&!parts.includes('milk')&&target.filter(i=>i!=='milk').every(i=>parts.includes(i))}
 export function tickStaff(kitchen,customers,dt,lockedIds=[],extraHeld=null,layout=[],players=[]){
- if(!layout.length||dt<=0)return false;let changed=false;const team=staffMembers(kitchen),drinks=syncStaffOrders(kitchen,customers,team,extraHeld);
+ if(!layout.length||dt<=0)return false;prepareRoutes(layout);let changed=false;const team=staffMembers(kitchen),drinks=syncStaffOrders(kitchen,customers,team,extraHeld);
  for(const person of team){person.moving=false;person.blocked=null;if(!person.onDuty)continue;
   person.motion??=staffPosition(kitchen,layout,person);if(!person.motion)continue;
   if(staffRole(person)!=='barista'){

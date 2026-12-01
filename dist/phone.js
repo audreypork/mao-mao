@@ -2,7 +2,7 @@ import {staffRole,staffRoleName,staffRoleDescription} from './staff-roles.js';
 import {attachStaffProfile} from './staff-profile.js?v=staff-stats1';
 import {workerAreaSize} from './staff-area.js?v=worker-area1';
 import {cloverDogArt} from './clover-story.js?v=barista-handoff1';
-import {HIRING_TARGET,baristaWage,totalStaffWages,bestShiftEarnings} from './staff.js?v=worker-counter-wages1';
+import {HIRING_TARGET,baristaWage,totalStaffWages,bestShiftEarnings} from './staff.js?v=performance1';
 export const HIRING_LINE="Hey, hey! Clover here. I can see you're getting busy. I have a few friends that could help.";
 export function createPhone({savedState,getState,portrait=()=>'',onPause=()=>{},onRing=()=>{},onStopRing=()=>{},onSpeak=()=>{},onStopSpeaking=()=>{},onHire,onJob,onRemove,onSkip=()=>({ok:true}),onDone=()=>({ok:true}),onStartShift=()=>{}}){
  const button=document.getElementById('openPhone'),dialog=document.createElement('dialog');dialog.className='cafe-phone-dialog phone-conversation';dialog.setAttribute('aria-label','Clover');
