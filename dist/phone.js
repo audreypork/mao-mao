@@ -1,3 +1,4 @@
+import {attachStaffProfile} from './staff-profile.js?v=staff-stats1';
 import {workerAreaSize} from './staff-area.js?v=worker-area1';
 import {cloverDogArt} from './clover-story.js?v=barista-handoff1';
 import {HIRING_TARGET,baristaWage,totalStaffWages,bestShiftEarnings} from './staff.js?v=worker-counter-wages1';
@@ -13,7 +14,7 @@ export function createPhone({savedState,getState,portrait=()=>'',onPause=()=>{},
  function speak(){stopSpeech();index=0;find('.friend-message').textContent='';find('.friend-announcement').textContent='';if(reduced()){finishLine();return}typing=true;find('.phone-intro').classList.add('speaking');
   const type=()=>{if(!dialog.open||document.hidden){stopSpeech();return}const letter=HIRING_LINE[index++];find('.friend-message').textContent=HIRING_LINE.slice(0,index);if(/[a-z]/i.test(letter)&&index%2===0)onSpeak(index);if(index===HIRING_LINE.length){finishLine();return}timer=setTimeout(type,/[.!?]/.test(letter)?160:26)};type();
  }
- function close(){preparing=false;stopSpeech();onStopRing();button.classList.remove('ringing');dialog.close();onPause(false);focus?.focus()}
+ function close(){for(const card of dialog.querySelectorAll('.staff-profile-card'))card.hidePopover();preparing=false;stopSpeech();onStopRing();button.classList.remove('ringing');dialog.close();onPause(false);focus?.focus()}
  function selectionScreen(){const state=getState();return state.round.phase!=='playing'&&state.candidates&&!state.recruitmentDone&&!state.hiredThisShift?'recruit':'sheet'}
  function open(call=false){focus=document.activeElement;onPause(true);showScreen(call?'call':selectionScreen());dialog.showModal();if(call){button.classList.add('ringing');onRing();find('.phone-answer').focus()}else{renderKey='';update();find(screen==='recruit'?'.recruit-skip':'.staff-done').focus()}}
  function result(value){find('.staff-error').hidden=value?.ok!==false;find('.staff-error').textContent=value?.ok===false?(value.message??'Please try again.') : '';renderKey='';update()}
@@ -23,9 +24,9 @@ export function createPhone({savedState,getState,portrait=()=>'',onPause=()=>{},
   const cannotHire=playing||!!state.hiredThisShift||!!state.recruitmentDone||blocked||!unlocked||stations.length<=team.length;find('.recruit-skip').disabled=blocked;
   if(screen==='recruit'&&(state.recruitmentDone||state.hiredThisShift))showScreen('sheet');
   find('.staff-done').disabled=blocked||(!playing&&state.money<total)||team.some(p=>!stations.some(m=>m.id===p.machineId));
-  const key=JSON.stringify([team.map(p=>[p.id,p.name,p.face,p.machineId,p.workAreaSize]),state.candidates,state.hiredThisShift,state.recruitmentDone,stations,blocked,playing,state.money]);
+  const key=JSON.stringify([team.map(p=>[p.id,p.name,p.face,p.machineId,p.workAreaSize,p.speed,p.specialty]),state.candidates,state.hiredThisShift,state.recruitmentDone,stations,blocked,playing,state.money]);
   const changed=key!==renderKey;if(changed){renderKey=key;const body=find('tbody');body.replaceChildren();for(const person of team){
-   const row=document.createElement('tr'),identity=document.createElement('td'),face=document.createElement('img'),name=document.createElement('span');face.src=portrait(person);face.alt='';name.textContent=person.name+' · '+workerAreaSize(person)+'×'+workerAreaSize(person)+' area';identity.className='staff-identity';identity.append(face,name);
+   const row=document.createElement('tr'),identity=document.createElement('td'),face=document.createElement('img'),name=document.createElement('span');face.src=portrait(person);face.alt='';name.textContent=person.name+' · '+workerAreaSize(person)+'×'+workerAreaSize(person)+' area';identity.className='staff-identity';identity.append(face,name);attachStaffProfile(identity,person,stations,dialog);
    const assignment=document.createElement('td'),select=document.createElement('select');select.setAttribute('aria-label',person.name+' station');select.disabled=blocked;
    if(!stations.some(m=>m.id===person.machineId)){const option=document.createElement('option');option.value='';option.textContent='—';select.append(option)}
    for(const machine of stations){const option=document.createElement('option');option.value=machine.id;option.textContent=machine.label;select.append(option)}select.value=person.machineId??'';select.onchange=()=>result(onJob(person.id,select.value));assignment.append(select);
