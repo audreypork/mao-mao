@@ -1,3 +1,4 @@
+import {GRID,occupied} from './layout.js?v=barista-handoff1';
 import {ingredients,RECIPES,recipeForCup,missingIngredients,addColdMilk,addIngredient,containsIngredient,isColdMilkCup} from './recipes.js?v=barista-handoff1';
 import {machineSlotState} from './machines.js?v=machine-rewards1';
 import {inWorkArea} from './staff-area.js?v=worker-area1';
@@ -8,7 +9,23 @@ function route(ctx,counter,rotation){
  // The open-top bin is usable from every side, unlike a machine's working face.
  const rotations=piece.kind==='bin'?[0,1,2,3]:[rotation];let best=null;
  for(const side of rotations){const target=ctx.approach(ctx.layout,piece,side),path=target&&ctx.workerPath(ctx.person,ctx.layout,target);if(path&&(!best||path.length<best.length))best={piece,target,length:path.length}}
+ if(best)return best;
+ // Reach around an exposed front corner without walking through furniture.
+ // A closed corner (both adjoining squares occupied or outside) blocks the reach.
+ for(const target of serviceCornerTargets(ctx.layout,piece,rotation)){
+  const path=ctx.workerPath(ctx.person,ctx.layout,target);
+  if(path&&(!best||path.length<best.length))best={piece,target,length:path.length};
+ }
  return best;
+}
+export function serviceCornerTargets(layout,piece,rotation){
+ if(!piece||piece.stored||piece.kind==='fridge')return [];
+ const directions=[[0,1],[1,0],[0,-1],[-1,0]],sides=piece.kind==='bin'?[0,1,2,3]:[rotation??piece.rotation??0],targets=[];
+ const open=(column,row)=>column>=0&&column<GRID.columns&&row>=0&&row<GRID.rows&&!occupied(layout,column,row);
+ for(const side of sides){const [dx,dz]=directions[side];for(const sign of [-1,1]){
+  const sx=dz*sign,sz=-dx*sign,column=piece.column+dx+sx,row=piece.row+dz+sz;
+  if(open(column,row)&&(open(piece.column+dx,piece.row+dz)||open(piece.column+sx,piece.row+sz))&&!targets.some(t=>t.column===column&&t.row===row))targets.push({column,row});
+ }}return targets;
 }
 function go(ctx,counter,rotation,label){
  const {person}=ctx;person.task??={phase:'plan'};person.task.destinationLabel=label;

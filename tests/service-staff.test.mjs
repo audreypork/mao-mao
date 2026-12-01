@@ -154,3 +154,13 @@ test('server parks a future order on a bench and then serves the current custome
  delete s.k.loose['order-counter'];s.c.people[0].phase='walking';const next=s.c.upcoming;s.c.people.push(next);next.phase='waiting';s.c.active=1;s.c.upcoming=null;
  until(s,()=>s.k.loose['order-counter']==='coffee');assert.equal(s.k.loose['spare-bench'],undefined);
 });
+
+test('washer can reach an exposed bin corner while staying inside its work area',()=>{
+ const s=scene(),w=hire(s,'washer');open(s);
+ Object.assign(s.layout.find(p=>p.id==='bin'),{column:3,row:4});
+ // The adjacent floor is outside this worker's area; the diagonal corner is inside.
+ s.layout.push({id:'front-blocker',kind:'counter',column:2,row:4});
+ w.held='coffee';until(s,()=>w.held==='dirty');
+ assert.deepEqual(tileAt(w.motion.x,w.motion.z),{column:2,row:3});
+ assert.equal(inWorkArea(w.workArea,tileAt(w.motion.x,w.motion.z)),true);
+});
