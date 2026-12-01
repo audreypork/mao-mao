@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {initialStations,tickAutoSink} from '../dist/stations.js';
 import {migrateMachines,forMachines,machineSlotState} from '../dist/machines.js';
 import {recruitCandidates,hireBarista,staffMembers,staffStations,confirmStaff,assignStaff,startStaffShift,endStaffShift,tickStaff,baristaWage,staffWorkArea,staffWorldPositions} from '../dist/staff.js';
-import {centerOf} from '../dist/layout.js';
+import {centerOf,tileAt} from '../dist/layout.js';
 import {workerAreaSize,inWorkArea} from '../dist/staff-area.js';
 import {createPhone} from '../dist/phone.js';
 import {phoneHarness} from './helpers/phone-dom.mjs';
@@ -119,4 +119,25 @@ test('Hire confirms the Server and closes the phone directly to the kitchen',()=
   assert.equal(ui.phone.active,false);assert.equal(confirmed,1);assert.equal(started,0);
   assert.equal(staffMembers(s.k)[0].role,'server');assert.equal(staffMembers(s.k)[0].present,true);assert.equal(staffMembers(s.k)[0].scheduled,true);
  }finally{h.restore()}
+});
+
+
+test('washer empties returned drinks when the bin faces beyond the kitchen edge',()=>{
+ const s=scene(),w=hire(s,'washer');s.layout.find(p=>p.id==='bin').rotation=0;
+ s.k.stations.find(m=>m.id==='cups').cups=2;s.k.returns=['latte'];open(s);
+ until(s,()=>w.held==='latte');until(s,()=>w.held==='dirty');
+ assert.deepEqual(tileAt(w.motion.x,w.motion.z),{column:2,row:3});
+ until(s,()=>s.k.stations.find(m=>m.id==='cups').cups===3);assert.equal(w.held,null);assert.equal(s.k.returns.length,0);
+});
+test('washer uses the side of the default corner bin when its other sides are blocked or outside',()=>{
+ const s=scene(),w=hire(s,'washer');Object.assign(s.layout.find(p=>p.id==='bin'),{column:0,row:4,rotation:0});
+ Object.assign(s.layout.find(p=>p.id==='sink-counter'),{column:1,row:2});Object.assign(s.layout.find(p=>p.id==='cup-counter'),{column:2,row:4,rotation:2});
+ s.k.stations.find(m=>m.id==='cups').cups=2;s.k.returns=['iced-latte'];open(s);
+ until(s,()=>w.held==='dirty');assert.deepEqual(tileAt(w.motion.x,w.motion.z),{column:1,row:4});
+ until(s,()=>s.k.stations.find(m=>m.id==='cups').cups===3);assert.equal(w.held,null);
+});
+test('washer keeps the drink when every side of the bin is blocked',()=>{
+ const s=scene(),w=hire(s,'washer');s.layout.push({id:'bin-blocker',kind:'counter',column:2,row:3},{id:'bin-side-blocker',kind:'counter',column:3,row:4});
+ s.k.returns=['coffee'];open(s);until(s,()=>w.held==='coffee');step(s,100);
+ assert.equal(w.held,'coffee');assert.equal(w.blocked,'Cannot reach bin');assert.equal(s.k.sinkCup,null);
 });

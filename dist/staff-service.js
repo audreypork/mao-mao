@@ -3,7 +3,13 @@ import {machineSlotState} from './machines.js?v=machine-rewards1';
 import {inWorkArea} from './staff-area.js?v=worker-area1';
 
 function stationType(s){return s.type??s.id}
-function route(ctx,counter,rotation){const piece=ctx.layout.find(p=>p.id===counter&&!p.stored),target=ctx.approach(ctx.layout,piece,rotation);return target&&ctx.workerPath(ctx.person,ctx.layout,target)?{piece,target}:null}
+function route(ctx,counter,rotation){
+ const piece=ctx.layout.find(p=>p.id===counter&&!p.stored);if(!piece)return null;
+ // The open-top bin is usable from every side, unlike a machine's working face.
+ const rotations=piece.kind==='bin'?[0,1,2,3]:[rotation];let best=null;
+ for(const side of rotations){const target=ctx.approach(ctx.layout,piece,side),path=target&&ctx.workerPath(ctx.person,ctx.layout,target);if(path&&(!best||path.length<best.length))best={piece,target,length:path.length}}
+ return best;
+}
 function go(ctx,counter,rotation,label){
  const {person}=ctx;person.task??={phase:'plan'};person.task.destinationLabel=label;
  const path=route(ctx,counter,rotation);if(!path){const piece=ctx.layout.find(p=>p.id===counter&&!p.stored),at=ctx.approach(ctx.layout,piece,rotation);person.blocked=at&&!inWorkArea(person.workArea,at)?label+' — outside my work area':label;return false}
