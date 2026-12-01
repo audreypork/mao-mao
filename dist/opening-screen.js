@@ -7,7 +7,6 @@ const retry=document.getElementById('openingRetry');
 const choices=document.createElement('div');choices.className='opening-menu';choices.hidden=true;
 for(const [label,handler] of [['Load game','onSaved'],['Multiplayer','onMultiplayer'],['Settings','onAudio']]){const button=document.createElement('button');button.textContent=label;button.onclick=()=>window.maoOpening[handler]?.();if(handler==='onSaved')button.id='openingSaved';choices.append(button)}
 play.after(choices);
-const started=performance.now();
 let failed=false,leaving=false,village=null;
 const stopVillage=()=>{village?.dispose();village=null};
 screen.showModal();
@@ -17,7 +16,6 @@ window.maoOpening={
   onPlay:null,
   dismiss(){stopVillage();screen.close();screen.hidden=true},
   ready(){
-    setTimeout(()=>{
       if(failed||leaving)return;
       if(window.maoOpening.resume&&window.maoOpening.onPlay){
         leaving=true;
@@ -31,7 +29,6 @@ window.maoOpening={
       status.textContent='Your little café is ready.';
       play.hidden=false;play.disabled=false;choices.hidden=false;document.getElementById('openingSaved').disabled=!window.maoOpening.hasSaves?.();
       play.focus({preventScroll:true});
-    },Math.max(0,4000-(performance.now()-started)));
   }
 };
 play.addEventListener('click',()=>{
@@ -44,7 +41,7 @@ play.addEventListener('click',()=>{
   },matchMedia('(prefers-reduced-motion: reduce)').matches?0:350);
 });
 retry.addEventListener('click',()=>location.reload());
-import('./game.js?v=performance1').catch(error=>{
+import('./game.js?v=cozy-results1').catch(error=>{
   console.error('Unable to open the café',error);
   failed=true;stopVillage();progress.hidden=true;play.hidden=true;retry.hidden=false;
   status.classList.remove('sr-only');

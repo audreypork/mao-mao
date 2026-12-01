@@ -28,4 +28,18 @@ test('Clover fridge gift remains eligible and idempotent',()=>{const k=setup(),l
 
 test('only one new hire per shift, including after removal and save reload',()=>{const k=setup(),list=recruitCandidates(k,round);assert.equal(hireBarista(k,round,100,list[0].candidateId).ok,true);assert.equal(hireBarista(k,round,100,list[1].candidateId).ok,false);removeStaff(k,round,staffMembers(k)[0].id);const restored=JSON.parse(JSON.stringify(k));assert.equal(hireBarista(restored,round,100,list[1].candidateId).ok,false);const next={...round,shiftsCompleted:6};assert.equal(hireBarista(restored,next,100,recruitCandidates(restored,next)[0].candidateId).ok,true)});
 
-test('skipping locks selection for the shift without preventing next shift hiring',()=>{const k=setup();closeRecruitment(k,round);assert.equal(hireBarista(k,round,100).ok,false);assert.equal(hireBarista(k,{...round,shiftsCompleted:6},100).ok,true)});
+test('leaving selection keeps candidates available until the shift ends',()=>{const k=setup();closeRecruitment(k,round);assert.equal(hireBarista(k,round,100).ok,true);assert.equal(hireBarista(k,{...round,shiftsCompleted:6},100).ok,true)});
+
+test('the phone opens the shift team and keeps candidates when returning from Hire',async()=>{
+ const {phoneHarness}=await import('./helpers/phone-dom.mjs'),{createPhone}=await import('../dist/phone.js');
+ const h=phoneHarness(createPhone),k=setup();let skipped=0;
+ try{
+  const ui=h.make({savedState:{staffCallComplete:true},getState:()=>({round,money:200,members:staffMembers(k),candidates:recruitCandidates(k,round),stations:[],busy:false}),onSkip:()=>{skipped++;return{ok:true}}});
+  ui.button.onclick();assert.equal(ui.nodes.get('.staff-sheet').hidden,false);assert.equal(ui.nodes.get('.recruit-page').hidden,true);
+  ui.nodes.get('.staff-hire').onclick();assert.equal(ui.nodes.get('.recruit-page').hidden,false);
+  const before=structuredClone(recruitCandidates(k,round));
+  ui.nodes.get('.recruit-skip').onclick();assert.equal(skipped,0);assert.equal(ui.nodes.get('.staff-sheet').hidden,false);
+  ui.nodes.get('.staff-hire').onclick();assert.equal(ui.nodes.get('.recruit-page').hidden,false);assert.deepEqual(recruitCandidates(k,round),before);
+  ui.nodes.get('.phone-close').onclick();ui.button.onclick();assert.equal(ui.nodes.get('.staff-sheet').hidden,false);
+ }finally{h.restore()}
+});
