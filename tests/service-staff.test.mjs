@@ -109,3 +109,14 @@ test('hired Server appears beside serving counter before phone confirmation and 
  assert.equal(staffMembers(restored)[0].onDuty,true);
  assert.equal(staffWorldPositions(restored,s.layout,true).length,1);
 });
+
+test('Hire confirms the Server and closes the phone directly to the kitchen',()=>{
+ const s=scene(),candidates=recruitCandidates(s.k,round,()=>.1);let confirmed=0,started=0;
+ const h=phoneHarness(createPhone);try{
+  const ui=h.make({savedState:{staffCallComplete:true},getState:()=>({round,money:200,members:staffMembers(s.k),candidates,stations:['barista','server','washer'].flatMap(r=>staffStations(s.k,r)),hiredThisShift:s.k.staff?.hiredRound===s.k.staff?.shortlistRound}),onHire:id=>hireBarista(s.k,round,200,id),onDone:()=>{confirmed++;return confirmStaff(s.k,round,200)},onStartShift:()=>started++});
+  ui.button.onclick();assert.equal(ui.phone.active,true);
+  ui.nodes.get('.recruit-list').children[3].children[2].onclick();
+  assert.equal(ui.phone.active,false);assert.equal(confirmed,1);assert.equal(started,0);
+  assert.equal(staffMembers(s.k)[0].role,'server');assert.equal(staffMembers(s.k)[0].present,true);assert.equal(staffMembers(s.k)[0].scheduled,true);
+ }finally{h.restore()}
+});
