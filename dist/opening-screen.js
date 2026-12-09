@@ -31,32 +31,46 @@ const settings=document.createElement('button');settings.type='button';settings.
 settings.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" d="M20.39 10.12 L23.11 10.55 L23.11 13.45 L20.39 13.88 L19.26 16.61 L20.88 18.83 L18.83 20.88 L16.61 19.26 L13.88 20.39 L13.45 23.11 L10.55 23.11 L10.12 20.39 L7.39 19.26 L5.17 20.88 L3.12 18.83 L4.74 16.61 L3.61 13.88 L0.89 13.45 L0.89 10.55 L3.61 10.12 L4.74 7.39 L3.12 5.17 L5.17 3.12 L7.39 4.74 L10.12 3.61 L10.55 0.89 L13.45 0.89 L13.88 3.61 L16.61 4.74 L18.83 3.12 L20.88 5.17 L19.26 7.39 Z M12 8.4 A3.6 3.6 0 1 0 12 15.6 A3.6 3.6 0 1 0 12 8.4 Z"></path></svg>';
 settings.onclick=()=>window.maoOpening.onAudio?.();
 screen.append(settings);
-let failed=false,leaving=false,village=null;
-const stopVillage=()=>{village?.dispose();village=null};
+const prompt=document.getElementById('openingPrompt');
+let failed=false,leaving=false,waiting=false,walk=null;
+const stopWalk=()=>{walk?.dispose();walk=null};
 const stopScene=()=>window.maoOpening.stopScene?.();
 screen.showModal();
 screen.addEventListener('cancel',event=>event.preventDefault());
 screen.addEventListener('keydown',event=>event.stopPropagation());
 window.maoOpening={
   onPlay:null,
-  dismiss(){stopVillage();stopScene();screen.close();screen.hidden=true},
+  dismiss(){stopWalk();stopScene();screen.close();screen.hidden=true},
   ready(){
-      if(failed||leaving)return;
+      if(failed||leaving||waiting)return;
       if(window.maoOpening.resume&&window.maoOpening.onPlay){
         leaving=true;
         window.maoOpening.dismiss();
         window.maoOpening.onPlay();
         return;
       }
-      stopVillage();
-      screen.classList.add('is-loaded');
+      // The cat finishes its walk, waves, and waits for one click. That click is also what lets the title music play.
+      waiting=true;
       progress.setAttribute('aria-valuenow','100');
       status.textContent='Your little café is ready.';
+      const showPrompt=()=>{if(!waiting)return;screen.classList.add('is-ready');prompt.hidden=false};
+      if(walk)walk.finish().then(showPrompt);else showPrompt();
+  },
+  enterMenu(){
+      if(!waiting||leaving)return;
+      waiting=false;
+      stopWalk();
+      prompt.hidden=true;
+      screen.classList.remove('is-ready');
+      screen.classList.add('is-loaded');
       window.maoOpening.showScene?.();
       play.hidden=false;play.disabled=false;choices.hidden=false;settings.hidden=false;document.getElementById('openingSaved').disabled=!window.maoOpening.hasSaves?.();
       play.focus({preventScroll:true});
   }
 };
+// Click anywhere, or press any key, once loading is done. Keys act on release so the same press can't also hit Start.
+screen.addEventListener('click',()=>{if(waiting)window.maoOpening.enterMenu()});
+screen.addEventListener('keyup',event=>{if(waiting&&!event.repeat)window.maoOpening.enterMenu()});
 play.addEventListener('click',()=>{
   if(leaving||play.disabled||!window.maoOpening.onPlay)return;
   leaving=true;
@@ -69,7 +83,7 @@ play.addEventListener('click',()=>{
 retry.addEventListener('click',()=>location.reload());
 import('./game.js?v=cat-customiser6').catch(error=>{
   console.error('Unable to open the café',error);
-  failed=true;stopVillage();progress.hidden=true;play.hidden=true;retry.hidden=false;
+  failed=true;stopWalk();prompt.hidden=true;progress.hidden=true;play.hidden=true;retry.hidden=false;
   status.classList.remove('sr-only');
   status.textContent='The kitchen couldn’t open. Please reload, or try a browser with 3D graphics enabled.';
   retry.focus();
@@ -89,11 +103,13 @@ window.maoOpening.showScene=()=>{
 };
 window.maoOpening.stopScene=()=>{titleScene?.dispose();titleScene=null};
 
-// The decorative scene must never prevent the actual game from opening.
-import('./opening-village.js?v=performance1').then(({createOpeningVillage})=>{
-  if(failed||leaving||screen.classList.contains('is-loaded'))return;
-  village=createOpeningVillage(document.getElementById('openingVillage'));
-}).catch(error=>console.warn('Loading miniature unavailable',error));
+// The walking cat is decoration: it must never prevent the actual game from opening.
+const stones=Array.from({length:9},()=>{const stone=document.createElement('span');stone.className='walk-stone';return stone});
+document.querySelector('#openingWalk .walk-stones')?.append(...stones);
+import('./loading-walk.js?v=loading-walk1').then(({createLoadingWalk})=>{
+  if(failed||leaving||waiting||screen.classList.contains('is-loaded'))return;
+  walk=createLoadingWalk(document.getElementById('openingWalk'),stones,{reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});
+}).catch(error=>console.warn('Loading walk unavailable',error));
 for(const [delay,text] of [[500,'Stocking the fridge room…'],[1000,'Setting the dining tables…'],[1600,'Making room for your imagination…']]){
-  setTimeout(()=>{if(!failed&&!leaving&&!screen.classList.contains('is-loaded'))status.textContent=text},delay);
+  setTimeout(()=>{if(!failed&&!leaving&&!waiting&&!screen.classList.contains('is-loaded'))status.textContent=text},delay);
 }
