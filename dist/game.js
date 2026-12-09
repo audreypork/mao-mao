@@ -24,8 +24,8 @@ import {createOnboardingCompletion} from './onboarding-completion.js?v=barista-h
 import {startCoffeeLesson,coffeeLessonPaused,coffeeLessonHint} from './coffee-onboarding.js?v=barista-handoff1';
 import {createCountertopSync} from './countertop-sync.js?v=worker-counter-wages1';
 import {disposeModel} from './scene-resources.js?v=barista-handoff1';
-import {createSaveStore,consumeGameLaunch,queueGameLaunch} from './save-games.js?v=barista-handoff1';
-import {createSaveMenu} from './save-menu.js?v=cafe-name1';
+import {createSaveStore,consumeGameLaunch,queueGameLaunch} from './save-games.js?v=cafe-name5';
+import {createSaveMenu} from './save-menu.js?v=cafe-name5';
 const saveStore=createSaveStore({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)});
 const launchRequest=consumeGameLaunch({getItem:key=>sessionStorage.getItem(key),removeItem:key=>sessionStorage.removeItem(key)},saveStore);
 const savedGame=launchRequest?.game??null;
@@ -55,7 +55,7 @@ import {createMultiplayer} from './multiplayer.js?v=tray-cups1-solo1';
 import {MULTIPLAYER_ENABLED} from './features.js?v=solo1';
 import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease,recoverHeldItem} from './multiplayer-state.js?v=tray-cups1';
 import {useStation} from './station-actions.js?v=tray-cups1';
-import {applyCatLook,cleanLook} from './cat-customisation.js?v=barista-handoff1';
+import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser2';
 let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
 import {createEmotes} from './emotes.js?v=barista-handoff1';
 import {milkCarton,milkJug} from './milk-art.js?v=barista-handoff1';
@@ -63,14 +63,14 @@ import {tickAutoMilk,takeFridgeMilk} from './milk.js?v=ready-milk1';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
 import {createStationCloseups} from './closeups.js?v=barista-handoff1';
-import {createCafeAudio} from './audio.js?v=shift-music1';
+import {createCafeAudio} from './audio.js?v=music-volume1';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=barista-handoff1';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=drink-owner2';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=tray-cups1';
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=tray-cups1';
 import {createShop} from './shop.js?v=tray-cups1';
-import {createCatCustomisation} from './cat-customisation.js?v=barista-handoff1';
-import {createCafeNaming,cleanCafeName} from './cafe-name.js?v=cafe-name4';
+import {createCatCustomisation} from './cat-customisation.js?v=cat-customiser2';
+import {createCafeNaming,cleanCafeName} from './cafe-name.js?v=cafe-name5';
 let cafeName=cleanCafeName(savedGame?.cafeName).trim();const cafeNaming=createCafeNaming();
 let catCustomisation=null,touchControls=null;
 const upgrades={...initialUpgrades(),...savedGame?.upgrades};let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
@@ -617,7 +617,7 @@ function applyPlanning(next){
 }
 $('openShop').onclick=openUpgradeShop;
 let guestCustomised=false;
-catCustomisation=createCatCustomisation({barista,initialLook:savedGame?.look,onOpen:()=>{stationCloseups.close();if(edit.active)setArrange(false);clearInput()},onClose:({firstLaunch})=>{clearInput();if(firstLaunch&&multiplayer?.invited)guestCustomised=true;if(round.phase!=='playing')setArrange(true);if(firstLaunch&&round.phase!=='playing'){document.body.classList.add('inventory-arrival');updateInventory();resize();requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.remove('inventory-arrival')))}if(firstLaunch){emotes.start('cheer');updateViewMode()}},onChange:look=>{upgrades.apron=look.apron}});
+catCustomisation=createCatCustomisation({barista,initialLook:savedGame?.look,onOpen:()=>{stationCloseups.close();if(edit.active)setArrange(false);clearInput()},onClose:({firstLaunch})=>{clearInput();if(firstLaunch&&multiplayer?.invited)guestCustomised=true;if(round.phase!=='playing')setArrange(true);if(firstLaunch&&round.phase!=='playing'){document.body.classList.add('inventory-arrival');updateInventory();resize();requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.remove('inventory-arrival')))}if(firstLaunch){cafeAudio.setTitleScreen(false);emotes.start('cheer');updateViewMode()}},onChange:look=>{upgrades.apron=look.apron}});
 function deliverFridgeWithoutCall(){if(multiplayer?.role==='guest')return;const delivered=grantMachineRewards(countertops,layout,round);if(delivered){ensureNetworkModels();syncFurniture();syncStations();updateInventory()}}
 function beginRound(staffConfirmed=false){if(shiftSummary?.active||phone?.active||shop?.active||matchaUnlock?.active)return;if(!kitchenReady(layout,countertops,round)){editMessage('Place or sell your new items before opening your café.');return}if(multiplayer?.role==='guest'||!!planning.vote)return;if(round.phase==='playing')return;if(purchasePlacement){editMessage('Place or sell this item first.');return;}if(bestShiftProfit(round)>=100&&staffConfirmed!==true){phone.prepareShift();return}if(edit.dragging)cancelPieceDrag();syncFurniture();setArrange(false);clearInput();if(multiplayer?.connected)placeRemotePlayer();const shiftCosts=startStaffShift(countertops,customers,layout);const money=customers.money;resetRoundCups(countertops);syncFridgeState(countertops,layout);Object.assign(customers,initialCustomers(countertops,nextRoundNumber(round)),{money});remotePlayer.held=null;remotePlayer.trayDrink=null;remoteLease=null;recoveredItems.length=0;refreshCups();setSharedShop(false);startRound(round,money,shiftCosts);startCoffeeLesson(countertops,round);refreshCups();cafeAudio.roundCue('start');updateRoundUI();canvas.focus();if(matchMedia('(pointer:fine)').matches)captureMouseLook()};
 $('startRound').onclick=beginRound;
@@ -856,7 +856,9 @@ saveMenu=createSaveMenu({store:saveStore,getGame:gameSnapshot,canSave:canSaveGam
  }
 });
 window.maoOpening.onPlay=()=>{
- clearInput();cafeAudio.setTitleScreen(false);
+ clearInput();
+ // A new café keeps the title music through naming and the cat customiser; it fades once the player arrives.
+ if(savedGame||multiplayer.invited)cafeAudio.setTitleScreen(false);
  if(multiplayer.invited){gameStarted=true;multiplayer.initialise();return}
  gameStarted=true;
  if(savedGame){deliverFridgeWithoutCall();restoreGuidance(savedGame.learned);ensureNetworkModels();syncFurniture();syncStations();refreshCups();setArrange(round.phase!=='playing');displayedMoney=customers.money;$('moneyAmount').textContent='$'+customers.money;updateRoundUI();renderScene()}
@@ -900,12 +902,12 @@ function keepPlayersOutOfFurniture(){
 const frameDue=createFrameGate(60),menuDue=createFrameGate(10);
 let trainingPauseActive=false;
 function syncTrainingPause(){const paused=onboardingPaused();if(paused&&!trainingPauseActive){clearInput();if(stationCloseups.active&&!stationCloseups.onboarding)stationCloseups.close()}trainingPauseActive=paused}
-// Shift music follows the shift clock: it pauses whenever the clock does.
-function syncShiftMusic(paused){cafeAudio.shiftMusic(gameStarted&&round.phase==='playing',round.remaining,paused||!!pauseMenu?.active||!!saveMenu?.active||!!phone?.active||onboardingPaused())}
+// Shift music keeps playing at the machines, on calls and in menus; only the pause and save menus stop it.
+function syncShiftMusic(paused){cafeAudio.shiftMusic(gameStarted&&round.phase==='playing',round.remaining,paused||!!pauseMenu?.active||!!saveMenu?.active)}
 function frame(now){if(pauseMenu?.active||saveMenu?.active){last=now;touchControls.update(false);cafeAudio.update(countertops,customers,false,false,true);requestAnimationFrame(frame);return}
  if(document.hidden){last=now;requestAnimationFrame(frame);return}
  const covered=ready&&!catCustomisation.active&&(!gameStarted||phone?.active||shop?.active||shiftSummary?.active||matchaUnlock?.active||(edit.active&&(multiplayer?.active||!!planning.vote)));
- if(covered){last=now;syncShiftMusic(true);if(menuDue(now)){touchControls.update(false);cafeAudio.update(countertops,customers,false,false,true);updateRoundUI()}requestAnimationFrame(frame);return}
+ if(covered){last=now;syncShiftMusic(false);if(menuDue(now)){touchControls.update(false);cafeAudio.update(countertops,customers,false,false,true);updateRoundUI()}requestAnimationFrame(frame);return}
  if(!frameDue(now)){requestAnimationFrame(frame);return}
  syncTrainingPause();touchControls.update(!onboardingPaused()&&round.phase==='playing'&&!edit.active&&!document.hidden&&!catCustomisation.active&&!stationCloseups.active&&!phone?.active&&!shop?.active&&!planning.vote&&!multiplayer?.active&&!emotes.active);touchControls.setDash(upgrades.dash,dashCooldown);const dt=Math.min(.04,(now-last)/1000);last=now;time+=dt;tickCursorLook(dt);
  if(gameStarted&&!edit.dragging&&!document.hidden&&!catCustomisation.active){keepPlayersOutOfFurniture();if(!onboardingPaused()&&!stationCloseups.active&&!phone?.active&&!shop?.active&&!planning.vote&&!multiplayer?.active&&(multiplayer?.role!=='guest'||multiplayer.connected))updatePlayer(dt)}
