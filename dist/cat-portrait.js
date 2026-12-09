@@ -18,7 +18,7 @@ export function catReadingPortrait(value){
  const scene=new THREE.Scene();scene.add(new THREE.HemisphereLight('#fff4df','#a9a0a4',2.3));const light=new THREE.DirectionalLight('#fff4e6',3);light.position.set(-3,5,6);scene.add(light);
  const rig=createCatBarista();applyCatLook(rig,look);scene.add(rig.model);rig.accessory.update(0);
  // Head tipped down with the eyes lowered, so he reads the book.
- if(rig.head){rig.head.rotation.x=.3;rig.head.traverse(o=>{if(!o.userData.blinkEye)return;o.position.y-=.015;for(const shine of o.children)if(shine.material?.color?.getHexString()==='ffffff'){shine.position.y-=.042;shine.position.z+=.012}})}
+ if(rig.head){rig.head.rotation.x=.3;rig.head.traverse(o=>{if(!o.userData.blinkEye)return;for(const shine of o.children)if(shine.material?.color?.getHexString()==='ffffff'){shine.position.y-=.042;shine.position.z+=.012}})}
  for(const [name,side] of [['leftArm',-1],['rightArm',1]]){const arm=rig.limbs[name];arm.rotation.x=-1.25;arm.rotation.z=side*-.35}
  const owned=new Set(),mat=color=>{const m=new THREE.MeshStandardMaterial({color,roughness:.86});owned.add(m);return m};
  const book=new THREE.Group(),width=.3,height=.36;
