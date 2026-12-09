@@ -219,7 +219,7 @@ export function createCafeAudio(button){
  // The title track is the café's music everywhere outside a shift: menus, naming, the customiser and prep time.
  function playHome(){
   if(shift||muted||document.hidden)return;
-  titleTrack??=mediaTrack('title-funk-gr0za.mp3',.3);if(!titleTrack)return;
+  titleTrack??=mediaTrack('title-funk-gr0za.mp3',.2);if(!titleTrack)return;
   clearTimeout(homeFade);fadeTrack(titleTrack,1,1.2);if(titleTrack.paused)titleTrack.play().catch(()=>{});
  }
  function pauseMusic(){titleTrack?.pause();shiftTrack?.pause();stopAmbience()}
@@ -249,7 +249,7 @@ export function createCafeAudio(button){
   if(playing&&!shift){
    shift=true;clearTimeout(shiftFade);
    if(titleTrack&&!titleTrack.paused){fadeTrack(titleTrack,0,.8);homeFade=setTimeout(()=>{if(shift)titleTrack.pause()},850)}
-   shiftTrack??=mediaTrack('shift-jazz-atlasaudio.mp3',.28);
+   shiftTrack??=mediaTrack('shift-jazz-atlasaudio.mp3',.15);
    if(shiftTrack){shiftTrack.currentTime=0;shiftTrack.playbackRate=1;shiftTrack.level=0;fadeTrack(shiftTrack,1,.6)}
   }else if(!playing&&shift){
    // Ease the jazz out after the shift, then the title track comes back.
