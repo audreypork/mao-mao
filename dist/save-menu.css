@@ -23,3 +23,4 @@
 .save-menu .save-overwrite:not(:disabled):hover{background:#f1e5cf}
 .save-menu .save-save{background:#754631}
 .save-slot.is-empty h3{opacity:.3}
+.save-menu .save-load{order:2}.save-menu .save-overwrite{padding-left:6px;padding-right:6px}.save-actions{gap:14px}
