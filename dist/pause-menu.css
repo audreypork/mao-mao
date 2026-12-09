@@ -19,4 +19,9 @@
 .audio-slider input:focus-visible::-webkit-slider-thumb,.audio-slider input:active::-webkit-slider-thumb{transform:scale(1.2)}
 .audio-slider input:focus-visible::-moz-range-thumb,.audio-slider input:active::-moz-range-thumb{transform:scale(1.2)}
 @media(prefers-reduced-motion:reduce){.audio-slider input::-webkit-slider-thumb{transition:none}.audio-slider input::-moz-range-thumb{transition:none}}
-.pause-settings .pause-audio-panel .audio-back{margin-top:30px}
+/* Back is a plain chevron in the card's top-left corner. */
+.pause-settings .pause-audio-panel{padding-top:34px}
+.pause-settings .pause-audio-panel .audio-back{box-shadow:none;transform:none;position:absolute;top:16px;left:16px;display:grid;place-items:center;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;color:#684833}
+.pause-settings .pause-audio-panel .audio-back svg{width:26px;height:26px}
+.pause-settings .pause-audio-panel .audio-back:focus{outline:none}.pause-settings .pause-audio-panel .audio-back:focus-visible{background:#eee0c8}
+@media(hover:hover){.pause-settings .pause-audio-panel .audio-back:hover{background:#eee0c8}}

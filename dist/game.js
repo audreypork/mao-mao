@@ -35,7 +35,7 @@ let saveMenu=null,gameStarted=false,changingGame=false;
 import {isDrink,isHotDrink,drinkColor,drinkName} from './drinks.js?v=barista-handoff1';
 import {tickAutoMatcha} from './matcha.js?v=barista-handoff1';
 import {milkLessonHint,milkLessonPaused} from './milk-onboarding.js?v=barista-handoff1';
-import {createPauseMenu,createAudioSliders} from './pause-menu.js?v=audio-sliders1';
+import {createPauseMenu,createAudioSliders} from './pause-menu.js?v=back-chevron1';
 let pauseMenu=null;
 import {deliverFriendFridge} from './friend-gift.js?v=gift-check1';
 import {needsGuidance,finishGuidance,guidanceSnapshot,restoreGuidance} from './station-guidance.js?v=barista-handoff1';
@@ -919,7 +919,7 @@ window.maoOpening.onMultiplayer=()=>{multiplayer.open()};
 if(!MULTIPLAYER_ENABLED)document.getElementById('openingMultiplayer')?.remove();
 window.maoOpening.onAudio=()=>{
  const audio=document.createElement('dialog');audio.className='pause-settings';audio.setAttribute('aria-label','Audio');
- audio.innerHTML='<div class="pause-card"><div class="pause-audio-panel"><button class="audio-back">Back</button></div></div>';
+ audio.innerHTML='<div class="pause-card"><div class="pause-audio-panel"><button type="button" class="audio-back" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14.7 3.3a1.6 1.6 0 0 1 2.3 2.2L10.6 12l6.4 6.5a1.6 1.6 0 1 1-2.3 2.2l-7.5-7.6a1.6 1.6 0 0 1 0-2.2z"/></svg></button></div></div>';
  const sliders=createAudioSliders({getVolume:kind=>kind==='music'?cafeAudio.musicVolume:cafeAudio.sfxVolume,setVolume:(kind,value)=>{cafeAudio.start();cafeAudio.setVolume(kind,value)},preview:()=>cafeAudio.kitchenPlace()});
  audio.querySelector('.pause-audio-panel').prepend(sliders);
  audio.querySelector('.audio-back').onclick=()=>audio.close();audio.onclose=()=>audio.remove();document.body.append(audio);audio.showModal();sliders.inputs[0].focus();
