@@ -63,3 +63,22 @@
 .cat-options .cat-swatches{padding:14px 12px 18px}
 .cat-swatch{padding:0}
 .cat-swatch:before{width:34px;height:34px}
+
+/* Bigger colour circles with a playful hover: a springy lift and a little wiggle, a squish when pressed. */
+.cat-options{width:320px}
+.cat-swatches{gap:12px 8px}
+.cat-swatch:before{width:40px;height:40px;transition:transform .28s cubic-bezier(.34,1.7,.5,1),box-shadow .28s ease}
+.cat-swatch:hover:before{transform:translateY(-4px) scale(1.15);box-shadow:0 9px 16px #67505d33,inset 0 0 0 1px #ffffff55;animation:cat-swatch-jelly .55s ease-out}
+.cat-swatch:active:before{transform:translateY(0) scale(.9);transition-duration:.08s}
+@keyframes cat-swatch-jelly{0%,100%{scale:1 1}25%{scale:1.18 .84}45%{scale:.88 1.14}65%{scale:1.06 .95}82%{scale:.98 1.02}}
+@media(prefers-reduced-motion:reduce){.cat-swatch:before{transition:none}.cat-swatch:hover:before{animation:none}}
+
+/* Bigger, capitalised section names; a plain borderless slider. */
+.cat-options h3{font-size:20px}
+.cat-category-toggle{padding:15px 12px}
+.cat-body-size input{-webkit-appearance:none;appearance:none;background:transparent;height:32px}
+.cat-body-size input::-webkit-slider-runnable-track{height:8px;border:0;border-radius:8px;background:linear-gradient(90deg,#536d56 var(--fill,50%),#fff8edcc var(--fill,50%))}
+.cat-body-size input::-moz-range-track{height:8px;border:0;border-radius:8px;background:#fff8edcc}
+.cat-body-size input::-moz-range-progress{height:8px;border-radius:8px;background:#536d56}
+.cat-body-size input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-7px;border:0;border-radius:50%;background:#536d56;box-shadow:0 3px 8px #52634e44}
+.cat-body-size input::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#536d56;box-shadow:0 3px 8px #52634e44}
