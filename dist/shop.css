@@ -192,3 +192,11 @@
 .simple-catalogue .shop-card .shop-step-less:disabled{background:#ece9dc;color:#b7c3b6}
 .simple-catalogue .shop-step-count{flex:none;min-width:28px;text-align:center;font:var(--weight-body) 22px var(--font-body);color:#46614f}
 .simple-catalogue .shop-card .shop-step-more{flex:1;width:auto}
+/* Next-level preview while hovering Upgrade: the next star glows, the text turns to what you'll get. */
+.shop-card.is-previewing .shop-level span.next svg{fill:#f1cf86;stroke:#f1cf86;animation:shop-star-pulse 1s ease-in-out infinite alternate}
+.shop-card.is-previewing .shop-description{color:#557854}
+.shop-card.is-previewing .shop-portrait img{animation:shop-preview-in .25s ease-out}
+@keyframes shop-star-pulse{from{transform:scale(.9)}to{transform:scale(1.12)}}
+@keyframes shop-preview-in{from{opacity:.4;transform:scale(.97)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.shop-card.is-previewing .shop-level span.next svg,.shop-card.is-previewing .shop-portrait img{animation:none}}
+.shop-level span.next{transform-origin:center}

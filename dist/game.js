@@ -17,7 +17,7 @@ import {closeRecruitment,recruitCandidates,hireBarista,assignStaff,removeStaff,s
 import {syncFridgeState} from './fridge.js?v=machine-rewards1';
 import {renderMachineContents,createMachineTimers} from './machine-render.js?v=barista-handoff1';
 import {migrateMachines,bindMachineAliases,machineView,forMachines} from './machines.js?v=machine-rewards1';
-import {purchaseMachine,canAddMachine,resaleValue} from './machine-shop.js?v=on-brand6';
+import {purchaseMachine,canAddMachine,resaleValue} from './machine-shop.js?v=on-brand7';
 import {iceLessonHint,iceLessonPaused} from './ice-onboarding.js?v=barista-handoff1';
 import {nearbyDrinkFixture} from './fridge-interaction.js?v=barista-handoff1';
 import {createOnboardingCompletion} from './onboarding-completion.js?v=barista-handoff1';
@@ -69,7 +69,7 @@ import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './c
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=drink-owner2';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=tray-cups1';
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=on-brand1';
-import {createShop} from './shop.js?v=on-brand6';
+import {createShop} from './shop.js?v=on-brand7';
 import {createCatCustomisation} from './cat-customisation.js?v=cat-customiser2';
 import {createCafeNaming,cleanCafeName} from './cafe-name.js?v=cafe-name1';
 let cafeName=cleanCafeName(savedGame?.cafeName).trim();const cafeNaming=createCafeNaming();
