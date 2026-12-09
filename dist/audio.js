@@ -11,6 +11,8 @@ export function createCafeAudio(button){
  // Shift music: a licensed jazz track while a shift is running, sped up over the final 15 seconds.
  let shift=false,shiftTrack,shiftFade,homeFade,shiftSoft=false;
  const SUMMARY_LEVEL=.55;
+ // In the café the music sits under the action sounds: the title track drops to this share of its menu level.
+ const CAFE_LEVEL=.6;
  const SPEEDUP_SECONDS=15,TOP_SPEED=1.25;
  // Balance sustained textures below brief cues; equal gain does not mean equal loudness.
  const levels={wash:.035,brew:.42,milk:.07,item:.24,voice:.18,slurp:.22,ready:.18,returned:.16,step:.14};
@@ -222,11 +224,12 @@ export function createCafeAudio(button){
  function playHome(){
   if(shift||muted||document.hidden)return;
   titleTrack??=mediaTrack('title-funk-gr0za.mp3',.2);if(!titleTrack)return;
-  clearTimeout(homeFade);fadeTrack(titleTrack,1,titleTrack.level>.9?.01:.6);if(titleTrack.paused)titleTrack.play().catch(()=>{});
+  clearTimeout(homeFade);const target=title?1:CAFE_LEVEL;fadeTrack(titleTrack,target,Math.abs(titleTrack.level-target)<.05?.01:.6);if(titleTrack.paused)titleTrack.play().catch(()=>{});
  }
  function pauseMusic(){titleTrack?.pause();shiftTrack?.pause();stopAmbience()}
  function setTitleScreen(on){
   if(on===title)return;title=on;clearTimeout(titleFade);
+  if(titleTrack&&!titleTrack.paused&&!shift)fadeTrack(titleTrack,on?1:CAFE_LEVEL,1.8);
   if(on){if(ctx?.state==='running'&&!muted)startAmbience();return}
   if(!ctx||!titleSource){stopAmbience();return}
   // Leaving the menus: only the ambience fades; the music carries on into the café.
@@ -252,7 +255,7 @@ export function createCafeAudio(button){
   if(playing&&!shift){
    shift=true;clearTimeout(shiftFade);
    if(titleTrack&&!titleTrack.paused){fadeTrack(titleTrack,0,.8);homeFade=setTimeout(()=>{if(shift)titleTrack.pause()},850)}
-   shiftTrack??=mediaTrack('shift-jazz-atlasaudio.mp3',.15);
+   shiftTrack??=mediaTrack('shift-jazz-atlasaudio.mp3',.09);
    shiftSoft=soft;if(shiftTrack){shiftTrack.currentTime=0;shiftTrack.playbackRate=1;shiftTrack.level=0;fadeTrack(shiftTrack,soft?SUMMARY_LEVEL:1,.6)}
   }else if(!playing&&shift){
    // Ease the jazz out after the shift, then the title track comes back.
