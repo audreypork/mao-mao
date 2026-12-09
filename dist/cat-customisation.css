@@ -92,3 +92,6 @@
 .cat-accessory-name{font-size:18px;font-weight:var(--weight-body);color:#493e34;line-height:1.25}
 .cat-options .cat-accessories{padding:16px 8px 20px}
 .cat-accessory-arrow{border:0}
+/* Chevrons are drawn as centred icons rather than font glyphs, which sat low and to one side. */
+.cat-accessory-arrow{display:grid;place-items:center;padding:0}
+.cat-accessory-arrow svg{display:block}

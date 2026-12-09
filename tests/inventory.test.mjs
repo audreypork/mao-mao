@@ -11,7 +11,7 @@ test('arrival inventory is unplaced, non-colliding and blocks opening until all 
  const {layout,kitchen}=fresh();
  assert.deepEqual(layout.filter(p=>p.kind==='counter').map(p=>[p.column,p.row]),[[0,0],[1,0],[2,0],[3,0],[4,0]]);
  assert.deepEqual(inventoryItems(layout,kitchen).map(i=>i.id),['cups','coffee','sink']);
- assert.equal(occupied(layout,1,4)?.id,'bin');assert.equal(occupied(layout,0,4),undefined);assert.equal(collisionBounds(layout).length,layout.length);
+ assert.equal(occupied(layout,5,0)?.id,'bin');assert.equal(occupied(layout,1,4),undefined);assert.equal(occupied(layout,0,4),undefined);assert.equal(collisionBounds(layout).length,layout.length);
  assert.equal(kitchenReady(layout,kitchen),false);
  assert.equal(applyKitchenEdit(layout,kitchen,{type:'piece',id:'bin',column:5,row:4,rotation:1}).ok,true);
  for(const [id,counter] of [['cups','counter-2'],['coffee','counter-1'],['sink','counter-6']]){
