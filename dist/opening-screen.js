@@ -67,7 +67,7 @@ play.addEventListener('click',()=>{
   },matchMedia('(prefers-reduced-motion: reduce)').matches?0:350);
 });
 retry.addEventListener('click',()=>location.reload());
-import('./game.js?v=cat-customiser5').catch(error=>{
+import('./game.js?v=cat-customiser6').catch(error=>{
   console.error('Unable to open the café',error);
   failed=true;stopVillage();progress.hidden=true;play.hidden=true;retry.hidden=false;
   status.classList.remove('sr-only');
@@ -81,7 +81,7 @@ window.maoOpening.showScene=()=>{
   if(titleScene||leaving)return;
   const host=document.createElement('div');host.className='title-scene';host.setAttribute('aria-hidden','true');screen.prepend(host);
   titleScene={dispose(){host.remove()}};
-  import('./title-scene.js?v=cat-customiser4').then(({createTitleScene})=>{
+  import('./title-scene.js?v=cat-customiser6').then(({createTitleScene})=>{
     if(leaving||!titleScene)return;
     titleScene=createTitleScene(host,{reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches}).start();
     const dispose=titleScene.dispose;titleScene.dispose=()=>{dispose();host.remove()};

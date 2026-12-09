@@ -105,7 +105,7 @@ export function createCafeNaming(){
     document.body.append(dialog);dialog.showModal();
     let sign=null,blink=0;
     try{sign=createSign(host)}catch(error){console.warn('3D sign unavailable',error);dialog.classList.add('no-3d')}
-    const refresh=()=>{const value=cleanCafeName(input.value);if(value!==input.value)input.value=value;start.classList.toggle('is-waiting',!validCafeName(value));sign?.draw(value,{placeholder:'Type a name',caret:document.activeElement===input&&blink%2===0,selection:[input.selectionStart??value.length,input.selectionEnd??value.length]})};
+    const refresh=()=>{const value=cleanCafeName(input.value);if(value!==input.value)input.value=value;start.classList.toggle('is-waiting',!validCafeName(value));sign?.draw(value,{caret:document.activeElement===input&&blink%2===0,selection:[input.selectionStart??value.length,input.selectionEnd??value.length]})};
     input.value=cleanCafeName(initial);
     let timer=0;const wake=()=>{blink=0;clearInterval(timer);timer=setInterval(()=>{blink++;refresh()},530);refresh()};wake();
     input.oninput=wake;

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {indexTrousers} from './index-trousers.js';
 import {createTrouserAnimation} from './trouser-animation.js';
-import {createCatAccessories} from './cat-accessories.js?v=cat-customiser5';
+import {createCatAccessories} from './cat-accessories.js?v=cat-customiser6';
 
 // Shared rounded silhouettes and tiny facial features, sized for the existing kitchen.
 const geometry=new THREE.SphereGeometry(1,40,28),materials=new Map();
@@ -29,15 +29,17 @@ function rig(skin,shirt,trousers,shoes){
  return{model,body,limbs};
 }
 const ink='#302720';
-export const CAT_EXPRESSIONS=['relaxed','happy','curious','sleepy','button','sparkle','wink','googly','blep','gremlin'];
+export const CAT_EXPRESSIONS=['relaxed','happy','curious','sleepy','button','sparkle','wink','googly','blep','gremlin','dead'];
 function face(head,skin,cat=false,customMuzzle=false){
  if(!cat){for(const side of [-1,1]){oval(head,ink,side*.15,.018,.34,.052,.068,.021);oval(head,'#f7e4cd',side*.15-.011,.041,.36,.009,.012,.004);oval(head,'#da9987',side*.24,-.075,.286,.036,.018,.008)}oval(head,skin,0,-.075,.364,.027,.018,.016);curve(head,ink,[[-.024,-.125,.344],[0,-.136,.342],[.024,-.125,.344]],.0045);return}
  for(const side of [-1,1])furPatch(head,'#e99389',side*.25,-.085,.040,.018);
  if(!customMuzzle)oval(head,'#9e634f',0,-.108,headSurface(0,-.108)+.006,.022,.018,.010);
  const expressions=new Map();
  for(const name of CAT_EXPRESSIONS){const root=group(head);expressions.set(name,root);
-  if(['button','sparkle','wink','googly','blep','gremlin'].includes(name)){
+  if(['button','sparkle','wink','googly','blep','gremlin','dead'].includes(name)){
    for(const side of [-1,1]){
+    // Cartoon "out cold" eyes: two crossed strokes hugging the face.
+    if(name==='dead'){const cx=side*.16,cy=.035,r=.045;for(const d of [-1,1])curve(root,ink,[0,.5,1].map(t=>{const x=cx-r+2*r*t,y=cy+d*(r-2*r*t);return[x,y,headSurface(x,y)+.012]}),.011);continue}
     const cute=['button','sparkle','wink'].includes(name),x=side*(name==='button'?.19:name==='blep'?.205:.15);
     if(name==='wink'&&side>0){curve(root,ink,[[x-.06,.045,.365],[x,.006,.386],[x+.065,.035,.355]],.012);continue}
     if(name==='gremlin'){
@@ -59,7 +61,7 @@ function face(head,skin,cat=false,customMuzzle=false){
     }
    }
    if(customMuzzle)continue;
-   if(name==='googly'||name==='blep'){
+   if(name==='googly'||name==='blep'||name==='dead'){
     curve(root,ink,[[-.047,-.116,.364],[0,-.139,.381],[.049,-.115,.364]],.007);
     oval(root,'#e68f99',name==='googly'?.018:0,-.151,.385,.024,.036,.007);
    }else if(name==='gremlin'){
@@ -209,7 +211,16 @@ function createBarista(dog,business=null){const fur='#eea34b',stripe='#cd8038',a
 
  if(!business){
  const apronWidth=()=>1.02;
- clothPanel(garment,apron,.35,.96,apronWidth,.008,.075);
+ const apronPanel=clothPanel(garment,apron,.35,.96,apronWidth,.008,.075);
+ // A draped copy for lying down: the skirt below the shirt hem settles onto the trousers instead of standing off like a lid.
+ {const a=apronPanel.geometry.attributes.position,draped=a.clone();for(let i=0;i<a.count;i++){const fall=THREE.MathUtils.smoothstep(.45-a.getY(i),0,.09);draped.setXYZ(i,a.getX(i)*(1-.12*fall),a.getY(i),a.getZ(i)*(1-.42*fall))}
+  const settled=apronPanel.geometry.clone();settled.setAttribute('position',draped);settled.computeVertexNormals();
+  apronPanel.geometry.morphAttributes.position=[draped];apronPanel.geometry.morphAttributes.normal=[settled.attributes.normal];apronPanel.updateMorphTargets();
+  // The loose shirt hem tucks in the same way, so its open edge doesn't ring the trousers.
+  const t=torso.geometry.attributes.position,tucked=t.clone();for(let i=0;i<t.count;i++){const tuck=1-.16*THREE.MathUtils.smoothstep(-.25-t.getY(i),0,.3);tucked.setXYZ(i,t.getX(i)*tuck,t.getY(i),t.getZ(i)*tuck)}
+  const tuckedShirt=torso.geometry.clone();tuckedShirt.setAttribute('position',tucked);tuckedShirt.computeVertexNormals();
+  torso.geometry.morphAttributes.position=[tucked];torso.geometry.morphAttributes.normal=[tuckedShirt.attributes.normal];torso.updateMorphTargets();
+  r.setApronDrape=amount=>{apronPanel.morphTargetInfluences[0]=amount;torso.morphTargetInfluences[0]=amount}}
  clothPanel(garment,'#b96c52',.47,.635,()=>.40,.012,.035);
  // One quiet pocket lip; no decorative hem or extra shoulder pieces.
  curve(garment,'#cc8a6b',Array.from({length:25},(_,i)=>clothPoint(.636,-.40+i*.80/24,.014)),.0025);
