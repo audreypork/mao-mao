@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {indexTrousers} from './index-trousers.js';
 import {createTrouserAnimation} from './trouser-animation.js';
-import {createCatAccessories} from './cat-accessories.js?v=barista-handoff1';
+import {createCatAccessories} from './cat-accessories.js?v=cat-customiser4';
 
 // Shared rounded silhouettes and tiny facial features, sized for the existing kitchen.
 const geometry=new THREE.SphereGeometry(1,40,28),materials=new Map();
@@ -336,7 +336,7 @@ function createBarista(dog,business=null){const fur='#eea34b',stripe='#cd8038',a
  for(const part of [...body.children])if(part!==head&&part!==physique)physique.add(part);
  r.setBodySize=value=>{const size=typeof value==='number'&&Number.isFinite(value)?THREE.MathUtils.clamp(value,0,100):50,amount=(size-50)/50;physique.scale.set(1+amount*.20,1,1+amount*.14)};
  r.setBodySize(50);
- r.update=dt=>{r.setExpression.update(dt);updateTrousers()};r.accessory=createCatAccessories(head,ears);r.tail=tail;r.head=head;return r}
+ r.update=dt=>{r.setExpression.update(dt);updateTrousers()};r.accessory=createCatAccessories(head,ears);r.tail=tail;r.head=head;r.ears=ears;return r}
 const people=[{skin:'#ebbd99',hair:'#624032',shirt:'#7b936c',pants:'#454843',style:0},{skin:'#a56f50',hair:'#352b29',shirt:'#d8ae63',pants:'#56506b',style:1},{skin:'#f0ceae',hair:'#ae7350',shirt:'#879cba',pants:'#4c565e',style:2},{skin:'#cd987a',hair:'#494044',shirt:'#bc7d79',pants:'#5a4d46',style:3}];
 export function createHumanCustomer(index=0){const p=people[index%people.length],r=rig(p.skin,p.shirt,p.pants,'#f2dfbf'),head=group(r.body,0,1.27,0);
  oval(head,p.skin,0,0,0,.407,.365,.365);for(const side of [-1,1])oval(head,p.skin,side*.385,-.005,0,.059,.077,.064);

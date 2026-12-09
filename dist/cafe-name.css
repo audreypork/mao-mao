@@ -18,3 +18,5 @@
    element it painted over the button and swallowed clicks. Keep Start on top. */
 .cafe-naming-scene{pointer-events:none}
 .cafe-naming-start{position:relative;z-index:2}
+.cafe-naming:not(.no-3d) .cafe-naming-sign input{pointer-events:none}
+.cafe-naming-sign input::selection{background:transparent;color:transparent}
