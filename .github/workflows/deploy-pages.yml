@@ -5,7 +5,7 @@ name: Deploy game to GitHub Pages
 
 on:
   push:
-    branches: [codex/hiring-phone-design]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
