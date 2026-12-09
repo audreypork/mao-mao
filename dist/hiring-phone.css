@@ -1,7 +1,7 @@
 @font-face{font-family:'Season Mix';src:url('./fonts/SeasonMix-Medium.otf') format('opentype');font-style:normal;font-weight:500;font-display:swap}
 .hiring-redesign .staffing-phone{width:min(360px,calc(100vw - 24px));height:min(720px,calc(100dvh - 24px));aspect-ratio:auto;padding:14px 18px 18px;background:linear-gradient(137deg,#f9f4df,#e7eedc);color:#46614f;font-family:'DM Sans',sans-serif}
 .hiring-redesign button,.hiring-redesign select{font-family:inherit;cursor:pointer}
-.hiring-redesign button:focus-visible,.hiring-redesign select:focus-visible{outline:2px solid #9b6850;outline-offset:-3px}
+.hiring-redesign button:focus-visible,.hiring-redesign select:focus-visible{outline:none;filter:brightness(.94)}
 .hiring-redesign button:disabled{cursor:default;opacity:.5}
 .hiring-redesign h2,.hiring-redesign h3{font-family:'Season Mix',Georgia,serif;font-weight:500}
 .hiring-redesign .phone-page{display:flex;flex-direction:column;flex:1;min-height:0;padding-top:36px;overflow:hidden;text-align:left;gap:12px}
@@ -20,7 +20,7 @@
 .hiring-redesign .phone-intro .friend-message{padding-inline:20px;white-space:pre-line;font-size:18px;font-weight:500;letter-spacing:-.3px;line-height:1.45;margin:12px 0 20px;min-height:115px;flex:1}
 .hiring-redesign .recruit-list{display:flex;flex-direction:column;gap:8px;min-height:0;flex:1;overflow-y:auto;padding:5px 4px 12px;margin:0 -4px;scrollbar-width:thin}
 .hiring-redesign .candidate-card{display:flex;align-items:center;gap:10px;flex-shrink:0;position:relative;width:100%;min-height:82px;border:0;border-radius:16px;background:#fffaf0;box-shadow:4px 4px 20px #0000000d;color:#46614f;text-align:left;padding:12px 10px;transition:transform .18s,box-shadow .18s;animation:friend-arrival .4s var(--arrival,0ms) both cubic-bezier(.2,.8,.3,1)}
-.hiring-redesign .candidate-card:hover,.hiring-redesign .candidate-card:focus-visible{transform:none;background:#f0f3e5;box-shadow:inset 0 0 0 2px #a8bd98;z-index:1}
+.hiring-redesign .candidate-card:hover,.hiring-redesign .candidate-card:focus-visible{transform:scale(1.015);box-shadow:none;z-index:1}
 .hiring-redesign .candidate-card>img,.hiring-redesign .staff-row-heading img,.hiring-redesign .assignment-summary img{width:46px;height:46px;object-fit:contain;border-radius:50%;background:#dce7c7;flex-shrink:0}
 .hiring-redesign .candidate-details{flex:1;min-width:0}
 .hiring-redesign .candidate-card h3{font-size:20px;line-height:26px;margin:0 0 3px}
@@ -79,13 +79,13 @@
 .hiring-redesign .phone-status .phone-battery{width:27px}
 .hiring-redesign button{transition:background-color .16s ease,color .16s ease,box-shadow .16s ease,transform .16s ease}
 @media(hover:hover){
- .hiring-redesign .primary:hover:not(:disabled){background:#456543;box-shadow:inset 0 0 0 2px #344e4033}
- .hiring-redesign .secondary:hover:not(:disabled){background:#c5d4b5;box-shadow:inset 0 0 0 2px #8ea57c}
- .hiring-redesign .back-link:hover:not(:disabled){color:#29492d;text-decoration:underline;text-underline-offset:4px}
+ .hiring-redesign .primary:hover:not(:disabled){background:#456543;box-shadow:none}
+ .hiring-redesign .secondary:hover:not(:disabled){background:#c5d4b5;box-shadow:none}
+ .hiring-redesign .back-link:hover:not(:disabled){color:#29492d}
  .hiring-redesign .phone-close:hover:not(:disabled),.hiring-redesign .staff-remove:hover:not(:disabled){background:#d7e1c9;color:#29492d}
- .hiring-redesign .staff-row-heading:hover:not(:disabled){background:#fffaf0;box-shadow:inset 0 0 0 2px #b9c8ac}
+ .hiring-redesign .staff-row-heading:hover:not(:disabled){background:#fffaf0;box-shadow:none}
 }
-.hiring-redesign button:active:not(:disabled){transform:none;box-shadow:inset 0 2px 4px #344e4024}
+.hiring-redesign button:active:not(:disabled){transform:none;box-shadow:none}
 .hiring-redesign .primary:active:not(:disabled){background:#3c5b3b}
 .hiring-redesign .secondary:active:not(:disabled){background:#b8caa5}
 @media(prefers-reduced-motion:reduce){.hiring-redesign button{transition:none}.hiring-redesign button:hover:not(:disabled),.hiring-redesign button:active:not(:disabled){transform:none}}
@@ -151,7 +151,7 @@
 /* Match the reference's low, wide card: 46px portrait, 20px name and badge pills. */
 .hiring-redesign .candidate-card{min-height:68px;padding:10px 12px;gap:8px;border-radius:16px}
 .hiring-redesign .candidate-avatar{width:46px;height:46px}
-.hiring-redesign .candidate-avatar img{width:78px;height:78px;top:-24px}
+.hiring-redesign .candidate-avatar img{width:62px;height:62px;top:-19px}
 .hiring-redesign .candidate-details{grid-template-columns:minmax(0,1fr) auto;gap:3px 8px}
 .hiring-redesign .candidate-heading h3{font-size:20px;line-height:23px}
 .hiring-redesign .candidate-role svg{width:16px;height:18px}
@@ -161,3 +161,14 @@
 .hiring-redesign .candidate-card .candidate-perks svg{width:14px;height:14px}
 .hiring-redesign .candidate-card .candidate-perks .perk-speed{width:18px;height:16px}
 @media(max-width:359px){.hiring-redesign .candidate-card{padding:10px;gap:7px}.hiring-redesign .candidate-cost{font-size:14px}}
+
+/* Fixed icon slots keep every stat label aligned, irrespective of symbol geometry. */
+.hiring-redesign .profile-perks>div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center}
+.hiring-redesign .profile-perks svg{width:24px;height:24px;justify-self:center}
+.hiring-redesign .candidate-perks>span{width:20px;height:20px;flex:none;display:grid;place-items:center}
+.hiring-redesign .candidate-perks svg,.hiring-redesign .assignment-summary .candidate-perks svg,.hiring-redesign .staff-row-heading .candidate-perks svg{width:16px;height:16px}
+.hiring-redesign .candidate-card .candidate-perks svg,.hiring-redesign .candidate-card .candidate-perks .perk-speed{width:16px;height:16px}
+/* Hover feedback never draws a border or outline. Leave room for the small card scale. */
+.hiring-redesign .recruit-list{padding:5px 4px 12px}
+@media(hover:hover){.hiring-redesign .candidate-card:hover:not(:disabled){transform:scale(1.015);background:#fffaf0;box-shadow:none;outline:none;filter:none}}
+@media(prefers-reduced-motion:reduce){.hiring-redesign .candidate-card:hover:not(:disabled){transform:none}}

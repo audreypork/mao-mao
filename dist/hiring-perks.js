@@ -4,10 +4,11 @@ const paths={coffee:'<path d="M5 9h12v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zm12 1h2a3 
 export function hiringIcon(kind,{size=3,count=1}={}){
  let content=paths[kind]??paths.barista,width=24;
  if(kind==='area'){
-  const cell=18/size;content=Array.from({length:size*size},(_,i)=>`<rect x="${3+i%size*cell}" y="${3+Math.floor(i/size)*cell}" width="${cell}" height="${cell}"/>`).join('');
+  const cell=18/size;content='<rect x="3" y="3" width="18" height="18"/>'+Array.from({length:size-1},(_,i)=>`<path d="M${3+(i+1)*cell} 3v18"/><path d="M3 ${3+(i+1)*cell}h18"/>`).join('');
  }
  if(kind==='speed'){width=count*14;content=Array.from({length:count},(_,i)=>`<path transform="translate(${i*14} 0)" d="m8 2-7 12h5l-1 8 8-13H8z"/>`).join('')}
- return `<svg class="perk-icon perk-${kind}" viewBox="0 0 ${width} 24" style="--icon-width:${width}px" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="${kind==='area'?1:1.6}" stroke-linecap="round" stroke-linejoin="round">${content}</svg>`;
+ content=content.replace(/<(path|rect) /g,'<$1 vector-effect="non-scaling-stroke" ');
+ return `<svg class="perk-icon perk-${kind}" viewBox="0 0 ${width} 24" style="--icon-width:${width}px" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${content}</svg>`;
 }
 export function hiringPerks(person){
  const size=workerAreaSize(person),role=staffRole(person),count=person.speed>2.5?3:person.speed<2?1:2,speed=['Normal','Medium','Fast'][count-1];

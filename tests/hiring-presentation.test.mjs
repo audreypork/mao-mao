@@ -8,7 +8,7 @@ import {migrateMachines} from '../dist/machines.js';
 const round={phase:'finished',earned:100,shiftsCompleted:5};
 function kitchen(){const k=initialStations();migrateMachines(k);return k}
 test('perk symbols depict actual grid dimensions and speed tier',()=>{
- for(const size of [3,4,5,6,7])assert.equal((hiringIcon('area',{size}).match(/<rect /g)??[]).length,size*size);
+ for(const size of [3,4,5,6,7]){const grid=hiringIcon('area',{size});assert.equal((grid.match(/<rect /g)??[]).length,1);assert.equal((grid.match(/<path /g)??[]).length,2*(size-1))}
  for(const [speed,count,label] of [[1.8,1,'Normal'],[2.3,2,'Medium'],[2.8,3,'Fast']]){const perk=hiringPerks({speed}).find(p=>p.icon==='speed');assert.equal(perk.count,count);assert.equal(perk.label,label+' speed');assert.equal((hiringIcon(perk.icon,perk).match(/<path /g)??[]).length,count)}
  assert.equal(hiringPerks({specialty:'coffee'}).at(-1).icon,'coffee');assert.equal(hiringPerks({specialty:'matcha'}).at(-1).icon,'matcha');
  for(const role of ['barista','server','washer'])assert.equal(staffSpecies({role}),'dog');

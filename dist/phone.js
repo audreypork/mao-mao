@@ -5,8 +5,8 @@ import {HIRING_TARGET,baristaWage,totalStaffWages,bestShiftEarnings} from './sta
 export const HIRING_LINE="Hey, hey!\n\nYou're getting so busy. I have a few friends that could help 😌";
 const LINES=[HIRING_LINE,'Hehe yes. You can hire staff from me any time!!!'];
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-import {hiringPerks,hiringIcon as icon} from './hiring-perks.js';
-export {hiringPerks} from './hiring-perks.js';
+import {hiringPerks,hiringIcon as icon} from './hiring-perks.js?v=uniform-icons1';
+export {hiringPerks} from './hiring-perks.js?v=uniform-icons1';
 export function createPhone({savedState,getState,portrait=()=>'',createCelebration,createProfilePose,onPause=()=>{},onRing=()=>{},onStopRing=()=>{},onSpeak=()=>{},onStopSpeaking=()=>{},onHire,onJob,onRemove,onDone=()=>({ok:true}),onStartShift=()=>{}}){
  const button=document.getElementById('openPhone'),dialog=document.createElement('dialog');
  dialog.className='cafe-phone-dialog phone-conversation hiring-redesign';dialog.setAttribute('aria-label','Clover’s hiring phone');
