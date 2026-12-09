@@ -1,17 +1,17 @@
 export function createPauseMenu({canOpen,onPause,onResume,onChange,onSave=()=>{},canSave=()=>true,canRestart=()=>false,onRestart=()=>false,getMode=()=>'setup',isMuted=()=>false,onToggleAudio=()=>{},multiplayer=true,onMultiplayer=()=>{},onExit=()=>{}}){
  let local=false,remote=false,previousFocus=null,audioOpen=false;
- const dialog=document.createElement('dialog');dialog.className='pause-settings';dialog.setAttribute('aria-labelledby','pauseTitle');
- dialog.innerHTML='<div class="pause-card"><h1 id="pauseTitle">Settings</h1><div class="pause-main"><button type="button" class="pause-resume">Resume</button><button type="button" class="pause-audio">Audio</button><button type="button" class="pause-restart" hidden>Restart shift</button><button type="button" class="pause-multiplayer">Multiplayer</button><button type="button" class="pause-save">Save Game</button><button type="button" class="pause-exit">Exit to main menu</button></div><div class="pause-audio-panel" hidden><button type="button" class="audio-toggle"></button><button type="button" class="audio-back">Back</button></div></div>';
+ const dialog=document.createElement('dialog');dialog.className='pause-settings';dialog.setAttribute('aria-label','Paused');
+ dialog.innerHTML='<div class="pause-card"><div class="pause-main"><button type="button" class="pause-resume">Resume</button><button type="button" class="pause-audio">Audio</button><button type="button" class="pause-restart" hidden>Restart shift</button><button type="button" class="pause-multiplayer">Multiplayer</button><button type="button" class="pause-save">Save Game</button><button type="button" class="pause-exit">Exit to main menu</button></div><div class="pause-audio-panel" hidden><button type="button" class="audio-toggle"></button><button type="button" class="audio-back">Back</button></div></div>';
  document.body.append(dialog);const button=dialog.querySelector('.pause-resume'),saveButton=dialog.querySelector('.pause-save'),main=dialog.querySelector('.pause-main');
  const restartButton=dialog.querySelector('.pause-restart'),multiplayerButton=dialog.querySelector('.pause-multiplayer'),audioPanel=dialog.querySelector('.pause-audio-panel'),audioToggle=dialog.querySelector('.audio-toggle');
  function syncAudio(){audioToggle.textContent='Sound: '+(isMuted()?'Off':'On');audioToggle.setAttribute('aria-pressed',String(!isMuted()))}
- dialog.querySelector('.pause-audio').onclick=()=>{audioOpen=true;main.hidden=true;audioPanel.hidden=false;dialog.querySelector('h1').textContent='Audio';syncAudio();audioToggle.focus()};
+ dialog.querySelector('.pause-audio').onclick=()=>{audioOpen=true;main.hidden=true;audioPanel.hidden=false;dialog.setAttribute('aria-label','Audio');syncAudio();audioToggle.focus()};
  audioToggle.onclick=()=>{onToggleAudio();syncAudio()};
  dialog.querySelector('.audio-back').onclick=()=>{showMain();dialog.querySelector('.pause-audio').focus()};
  multiplayerButton.onclick=()=>{if(!multiplayer||!local||remote||getMode()!=='setup')return;setLocal(false);onMultiplayer()};
  dialog.querySelector('.pause-exit').onclick=()=>onExit();
  restartButton.onclick=()=>{if(!local||!canRestart())return;if(onRestart()){showMain();setLocal(false)}};
- function showMain(){const playing=getMode()==='playing';restartButton.hidden=!playing;saveButton.hidden=playing;multiplayerButton.hidden=playing||!multiplayer;audioOpen=false;audioPanel.hidden=true;main.hidden=false;dialog.querySelector('h1').textContent='Settings'}
+ function showMain(){const playing=getMode()==='playing';restartButton.hidden=!playing;saveButton.hidden=playing;multiplayerButton.hidden=playing||!multiplayer;audioOpen=false;audioPanel.hidden=true;main.hidden=false;dialog.setAttribute('aria-label','Paused')}
  saveButton.onclick=()=>{if(!local||getMode()!=='setup'||!canSave())return;setLocal(false);onSave()};
 
  function sync(){
