@@ -28,22 +28,18 @@
 /* Loading has no start action; reveal it only when the main menu is ready. */
 #loading:not(.is-loaded) #openingPlay{display:none!important}
 
-/* Loading (Dec 2026): the barista cat walks the garden stepping stones (loading-walk.js), lighting each stone it passes,
-   then turns, waves and waits for a click. That click also starts the title music. */
+/* Loading (Dec 2026): the barista cat scurries right with a tray of drinks while the garden rushes past (loading-walk.js),
+   then skids to a stop, turns to the player and waits for a click. That click also starts the title music. */
 #loading{outline:none}
 #loading:not(.is-loaded){padding:0;background:#fbf3d4;background-image:none}
 #loading:not(.is-loaded)::backdrop{background:#fbf3d4}
 #loading:not(.is-loaded) .opening-content{position:absolute;inset:0;width:auto;padding:0}
 .opening-walk{position:absolute;inset:0;pointer-events:none}
 .opening-walk canvas{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%}
-.walk-lawn{position:absolute;left:0;right:0;bottom:0;height:34%;background:#c9d8a6;border-radius:50% 50% 0 0/24% 24% 0 0}
-.walk-stones{position:absolute;left:12%;right:12%;bottom:15%;display:flex;justify-content:space-between;align-items:center}
-.walk-stone{width:62px;height:30px;border-radius:50%;background:#b7c58f;transition:background .35s,transform .35s cubic-bezier(.34,1.8,.5,1)}
-.walk-stone.is-on{background:#efe5cc;transform:scale(1.06)}
 #loading:not(.is-loaded) .opening-controls{position:absolute;inset:0;z-index:2;margin:0;max-width:none;pointer-events:none}
 #loading:not(.is-loaded) .opening-wordmark{display:block;position:absolute;left:0;right:0;top:12%;margin:0;font-family:var(--font-heading);font-weight:600;font-size:clamp(84px,8.5vw,128px);line-height:1;--tracking:var(--tracking-heading);color:#684833}
 #loading:not(.is-loaded) .opening-progress{display:none}
-#loading .opening-status{position:absolute;left:0;right:0;bottom:5%;margin:0;font-size:20px;color:#6f7f55}
+#loading .opening-status{position:absolute;left:0;right:0;bottom:5%;margin:0;font-size:20px;color:#4f6340}
 #loading.is-ready .opening-status{visibility:hidden}
 #loading .opening-prompt{position:absolute;left:0;right:0;bottom:calc(5% - 6px);margin:0;font-family:var(--font-heading);font-weight:600;font-size:32px;--tracking:var(--tracking-heading);color:#4f7a45;animation:opening-prompt 1.6s ease-in-out infinite}
 .opening-prompt[hidden]{display:none}

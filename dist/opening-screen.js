@@ -49,7 +49,7 @@ window.maoOpening={
         window.maoOpening.onPlay();
         return;
       }
-      // The cat finishes its walk, waves, and waits for one click. That click is also what lets the title music play.
+      // The cat skids to a stop, turns to the player, and waits for one click. That click is also what lets the title music play.
       waiting=true;
       progress.setAttribute('aria-valuenow','100');
       status.textContent='Your little café is ready.';
@@ -103,12 +103,10 @@ window.maoOpening.showScene=()=>{
 };
 window.maoOpening.stopScene=()=>{titleScene?.dispose();titleScene=null};
 
-// The walking cat is decoration: it must never prevent the actual game from opening.
-const stones=Array.from({length:9},()=>{const stone=document.createElement('span');stone.className='walk-stone';return stone});
-document.querySelector('#openingWalk .walk-stones')?.append(...stones);
-import('./loading-walk.js?v=loading-walk1').then(({createLoadingWalk})=>{
+// The scurrying cat is decoration: it must never prevent the actual game from opening.
+import('./loading-walk.js?v=loading-run1').then(({createLoadingWalk})=>{
   if(failed||leaving||waiting||screen.classList.contains('is-loaded'))return;
-  walk=createLoadingWalk(document.getElementById('openingWalk'),stones,{reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});
+  walk=createLoadingWalk(document.getElementById('openingWalk'),{reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});
 }).catch(error=>console.warn('Loading walk unavailable',error));
 for(const [delay,text] of [[500,'Stocking the fridge room…'],[1000,'Setting the dining tables…'],[1600,'Making room for your imagination…']]){
   setTimeout(()=>{if(!failed&&!leaving&&!waiting&&!screen.classList.contains('is-loaded'))status.textContent=text},delay);
