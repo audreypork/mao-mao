@@ -262,7 +262,10 @@ function resize(){const camera=overheadCamera;const rect=canvas.getBoundingClien
 resize();window.addEventListener('resize',resize);
 // ResizeObserver runs after animation frames. Defer buffer resizing until drawing
 // so the browser never presents a cleared canvas during the inventory slide.
-function renderScene(){if(rendererSizePending){renderer.setSize(viewport.width,viewport.height,false);rendererSizePending=false}renderer.render(scene,camera)}
+// The setup card floats over the right of the canvas; slide the kitchen left to stay centred in the open space.
+let viewShift=0;
+function updateViewShift(){const open=document.body.classList.contains('inventory-open'),target=open?(document.getElementById('starterInventory')?.offsetWidth??0)/2+24:0;viewShift=document.body.classList.contains('inventory-arrival')||Math.abs(target-viewShift)<.5?target:viewShift+(target-viewShift)*.2;if(viewShift>0)overheadCamera.setViewOffset(viewport.width,viewport.height,viewShift,0,viewport.width,viewport.height);else if(overheadCamera.view?.enabled)overheadCamera.clearViewOffset()}
+function renderScene(){if(rendererSizePending){renderer.setSize(viewport.width,viewport.height,false);rendererSizePending=false}if(camera===overheadCamera)updateViewShift();renderer.render(scene,camera)}
 new ResizeObserver(resize).observe(canvas);
 const raycaster=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.10),pointer=new THREE.Vector2();let drag=null;
 function floorPoint(clientX,clientY){const r=canvas.getBoundingClientRect();pointer.set((clientX-r.left)/r.width*2-1,-(clientY-r.top)/r.height*2+1);raycaster.setFromCamera(pointer,camera);const point=new THREE.Vector3();return raycaster.ray.intersectPlane(plane,point)}
