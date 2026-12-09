@@ -1,4 +1,4 @@
-import {visibleCup,cupLayers} from './cup-contents.js?v=barista-handoff1';
+import {visibleCup,cupLayers} from './cup-contents.js?v=round-cup1';
 // Rendering consumes machine records; no production is advanced here.
 export function renderMachineContents({kitchen,models,art,milkJug,items}){
  for(const machine of kitchen.stations){if(!machine.slots)continue;const model=models.get(machine.id);if(!model)continue;

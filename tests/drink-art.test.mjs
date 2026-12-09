@@ -16,9 +16,9 @@ for(const kind of ['coffee+matcha','coffee+matcha+ice','dirty-matcha-latte','dir
  for(const render of [customerOrderArt,outputArt])assert.equal(render(kind).includes('fill="#f5e9cb"'),milk);
 });
 
-for(const kind of ['iced-latte','matcha-latte','iced-matcha-latte'])test(kind+' has no white foam dot',()=>{
- const colors=[];art.cup(false,true,kind).traverse(o=>{if(o.isMesh)colors.push(o.material.color.getHexString())});
- assert.ok(!colors.includes('f5e9cb'));assert.doesNotMatch(customerOrderArt(kind),/rx="7" ry="3.5"/);assert.doesNotMatch(outputArt(kind),/M16 15q5-4/);
+for(const kind of ['iced-latte','matcha-latte','iced-matcha-latte'])test(kind+' has no white foam dot or latte art',()=>{
+ let art3d=false;art.cup(false,true,kind).traverse(o=>{if(o.userData.latteArt)art3d=true});
+ assert.equal(art3d,false);assert.doesNotMatch(customerOrderArt(kind),/rx="7" ry="3.5"/);assert.doesNotMatch(outputArt(kind),/M16 15q5-4/);
 });
 test('plain matcha is dark green and milk matcha uses the original matcha green',()=>{
  for(const [kind,color] of [['matcha','42672c'],['matcha-latte','90b34d'],['iced-matcha-latte','90b34d']]){
@@ -31,4 +31,11 @@ test('iced matcha order icons distinguish plain dark green from milk light green
  assert.match(plain,/fill="#274d24"/);assert.doesNotMatch(plain,/#90b34d/);
  assert.match(milk,/fill="#90b34d"/);assert.doesNotMatch(milk,/#274d24/);
  for(const svg of [plain,milk]){assert.match(svg,/#e4f7ff/);assert.doesNotMatch(svg,/rx="7" ry="3.5"/)}
+});
+
+test('hot latte gets latte art, iced drinks get ice and a straw, and the dirty cup has no rim ring',()=>{
+ const find=(cup,key)=>{let n=0;cup.traverse(o=>{if(o.userData[key])n++});return n};
+ assert.equal(find(art.cup(false,true,'latte'),'latteArt'),1);assert.equal(find(art.cup(false,true,'coffee'),'latteArt'),0);
+ assert.equal(find(art.cup(false,true,'iced-coffee'),'straw'),1);assert.equal(find(art.cup(false,true,'latte'),'straw'),0);
+ const dirty=art.cup(true);assert.equal(find(dirty,'dirt'),1);let torus=0;dirty.traverse(o=>{if(o.geometry?.type==='TorusGeometry'&&!o.userData.cupHandle)torus++});assert.equal(torus,0);
 });

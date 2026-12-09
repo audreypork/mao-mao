@@ -1,27 +1,17 @@
-import {createCupContents} from './cup-contents.js?v=barista-handoff1';
+import {createCupContents} from './cup-contents.js?v=round-cup1';
+import {createCupShell,createCupDirt} from './cup-model.js?v=round-cup1';
 import {createSteam} from './drink-steam.js?v=barista-handoff1';
 import {cupGlass} from './cup-glass.js?v=barista-handoff1';
-import {containsIngredient} from './recipes.js?v=barista-handoff1';
-import {drinkColor,hasMilk,hasEspressoMatcha,hasFoam,isHotDrink} from './drinks.js?v=barista-handoff1';
+import {isHotDrink} from './drinks.js?v=barista-handoff1';
 export function stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label}){
  const steel=mat('stationSteel','#aab8b5',.27,.65),dark=mat('basin','#536b69',.35,.3);
  const matchaGreen=mat('matchaDrink','#90b34d',.65);
- const cupBlue=cupGlass(THREE),cupStain=mat('cupStain','#95532d',.88);
+ const cupBlue=cupGlass(THREE);
  function cup(dirty=false,filled=false,kind='coffee'){const g=group();g.scale.setScalar(1.25);
- const profile=[[0,.01],[.082,.01],[.105,.19],[.094,.20],[.082,.185],[.064,.045],[0,.045]].map(([x,y])=>new THREE.Vector2(x,y));
- const shell=new THREE.Mesh(new THREE.LatheGeometry(profile,32),cupBlue);shell.castShadow=false;shell.receiveShadow=false;g.add(shell);
- torus(.094,.010,cupBlue,0,.195,0,g).rotation.x=Math.PI/2;
- torus(.056,.015,cupBlue,.118,.11,0,g);
+ g.add(createCupShell(THREE,cupBlue));
  if(filled){const contents=createCupContents(THREE);contents.setCup(kind);g.userData.cupContents=contents;g.add(contents)}
- if(!filled&&dirty){
- // Broad residue stays legible from the isometric gameplay camera.
- torus(.094,.016,cupStain,0,.197,0,g).rotation.x=Math.PI/2;
- const stainedInside=new THREE.Mesh(new THREE.LatheGeometry([[.080,.18],[.065,.05]].map(([x,y])=>new THREE.Vector2(x,y)),32),cupStain);g.add(stainedInside);
- torus(.045,.011,M.coffee,0,.052,0,g).rotation.x=Math.PI/2;
- cylinder(.035,.035,.003,M.coffee,.012,.052,-.01,g);
- for(const [angle,end] of [[.5,.09],[2.4,.12],[4.5,.075]]){const points=[[.108,.192],[.105,.16],[.095,end]].map(([r,y])=>[Math.cos(angle)*r,y,Math.sin(angle)*r]);pipe(points,.013,cupStain,g)}
- }
- if(filled&&!dirty&&isHotDrink(kind)){const steam=createSteam(THREE);steam.position.y=.20;g.add(steam)}
+ if(!filled&&dirty)g.add(createCupDirt(THREE));
+ if(filled&&!dirty&&isHotDrink(kind)){const steam=createSteam(THREE);steam.position.y=.19;g.add(steam)}
  return g}
 
  function tray(g){box(1.12,.04,.94,steel,0,.025,0,g);for(const x of [-.55,.55])box(.025,.045,.94,steel,x,.065,0,g);for(const z of [-.46,.46])box(1.12,.045,.025,steel,0,.065,z,g)}
