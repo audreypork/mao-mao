@@ -143,7 +143,7 @@ selectionEdges.dispose();
 // Rounded walls: one soft-edged piece per wall, with the free top corner curved down
 // and real openings cut for the window and the order hatches. Faces use the wall
 // colour; the rounded rim (top, ends, bevels) uses the rim colour.
-const WALL_STYLE={radius:.9,bevel:.05,rim:'trim'};
+const WALL_STYLE={radius:.4,bevel:.05,rim:'trim'};
 const WALL_H=2.85,WINDOW_OPENING={x0:-1.3,x1:1.3,y0:1.55,y1:2.55},HATCH_TOP=2.05,HATCH_OPENING={z0:-.72,z1:2.32,y0:COUNTER_TOP-.105,y1:HATCH_TOP};
 const wallMaterials=[M.wall,WALL_STYLE.rim==='wall'?M.wall:M[WALL_STYLE.rim]];
 function roundedWallGeometry(length,openings){
