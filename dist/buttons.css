@@ -14,6 +14,7 @@
   --btn-shadow:2px 5px 0 #4b3a2a26;
   --btn-shadow-hover:3px 7px 0 #4b3a2a24;
   --btn-shadow-press:1px 2px 0 #4b3a2a26;
+  --btn-shape-third:14px 18px 8px 24px/10px 20px 16px 12px;
   --btn-spring:cubic-bezier(.34,1.56,.64,1);
 }
 
@@ -39,7 +40,7 @@
   .pause-settings .pause-main button,.pause-settings .pause-audio-panel button){
   --btn-tilt:-1.4deg;--btn-grow:1.05;
   border-radius:var(--btn-shape);
-  transform:rotate(var(--btn-tilt));
+  transform:rotate(calc(var(--btn-tilt) * var(--btn-flip,1)));
   transition:transform .28s var(--btn-spring),box-shadow .2s,background .2s,opacity .2s;
 }
 /* Shape: secondary buttons lean the other way, with mirrored corners */
@@ -49,15 +50,15 @@
   .pause-settings .pause-exit,.pause-settings .audio-back){
   --btn-tilt:1.2deg;--btn-grow:1.05;
   border-radius:var(--btn-shape-mirror);
-  transform:rotate(var(--btn-tilt));
+  transform:rotate(calc(var(--btn-tilt) * var(--btn-flip,1)));
   transition:transform .28s var(--btn-spring),box-shadow .2s,background .2s,opacity .2s;
 }
-/* Wide (full-width) buttons tilt and grow less, so the edges stay calm */
+/* Wide (full-width) buttons sit straight and grow less; only their corners are uneven */
 :is(.hiring-redesign .primary,.hiring-redesign .secondary,.shift-summary button,
-  .shop-continue,.shop-card button,.pause-settings button){--btn-tilt:-.6deg;--btn-grow:1.025}
-:is(.hiring-redesign .secondary,.pause-settings .pause-exit,.pause-settings .audio-back){--btn-tilt:.5deg}
-.simple-catalogue .shop-continue,.simple-catalogue .shop-card button{--btn-tilt:-1.4deg;--btn-grow:1.05}
-.hiring-redesign .staff-hire.secondary{--btn-tilt:1.2deg;--btn-grow:1.05}
+  .shop-continue,.shop-card button,.pause-settings button):is(button){--btn-tilt:0deg;--btn-grow:1.025}
+/* Small buttons that happen to share those selectors keep their tilt */
+.simple-catalogue .shop-continue:is(button){--btn-tilt:-1.4deg;--btn-grow:1.05}
+.hiring-redesign .staff-hire.secondary:is(button){--btn-tilt:1.2deg;--btn-grow:1.05}
 
 /* Filled buttons get the soft cut-card shadow */
 :is(.btn-primary,.btn-secondary,
@@ -117,4 +118,21 @@
   .cafe-naming-start,.cat-customiser .cat-done,.matcha-unlock button,
   .pause-settings .pause-main button,.pause-settings .pause-audio-panel button):focus-visible{
   outline:none;box-shadow:var(--btn-shadow-hover);filter:brightness(1.08);
+}
+
+/* Buttons next to or stacked on each other never match: every second one
+   leans the other way with mirrored corners, every third has its own cut. */
+:is(.btn,
+  .hiring-redesign .primary,.hiring-redesign .secondary,
+  .shop-card button,
+  .save-menu .save-actions button,.save-menu .save-confirm-yes,.save-menu .save-confirm-no,
+  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button):nth-child(3n+2){
+  --btn-flip:-1;border-radius:var(--btn-shape-mirror);
+}
+:is(.btn,
+  .hiring-redesign .primary,.hiring-redesign .secondary,
+  .shop-card button,
+  .save-menu .save-actions button,.save-menu .save-confirm-yes,.save-menu .save-confirm-no,
+  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button):nth-child(3n){
+  --btn-flip:.4;border-radius:var(--btn-shape-third);
 }
