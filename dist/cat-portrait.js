@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {createCatBarista,createDogBarista} from './character-art.js?v=wave-fix1';
+import {createCatBarista,createDogBarista} from './character-art.js?v=flop-fix1';
 import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser2';
 const cache=new Map();let renderer;
 export function catPortrait(value,species='cat'){

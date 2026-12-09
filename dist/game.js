@@ -58,14 +58,14 @@ import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acce
 import {useStation} from './station-actions.js?v=tray-cups1';
 import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser2';
 let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
-import {createEmotes} from './emotes.js?v=wave-fix1';
+import {createEmotes} from './emotes.js?v=flop-fix1';
 import {milkCarton,milkJug} from './milk-art.js?v=barista-handoff1';
 import {tickAutoMilk,takeFridgeMilk} from './milk.js?v=ready-milk1';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
 import {createStationCloseups} from './closeups.js?v=barista-handoff1';
 import {createCafeAudio} from './audio.js?v=instant-music1';
-import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=wave-fix1';
+import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=flop-fix1';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=drink-owner2';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=tray-cups1';
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=tray-cups1';

@@ -209,7 +209,16 @@ function createBarista(dog,business=null){const fur='#eea34b',stripe='#cd8038',a
 
  if(!business){
  const apronWidth=()=>1.02;
- clothPanel(garment,apron,.35,.96,apronWidth,.008,.075);
+ const apronPanel=clothPanel(garment,apron,.35,.96,apronWidth,.008,.075);
+ // A draped copy for lying down: the skirt below the shirt hem settles onto the trousers instead of standing off like a lid.
+ {const a=apronPanel.geometry.attributes.position,draped=a.clone();for(let i=0;i<a.count;i++){const fall=THREE.MathUtils.smoothstep(.45-a.getY(i),0,.09);draped.setXYZ(i,a.getX(i)*(1-.12*fall),a.getY(i),a.getZ(i)*(1-.42*fall))}
+  const settled=apronPanel.geometry.clone();settled.setAttribute('position',draped);settled.computeVertexNormals();
+  apronPanel.geometry.morphAttributes.position=[draped];apronPanel.geometry.morphAttributes.normal=[settled.attributes.normal];apronPanel.updateMorphTargets();
+  // The loose shirt hem tucks in the same way, so its open edge doesn't ring the trousers.
+  const t=torso.geometry.attributes.position,tucked=t.clone();for(let i=0;i<t.count;i++){const tuck=1-.16*THREE.MathUtils.smoothstep(-.25-t.getY(i),0,.3);tucked.setXYZ(i,t.getX(i)*tuck,t.getY(i),t.getZ(i)*tuck)}
+  const tuckedShirt=torso.geometry.clone();tuckedShirt.setAttribute('position',tucked);tuckedShirt.computeVertexNormals();
+  torso.geometry.morphAttributes.position=[tucked];torso.geometry.morphAttributes.normal=[tuckedShirt.attributes.normal];torso.updateMorphTargets();
+  r.setApronDrape=amount=>{apronPanel.morphTargetInfluences[0]=amount;torso.morphTargetInfluences[0]=amount}}
  clothPanel(garment,'#b96c52',.47,.635,()=>.40,.012,.035);
  // One quiet pocket lip; no decorative hem or extra shoulder pieces.
  curve(garment,'#cc8a6b',Array.from({length:25},(_,i)=>clothPoint(.636,-.40+i*.80/24,.014)),.0025);
