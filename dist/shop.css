@@ -250,3 +250,25 @@
 .simple-catalogue .shop-card .shop-sell{box-shadow:none!important;background:transparent!important;transform:none!important;min-height:30px;margin-top:4px;padding:4px;color:#7d8f78;font-size:15px}
 .simple-catalogue .shop-card .shop-sell:hover{color:#46614f}
 .simple-catalogue .shop-card .shop-sell-spacer{display:block;visibility:hidden;text-align:center;line-height:22px}
+
+/* Round 3 (auds Dec 10): Sell sits beside Upgrade at the same size, so cards keep one height */
+.simple-catalogue .shop-card .shop-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.simple-catalogue .shop-card .shop-actions .shop-sell{margin:0;min-height:46px;padding:0 10px;background:var(--btn-brown)!important;color:var(--btn-brown-ink);font-size:17px;white-space:nowrap;border-radius:var(--btn-shape-mirror)}
+.simple-catalogue .shop-card .shop-actions .shop-sell:hover{background:var(--btn-brown-hover)!important;color:var(--btn-brown-ink)}
+.simple-catalogue .shop-card .shop-actions button{white-space:nowrap;padding:0 10px}
+/* Shopping cart on the Buy button */
+.upgrade-shop .shop-buy .shop-cart{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.upgrade-shop .shop-buy .shop-cart circle{fill:currentColor;stroke:none}
+/* Cuter lock: chunky filled body, round shackle, little keyhole */
+.upgrade-shop svg.cute-lock{fill:none;stroke:none}
+.upgrade-shop svg.cute-lock .shackle{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.upgrade-shop svg.cute-lock .body{fill:currentColor}
+.upgrade-shop svg.cute-lock .hole{fill:#f9f4df}
+.simple-catalogue .section-lock,.simple-catalogue .section-lock svg{width:18px;height:18px}
+/* Grandstander sits high in its box: nudge nav labels down so top and bottom space match */
+.simple-catalogue nav button{padding:13px 18px 8px}
+/* More room around the Buy list */
+.shop-picker{padding:18px;width:400px}
+.shop-picker-items{gap:12px}
+.simple-catalogue .shop-card .shop-actions .shop-sell{box-shadow:var(--btn-shadow)!important}
+.simple-catalogue .shop-card .shop-actions .shop-sell:active{box-shadow:var(--btn-shadow-press)!important}

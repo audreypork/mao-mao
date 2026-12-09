@@ -7,7 +7,7 @@ export {catalogueItems} from './upgrades.js?v=on-brand10';
 const STAR_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.00,4.00 14.88,8.64 20.18,9.94 16.66,14.11 17.05,19.56 12.00,17.50 6.95,19.56 7.34,14.11 3.82,9.94 9.12,8.64"/></svg>';
 export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=>{},canBuy=()=>true,getRound=()=>0,getProfit=()=>0,getLayout=()=>[]}){
  const root=document.createElement('dialog');root.className='upgrade-shop simple-catalogue';root.setAttribute('aria-labelledby','shop-title');
- root.innerHTML='<header><div class="shop-heading"><h2 id="shop-title">Upgrades</h2></div><div class="shop-header-actions"><button class="btn btn-primary shop-buy" aria-haspopup="dialog"><span aria-hidden="true">+</span> Buy</button><div class="money-badge" aria-label="Available money"><span class="coin-icon" aria-hidden="true">$</span><span class="shop-wallet-amount" role="status" aria-live="polite"></span></div></div></header><div class="shop-picker-shade" hidden></div><div class="shop-picker" role="dialog" aria-label="Buy" hidden><div class="shop-picker-items"></div></div><div class="shop-body"><nav aria-label="Upgrade sections"></nav><div class="shop-scroll" tabindex="0" aria-label="All upgrades"></div></div><footer><p class="shop-message" role="status"></p><button class="shop-continue">Done</button></footer>';
+ root.innerHTML='<header><div class="shop-heading"><h2 id="shop-title">Upgrades</h2></div><div class="shop-header-actions"><button class="btn btn-primary shop-buy" aria-haspopup="dialog"><svg class="shop-cart" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 4h2.2c.5 0 .9.3 1 .8L7.6 14c.1.6.6 1 1.2 1h8.6c.6 0 1-.4 1.2-.9l1.9-6.3c.2-.6-.3-1.3-1-1.3H6.3"/><circle cx="9.3" cy="19" r="1.6"/><circle cx="16.6" cy="19" r="1.6"/></svg>Buy</button><div class="money-badge" aria-label="Available money"><span class="coin-icon" aria-hidden="true">$</span><span class="shop-wallet-amount" role="status" aria-live="polite"></span></div></div></header><div class="shop-picker-shade" hidden></div><div class="shop-picker" role="dialog" aria-label="Buy" hidden><div class="shop-picker-items"></div></div><div class="shop-body"><nav aria-label="Upgrade sections"></nav><div class="shop-scroll" tabindex="0" aria-label="All upgrades"></div></div><footer><p class="shop-message" role="status"></p><button class="shop-continue">Done</button></footer>';
  document.body.append(root);let tab='Stations',vote=null,looks={},role='host';
  const nav=root.querySelector('nav'),scroller=root.querySelector('.shop-scroll'),message=root.querySelector('.shop-message');
  // One Buy button for new things; the list below only shows what you own (one card per machine).
@@ -44,7 +44,7 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
  }
  for(const name of SHOP_SECTIONS){
   const button=document.createElement('button');button.dataset.section=name;button.id='shop-tab-'+name.toLowerCase();
-  button.innerHTML='<span></span><span class="section-lock" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>';
+  button.innerHTML='<span></span><span class="section-lock" aria-hidden="true"><svg class="cute-lock" viewBox="0 0 24 24" aria-hidden="true"><path class="shackle" d="M8 11V8.5a4 4 0 0 1 8 0V11"/><rect class="body" x="4.5" y="10" width="15" height="11.5" rx="4.5"/><circle class="hole" cx="12" cy="15.6" r="2"/></svg></span>';
   button.querySelector('span').textContent=name;button.setAttribute('aria-controls',sectionId(name));
   button.onclick=()=>{message.textContent='';jump(name,true)};nav.append(button);
  }
@@ -70,7 +70,7 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
    if(LOCKED_SHOP_SECTIONS.includes(name)){
     section.classList.add('fully-locked');
     const placeholder=document.createElement('div');placeholder.className='shop-locked-section';
-    placeholder.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><strong>Locked</strong><p>Not available yet</p>';
+    placeholder.innerHTML='<svg class="cute-lock" viewBox="0 0 24 24" aria-hidden="true"><path class="shackle" d="M8 11V8.5a4 4 0 0 1 8 0V11"/><rect class="body" x="4.5" y="10" width="15" height="11.5" rx="4.5"/><circle class="hole" cx="12" cy="15.6" r="2"/></svg><strong>Locked</strong><p>Not available yet</p>';
     section.append(placeholder);scroller.append(section);continue;
    }
    if(locked){const notice=document.createElement('p');notice.className='shop-section-notice';notice.textContent=reason;section.append(notice)}
@@ -89,7 +89,7 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
    card.querySelector('h3').textContent=item.id==='matcha-auto'?'Matcha station':item.title;
    if(status==='locked'){
     const lock=document.createElement('div');lock.className='shop-lock';
-    lock.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span></span>';
+    lock.innerHTML='<svg class="cute-lock" viewBox="0 0 24 24" aria-hidden="true"><path class="shackle" d="M8 11V8.5a4 4 0 0 1 8 0V11"/><rect class="body" x="4.5" y="10" width="15" height="11.5" rx="4.5"/><circle class="hole" cx="12" cy="15.6" r="2"/></svg><span></span>';
     lock.querySelector('span').textContent=(item.locked??upgradeLockReason(upgrades,item,getProfit()));card.querySelector('.shop-portrait').append(lock);
    }
    const img=card.querySelector('img');img.alt=item.title;img.width=720;img.height=420;
@@ -107,8 +107,7 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
    button.disabled=!canBuy(item.id)||['locked','owned','equipped'].includes(status)||(status==='buy'&&wallet.money<item.price);
    const votersForItem=upgradeVoters(vote,item.id);
    if(votersForItem.length){const voters=document.createElement('div');voters.className='shop-voters';for(const voter of votersForItem){const badge=document.createElement('span');badge.className='shop-voter';badge.title=(voter===role?'You':'Friend')+' voted for this upgrade';const avatar=document.createElement('img');avatar.alt=badge.title;try{avatar.src=catPortrait(looks[voter])}catch{avatar.alt=(voter===role?'Your':'Friend’s')+' cat vote';badge.textContent='🐱'}badge.append(avatar);voters.append(badge)}card.querySelector('.shop-portrait').append(voters);}
-   if(!item.stack&&item.sellId&&item.sellPrice>0){const sell=document.createElement('button');sell.className='shop-sell';sell.textContent=(item.count>1?'Sell one $':'Sell $')+item.sellPrice;sell.setAttribute('aria-label','Sell '+(item.count>1?'one counter':item.title)+' for $'+item.sellPrice);sell.onclick=event=>{const result=onBuy('machine:sell:'+item.sellId,event);render();message.textContent=result.ok?'':result.message};card.querySelector('.shop-card-content').append(sell)}
-   else{const spacer=document.createElement('span');spacer.className='shop-sell shop-sell-spacer';spacer.setAttribute('aria-hidden','true');spacer.textContent='Sell';card.querySelector('.shop-card-content').append(spacer)}
+   if(!item.stack&&item.sellId&&item.sellPrice>0){const sell=document.createElement('button');sell.className='shop-sell btn-secondary';sell.textContent=(item.count>1?'Sell one $':'Sell $')+item.sellPrice;sell.setAttribute('aria-label','Sell '+(item.count>1?'one counter':item.title)+' for $'+item.sellPrice);sell.onclick=event=>{const result=onBuy('machine:sell:'+item.sellId,event);render();message.textContent=result.ok?'':result.message};const actions=document.createElement('div');actions.className='shop-actions';button.replaceWith(actions);actions.append(sell,button)}
    button.onclick=event=>{if(votersForItem.includes(role))return;const result=onBuy(item.id,event);render();message.textContent=result.ok?'':result.message};
    if(item.nextDescription&&!item.maxed&&status!=='locked')previewOnHover(card,item,button,img);
    if(item.stack)stackStepper(card,item,button);items.append(card);
