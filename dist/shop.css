@@ -89,3 +89,214 @@
 .simple-catalogue .shop-card .shop-sell{background:transparent;border:1px solid #7f9d70;color:#416342}
 @media(min-width:1100px){.upgrade-shop.simple-catalogue{width:min(1100px,calc(100vw - 24px))}.simple-catalogue .shop-items{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.simple-catalogue .shop-items{grid-template-columns:1fr}}
+
+/* Dec 2026: on brand with the Clover phone. Soft cream cards with no outlines, green text,
+   green pill buttons, quiet "Owned" pill, small stars beside the name, calmer nav. */
+.upgrade-shop.simple-catalogue{border:0;border-radius:28px;background:linear-gradient(137deg,#f9f4df 8%,#e7eedc 92%);color:#46614f;box-shadow:0 25px 90px #231a2840}
+.simple-catalogue>header{padding:30px 32px 18px}
+.upgrade-shop.simple-catalogue h2,.simple-catalogue .shop-card h3{color:#46614f}
+.upgrade-shop.simple-catalogue h2#shop-title{font-size:36px;line-height:1.1}
+.upgrade-shop .money-badge{min-width:0;min-height:44px;padding:6px 16px 6px 8px;gap:8px;border:0;border-radius:22px;background:#fffaf0;box-shadow:4px 4px 20px #0000000d;color:#46614f;font-size:20px}
+.upgrade-shop .money-badge .coin-icon{width:28px;height:28px;border:0;font-size:15px}
+/* Section list: plain words, the current one in a soft green pill. */
+.simple-catalogue nav{flex-basis:168px;gap:4px;padding:4px 12px 12px 20px}
+.simple-catalogue nav button{min-height:44px;padding:10px 14px;border-radius:22px;color:#5d7259;font-size:16px;background:transparent}
+.simple-catalogue nav button[aria-current=location]{background:#dce7c7;color:#46614f}
+.simple-catalogue nav button.is-locked{color:#9aa893}
+.simple-catalogue nav button:hover:not([aria-current=location]){background:#ffffff80;color:#46614f}
+.simple-catalogue nav button:focus-visible{outline:none;box-shadow:none;border-radius:22px}
+.simple-catalogue nav button:focus:not(:focus-visible){outline:none}
+.simple-catalogue .section-lock{display:grid;place-items:center;width:16px;height:16px}
+.simple-catalogue .section-lock[hidden]{display:none}
+.simple-catalogue .section-lock svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+/* Sections and cards. */
+.simple-catalogue .shop-section{padding:4px 28px 28px 12px}
+.simple-catalogue .shop-section+.shop-section{padding-top:12px}
+.simple-catalogue .shop-section>h2{font-size:26px;margin:0 0 14px}
+.simple-catalogue .shop-items{gap:16px}
+.simple-catalogue .shop-card,.simple-catalogue .shop-card.is-owned{border:0;border-radius:20px;background:#fffaf0;box-shadow:4px 4px 20px #0000000d}
+.simple-catalogue .shop-portrait,.simple-catalogue .shop-card.is-owned .shop-portrait{margin:8px 8px 0;border-radius:14px;background:radial-gradient(ellipse at 50% 70%,#e4ecd5 0,#eef2e2 55%,#f5f3e6 100%)}
+.simple-catalogue .shop-card[data-status=locked] .shop-portrait{background:#f2efe4}
+.simple-catalogue .shop-card-content{gap:4px;padding:14px 18px 18px}
+.simple-catalogue .shop-card h3{font-size:22px;line-height:1.2}
+.simple-catalogue .shop-description{margin:0 0 12px;font-size:15px;line-height:1.35;color:#5d7259}
+.simple-catalogue .shop-card-heading{gap:8px}.simple-catalogue .shop-card-heading h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.simple-catalogue .shop-card-heading .shop-stars{gap:0;font-size:14px;color:#d5d9c6}
+.simple-catalogue .shop-card-heading .shop-stars .earned{color:#d9a63f}
+/* Buttons: green pill, faded green when you can't afford it, quiet pill once owned. */
+.simple-catalogue .shop-card button,.simple-catalogue .shop-continue{min-height:44px;border:0;border-radius:22px;padding:10px 18px;background:#557854;color:#fff9e8;font:600 17px var(--font-body);letter-spacing:.02em;align-self:stretch;width:100%}
+.simple-catalogue .shop-card button:hover:not(:disabled),.simple-catalogue .shop-continue:hover{background:#456543}
+.simple-catalogue .shop-card button:active:not(:disabled),.simple-catalogue .shop-continue:active{background:#3c5b3b}
+.simple-catalogue .shop-card button:disabled{background:#b7c3b6;color:#fff9e8}
+.simple-catalogue .shop-card button.shop-owned-label:disabled{background:#dce7c7;color:#46614f}
+.simple-catalogue .shop-card .shop-sell{margin-top:4px;min-height:36px;background:transparent;border:0;color:#5d7259;font-size:15px}
+.simple-catalogue .shop-card .shop-sell:hover:not(:disabled){background:#dce7c7;color:#46614f}
+.simple-catalogue .shop-continue{width:auto;min-width:140px}
+.simple-catalogue>footer{padding:14px 32px 22px;background:transparent;backdrop-filter:none}
+.simple-catalogue .shop-message{color:#46614f}
+/* Locks: no outlines anywhere. */
+.simple-catalogue .shop-lock{background:#fffaf0b3;color:#5d7259}
+.simple-catalogue .shop-lock svg{fill:none;stroke:currentColor}
+.shop-locked-section{border:0;border-radius:20px;background:#fffaf099;color:#8a9a83;box-shadow:none}
+.shop-locked-section svg{fill:none}
+.simple-catalogue .shop-section-notice{background:#dce7c7;color:#46614f;border-radius:14px}
+.shop-voter{border:0}
+@media(prefers-reduced-motion:no-preference){.simple-catalogue .shop-card{transition:transform .18s}}
+.simple-catalogue .shop-scroll{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),#0000);mask-image:linear-gradient(#000 calc(100% - 28px),#0000)}
+/* The side tabs already name each section, so the section titles are for screen readers only. */
+.simple-catalogue .shop-section>h2{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.simple-catalogue .shop-section{padding-top:8px}
+.simple-catalogue .shop-section+.shop-section{padding-top:20px}
+.simple-catalogue nav{flex-basis:200px;padding-top:8px}
+.simple-catalogue nav button{min-height:52px;padding:10px 18px;border-radius:26px;font:var(--weight-heading) 22px var(--font-heading);--tracking:var(--tracking-heading)}
+.simple-catalogue nav button:focus-visible{border-radius:26px}
+.simple-catalogue .section-lock,.simple-catalogue .section-lock svg{width:16px;height:16px}
+.simple-catalogue .shop-card-heading{flex-wrap:wrap;justify-content:flex-start;column-gap:10px;row-gap:0}
+.simple-catalogue .shop-card-heading h3{overflow:visible;text-overflow:clip}
+.simple-catalogue nav{flex-basis:214px}
+.simple-catalogue nav button{gap:12px}
+.upgrade-shop .money-badge{min-height:52px;padding:6px 20px 6px 8px;gap:10px;border-radius:26px;font:var(--weight-heading) 26px var(--font-heading);--tracking:var(--tracking-heading)}
+.upgrade-shop .money-badge .coin-icon{width:36px;height:36px;font:var(--weight-body) 18px var(--font-body)}
+.simple-catalogue .shop-card-heading .shop-stars{font-size:21px;gap:1px}
+.simple-catalogue .shop-card-heading{flex-direction:column;align-items:flex-start;row-gap:2px}
+/* Every tab keeps the same bold heading weight; the balance uses the body font. */
+.simple-catalogue nav button,.simple-catalogue nav button[aria-current=location],.simple-catalogue nav button.is-locked{font-weight:var(--weight-heading)}
+.simple-catalogue nav{flex-basis:250px}
+.simple-catalogue nav button{justify-content:space-between;gap:20px}
+.upgrade-shop .money-badge{font:var(--weight-body) 26px var(--font-body);--tracking:var(--tracking-body)}
+/* Level stars: small rounded stars in the top right of the picture, no pill. */
+.simple-catalogue .shop-portrait>.shop-stars.shop-level{position:absolute;top:10px;right:12px;left:auto;bottom:auto;transform:none;display:flex;gap:1px;padding:0;background:none;box-shadow:none;z-index:4}
+.shop-level span{display:block;width:22px;height:22px}
+.shop-level svg{display:block;width:100%;height:100%;fill:#dfe3d2;stroke:#dfe3d2;stroke-width:2.6;stroke-linejoin:round}
+.shop-level span.earned svg{fill:#e2ad45;stroke:#e2ad45}
+.simple-catalogue .shop-portrait>.shop-stars.shop-level{top:10px;right:10px;padding:5px 8px;border-radius:16px;background:#fffaf0e6;gap:2px}
+.shop-level span{width:18px;height:18px}
+.shop-level svg{fill:#d6dccb;stroke:#d6dccb}
+/* Level stars sit beside the name again; the window is a little wider to fit them. */
+.simple-catalogue .shop-card-heading{flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:flex-start;column-gap:10px}
+.simple-catalogue .shop-card-heading .shop-stars.shop-level{display:flex;gap:2px;padding:0;background:none;font-size:0}
+.shop-card-heading .shop-level span{width:20px;height:20px}
+@media(min-width:1100px){.upgrade-shop.simple-catalogue{width:min(1240px,calc(100vw - 48px))}}
+/* Name left, stars right, stars snug; name and description close together. */
+.simple-catalogue .shop-card-heading{justify-content:space-between}
+.simple-catalogue .shop-card-heading .shop-stars.shop-level{gap:0}
+.shop-card-heading .shop-level span{width:19px;height:19px;margin-left:-1px}
+.simple-catalogue .shop-card-content{gap:0}
+.simple-catalogue .shop-card h3{line-height:1.1}
+.simple-catalogue .shop-description{margin:2px 0 14px}
+/* How many you own, top right of the picture. */
+.shop-qty{position:absolute;top:10px;right:10px;z-index:4;padding:4px 12px;border-radius:16px;background:#fffaf0e6;color:#46614f;font:var(--weight-body) 17px var(--font-body);--tracking:var(--tracking-body)}
+/* − count + for things you can own several of. */
+.simple-catalogue .shop-stepper{display:flex;align-items:center;gap:10px}
+.simple-catalogue .shop-card .shop-step-less{flex:none;width:44px;min-width:0;padding:0;background:#dce7c7;color:#46614f;font-size:24px;line-height:1}
+.simple-catalogue .shop-card .shop-step-less:hover:not(:disabled){background:#c5d4b5}
+.simple-catalogue .shop-card .shop-step-less:disabled{background:#ece9dc;color:#b7c3b6}
+.simple-catalogue .shop-step-count{flex:none;min-width:28px;text-align:center;font:var(--weight-body) 22px var(--font-body);color:#46614f}
+.simple-catalogue .shop-card .shop-step-more{flex:1;width:auto}
+/* Next-level preview while hovering Upgrade: the next star glows, the text turns to what you'll get. */
+.shop-card.is-previewing .shop-level span.next svg{fill:#f1cf86;stroke:#f1cf86;animation:shop-star-pulse 1s ease-in-out infinite alternate}
+.shop-card.is-previewing .shop-description{color:#557854}
+.shop-card.is-previewing .shop-portrait img{animation:shop-preview-in .25s ease-out}
+@keyframes shop-star-pulse{from{transform:scale(.9)}to{transform:scale(1.12)}}
+@keyframes shop-preview-in{from{opacity:.4;transform:scale(.97)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.shop-card.is-previewing .shop-level span.next svg,.shop-card.is-previewing .shop-portrait img{animation:none}}
+.shop-level span.next{transform-origin:center}
+.shop-next{display:inline-block;margin-right:4px;padding:1px 8px;border-radius:10px;background:#dce7c7;color:#46614f;font-weight:600;font-size:13px;vertical-align:1px}
+.shop-card.is-previewing .shop-level span.next svg{fill:#8fb37a;stroke:#8fb37a}
+/* Upgrade preview in pink (same pink as the hiring phone's hearts). */
+.shop-card.is-previewing .shop-level span.next svg{fill:#f0a3a6;stroke:#f0a3a6}
+.shop-card.is-previewing .shop-description{color:#b4545a}
+.shop-next{background:#fbe0e1;color:#b4545a}
+
+/* Hover preview, round 2 (auds Dec 10): Next text slides in, stronger pink star */
+.shop-description.shop-sliding{display:grid;overflow:hidden}
+.shop-sliding>span{grid-area:1/1;transition:transform .32s cubic-bezier(.34,1.4,.64,1),opacity .22s}
+.shop-then{transform:translateY(110%);opacity:0;color:#b4545a}
+.shop-card.is-previewing .shop-now{transform:translateY(-110%);opacity:0}
+.shop-card.is-previewing .shop-then{transform:none;opacity:1}
+.shop-card.is-previewing .shop-description{color:inherit}
+.shop-card.is-previewing .shop-level span.next svg{fill:#e56f7a;stroke:#e56f7a;animation:shop-star-pop .9s ease-in-out infinite alternate}
+@keyframes shop-star-pop{from{transform:scale(1.1)}to{transform:scale(1.3)}}
+@media(prefers-reduced-motion:reduce){.shop-sliding>span{transition:none}.shop-card.is-previewing .shop-level span.next svg{animation:none}}
+
+/* One "+ Buy" button beside the cash opens a picker of new things (auds Dec 10) */
+.upgrade-shop header .shop-header-actions{display:flex;align-items:center;gap:14px}
+.upgrade-shop .shop-buy{min-height:52px;padding:0 24px 0 20px;font-size:19px;display:inline-flex;align-items:center;gap:6px}
+.upgrade-shop .shop-buy span{font-size:24px;line-height:0;margin-top:-2px}
+.upgrade-shop .shop-buy[hidden]{display:none}
+.shop-picker-shade{position:absolute;inset:0;background:#30261e33;z-index:20;border-radius:inherit}
+.shop-picker{position:absolute;top:104px;right:32px;width:540px;max-height:calc(100% - 140px);overflow:auto;background:#fffaf0;border-radius:24px;z-index:21;padding:22px;box-shadow:8px 14px 40px #0000002a;outline:none}
+.shop-picker[hidden],.shop-picker-shade[hidden]{display:none}
+.shop-picker h2{font:var(--weight-heading) 26px var(--font-heading);letter-spacing:-.05em;margin:0 6px 14px;color:#46614f}
+.shop-picker-items{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shop-pick{display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center;text-align:left;border:0;background:#f6f1e2;border-radius:18px;padding:8px 14px 8px 8px;cursor:pointer;color:#46614f;font:inherit;transition:background .2s,transform .2s}
+.shop-pick:not(:disabled):hover,.shop-pick:focus-visible{background:#ece6d2;transform:translateY(-2px);outline:none}
+.shop-pick:disabled{opacity:.45;cursor:default}
+.shop-pick img{width:84px;height:62px;object-fit:contain;border-radius:12px;background:radial-gradient(ellipse at 50% 70%,#e4ecd5 0,#eef2e2 60%,#f5f3e6 100%)}
+.shop-pick strong{display:block;font:var(--weight-heading) 19px var(--font-heading);letter-spacing:-.05em}
+.shop-pick small{display:block;font-size:16px;color:#557854;margin-top:2px}
+.simple-catalogue .shop-portrait .shop-num{position:absolute;top:10px;left:10px;width:30px;height:30px;border-radius:15px;background:#fffaf0e6;display:grid;place-items:center;font:var(--weight-body) 16px var(--font-body);color:#46614f}
+
+/* Picker round 2: a scrollable vertical list, no title, in the phone/shop colours, no dark overlay */
+.shop-picker-shade{background:transparent}
+.shop-picker{top:96px;right:30px;width:380px;max-height:min(520px,calc(100% - 130px));padding:10px;background:linear-gradient(137deg,#f9f4df 8%,#e7eedc 92%);box-shadow:4px 8px 30px #0000001f;overscroll-behavior:contain}
+.shop-picker-items{grid-template-columns:1fr;gap:8px}
+.shop-pick{grid-template-columns:96px 1fr;background:#fffaf0;border-radius:16px;padding:6px 16px 6px 6px;box-shadow:4px 4px 20px #0000000d}
+.shop-pick:not(:disabled):hover,.shop-pick:focus-visible{background:#fffdf6}
+.shop-pick img{width:96px;height:64px;background:radial-gradient(ellipse at 50% 70%,#e4ecd5 0,#eef2e2 55%,#f5f3e6 100%)}
+.shop-pick strong{font-size:20px}
+.shop-pick small{font-size:16px;color:#5d7259}
+
+/* Sell under Upgrade is quiet text, not a second button */
+.simple-catalogue .shop-card .shop-sell{box-shadow:none!important;background:transparent!important;transform:none!important;min-height:30px;margin-top:4px;padding:4px;color:#7d8f78;font-size:15px}
+.simple-catalogue .shop-card .shop-sell:hover{color:#46614f}
+.simple-catalogue .shop-card .shop-sell-spacer{display:block;visibility:hidden;text-align:center;line-height:22px}
+
+/* Round 3 (auds Dec 10): Sell sits beside Upgrade at the same size, so cards keep one height */
+.simple-catalogue .shop-card .shop-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.simple-catalogue .shop-card .shop-actions .shop-sell{margin:0;min-height:46px;padding:0 10px;background:var(--btn-brown)!important;color:var(--btn-brown-ink);font-size:17px;white-space:nowrap;border-radius:var(--btn-shape-mirror)}
+.simple-catalogue .shop-card .shop-actions .shop-sell:hover{background:var(--btn-brown-hover)!important;color:var(--btn-brown-ink)}
+.simple-catalogue .shop-card .shop-actions button{white-space:nowrap;padding:0 10px}
+/* Shopping cart on the Buy button */
+.upgrade-shop .shop-buy .shop-cart{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.upgrade-shop .shop-buy .shop-cart circle{fill:currentColor;stroke:none}
+/* Cuter lock: chunky filled body, round shackle, little keyhole */
+.upgrade-shop svg.cute-lock{fill:none;stroke:none}
+.upgrade-shop svg.cute-lock .shackle{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.upgrade-shop svg.cute-lock .body{fill:currentColor}
+.upgrade-shop svg.cute-lock .hole{fill:#f9f4df}
+.simple-catalogue .section-lock,.simple-catalogue .section-lock svg{width:18px;height:18px}
+/* Grandstander sits high in its box: nudge nav labels down so top and bottom space match */
+.simple-catalogue nav button{padding:13px 18px 8px}
+/* More room around the Buy list */
+.shop-picker{padding:18px;width:400px}
+.shop-picker-items{gap:12px}
+.simple-catalogue .shop-card .shop-actions .shop-sell{box-shadow:var(--btn-shadow)!important}
+.simple-catalogue .shop-card .shop-actions .shop-sell:active{box-shadow:var(--btn-shadow-press)!important}
+/* auds: never show a greyed-out − ; when nothing can be sold it simply isn't there */
+.simple-catalogue .shop-card .shop-step-less[hidden]{display:none}
+.simple-catalogue .shop-stepper.cannot-sell .shop-step-count{min-width:44px}
+/* Round 4 (auds Dec 10): Sell is a small minus-cart icon left of Upgrade, and asks before selling */
+.simple-catalogue .shop-card .shop-actions{grid-template-columns:48px 1fr}
+.simple-catalogue .shop-card .shop-sell-icon{display:grid;place-items:center;width:48px;min-width:0;min-height:46px;padding:0;background:#f1e6d6;color:#754631;box-shadow:none!important;--btn-tilt:1.2deg;border-radius:var(--btn-shape-mirror)}
+.simple-catalogue .shop-card .shop-sell-icon:hover{background:#ead9c2}
+.shop-cart-minus{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.shop-cart-minus circle{fill:currentColor;stroke:none}
+.simple-catalogue .shop-card-content{position:relative}
+.shop-confirm{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:16px 18px;background:#fffaf0;border-radius:0 0 20px 20px;animation:shop-confirm-in .2s ease-out}
+.shop-confirm p{margin:0;font:var(--weight-heading) 20px var(--font-heading);letter-spacing:-.05em;color:#46614f}
+.shop-confirm>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.simple-catalogue .shop-card .shop-confirm button{min-height:46px;width:auto}
+.simple-catalogue .shop-card .shop-confirm .shop-confirm-keep{background:#f1e6d6!important;color:#754631;box-shadow:none!important}
+.simple-catalogue .shop-card .shop-confirm .shop-confirm-sell{background:var(--btn-brown)!important;color:var(--btn-brown-ink)}
+@keyframes shop-confirm-in{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.shop-confirm{animation:none}}
+.shop-cart-minus .minus{stroke-width:2.8}
+.shop-cart-minus{width:26px;height:26px}
+.shop-cart-minus .badge{fill:currentColor;stroke:none}
+.shop-cart-minus .minus{stroke:#f1e6d6;stroke-width:2.2}
+/* Round 5 (auds Dec 10): counter/bin cards match machine cards. "5x" top left, Buy $100, sell icon only when one can be sold */
+.simple-catalogue .shop-card .shop-actions.cannot-sell{grid-template-columns:1fr}
+.simple-catalogue .shop-portrait .shop-num.shop-count{width:auto;padding:0 12px;border-radius:15px}
+/* Keep is a normal green button, Sell the brown one, both with the usual shadow */
+.simple-catalogue .shop-card .shop-confirm .shop-confirm-keep{background:var(--btn-green)!important;color:var(--btn-green-ink);box-shadow:var(--btn-shadow)!important}
+.simple-catalogue .shop-card .shop-confirm .shop-confirm-sell{box-shadow:var(--btn-shadow)!important}

@@ -63,7 +63,8 @@ export function createLoadingWalk(host,{reducedMotion=false}={}){
  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
  function pose(dt){
   if(stopping)speed=Math.max(0,speed-dt*14);
-  const step=speed*dt;
+  // The garden scrolls slower than the legs move, so the run stays snappy without the background blurring past.
+  const step=speed*dt*.55;
   for(const obj of movers)obj.position.x=wrap(obj.position.x-step);
   for(let i=0;i<blades.length;i++){const b=blades[i];b.x=wrap(b.x-step);dummy.position.set(b.x,.14*b.s,b.z);dummy.scale.set(1,b.s,1);dummy.rotation.set(0,0,.2+speed*.03);dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix)}grass.instanceMatrix.needsUpdate=true;
   for(let i=0;i<petals.length;i++){const p=petals[i];p.x=wrap(p.x-step);dummy.position.set(p.x,.1,p.z);dummy.rotation.set(0,0,0);dummy.scale.setScalar(p.s);dummy.updateMatrix();flowers.setMatrixAt(i,dummy.matrix)}flowers.instanceMatrix.needsUpdate=true;
