@@ -144,7 +144,7 @@ selectionEdges.dispose();
 // and real openings cut for the window and the order hatches. Faces use the wall
 // colour; the rounded rim (top, ends, bevels) uses the rim colour.
 const WALL_STYLE={radius:.4,bevel:.05,rim:'trim'};
-const WALL_H=2.85,WINDOW_OPENING={x0:-1.3,x1:1.3,y0:1.55,y1:2.55},HATCH_TOP=2.05,HATCH_HALF=.56,HATCH_CENTERS=[centerOf(CUSTOMER_ENTRY.column,CUSTOMER_ENTRY.row).z,1.55];
+const WALL_H=2.85,WINDOW_OPENING={x0:-1.3,x1:1.3,y0:1.55,y1:2.55},HATCH_TOP=2.05,HATCH_HALF=.6,HATCH_CENTERS=[centerOf(CUSTOMER_ENTRY.column,CUSTOMER_ENTRY.row).z,1.55];
 const wallMaterials=[M.wall,WALL_STYLE.rim==='wall'?M.wall:M[WALL_STYLE.rim]];
 function roundedWallGeometry(length,openings){
  const {radius,bevel:b}=WALL_STYLE,r=Math.min(radius,length/2,WALL_H/2),shape=new THREE.Shape();
