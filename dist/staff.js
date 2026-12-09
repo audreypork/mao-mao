@@ -45,13 +45,13 @@ export function staffMembers(kitchen){
  }
  return team;
 }
-export function hireBarista(kitchen,round,money=Infinity,candidateId=null){
+export function hireBarista(kitchen,round,money=Infinity,candidateId=null,machineId=null){
  if(round.phase==='playing')return{ok:false,message:'Hire between shifts.'};
  if(bestShiftEarnings(round)<HIRING_TARGET)return{ok:false,message:'Hiring unlocks at $100 profit.'};
  const members=staffMembers(kitchen);
  const candidates=recruitCandidates(kitchen,round);if((kitchen.staff.hiredRound===kitchen.staff.shortlistRound))return{ok:false,message:'One new hire per shift.'};const candidate=candidates.find(c=>candidateId?c.candidateId===candidateId:!members.some(p=>p.candidateId===c.candidateId));
  if(!candidate||members.some(p=>p.candidateId===candidate.candidateId))return{ok:false,message:'Choose an available candidate.'};
- const role=staffRole(candidate),stations=staffStations(kitchen,role),machine=stations.find(m=>role==='server'||!members.some(p=>p.machineId===m.id));
+ const role=staffRole(candidate),stations=staffStations(kitchen,role),machine=stations.find(m=>(!machineId||m.id===machineId)&&(role==='server'||!members.some(p=>p.machineId===m.id)));
  if(!machine)return{ok:false,message:role==='washer'?'Place an unstaffed sink first.':'All stations are staffed.'};
  if(money<totalStaffWages(members)+baristaWage(candidate))return{ok:false,message:'Not enough for this shift’s wages.'};
  const serial=kitchen.staff?.nextId??members.length+1;

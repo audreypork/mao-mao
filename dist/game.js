@@ -11,7 +11,7 @@ import {createShiftSummary} from './shift-summary.js?v=brand-results1';
 import {iceDispenserArt,deliverIceDispenser} from './ice-dispenser.js?v=gift-check1';
 import {bestShiftProfit,shiftProfit} from './progression.js?v=barista-handoff1';
 import {completedShifts} from './shifts.js?v=barista-handoff1';
-import {closeRecruitment,recruitCandidates,hireBarista,assignStaff,removeStaff,confirmStaff,staffMembers,staffStations,staffPosition,staffWorkArea,staffCollisionPositions,startStaffShift,endStaffShift,tickStaff} from './staff.js?v=dirty-handoff2';
+import {closeRecruitment,recruitCandidates,hireBarista,assignStaff,removeStaff,confirmStaff,staffMembers,staffStations,staffPosition,staffWorkArea,staffCollisionPositions,startStaffShift,endStaffShift,tickStaff} from './staff.js?v=cute-hiring1';
 import {syncFridgeState} from './fridge.js?v=machine-rewards1';
 import {renderMachineContents,createMachineTimers} from './machine-render.js?v=barista-handoff1';
 import {migrateMachines,bindMachineAliases,machineView,forMachines} from './machines.js?v=machine-rewards1';
@@ -37,7 +37,8 @@ import {deliverFriendFridge} from './friend-gift.js?v=gift-check1';
 import {needsGuidance,finishGuidance,guidanceSnapshot,restoreGuidance} from './station-guidance.js?v=barista-handoff1';
 import {customerOrderArt} from './customer-order-art.js?v=barista-handoff1';
 import {outputArt} from './station-output.js?v=barista-handoff1';
-import {createPhone} from './phone.js?v=cozy-results1';
+import {createPhone} from './phone.js?v=cute-hiring1';
+import {createHiringCelebration} from './hiring-celebration.js?v=cute-hiring1';
 let phone=null;
 import {createMatchaUnlock} from './matcha-unlock.js?v=place-sell1';
 let matchaUnlock=null,shiftSummary=null;
@@ -59,7 +60,7 @@ import {tickAutoMilk,takeFridgeMilk} from './milk.js?v=ready-milk1';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
 import {createStationCloseups} from './closeups.js?v=barista-handoff1';
-import {createCafeAudio} from './audio.js?v=cold-milk-audio3';
+import {createCafeAudio} from './audio.js?v=cute-hiring1';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=barista-handoff1';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=drink-owner2';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=tray-cups1';
@@ -548,7 +549,7 @@ function planningCommand(data,role=multiplayer?.role??'host'){
  if((round.phase==='playing'&&!['assign-barista','confirm-staff'].includes(data.command))||(data.round!==undefined&&data.round!==round.number))return{ok:false,message:'Shop between shifts.'};
  if(data.command==='sell-item'){const result=buyNow('machine:sell:'+data.id,null,role);if(result.ok)refreshPlanning();return result}
  if(data.command==='skip-recruitment'){const result=closeRecruitment(countertops,round);if(result.ok)refreshPlanning();return result}
- if(data.command==='hire-barista'){const result=hireBarista(countertops,round,customers.money,data.candidateId);if(result.ok){cafeAudio.purchase();refreshPlanning()}return result}
+ if(data.command==='hire-barista'){const result=hireBarista(countertops,round,customers.money,data.candidateId,data.machineId);if(result.ok){cafeAudio.purchase();refreshPlanning()}return result}
  if(data.command==='assign-barista'){const result=assignStaff(countertops,round,data.id,data.machineId);if(result.ok)refreshPlanning();return result}
  if(data.command==='remove-staff'){const result=removeStaff(countertops,round,data.id);if(result.ok)refreshPlanning();return result}
  if(data.command==='confirm-staff'){const result=confirmStaff(countertops,round,customers.money);if(result.ok)refreshPlanning();return result}
@@ -805,7 +806,7 @@ function initialiseMultiplayer(){
 function showShiftSummary(){clearInput();if(document.pointerLockElement)document.exitPointerLock();shiftSummary.show(round,customers)}
 shiftSummary=createShiftSummary({onOK:()=>{openUpgradeShop();matchaUnlock?.show(round)}});
 matchaUnlock=createMatchaUnlock({ownsMachine:id=>!!countertops.machineUnlocks?.[id]||layout.some(p=>p.kind===id)||countertops.stations.some(m=>(m.type??m.id)===id),portrait:id=>upgradePortrait({id}),onCelebrate:()=>{clearInput();if(document.pointerLockElement)document.exitPointerLock();cafeAudio.purchase()}});
-phone=createPhone({savedState:savedGame?.phone,getState:()=>({round,money:customers.money,members:staffMembers(countertops),candidates:recruitCandidates(countertops,round),hiredThisShift:countertops.staff?.hiredRound===countertops.staff?.shortlistRound,recruitmentDone:countertops.staff?.hiredRound===countertops.staff?.shortlistRound||countertops.staff?.selectionRound===countertops.staff?.shortlistRound,stations:[...staffStations(countertops),...staffStations(countertops,'server'),...staffStations(countertops,'washer')],busy:!gameStarted||!!shiftSummary?.active||!!matchaUnlock?.active||!!saveMenu?.active||(multiplayer?.role==='guest'&&!multiplayer.connected)||!!shop?.active||!!catCustomisation?.active||!!multiplayer?.active||!!pauseMenu?.active||stationCloseups.active}),portrait:person=>catPortrait(staffLook(person),staffSpecies(person)),onPause:()=>{clearInput();if(document.pointerLockElement)document.exitPointerLock()},onRing:()=>cafeAudio.phoneRing(),onStopRing:()=>cafeAudio.stopPhoneRing(),onSpeak:i=>cafeAudio.cloverSpeak(i),onStopSpeaking:()=>cafeAudio.stopCloverSpeech(),onJob:(id,machineId)=>planningCommand({command:'assign-barista',id,machineId}),onStartShift:()=>beginRound(true),onSkip:()=>planningCommand({command:'skip-recruitment'}),onHire:candidateId=>planningCommand({command:'hire-barista',candidateId}),onRemove:id=>planningCommand({command:'remove-staff',id}),onDone:()=>planningCommand({command:'confirm-staff'})});
+phone=createPhone({savedState:savedGame?.phone,getState:()=>({round,money:customers.money,members:staffMembers(countertops),candidates:recruitCandidates(countertops,round),hiredThisShift:countertops.staff?.hiredRound===countertops.staff?.shortlistRound,recruitmentDone:countertops.staff?.hiredRound===countertops.staff?.shortlistRound||countertops.staff?.selectionRound===countertops.staff?.shortlistRound,stations:[...staffStations(countertops),...staffStations(countertops,'server'),...staffStations(countertops,'washer')],busy:!gameStarted||!!shiftSummary?.active||!!matchaUnlock?.active||!!saveMenu?.active||(multiplayer?.role==='guest'&&!multiplayer.connected)||!!shop?.active||!!catCustomisation?.active||!!multiplayer?.active||!!pauseMenu?.active||stationCloseups.active}),portrait:person=>catPortrait(staffLook(person),staffSpecies(person)),onPause:()=>{clearInput();if(document.pointerLockElement)document.exitPointerLock()},onRing:()=>cafeAudio.phoneRing(),onStopRing:()=>cafeAudio.stopPhoneRing(),onSpeak:i=>cafeAudio.cloverSpeak(i),onStopSpeaking:()=>cafeAudio.stopCloverSpeech(),onJob:(id,machineId)=>planningCommand({command:'assign-barista',id,machineId}),onStartShift:()=>beginRound(true),onSkip:()=>planningCommand({command:'skip-recruitment'}),createCelebration:options=>createHiringCelebration({...options,getLook:staffLook,portrait:person=>catPortrait(staffLook(person),staffSpecies(person)),onCheer:()=>cafeAudio.hiringCheer()}),onHire:(candidateId,machineId)=>planningCommand({command:'hire-barista',candidateId,machineId}),onRemove:id=>planningCommand({command:'remove-staff',id}),onDone:()=>planningCommand({command:'confirm-staff'})});
 
 touchControls=createTouchControls({onAction:performAction,onDash:performDash});
 refreshCups();syncStations();

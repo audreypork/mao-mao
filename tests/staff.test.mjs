@@ -79,18 +79,18 @@ test('staff stand at the operating side and use distinct clear floor tiles',()=>
 test('station labels distinguish individual machines and remain stable when one is stored',()=>{
  const k=kitchen();assert.deepEqual(staffStations(k).map(m=>m.label),['Coffee 1','Coffee 2','Matcha 1']);k.stations[0].counter=null;assert.equal(staffStations(k)[0].label,'Coffee 2');
 });
-test('Clover types approved dialogue with speech sounds, then Start opens the minimal timesheet',()=>{
+test('Clover types approved dialogue with speech sounds, then the second page opens candidates',()=>{
  const h=phoneHarness(createPhone),k=kitchen();let voices=0;const state={round,money:100,members:[],stations:staffStations(k),busy:false};
  try{const ui=h.make({getState:()=>state,onSpeak:()=>voices++,onHire:()=>({ok:true})});assert.equal(ui.phone.active,true);ui.nodes.get('.phone-answer').onclick();assert.equal(ui.nodes.get('.friend-message').textContent,'H');h.advance(12000);assert.equal(ui.nodes.get('.friend-message').textContent,HIRING_LINE);assert.ok(voices>0);
- ui.nodes.get('.phone-next').onclick();assert.equal(ui.phone.snapshot.staffCallComplete,true);assert.equal(ui.nodes.get('.staff-sheet').hidden,false);assert.match(ui.dialog.innerHTML,/clover-mouth/);assert.doesNotMatch(ui.dialog.innerHTML,/Hire & assign|normal brewing|Give barista|Start shift/);
+ ui.nodes.get('.phone-next').onclick();h.advance(12000);ui.nodes.get('.phone-next').onclick();assert.equal(ui.phone.snapshot.staffCallComplete,true);assert.equal(ui.nodes.get('.recruit-page').hidden,false);assert.match(ui.dialog.innerHTML,/clover-mouth/);assert.doesNotMatch(ui.dialog.innerHTML,/Hire & assign|normal brewing|Give barista|Start shift/);
  }finally{h.restore()}
 });
 test('timesheet assigns, totals and removes existing hires; Done confirms presence',()=>{
  const h=phoneHarness(createPhone),k=kitchen();let confirmed=0;hireBarista(k,round,100);hireBarista(k,{...round,shiftsCompleted:1},100);
  try{const ui=h.make({savedState:{staffCallComplete:true},getState:()=>({round,money:100,members:staffMembers(k),stations:staffStations(k),busy:false}),onHire:()=>hireBarista(k,{...round,shiftsCompleted:staffMembers(k).length},100),onJob:(id,m)=>assignStaff(k,round,id,m),onRemove:id=>removeStaff(k,round,id),onDone:()=>{confirmed++;return confirmStaff(k,round,100)}});
- ui.button.onclick();assert.equal(ui.nodes.get('.staff-total').textContent,'$50');assert.equal(ui.nodes.get('tbody').children.length,2);
- const select=ui.nodes.get('tbody').children[0].children[1].children[0];select.value='matcha';select.onchange();assert.equal(staffMembers(k)[0].machineId,'matcha');
- ui.nodes.get('tbody').children[1].children[3].children[0].onclick();assert.equal(ui.nodes.get('.staff-total').textContent,'$25');ui.nodes.get('.staff-done').onclick();assert.equal(confirmed,1);assert.equal(staffMembers(k)[0].present,true);assert.equal(ui.phone.active,false);
+ ui.button.onclick();assert.equal(ui.nodes.get('.staff-total').textContent,'$50 / shift');assert.equal(ui.nodes.get('.staff-roster').children.length,2);
+ const select=ui.nodes.get('.staff-roster').children[0].children[0].children[0];select.value='matcha';select.onchange();assert.equal(staffMembers(k)[0].machineId,'matcha');
+ ui.nodes.get('.staff-roster').children[1].children[0].children[1].onclick();assert.equal(ui.nodes.get('.staff-total').textContent,'$25 / shift');ui.nodes.get('.staff-done').onclick();assert.equal(confirmed,1);assert.equal(staffMembers(k)[0].present,true);assert.equal(ui.phone.active,false);
  }finally{h.restore()}
 });
 

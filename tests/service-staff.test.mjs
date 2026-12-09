@@ -61,7 +61,7 @@ test('limited work area leaves unreachable used cups untouched',()=>{
 });
 test('hiring UI permits a server and washer when all coffee machines are staffed',()=>{
  const s=scene(),candidates=recruitCandidates(s.k,round,()=>.1),team=[{id:'barista',machineId:'coffee',role:'barista',workAreaSize:3,name:'Mochi'}],stations=['barista','server','washer'].flatMap(r=>staffStations(s.k,r));
- const h=phoneHarness(createPhone);try{const ui=h.make({savedState:{staffCallComplete:true},getState:()=>({round,money:200,members:team,stations,candidates}),onHire:()=>({ok:true})});ui.button.onclick();const cards=ui.nodes.get('.recruit-list').children;assert.deepEqual(cards.map(c=>c.children[2].disabled),[true,true,true,false,false]);assert.match(cards[3].children[1].textContent,/Server.*5×5.*\$10/);assert.match(cards[4].children[1].textContent,/Washer.*3×3.*\$5/);}finally{h.restore()}
+ const h=phoneHarness(createPhone);try{const ui=h.make({savedState:{staffCallComplete:true},getState:()=>({round,money:200,members:team,stations,candidates}),onHire:()=>({ok:true})});ui.button.onclick();const cards=ui.nodes.get('.recruit-list').children;assert.deepEqual(cards.map(c=>{c.onclick();return ui.nodes.get('.profile-choose').disabled}),[true,true,true,false,false]);cards[3].onclick();assert.match(ui.nodes.get('.profile-perks').innerHTML,/5×5/);assert.equal(ui.nodes.get('.profile-wage').textContent,'$10 a shift');cards[4].onclick();assert.match(ui.nodes.get('.profile-perks').innerHTML,/3×3/);assert.equal(ui.nodes.get('.profile-wage').textContent,'$5 a shift');}finally{h.restore()}
 });
 
 test('server prepares the next ticket but does not serve it to the current customer',()=>{
@@ -110,12 +110,12 @@ test('hired Server appears beside serving counter before phone confirmation and 
  assert.equal(staffWorldPositions(restored,s.layout,true).length,1);
 });
 
-test('Hire confirms the Server and closes the phone directly to the kitchen',()=>{
+test('Hire celebrates the Server before returning to the kitchen',()=>{
  const s=scene(),candidates=recruitCandidates(s.k,round,()=>.1);let confirmed=0,started=0;
  const h=phoneHarness(createPhone);try{
   const ui=h.make({savedState:{staffCallComplete:true},getState:()=>({round,money:200,members:staffMembers(s.k),candidates,stations:['barista','server','washer'].flatMap(r=>staffStations(s.k,r)),hiredThisShift:s.k.staff?.hiredRound===s.k.staff?.shortlistRound}),onHire:id=>hireBarista(s.k,round,200,id),onDone:()=>{confirmed++;return confirmStaff(s.k,round,200)},onStartShift:()=>started++});
   ui.button.onclick();assert.equal(ui.phone.active,true);
-  ui.nodes.get('.recruit-list').children[3].children[2].onclick();
+  ui.nodes.get('.recruit-list').children[3].onclick();ui.nodes.get('.profile-choose').onclick();ui.nodes.get('.hire-confirm').onclick();assert.equal(ui.nodes.get('.hire-success').hidden,false);ui.nodes.get('.success-done').onclick();
   assert.equal(ui.phone.active,false);assert.equal(confirmed,1);assert.equal(started,0);
   assert.equal(staffMembers(s.k)[0].role,'server');assert.equal(staffMembers(s.k)[0].present,true);assert.equal(staffMembers(s.k)[0].scheduled,true);
  }finally{h.restore()}

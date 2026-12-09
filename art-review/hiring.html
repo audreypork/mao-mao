@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hiring phone review</title><link rel="stylesheet" href="../dist/style.css"><link rel="stylesheet" href="../dist/phone.css"><link rel="stylesheet" href="../dist/hiring-phone.css"><script type="importmap">{"imports":{"three":"../dist/vendor/three.module.js"}}</script><style>body{background:#b3bc9c}#openPhone{display:block!important;position:fixed;left:24px;top:24px;width:100px;height:48px}</style><button id="openPhone">Clover</button><script type="module">
+import {createPhone} from '../dist/phone.js';
+import {createHiringCelebration} from '../dist/hiring-celebration.js';
+import {catPortrait} from '../dist/cat-portrait.js';
+import {cleanLook} from '../dist/cat-customisation.js';
+import {staffSpecies,staffRole} from '../dist/staff-roles.js';
+import {initialStations} from '../dist/stations.js';
+import {migrateMachines,createMachine} from '../dist/machines.js';
+import {recruitCandidates,staffMembers,staffStations,hireBarista,assignStaff,removeStaff,confirmStaff} from '../dist/staff.js';
+const k=initialStations();migrateMachines(k);k.stations.push(createMachine('matcha','matcha',{counter:'counter-2'}));
+const round={phase:'finished',earned:100,shiftsCompleted:0,number:1},look=p=>cleanLook({fur:['ginger','cream','grey','chocolate','black','white'][p.face%6],apron:staffRole(p)==='server'?'blue':staffRole(p)==='washer'?'sage':['sage','terracotta','blue','berry'][p.face%4]}),portrait=p=>catPortrait(look(p),staffSpecies(p));
+const phone=createPhone({getState:()=>({round,money:200,members:staffMembers(k),candidates:recruitCandidates(k,round,()=>.1),stations:['barista','server','washer'].flatMap(role=>staffStations(k,role)),hiredThisShift:k.staff.hiredRound===k.staff.shortlistRound}),portrait,createCelebration:opts=>createHiringCelebration({...opts,getLook:look,portrait}),onHire:(id,station)=>hireBarista(k,round,200,id,station),onJob:(id,station)=>assignStaff(k,round,id,station),onRemove:id=>removeStaff(k,round,id),onDone:()=>confirmStaff(k,round,200)});
+</script></html>
