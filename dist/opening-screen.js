@@ -31,24 +31,25 @@ const settings=document.createElement('button');settings.type='button';settings.
 settings.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" d="M20.39 10.12 L23.11 10.55 L23.11 13.45 L20.39 13.88 L19.26 16.61 L20.88 18.83 L18.83 20.88 L16.61 19.26 L13.88 20.39 L13.45 23.11 L10.55 23.11 L10.12 20.39 L7.39 19.26 L5.17 20.88 L3.12 18.83 L4.74 16.61 L3.61 13.88 L0.89 13.45 L0.89 10.55 L3.61 10.12 L4.74 7.39 L3.12 5.17 L5.17 3.12 L7.39 4.74 L10.12 3.61 L10.55 0.89 L13.45 0.89 L13.88 3.61 L16.61 4.74 L18.83 3.12 L20.88 5.17 L19.26 7.39 Z M12 8.4 A3.6 3.6 0 1 0 12 15.6 A3.6 3.6 0 1 0 12 8.4 Z"></path></svg>';
 settings.onclick=()=>window.maoOpening.onAudio?.();
 screen.append(settings);
-let failed=false,leaving=false,village=null;
-const stopVillage=()=>{village?.dispose();village=null};
+let failed=false,leaving=false,walk=null;
+const stopWalk=()=>{walk?.dispose();walk=null};
 const stopScene=()=>window.maoOpening.stopScene?.();
 screen.showModal();
 screen.addEventListener('cancel',event=>event.preventDefault());
 screen.addEventListener('keydown',event=>event.stopPropagation());
 window.maoOpening={
   onPlay:null,
-  dismiss(){stopVillage();stopScene();screen.close();screen.hidden=true},
+  dismiss(){stopWalk();stopScene();screen.close();screen.hidden=true},
   ready(){
-      if(failed||leaving)return;
+      if(failed||leaving||screen.classList.contains('is-loaded'))return;
       if(window.maoOpening.resume&&window.maoOpening.onPlay){
         leaving=true;
         window.maoOpening.dismiss();
         window.maoOpening.onPlay();
         return;
       }
-      stopVillage();
+      // Loading done: straight into the main menu.
+      stopWalk();
       screen.classList.add('is-loaded');
       progress.setAttribute('aria-valuenow','100');
       status.textContent='Your little café is ready.';
@@ -69,7 +70,7 @@ play.addEventListener('click',()=>{
 retry.addEventListener('click',()=>location.reload());
 import('./game.js?v=round-cup1').catch(error=>{
   console.error('Unable to open the café',error);
-  failed=true;stopVillage();progress.hidden=true;play.hidden=true;retry.hidden=false;
+  failed=true;stopWalk();progress.hidden=true;play.hidden=true;retry.hidden=false;
   status.classList.remove('sr-only');
   status.textContent='The kitchen couldn’t open. Please reload, or try a browser with 3D graphics enabled.';
   retry.focus();
@@ -89,11 +90,20 @@ window.maoOpening.showScene=()=>{
 };
 window.maoOpening.stopScene=()=>{titleScene?.dispose();titleScene=null};
 
-// The decorative scene must never prevent the actual game from opening.
-import('./opening-village.js?v=performance1').then(({createOpeningVillage})=>{
+// The scurrying cat is decoration: it must never prevent the actual game from opening.
+import('./loading-walk.js?v=round-cup1').then(({createLoadingWalk})=>{
   if(failed||leaving||screen.classList.contains('is-loaded'))return;
-  village=createOpeningVillage(document.getElementById('openingVillage'));
-}).catch(error=>console.warn('Loading miniature unavailable',error));
+  walk=createLoadingWalk(document.getElementById('openingWalk'),{reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});
+}).catch(error=>console.warn('Loading walk unavailable',error));
 for(const [delay,text] of [[500,'Stocking the fridge room…'],[1000,'Setting the dining tables…'],[1600,'Making room for your imagination…']]){
   setTimeout(()=>{if(!failed&&!leaving&&!screen.classList.contains('is-loaded'))status.textContent=text},delay);
 }
+
+// The loading bar is an estimate: it eases toward 90% while the game downloads and fills when the menu opens.
+const bar=progress.querySelector('span'),barStart=performance.now();
+(function fillBar(){
+  if(failed||leaving||screen.classList.contains('is-loaded'))return;
+  const value=90*(1-Math.exp(-(performance.now()-barStart)/2600));
+  if(bar)bar.style.width=value+'%';progress.setAttribute('aria-valuenow',String(Math.round(value)));
+  requestAnimationFrame(fillBar);
+})();

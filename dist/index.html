@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>mao mao</title><meta name="description" content="Step into a tiny 3D café kitchen. A movement playground for Purr & Pour."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%2383453b'/%3E%3Ctext x='6' y='29' font-size='26'%3E☕%3C/text%3E%3C/svg%3E"><link rel="preload" href="fonts/Grandstander-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/Fredoka-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="fonts.css?v=fonts1"><link rel="stylesheet" href="style.css?v=money1"><link rel="stylesheet" href="opening-screen.css"><script type="importmap">{"imports":{"three":"./vendor/three.module.js?v=barista-handoff1"}}</script><link rel="stylesheet" href="shift-summary.css?v=brand-results2">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>mao mao</title><meta name="description" content="Step into a tiny 3D café kitchen. A movement playground for Purr & Pour."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%2383453b'/%3E%3Ctext x='6' y='29' font-size='26'%3E☕%3C/text%3E%3C/svg%3E"><link rel="preload" href="fonts/Grandstander-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/Fredoka-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="fonts.css?v=fonts1"><link rel="stylesheet" href="style.css?v=money1"><link rel="stylesheet" href="opening-screen.css?v=loading-run5"><script type="importmap">{"imports":{"three":"./vendor/three.module.js?v=barista-handoff1"}}</script><link rel="stylesheet" href="shift-summary.css?v=brand-results2">
 </head>
 <body>
 <link rel="stylesheet" href="save-menu.css?v=money-pill1">
@@ -31,14 +31,14 @@
 <p id="milkLessonHint" class="arrange-hint" role="status" hidden></p>
 <p id="inventoryCounterHint" hidden>Drag and drop these into your café</p>
 <section id="starterInventory" class="starter-inventory" aria-label="Set up your café" hidden><header class="inventory-header"><h2>Drag and drop into your café</h2></header><div id="inventoryItems" class="inventory-items"></div></section>
-<section id="placementPrompt" class="placement-prompt" hidden><strong id="placementName"></strong><span>Click a spot in your café. Press R to rotate</span><button id="sellPlacement">Sell</button></section>
+<section id="placementPrompt" class="placement-prompt" hidden><strong id="placementName"></strong><span id="placementHint">Click a spot in your café. Press R to rotate</span><button id="sellPlacement">Sell</button></section>
 <dialog id="loading" aria-label="Loading your café" aria-describedby="openingStatus">
   <div class="opening-content">
-    <div id="openingVillage" class="opening-village" role="img" aria-label="Nine furnished isometric rooms fade and pop into a continuous café floor, with walls only along its two outer back edges."></div>
+    <div id="openingWalk" class="opening-walk" aria-hidden="true"></div>
     <div class="opening-controls">
       <h1 class="opening-wordmark">maomao</h1>
-      <div id="openingProgress" class="opening-progress" role="progressbar" aria-label="Loading the café"><span></span></div>
-      <p id="openingStatus" class="sr-only" role="status">Warming up the kitchen…</p>
+      <div id="openingProgress" class="opening-progress" role="progressbar" aria-label="Loading the café" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+      <p id="openingStatus" class="opening-status" role="status">Warming up the kitchen…</p>
       <button id="openingPlay" type="button" hidden disabled>New</button>
       <button id="openingRetry" type="button" hidden>Try again</button>
     </div>

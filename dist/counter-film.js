@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {createCatBarista} from './character-art.js?v=cat-customiser6';
 import {stationArt} from './station-art.js?v=round-cup1';
 import {gardenTree} from './garden-art.js?v=barista-handoff1';
-import {GRID,centerOf,CUSTOMER_ENTRY} from './layout.js?v=barista-handoff1';
+import {GRID,centerOf,CUSTOMER_ENTRY} from './layout.js?v=counter-front1';
 import {createCountertopSync} from './countertop-sync.js?v=worker-counter-wages1';
 const scene=new THREE.Scene();scene.background=new THREE.Color('#eee9dc');
 const renderer=new THREE.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setSize(1280,720);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
