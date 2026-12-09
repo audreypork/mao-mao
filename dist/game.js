@@ -8,7 +8,7 @@ import {renderStaffBlockage} from './staff-blockage.js';
 import {createStaffRangeArt} from './staff-range-art.js?v=worker-area1';
 import {grantMachineRewards} from './machine-rewards.js?v=gift-check1';
 import {animateSteam} from './drink-steam.js?v=barista-handoff1';
-import {catPortrait} from './cat-portrait.js?v=barista-handoff1';
+import {catPortrait} from './cat-portrait.js?v=cat-customiser4';
 import {createShiftSummary} from './shift-summary.js?v=brand-results2';
 import {iceDispenserArt,deliverIceDispenser} from './ice-dispenser.js?v=gift-check1';
 import {bestShiftProfit,shiftProfit} from './progression.js?v=barista-handoff1';
@@ -40,7 +40,7 @@ import {needsGuidance,finishGuidance,guidanceSnapshot,restoreGuidance} from './s
 import {customerOrderArt} from './customer-order-art.js?v=barista-handoff1';
 import {outputArt} from './station-output.js?v=barista-handoff1';
 import {createPhone} from './phone.js?v=figma-fonts1';
-import {createHiringCelebration,createStaffPose} from './hiring-celebration.js?v=cute-hiring7';
+import {createHiringCelebration,createStaffPose} from './hiring-celebration.js?v=cat-customiser4';
 let phone=null;
 import {createMatchaUnlock} from './matcha-unlock.js?v=place-sell1';
 let matchaUnlock=null,shiftSummary=null;
@@ -56,22 +56,23 @@ import {createMultiplayer} from './multiplayer.js?v=tray-cups1-solo1';
 import {MULTIPLAYER_ENABLED} from './features.js?v=solo1';
 import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease,recoverHeldItem} from './multiplayer-state.js?v=tray-cups1';
 import {useStation} from './station-actions.js?v=tray-cups1';
-import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser2';
+import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser4';
 let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
-import {createEmotes} from './emotes.js?v=wave-fix1';
+import {createEmotes} from './emotes.js?v=flop-fix2';
+import {createIdle} from './idle.js?v=idle1';
 import {milkCarton,milkJug} from './milk-art.js?v=barista-handoff1';
 import {tickAutoMilk,takeFridgeMilk} from './milk.js?v=ready-milk1';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
 import {createStationCloseups} from './closeups.js?v=barista-handoff1';
 import {createCafeAudio} from './audio.js?v=instant-music1';
-import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=wave-fix1';
+import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=flop-fix2';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=drink-owner2';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=tray-cups1';
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=tray-cups1';
-import {createShop} from './shop.js?v=money1';
-import {createCatCustomisation} from './cat-customisation.js?v=cat-customiser2';
-import {createCafeNaming,cleanCafeName} from './cafe-name.js?v=cafe-name5';
+import {createShop} from './shop.js?v=money2';
+import {createCatCustomisation} from './cat-customisation.js?v=cat-customiser4';
+import {createCafeNaming,cleanCafeName} from './cafe-name.js?v=cafe-name12';
 let cafeName=cleanCafeName(savedGame?.cafeName).trim();const cafeNaming=createCafeNaming();
 let catCustomisation=null,touchControls=null;
 const upgrades={...initialUpgrades(),...savedGame?.upgrades};let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
@@ -248,7 +249,7 @@ for(const x of [-.646,.646]){const pane=new THREE.Mesh(new THREE.BoxGeometry(1.2
 box(.055,.15,.05,M.brass,.07,-.08,.19,windowFrame);
 // Rounded character rigs share proportions while keeping humans distinct from the cat.
 const barista=createCatBarista(),actor=barista.model,body=barista.body,limbs=barista.limbs,catTail=barista.tail;
-emotes=createEmotes(barista);
+emotes=createEmotes(barista);const idle=createIdle(barista);
 actor.position.set(-.9,.10,2.53);scene.add(actor);
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.29,32),new THREE.MeshBasicMaterial({color:'#443724',transparent:true,opacity:.11,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.105;scene.add(shadow);
 
@@ -402,7 +403,7 @@ function updatePlayer(dt){
   dx=steering.dx;dz=steering.dz;firstPerson.yaw=steering.yaw;
  }
  if(dashRemaining>0){dx=dashX;dz=dashZ;}
- const smooth=1-Math.exp(-dt*(len>0?10.5:12));player.vx=THREE.MathUtils.lerp(player.vx,dx*speed,smooth);player.vz=THREE.MathUtils.lerp(player.vz,dz*speed,smooth);const ox=player.x,oz=player.z;move(player.vx*dt,player.vz*dt);const moved=Math.hypot(player.x-ox,player.z-oz)/Math.max(dt,.001);if(moved>.03){const targetAngle=Math.atan2(player.vx,player.vz);const difference=Math.atan2(Math.sin(targetAngle-player.angle),Math.cos(targetAngle-player.angle));player.angle+=difference*(1-Math.exp(-dt*15));walkTime+=dt*14.5}if(inFirstPerson())player.angle=firstPerson.yaw+Math.PI;actor.position.set(player.x,.10,player.z);actor.rotation.y=player.angle;const intensity=Math.min(1,moved/2);catTail.rotation.y=Math.sin(time*3)*.16+Math.sin(walkTime)*intensity*.12;body.position.y=Math.abs(Math.sin(walkTime))*intensity*.055+Math.sin(time*2.4)*.007*(1-intensity);body.rotation.z=Math.sin(walkTime)*intensity*.025;limbs.leftLeg.rotation.x=Math.sin(walkTime)*.55*intensity;limbs.rightLeg.rotation.x=-Math.sin(walkTime)*.55*intensity;limbs.leftArm.rotation.x=-Math.sin(walkTime)*.46*intensity;limbs.rightArm.rotation.x=Math.sin(walkTime)*.46*intensity;shadow.position.set(player.x,.11,player.z);shadow.scale.setScalar(1+Math.abs(Math.sin(walkTime))*.06*intensity)}
+ const smooth=1-Math.exp(-dt*(len>0?10.5:12));player.vx=THREE.MathUtils.lerp(player.vx,dx*speed,smooth);player.vz=THREE.MathUtils.lerp(player.vz,dz*speed,smooth);const ox=player.x,oz=player.z;move(player.vx*dt,player.vz*dt);const moved=Math.hypot(player.x-ox,player.z-oz)/Math.max(dt,.001);if(moved>.03){const targetAngle=Math.atan2(player.vx,player.vz);const difference=Math.atan2(Math.sin(targetAngle-player.angle),Math.cos(targetAngle-player.angle));player.angle+=difference*(1-Math.exp(-dt*15));walkTime+=dt*14.5}if(inFirstPerson())player.angle=firstPerson.yaw+Math.PI;actor.position.set(player.x,.10,player.z);actor.rotation.y=player.angle;const intensity=Math.min(1,moved/2);const breath=idle.update(dt,1-intensity);catTail.rotation.y+=Math.sin(walkTime)*intensity*.12;body.position.y=Math.abs(Math.sin(walkTime))*intensity*.055+breath;body.rotation.z=Math.sin(walkTime)*intensity*.025;limbs.leftLeg.rotation.x=Math.sin(walkTime)*.55*intensity;limbs.rightLeg.rotation.x=-Math.sin(walkTime)*.55*intensity;limbs.leftArm.rotation.x=-Math.sin(walkTime)*.46*intensity;limbs.rightArm.rotation.x=Math.sin(walkTime)*.46*intensity;shadow.position.set(player.x,.11,player.z);shadow.scale.setScalar(1+Math.abs(Math.sin(walkTime))*.06*intensity)}
 
 // Countertop contents are independent of the furniture placement model.
 const countertops=savedGame?.kitchen??initialStations({unplaced:true}),stationModels=new Map(),cupModels=[];countertops.upgrades=upgrades;bindMachineAliases(migrateMachines(countertops,upgrades));syncFridgeState(countertops,layout);
