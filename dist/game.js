@@ -150,7 +150,9 @@ function roundedWallGeometry(length,openings){
  const {radius,bevel:b}=WALL_STYLE,r=Math.min(radius,length/2,WALL_H/2),shape=new THREE.Shape();
  shape.moveTo(b,SLAB_BOTTOM+b);shape.lineTo(length-b,SLAB_BOTTOM+b);shape.lineTo(length-b,WALL_H-r);
  shape.absarc(length-r,WALL_H-r,r-b,0,Math.PI/2,false);shape.lineTo(b,WALL_H-b);shape.lineTo(b,SLAB_BOTTOM+b);
- for(const o of openings){const hole=new THREE.Path();hole.moveTo(o.u0-b,o.v0-b);hole.lineTo(o.u0-b,o.v1+b);hole.lineTo(o.u1+b,o.v1+b);hole.lineTo(o.u1+b,o.v0-b);hole.lineTo(o.u0-b,o.v0-b);shape.holes.push(hole)}
+ for(const o of openings){const hole=new THREE.Path(),half=(o.u1-o.u0)/2;hole.moveTo(o.u0-b,o.v0-b);
+  if(o.arch){hole.lineTo(o.u0-b,o.v1-half);hole.absarc(o.u0+half,o.v1-half,half+b,Math.PI,0,true)}else{hole.lineTo(o.u0-b,o.v1+b);hole.lineTo(o.u1+b,o.v1+b)}
+  hole.lineTo(o.u1+b,o.v0-b);hole.lineTo(o.u0-b,o.v0-b);shape.holes.push(hole)}
  return new THREE.ExtrudeGeometry(shape,{depth:WALL-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:4,curveSegments:24});
 }
 function wallMesh(geometry){const mesh=new THREE.Mesh(geometry,wallMaterials);mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh);return mesh}
@@ -160,8 +162,19 @@ function backWallGeometry(){return roundedWallGeometry(GRID.minX+GRID.columns*GR
 const backWall=wallMesh(backWallGeometry());backWall.position.set(backWallStart,0,BACK_WALL_Z-WALL/2+WALL_STYLE.bevel);
 // Left wall: from the back wall's outer face to the front edge of the tiles; C1 serving opening.
 const leftWallStart=GRID.minZ-WALL;
-const leftWall=wallMesh(roundedWallGeometry(GRID.minZ+ROOM_D-leftWallStart,[{u0:HATCH_OPENING.z0-leftWallStart,u1:HATCH_OPENING.z1-leftWallStart,v0:HATCH_OPENING.y0,v1:HATCH_OPENING.y1}]));
+// The garden door sits between the returns hatch and the front corner.
+const GARDEN_DOOR={z0:2.58,z1:3.44,top:1.95,floor:.093};
+const leftWall=wallMesh(roundedWallGeometry(GRID.minZ+ROOM_D-leftWallStart,[{u0:HATCH_OPENING.z0-leftWallStart,u1:HATCH_OPENING.z1-leftWallStart,v0:HATCH_OPENING.y0,v1:HATCH_OPENING.y1},{u0:GARDEN_DOOR.z0-leftWallStart,u1:GARDEN_DOOR.z1-leftWallStart,v0:GARDEN_DOOR.floor+WALL_STYLE.bevel,v1:GARDEN_DOOR.top,arch:true}]));
 leftWall.rotation.y=-Math.PI/2;leftWall.position.set(LEFT_WALL_X+WALL/2-WALL_STYLE.bevel,0,leftWallStart);
+// Arched garden door, hinged at its front edge. Locked (closed, padlock) until a Garden upgrade is bought.
+const gardenDoor=group(LEFT_WALL_X,GARDEN_DOOR.floor,GARDEN_DOOR.z1);
+{const w=GARDEN_DOOR.z1-GARDEN_DOOR.z0-.03,h=GARDEN_DOOR.top-GARDEN_DOOR.floor-.015,shape=new THREE.Shape();
+ shape.moveTo(0,0);shape.lineTo(w,0);shape.lineTo(w,h-w/2);shape.absarc(w/2,h-w/2,w/2,0,Math.PI,false);shape.lineTo(0,0);
+ const panel=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.04,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:3,curveSegments:24}),M.olive);
+ panel.castShadow=panel.receiveShadow=true;panel.rotation.y=Math.PI/2;panel.position.set(-.02,0,-.015);gardenDoor.add(panel);
+ for(const x of [.045,-.045]){const knob=new THREE.Mesh(new THREE.SphereGeometry(.035,16,12),M.brass);knob.position.set(x,.95,-w+.11);gardenDoor.add(knob)}
+ const lock=group(.06,.78,-w+.11,gardenDoor);box(.03,.11,.1,M.brass,0,0,0,lock);torus(.035,.011,M.chrome,0,.07,0,lock).rotation.y=Math.PI/2;gardenDoor.userData.lock=lock}
+function syncGardenDoor(){const open=!!(upgrades.gardenExpansion||upgrades.gardenSeating||upgrades.gardenTrees);gardenDoor.rotation.y=open?1.25:0;gardenDoor.userData.lock.visible=!open}
 // Every furniture piece occupies one square. Two drawers identify a counter module.
 function buildCounter(){const g=group();g.userData.cabinet=box(1.46,CABINET_HEIGHT,1.40,counterPaint.main,0,CABINET_CENTER,0,g);g.userData.top=box(1.49,.13,1.49,M.cream,0,COUNTER_TOP-.065,0,g);box(1.32,.12,1.32,counterPaint.dark,0,.16,0,g);
  for(const oldY of [.43,.79]){const ratio=CABINET_HEIGHT/.91,y=.105+(oldY-.105)*ratio;box(1.37,.33*ratio,.025,counterPaint.dark,0,y,.709,g);box(1.31,.275*ratio,.025,counterPaint.main,0,y,.728,g);box(.34,.04,.058,M.brass,0,y+.058*ratio,.751,g)}
@@ -222,7 +235,7 @@ function rebuildGarden(){
  for(const [x,z] of (upgrades.gardenTrees?[[.7,-2.95],[.7,2.95],[2,-2.95],[2,2.95]]:[[.7,-2.95],[.7,2.95]])){const tree=gardenTree();tree.position.set(outdoor.minX+x,0,z);gardenModels.add(tree)}
  if(upgrades.gardenSeating)for(let i=0;i<4;i++){const chair=gardenChair();chair.position.set(outdoor.minX+.70,0,-1.8+i*.95);chair.rotation.y=Math.PI/2;gardenModels.add(chair)}
 }
-rebuildGarden();
+rebuildGarden();syncGardenDoor();
 function expandKitchen(){
  if(GRID.columns===8)return;setKitchenExpanded(true);resizeEnclosure();const extra=2*GRID.size;
  for(const [mesh,width] of [[floorBase,ROOM_W-.02]]){mesh.scale.x=(width+extra)/width;mesh.position.x=extra/2}
@@ -458,7 +471,7 @@ const machineTimers=createMachineTimers({kitchen:countertops,place:placeStationT
 const customers=savedGame?.customers??initialCustomers();customers.roundNumber??=round.number||1;
 function performDash(){if(onboardingPaused()||emotes?.active||catCustomisation?.active||!upgrades.dash||dashCooldown>0||round.phase!=='playing'||edit.active||stationCloseups.active||phone?.active||shop?.active)return;dashX=Math.sin(player.angle);dashZ=Math.cos(player.angle);dashRemaining=.22;dashCooldown=3}
 function spareCounterTile(){const candidate={id:'counter-extra',kind:'counter',rotation:0,column:0,row:0};for(let row=1;row<GRID.rows;row++)for(let column=0;column<GRID.columns;column++){const c=centerOf(column,row);if(Math.hypot(c.x-player.x,c.z-player.z)<1.3)continue;if(!validatePlacement([...layout,candidate],candidate.id,column,row))return{column,row}}return null}
-function applyUpgrade(id){if(id==='kitchen-expand'){expandKitchen();resize()}if(id.startsWith('garden-')){rebuildGarden();resize()}if(id==='counter'){const tile=spareCounterTile(),piece={id:'counter-extra',kind:'counter',rotation:0,...tile,stored:true};layout.push(piece);const model=buildCounter();model.userData.pieceId=piece.id;model.traverse(child=>child.userData.pieceId=piece.id);furniture.set(piece.id,model);syncFurniture()}counterPaint.main.color.set(upgrades.paint==='terracotta'?'#ba765e':'#668571');counterPaint.dark.color.set(upgrades.paint==='terracotta'?'#8c513f':'#466859');if(id.startsWith('apron-'))catCustomisation.setApron(upgrades.apron);resetRoundCups(countertops);refreshCups()}
+function applyUpgrade(id){if(id==='kitchen-expand'){expandKitchen();resize()}if(id.startsWith('garden-')){rebuildGarden();syncGardenDoor();resize()}if(id==='counter'){const tile=spareCounterTile(),piece={id:'counter-extra',kind:'counter',rotation:0,...tile,stored:true};layout.push(piece);const model=buildCounter();model.userData.pieceId=piece.id;model.traverse(child=>child.userData.pieceId=piece.id);furniture.set(piece.id,model);syncFurniture()}counterPaint.main.color.set(upgrades.paint==='terracotta'?'#ba765e':'#668571');counterPaint.dark.color.set(upgrades.paint==='terracotta'?'#8c513f':'#466859');if(id.startsWith('apron-'))catCustomisation.setApron(upgrades.apron);resetRoundCups(countertops);refreshCups()}
 // Preview an inventory item before committing its placement.
 function previewPurchase(x,y){
  // Stations land on the worktop; floor projection selects a different tile
@@ -784,7 +797,7 @@ function applyWorld(s){
  const correction=s.guest.correction;
  if(correction&&correction.serial>lastCorrection){lastCorrection=correction.serial;player.x=correction.x;player.z=correction.z;player.vx=player.vz=0;actor.position.set(player.x,.1,player.z)}
  const shape=JSON.stringify([layout,countertops.stations.map(({cups,slots,milk,milkSupply,...station})=>station),upgrades]);
- if(shape!==lastWorldShape){lastWorldShape=shape;ensureNetworkModels();syncFurniture();rebuildGarden();resize()}
+ if(shape!==lastWorldShape){lastWorldShape=shape;ensureNetworkModels();syncFurniture();rebuildGarden();syncGardenDoor();resize()}
  if(changedRound||!receivedWorld){setArrange(round.phase!=='playing');if(!receivedWorld){player.x=s.guest.x;player.z=s.guest.z;actor.position.set(player.x,.1,player.z)}receivedWorld=true}
  if(lastPurchaseSerial<0)lastPurchaseSerial=s.planning?.purchase?.serial??0;applyPlanning(s.planning);
  const cupShape=cupVisualKey(countertops);
