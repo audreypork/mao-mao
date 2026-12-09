@@ -226,7 +226,7 @@ body .round-goal{gap:12px;min-width:224px;padding:10px 18px 10px 10px}
 body.round-playing .money-controls #openPhone,body.round-playing .money-controls #openShop{display:none}
 body .round-goal{left:max(24px,env(safe-area-inset-left))}
 /* Phone lock: a small badge on the corner instead of an emoji tucked in the edge. */
-#openPhone .phone-lock{right:-5px;top:-5px;bottom:auto;width:22px;height:22px;border-radius:50%;background:#efe5cf;border:1px solid #fffdf3;color:#6d6a52;place-items:center}
+#openPhone .phone-lock{right:-5px;top:-5px;bottom:auto;width:22px;height:22px;border-radius:50%;background:#efe5cf;border:0;color:#6d6a52;place-items:center}
 .phone-locked .phone-lock{display:grid}
 #openPhone .phone-lock svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .money-controls #openPhone:disabled{opacity:1;background:#fffaf0ed}#openPhone:disabled>svg{opacity:.5}
