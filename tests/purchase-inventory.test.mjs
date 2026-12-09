@@ -10,6 +10,7 @@ import {initialUpgrades,purchaseUpgrade} from '../dist/upgrades.js';
 import {inventoryItems,kitchenReady} from '../dist/inventory.js';
 import {initialLayout} from '../dist/layout.js';
 import {initialStations,availableStationCounters,moveStation} from '../dist/stations.js';
+import {createPlacementReturn} from '../dist/placement-return.js';
 
 const source=fs.readFileSync(new URL('../dist/game.js',import.meta.url),'utf8');
 function setup(){
@@ -17,7 +18,7 @@ function setup(){
  const model=()=>({userData:{},traverse(){}});
  const context=vm.createContext({
   layout,countertops,upgrades,customers:{money:500},round:{phase:'finished',number:3,result:'passed',earned:60},
-  planning:{},purchaseSerial:0,displayedMoney:0,dashCooldown:0,inventoryOpen:false,
+  placementReturn:createPlacementReturn(),planning:{},purchaseSerial:0,displayedMoney:0,dashCooldown:0,inventoryOpen:false,
   bestShiftProfit,bindMachineAliases,migrateMachines,purchaseMachine,ensureNetworkModels(){},purchaseUpgrade,nextRoundNumber,availableStationCounters,spareCounterTile:()=>({column:1,row:3}),
   art:{station:model},buildCounter:model,stationModels:new Map(),furniture:new Map(),
   counterPaint:{main:{color:{set(){}}},dark:{color:{set(){}}}},
@@ -44,6 +45,7 @@ for(const id of ['matcha','counter']){
   assert.equal(c.inventoryOpen,false);
   assert.equal(c.inventoryDisabled,false);
   assert.equal(c.shopOpen,false);
+  assert.equal(c.placementReturn.pending,true,'Upgrades reopens once the purchase is placed');
   assert.equal(kitchenReady(c.layout,c.countertops),false);
   if(id==='matcha'){
    const target=availableStationCounters(c.countertops,c.layout)[0];
