@@ -2,7 +2,7 @@ import {machineCatalogue} from './machine-shop.js?v=on-brand5';
 import {upgradeVoters} from './cooperation.js?v=place-sell1';
 import {catPortrait} from './cat-portrait.js?v=barista-handoff1';
 import {UPGRADES,upgradeStatus,catalogueItems,SHOP_SECTIONS,LOCKED_SHOP_SECTIONS,kitchenUnlocked,KITCHEN_LOCK_MESSAGE,upgradeLockReason} from './upgrades.js?v=on-brand1';
-import {upgradePortrait} from './shop-art.js?v=on-brand5';
+import {upgradePortrait} from './shop-art.js?v=on-brand6';
 export {catalogueItems} from './upgrades.js?v=on-brand1';
 const STAR_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.00,4.00 14.88,8.64 20.18,9.94 16.66,14.11 17.05,19.56 12.00,17.50 6.95,19.56 7.34,14.11 3.82,9.94 9.12,8.64"/></svg>';
 export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=>{},canBuy=()=>true,getRound=()=>0,getProfit=()=>0,getLayout=()=>[]}){

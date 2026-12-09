@@ -2,7 +2,7 @@ import {applyCanvasFont} from './fonts.js?v=fonts1';
 import {iceDispenserArt} from './ice-dispenser.js?v=machine-rewards1';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
-import {trayArt} from './tray-art.js?v=on-brand5';
+import {trayArt} from './tray-art.js?v=on-brand6';
 import {stationArt} from './station-art.js?v=barista-handoff1';
 
 // Render the café's own models into still product portraits, sharing one renderer.
@@ -48,7 +48,7 @@ export function upgradePortrait(item){
   const slots=level>=4?3:level>=3?2:1;for(let i=0;i<slots;i++)cup((i-(slots-1)/2)*.32,.23,.07);
  }else if(item.id==='tray'){
   // Same tray the cat carries in the café.
-  model.add(trayArt(THREE,{wood:mat('trayWood','#c98f5e',.7),rim:mat('trayRim','#a8724a',.7)}));cup(-.22,.05,0);cup(.22,.05,0);
+  model.add(trayArt(THREE,{wood:mat('trayWood','#c98f5e',.7),rim:mat('trayRim','#a8724a',.7)}));cup(-.24,.045,0);cup(.24,.045,0);
  }else if(item.id==='cups'){
   box(1.18,.06,.82,M.wood,0,.04,0,model);const spots=item.level===1?[[-.38,0],[0,0],[.38,0]]:[[-.38,.21],[0,.21],[.38,.21],[-.19,-.21],[.19,-.21]];for(const [x,z] of spots)cup(x,.08,z);
  }else if(item.id==='fridge'){box(1.05,1.8,.94,M.cream,0,.9,0,model);box(.99,1.7,.035,M.cream,0,.9,.49,model);box(.05,.54,.06,M.brass,-.36,.9,.53,model)}
