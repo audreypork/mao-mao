@@ -79,17 +79,17 @@ test('legacy service saves return to kitchen preparation for the same round',()=
  const loaded=store.load(0);
  assert.equal(loaded.round.phase,'ready');assert.equal(loaded.round.retrying,true);
  assert.equal(loaded.customers.money,63);assert.equal(loaded.kitchen.groceryMilk,undefined);assert.equal(loaded.kitchen.held,null);
- assert.equal(savedGameLabel(loaded),'1 shift · $63');
+ assert.equal(savedGameLabel(loaded),'$63 after 1 shift');
  startRound(loaded.round,63);assert.equal(loaded.round.number,2);
 });
 test('save cards show completed shifts and current cash',()=>{
  const state=game();state.round=initialRound();state.customers.money=0;
- assert.equal(savedGameLabel(state),'0 shifts · $0');
+ assert.equal(savedGameLabel(state),'$0, no shifts yet');
  state.round={...state.round,number:2,shiftsCompleted:2,phase:'finished',result:'passed'};state.customers.money=120;
- assert.equal(savedGameLabel(state),'2 shifts · $120');
- state.round.result='failed';assert.equal(savedGameLabel(state),'2 shifts · $120');
+ assert.equal(savedGameLabel(state),'$120 after 2 shifts');
+ state.round.result='failed';assert.equal(savedGameLabel(state),'$120 after 2 shifts');
  state.round.phase='ready';state.round.result=null;state.round.retrying=true;
- assert.equal(savedGameLabel(state),'2 shifts · $120');
+ assert.equal(savedGameLabel(state),'$120 after 2 shifts');
 });
 
 test('manual saving remains restricted to kitchen preparation',()=>{

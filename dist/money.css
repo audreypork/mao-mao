@@ -1,0 +1,19 @@
+/* One money style everywhere (auds, Dec 10): in-shift counter, kitchen wallet,
+   Upgrades wallet, saved games, next-shift target. Same icon size, same number
+   type, "$" always shown, cream pill. Loaded last so it wins. */
+:root{--money-icon:32px;--money-size:22px;--money-ink:#3f5c48;--money-pill:#fffaf0}
+.money-badge,.save-money,.round-target-pill{display:inline-flex;align-items:center;gap:8px;min-width:0;min-height:48px;padding:8px 16px 8px 8px;border:0;border-radius:999px;background:var(--money-pill);box-shadow:0 4px 14px #5a6b4a14;color:var(--money-ink)}
+.money-badge,.save-money,.round-target-pill,.round-goal strong,#roundGoalCount{font:var(--weight-heading) var(--money-size)/1 var(--font-heading);--tracking:var(--tracking-heading);letter-spacing:var(--tracking-heading);font-variant-numeric:normal;color:var(--money-ink)}
+.coin-icon,.money-badge .coin-icon,.save-money .coin-icon,.round-goal .coin-icon,.round-target-pill .target-icon{flex:none;display:grid;place-items:center;width:var(--money-icon);height:var(--money-icon);font-size:18px;line-height:1;padding:0 0 2px}
+.round-target-pill .target-icon{display:block;padding:0}
+.save-money{min-height:40px;padding:4px 14px 4px 4px;box-shadow:none;background:#f3e8d2}
+/* auds: money numbers in Fredoka, not Grandstander. */
+.money-badge,.save-money,.round-target-pill,.round-goal strong,#roundGoalCount,.coin-icon,.money-badge .coin-icon,.save-money .coin-icon,.round-goal .coin-icon{font-family:var(--font-body);font-weight:600;--tracking:var(--tracking-body);letter-spacing:var(--tracking-body)}
+/* auds feedback: wallet (2) and next-shift target (5) share padding with more room on the left. */
+.money-badge,.round-target-pill{padding:8px 18px 8px 14px;gap:10px}
+/* Upgrades wallet (3) and saved games pill (4) are one component; only the fill differs. */
+.upgrade-shop .money-badge,.save-money{min-height:44px;padding:6px 16px 6px 6px;gap:8px;box-shadow:none}
+.upgrade-shop .money-badge{background:#fffaf0}
+.save-money{background:#f3e8d2}
+/* The coin's darker edge sits bottom right. */
+.coin-icon,.money-badge .coin-icon,.save-money .coin-icon,.round-goal .coin-icon{box-shadow:inset -2px -3px 0 #c9953f}
