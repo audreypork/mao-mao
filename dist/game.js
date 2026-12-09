@@ -124,12 +124,10 @@ function pipe(points,r,m,parent=scene){const curve=new THREE.CatmullRomCurve3(po
 function label(text,size,color='#79513b',kind='heading',px=70){const c=document.createElement('canvas');c.width=768;c.height=192;const g=c.getContext('2d');g.fillStyle=color;applyCanvasFont(g,kind,px);g.textAlign='center';g.textBaseline='middle';g.fillText(text,384,98);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const mesh=new THREE.Mesh(new THREE.PlaneGeometry(size,size/4),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));return mesh}
 scene.add(new THREE.HemisphereLight('#fff5da','#9d7960',2.4));const sun=new THREE.DirectionalLight('#fff2cf',4);sun.position.set(-3,12,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:.1,far:35});sun.shadow.normalBias=.035;sun.shadow.bias=-.0001;sun.shadow.radius=4;scene.add(sun);const fill=new THREE.DirectionalLight('#d5e5dc',1.2);fill.position.set(7,6,-2);scene.add(fill);
 // A cutaway room built from actual 3D surfaces. All counters share collision bounds.
-box(200,.1,200,mat('ground','#e6d3ba'),0,-.67,0);const foundation=box(10.05,.5,8.25,M.woodDark,0,-.36,0),floorTrim=box(9.9,.3,8.1,M.trim,0,-.12,0),floorBase=box(9.65,.1,7.85,M.cream,0,.02,0);
-for(let column=0;column<GRID.columns;column++)for(let row=0;row<GRID.rows;row++){const c=centerOf(column,row);box(GRID.size-.012,.022,GRID.size-.012,(column+row)%2?M.tile:M.tile2,c.x,.082,c.z)}
-const gridOverlay=new THREE.Group();scene.add(gridOverlay);gridOverlay.visible=false;
-const gridMaterial=new THREE.LineBasicMaterial({color:'#897851',transparent:true,opacity:.48,depthTest:true});
-const vertices=[];for(let c=0;c<=GRID.columns;c++){const x=GRID.minX+c*GRID.size;vertices.push(x,.111,GRID.minZ,x,.111,GRID.minZ+GRID.rows*GRID.size)}for(let r=0;r<=GRID.rows;r++){const z=GRID.minZ+r*GRID.size;vertices.push(GRID.minX,.111,z,GRID.minX+GRID.columns*GRID.size,.111,z)}
-const gridLines=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(vertices,3)),gridMaterial);gridLines.renderOrder=2;gridOverlay.add(gridLines);
+// The room frame hugs the tile area evenly: one wall's thickness on every side.
+const WALL=.18,ROOM_W=GRID.columns*GRID.size,ROOM_D=GRID.rows*GRID.size,FRAME_W=ROOM_W+2*WALL,FRAME_D=ROOM_D+2*WALL,LEFT_WALL_X=GRID.minX-WALL/2,BACK_WALL_Z=GRID.minZ-WALL/2,FRONT_WALL_Z=GRID.minZ+ROOM_D+WALL/2,RIGHT_WALL_X=GRID.minX+ROOM_W+WALL/2,SKIRTING_IN=.1;
+box(200,.1,200,mat('ground','#e6d3ba'),0,-.67,0);const foundation=box(FRAME_W-.03,.5,FRAME_D-.03,M.woodDark,0,-.36,0),floorTrim=box(FRAME_W,.3,FRAME_D,M.trim,0,-.12,0),floorBase=box(ROOM_W,.1,ROOM_D,M.cream,0,.02,0);
+for(let column=0;column<GRID.columns;column++)for(let row=0;row<GRID.rows;row++){const c=centerOf(column,row);box(GRID.size,.022,GRID.size,(column+row)%2?M.tile:M.tile2,c.x,.082,c.z)}
 const tileHighlight=new THREE.Mesh(new THREE.PlaneGeometry(GRID.size-.04,GRID.size-.04),new THREE.MeshBasicMaterial({color:'#718f67',transparent:true,opacity:.45,side:THREE.DoubleSide,depthTest:false,depthWrite:false}));tileHighlight.rotation.x=-Math.PI/2;tileHighlight.renderOrder=3;tileHighlight.visible=false;scene.add(tileHighlight);
 // Real geometry gives the selection a reliable thickness on every browser.
 const selectionOutline=new THREE.Group();selectionOutline.visible=false;scene.add(selectionOutline);
@@ -144,17 +142,19 @@ selectionEdges.dispose();
 
 // Back wall is built around a real opening, not behind a painted-on window.
 // Centered above columns 3 and 4, with clear plaster above and below.
-box(3.68,2.85,.18,M.wall,-3.14,1.47,-4);
-const rightBackWall=box(3.68,2.85,.18,M.wall,3.14,1.47,-4);
-box(2.6,1.505,.18,M.wall,0,.7975,-4);
-box(2.6,.345,.18,M.wall,0,2.7225,-4);
+const BACK_SIDE_W=FRAME_W/2-1.3;
+box(BACK_SIDE_W,2.85,WALL,M.wall,-1.3-BACK_SIDE_W/2,1.47,BACK_WALL_Z);
+const rightBackWall=box(BACK_SIDE_W,2.85,WALL,M.wall,1.3+BACK_SIDE_W/2,1.47,BACK_WALL_Z);
+box(2.6,1.505,WALL,M.wall,0,.7975,BACK_WALL_Z);
+box(2.6,.345,WALL,M.wall,0,2.7225,BACK_WALL_Z);
 // All counters share one character-friendly worktop height.
 // C1 has a serving opening in the left wall.
-box(.18,2.85,3.32,M.wall,-4.93,1.47,-2.38);box(.18,2.85,1.72,M.wall,-4.93,1.47,3.18);
-box(.18,COUNTER_TOP-.105,3.04,M.wall,-4.93,(COUNTER_TOP-.015)/2,.80);
-box(.18,.345,3.04,M.wall,-4.93,2.7225,.80);
-const backCornice=box(10.05,.16,.25,M.trim,0,2.91,-4);box(.25,.16,8.15,M.trim,-4.93,2.91,0);
-const backSkirting=box(9.83,.13,.13,M.wood,0,.2,-3.86);box(.13,.13,7.82,M.wood,-4.8,.2,0);
+const leftBack=-.72+FRAME_D/2,leftFront=FRAME_D/2-2.32;
+box(WALL,2.85,leftBack,M.wall,LEFT_WALL_X,1.47,-FRAME_D/2+leftBack/2);box(WALL,2.85,leftFront,M.wall,LEFT_WALL_X,1.47,FRAME_D/2-leftFront/2);
+box(WALL,COUNTER_TOP-.105,3.04,M.wall,LEFT_WALL_X,(COUNTER_TOP-.015)/2,.80);
+box(WALL,.345,3.04,M.wall,LEFT_WALL_X,2.7225,.80);
+const backCornice=box(FRAME_W,.16,.25,M.trim,0,2.91,BACK_WALL_Z);box(.25,.16,FRAME_D,M.trim,LEFT_WALL_X,2.91,0);
+const backSkirting=box(ROOM_W,.13,.13,M.wood,0,.2,GRID.minZ+SKIRTING_IN-.065);box(.13,.13,ROOM_D,M.wood,GRID.minX+SKIRTING_IN-.065,.2,0);
 // Every furniture piece occupies one square. Two drawers identify a counter module.
 function buildCounter(){const g=group();g.userData.cabinet=box(1.46,CABINET_HEIGHT,1.40,counterPaint.main,0,CABINET_CENTER,0,g);g.userData.top=box(1.49,.13,1.49,M.cream,0,COUNTER_TOP-.065,0,g);box(1.32,.12,1.32,counterPaint.dark,0,.16,0,g);
  for(const oldY of [.43,.79]){const ratio=CABINET_HEIGHT/.91,y=.105+(oldY-.105)*ratio;box(1.37,.33*ratio,.025,counterPaint.dark,0,y,.709,g);box(1.31,.275*ratio,.025,counterPaint.main,0,y,.728,g);box(.34,.04,.058,M.brass,0,y+.058*ratio,.751,g)}
@@ -178,29 +178,29 @@ function updateSelection(){const p=layout.find(p=>p.id===edit.selected);selectio
 syncFurniture();
 // Complete the room at eye level; keep the cutaway when viewing the layout overhead.
 const roomEnclosure=group();roomEnclosure.visible=false;
-const frontRoomWall=box(10.05,2.85,.18,M.wall,0,1.47,4,roomEnclosure);
-const rightRoomWall=box(.18,2.85,8.15,M.wall,4.93,1.47,0,roomEnclosure);
-const frontRoomCornice=box(10.05,.16,.25,M.trim,0,2.91,4,roomEnclosure);
-const rightRoomCornice=box(.25,.16,8.15,M.trim,4.93,2.91,0,roomEnclosure);
-const frontRoomSkirting=box(9.83,.13,.13,M.wood,0,.2,3.86,roomEnclosure);
-const rightRoomSkirting=box(.13,.13,7.82,M.wood,4.8,.2,0,roomEnclosure);
-const roomCeiling=box(10.05,.12,8.15,new THREE.MeshBasicMaterial({color:'#e6d6b8'}),0,3.05,0,roomEnclosure);
+const frontRoomWall=box(FRAME_W,2.85,WALL,M.wall,0,1.47,FRONT_WALL_Z,roomEnclosure);
+const rightRoomWall=box(WALL,2.85,FRAME_D,M.wall,RIGHT_WALL_X,1.47,0,roomEnclosure);
+const frontRoomCornice=box(FRAME_W,.16,.25,M.trim,0,2.91,FRONT_WALL_Z,roomEnclosure);
+const rightRoomCornice=box(.25,.16,FRAME_D,M.trim,RIGHT_WALL_X,2.91,0,roomEnclosure);
+const frontRoomSkirting=box(ROOM_W,.13,.13,M.wood,0,.2,FRONT_WALL_Z-WALL/2-SKIRTING_IN+.065,roomEnclosure);
+const rightRoomSkirting=box(.13,.13,ROOM_D,M.wood,RIGHT_WALL_X-WALL/2-SKIRTING_IN+.065,.2,0,roomEnclosure);
+const roomCeiling=box(FRAME_W,.12,FRAME_D,new THREE.MeshBasicMaterial({color:'#e6d6b8'}),0,3.05,0,roomEnclosure);
 // Preserve the soft café lighting rather than blocking the scene's sun with the ceiling.
 roomCeiling.castShadow=false;
 function resizeEnclosure(){const extra=(GRID.columns-6)*GRID.size;
- for(const [mesh,width] of [[frontRoomWall,10.05],[frontRoomCornice,10.05],[frontRoomSkirting,9.83],[roomCeiling,10.05]]){mesh.scale.x=(width+extra)/width;mesh.position.x=extra/2}
- rightRoomWall.position.x=rightRoomCornice.position.x=4.93+extra;rightRoomSkirting.position.x=4.8+extra;
+ for(const [mesh,width] of [[frontRoomWall,FRAME_W],[frontRoomCornice,FRAME_W],[frontRoomSkirting,ROOM_W],[roomCeiling,FRAME_W]]){mesh.scale.x=(width+extra)/width;mesh.position.x=extra/2}
+ rightRoomWall.position.x=rightRoomCornice.position.x=RIGHT_WALL_X+extra;rightRoomSkirting.position.x=RIGHT_WALL_X-WALL/2-SKIRTING_IN+.065+extra;
 }
 
 // The C1 service hatch faces the customer side of the left wall.
 const orderZ=centerOf(CUSTOMER_ENTRY.column,CUSTOMER_ENTRY.row).z;
-const hatch=group(-4.93,0,orderZ);hatch.rotation.y=Math.PI/2;
+const hatch=group(LEFT_WALL_X,0,orderZ);hatch.rotation.y=Math.PI/2;
 for(const x of [-.715,.715])box(.085,2.61-COUNTER_TOP,.27,M.wood,x,(2.49+COUNTER_TOP)/2,0,hatch);
 box(1.515,.09,.27,M.wood,0,2.55,0,hatch);
 box(1.55,.46,.08,M.cream,0,2.65,.22,hatch);const orderSign=label('ORDER',1.48,'#294635','heading',160);orderSign.position.set(0,2.65,.265);orderSign.material.toneMapped=false;hatch.add(orderSign);
 box(1.60,.12,.62,M.cream,0,COUNTER_TOP-.06,0,hatch);
 // A five-row, two-column lawn, reserved for future outdoor upgrades.
-const outdoor={rows:5,columns:2,size:GRID.size,minX:GRID.minX-2*GRID.size,minZ:GRID.minZ};
+const outdoor={rows:5,columns:2,size:GRID.size,minX:GRID.minX-WALL-2*GRID.size,minZ:GRID.minZ};
 const gardenModels=group();
 let renderedGardenShape=null;
 function rebuildGarden(){
@@ -209,8 +209,8 @@ function rebuildGarden(){
  renderedGardenShape=shape;
  const sharedMaterials=new Set(Object.values(mats));
  for(const child of [...gardenModels.children])disposeModel(child,sharedMaterials);
- outdoor.columns=upgrades.gardenExpansion?4:2;outdoor.minX=GRID.minX-outdoor.columns*GRID.size;
- const width=outdoor.columns*GRID.size,cx=GRID.minX-width/2;
+ outdoor.columns=upgrades.gardenExpansion?4:2;outdoor.minX=GRID.minX-WALL-outdoor.columns*GRID.size;
+ const width=outdoor.columns*GRID.size,cx=outdoor.minX+width/2;
  box(width,.5,7.75,M.woodDark,cx,-.36,0,gardenModels);box(width,.20,7.75,mat('grassEdge','#6d854a'),cx,-.06,0,gardenModels);
  for(let r=0;r<5;r++)for(let c=0;c<outdoor.columns;c++)box(1.55,.045,1.55,mat('lawn'+((r+c)%2),(r+c)%2?'#a2b877':'#9db372'),outdoor.minX+(c+.5)*1.55,.065,GRID.minZ+(r+.5)*1.55,gardenModels);
  for(const [x,z] of (upgrades.gardenTrees?[[.7,-2.95],[.7,2.95],[2,-2.95],[2,2.95]]:[[.7,-2.95],[.7,2.95]])){const tree=gardenTree();tree.position.set(outdoor.minX+x,0,z);gardenModels.add(tree)}
@@ -219,18 +219,16 @@ function rebuildGarden(){
 rebuildGarden();
 function expandKitchen(){
  if(GRID.columns===8)return;setKitchenExpanded(true);resizeEnclosure();const extra=2*GRID.size;
- for(const [mesh,width] of [[foundation,10.05],[floorTrim,9.9],[floorBase,9.65],[backCornice,10.05],[backSkirting,9.83]]){mesh.scale.x=(width+extra)/width;mesh.position.x=extra/2}
- rightBackWall.scale.x=(3.68+extra)/3.68;rightBackWall.position.x=3.14+extra/2;
- for(let column=6;column<GRID.columns;column++)for(let row=0;row<GRID.rows;row++){const c=centerOf(column,row);box(GRID.size-.012,.022,GRID.size-.012,(column+row)%2?M.tile:M.tile2,c.x,.082,c.z)}
- const lines=[];for(let c=0;c<=GRID.columns;c++){const x=GRID.minX+c*GRID.size;lines.push(x,.111,GRID.minZ,x,.111,GRID.minZ+GRID.rows*GRID.size)}for(let r=0;r<=GRID.rows;r++){const z=GRID.minZ+r*GRID.size;lines.push(GRID.minX,.111,z,GRID.minX+GRID.columns*GRID.size,.111,z)}
- gridLines.geometry.dispose();gridLines.geometry=new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(lines,3));
+ for(const [mesh,width] of [[foundation,FRAME_W-.03],[floorTrim,FRAME_W],[floorBase,ROOM_W],[backCornice,FRAME_W],[backSkirting,ROOM_W]]){mesh.scale.x=(width+extra)/width;mesh.position.x=extra/2}
+ rightBackWall.scale.x=(BACK_SIDE_W+extra)/BACK_SIDE_W;rightBackWall.position.x=1.3+BACK_SIDE_W/2+extra/2;
+ for(let column=6;column<GRID.columns;column++)for(let row=0;row<GRID.rows;row++){const c=centerOf(column,row);box(GRID.size,.022,GRID.size,(column+row)%2?M.tile:M.tile2,c.x,.082,c.z)}
 }
-const returnsHatch=group(-4.93,0,1.55);returnsHatch.rotation.y=Math.PI/2;
+const returnsHatch=group(LEFT_WALL_X,0,1.55);returnsHatch.rotation.y=Math.PI/2;
 for(const x of [-.715,.715])box(.085,2.61-COUNTER_TOP,.27,M.wood,x,(2.49+COUNTER_TOP)/2,0,returnsHatch);
 box(1.515,.09,.27,M.wood,0,2.55,0,returnsHatch);box(1.60,.12,.62,M.cream,0,COUNTER_TOP-.06,0,returnsHatch);
 
 // Shorter recessed window centered on the two middle grid columns.
-const windowFrame=group(0,2.05,-4);
+const windowFrame=group(0,2.05,BACK_WALL_Z);
 const recess=mat('windowRecess','#99704e');
 for(const x of [-1.30,1.30]){box(.10,1.10,.28,recess,x,0,0,windowFrame);box(.065,1.065,.06,M.cream,x,0,.155,windowFrame)}
 for(const y of [-.50,.50]){box(2.70,.10,.28,recess,0,y,0,windowFrame);box(2.66,.065,.06,M.cream,0,y,.155,windowFrame)}
@@ -253,7 +251,7 @@ actor.position.set(-.9,.10,2.53);scene.add(actor);
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.29,32),new THREE.MeshBasicMaterial({color:'#443724',transparent:true,opacity:.11,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.105;scene.add(shadow);
 
 const player={x:actor.position.x,z:actor.position.z,radius:.25,vx:0,vz:0,angle:0,...savedGame?.player};player.radius=CHARACTER_RADIUS;actor.position.set(player.x,.1,player.z);const keys=new Set();
-function free(x,z,pad=player.radius){if(x<GRID.minX+.07+pad||x>GRID.minX+GRID.columns*GRID.size-.07-pad||z<GRID.minZ+.175+pad||z>GRID.minZ+GRID.rows*GRID.size-.155-pad)return false;return clearOfFurniture(x,z,colliders,pad)}
+function free(x,z,pad=player.radius){const edge=SKIRTING_IN+.02;if(x<GRID.minX+edge+pad||x>GRID.minX+GRID.columns*GRID.size-edge-pad||z<GRID.minZ+edge+pad||z>GRID.minZ+GRID.rows*GRID.size-edge-pad)return false;return clearOfFurniture(x,z,colliders,pad)}
 function move(dx,dz){Object.assign(player,moveCharacter(player,dx,dz,free,[...(multiplayer?.connected?[remotePlayer]:[]),...staffCollisionPositions(countertops,layout,round.phase==='playing')]))}
 function resetView(){view.zoom=1;resize()}
 function updateCamera(){const camera=overheadCamera,d=20;camera.position.set(Math.sin(view.yaw)*Math.cos(view.pitch)*d,Math.sin(view.pitch)*d,Math.cos(view.yaw)*Math.cos(view.pitch)*d);camera.position.add(view.target);camera.lookAt(view.target)}
@@ -317,7 +315,7 @@ function updateItemStorageControl(){
  control.style.top=Math.max(rect.top+8,Math.min(rect.bottom-heightPx-8,rect.top+(1-anchor.y)*rect.height/2-heightPx-8))+'px';
 }
 function rotateSelected(){if(freeInventoryPosition){if(edit.station){edit.stationRotation=((edit.stationRotation??0)+1)%4;stationModels.get(edit.station).rotation.y=edit.stationRotation*Math.PI/2}else{freeInventoryPosition.rotation=(freeInventoryPosition.rotation+1)%4;furniture.get(edit.selected).rotation.y=freeInventoryPosition.rotation*Math.PI/2}return}if(edit.active&&edit.selectedStation){const station=countertops.stations.find(s=>s.id===edit.selectedStation);if(edit.dragging){edit.stationRotation=((edit.stationRotation??station.rotation??0)+1)%4}else{submitKitchenEdit({type:'station',id:station.id,counter:station.counter,rotation:((station.rotation??0)+1)%4})}syncStations();canvas.focus();return}const p=layout.find(p=>p.id===edit.selected);if(!edit.active||edit.station||!['fridge','ice-dispenser','counter','bin'].includes(p?.kind))return;if(edit.dragging){const t=edit.candidate||{column:p.column,row:p.row,rotation:p.rotation};edit.candidate={...t,rotation:(t.rotation+1)%4};drag.moved=true;previewHeldPiece();return}if(multiplayer?.role==='guest'){submitKitchenEdit({type:'piece',id:p.id,column:p.column,row:p.row,rotation:(p.rotation+1)%4});return}const result=rotatePiece(layout,p.id);if(!result.ok){editMessage(result.reason);canvas.focus();return}rotateCounterContents(countertops,p.id,1);syncFurniture();syncStations();editMessage('Piece rotated.');canvas.focus()}
-function setArrange(active){if(active&&round.phase==='playing')return;clearInput();edit.station=null;edit.selectedStation=null;edit.active=active;edit.dragging=false;edit.candidate=null;gridOverlay.visible=active;tileHighlight.visible=false;actor.visible=shadow.visible=true;
+function setArrange(active){if(active&&round.phase==='playing')return;clearInput();edit.station=null;edit.selectedStation=null;edit.active=active;edit.dragging=false;edit.candidate=null;tileHighlight.visible=false;actor.visible=shadow.visible=true;
  $('arrangeMessage').hidden=!active;if(!active)$('kitchenDragHint').hidden=true;
  if(active){editMessage('Drag counters and stations to rearrange your kitchen.')}else{edit.selected=null;let closest=null;for(let r=0;r<GRID.rows;r++)for(let c=0;c<GRID.columns;c++){const p=centerOf(c,r);if(free(p.x,p.z)){const d=Math.hypot(p.x-player.x,p.z-player.z);if(!closest||d<closest.d)closest={...p,d}}}if(!free(player.x,player.z)&&closest){player.x=closest.x;player.z=closest.z;actor.position.set(player.x,.10,player.z)}}updateSelection();canvas.focus()}
 $('rotatePiece').onclick=rotateSelected;
