@@ -82,7 +82,7 @@ test('station labels distinguish individual machines and remain stable when one 
 test('Clover types approved dialogue with speech sounds, then the second page opens candidates',()=>{
  const h=phoneHarness(createPhone),k=kitchen();let voices=0;const state={round,money:100,members:[],stations:staffStations(k),busy:false};
  try{const ui=h.make({getState:()=>state,onSpeak:()=>voices++,onHire:()=>({ok:true})});assert.equal(ui.phone.active,true);ui.nodes.get('.phone-answer').onclick();assert.equal(ui.nodes.get('.friend-message').textContent,'H');h.advance(12000);assert.equal(ui.nodes.get('.friend-message').textContent,HIRING_LINE);assert.ok(voices>0);
- ui.nodes.get('.phone-next').onclick();h.advance(12000);ui.nodes.get('.phone-next').onclick();assert.equal(ui.phone.snapshot.staffCallComplete,true);assert.equal(ui.nodes.get('.recruit-page').hidden,false);assert.match(ui.dialog.innerHTML,/clover-mouth/);assert.doesNotMatch(ui.dialog.innerHTML,/Hire & assign|normal brewing|Give barista|Start shift/);
+ ui.nodes.get('.phone-next').onclick();h.advance(12000);ui.nodes.get('.phone-next').onclick();assert.equal(ui.phone.snapshot.staffCallComplete,true);assert.equal(ui.nodes.get('.recruit-page').hidden,false);assert.match(ui.dialog.innerHTML,/hiring-assets\/clover\.svg/);assert.doesNotMatch(ui.dialog.innerHTML,/Hire & assign|normal brewing|Give barista|Start shift/);
  }finally{h.restore()}
 });
 test('timesheet assigns, totals and removes existing hires; Done confirms presence',()=>{

@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@500&display=swap');
 @font-face{font-family:'Season Mix';src:url('./fonts/SeasonMix-Medium.otf') format('opentype');font-style:normal;font-weight:500;font-display:swap}
 .hiring-redesign .staffing-phone{width:min(360px,calc(100vw - 24px));height:min(720px,calc(100dvh - 24px));aspect-ratio:auto;padding:14px 18px 18px;background:linear-gradient(137deg,#f9f4df,#e7eedc);color:#46614f;font-family:'DM Sans',sans-serif}
 .hiring-redesign button,.hiring-redesign select{font-family:inherit;cursor:pointer}
@@ -34,10 +35,6 @@
 .hiring-redesign .candidate-profile h2{margin-bottom:0}
 .hiring-redesign .profile-scroll{flex:1;min-height:0;overflow-y:auto;text-align:center;padding:20px 0 10px}
 .hiring-redesign .profile-portrait{display:block;width:118px;height:118px;object-fit:contain;margin:0 auto 8px}
-.hiring-redesign .profile-badge{display:table;min-width:155px;padding:10px 20px;margin:0 auto;background:#fffaf0;border-radius:12px;box-shadow:4px 4px 20px #0000000d}
-.hiring-redesign .profile-badge h3{font-size:32px;line-height:36px;letter-spacing:-1px;margin:0}
-.hiring-redesign .profile-badge p{font-size:15px;margin:3px 0 0}
-.hiring-redesign .profile-role{font-size:12px;color:#64745b;margin:10px 0 20px}
 .hiring-redesign .profile-perks{display:flex;flex-direction:column;gap:8px;text-align:left}
 .hiring-redesign .profile-perks>div{display:flex;gap:10px;align-items:center;background:#fffaf0;border-radius:12px;padding:10px 12px;font-size:15px;line-height:20px}
 .hiring-redesign .profile-perks svg{width:24px;height:24px;flex-shrink:0}
@@ -107,8 +104,6 @@
 .hiring-redesign .profile-scroll{padding-top:0}
 .hiring-redesign .profile-model{width:100%;height:230px;margin:0 auto 2px}
 .hiring-redesign .profile-model .hiring-celebration{height:100%;min-height:0}
-.hiring-redesign .profile-badge{padding:8px 18px}
-.hiring-redesign .profile-role{margin:8px 0 12px}
 .hiring-redesign .assignment-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,120px) auto;gap:8px;align-items:center;margin-top:8px}
 .hiring-redesign .assignment-summary{display:block;min-width:0;margin:0}
 .hiring-redesign .assignment-name{display:flex;align-items:center;gap:3px}
@@ -142,11 +137,6 @@
 .hiring-redesign .staff-remove{grid-column:4;grid-row:1;width:18px;font-size:18px}
 @media(max-width:359px){.hiring-redesign .staff-row{grid-template-columns:minmax(0,1fr) 85px auto 18px;gap:4px}.hiring-redesign .assignment-row{grid-template-columns:minmax(0,1fr) 100px auto}.hiring-redesign .candidate-card{padding:12px 8px;gap:8px}.hiring-redesign .candidate-heading h3{font-size:18px}}
 
-.hiring-redesign .profile-badge h3{display:flex;align-items:center;justify-content:center;gap:7px}
-.hiring-redesign .profile-name>span{display:flex}
-.hiring-redesign .profile-name svg{width:24px;height:26px}
-.hiring-redesign .profile-role{display:none}
-.hiring-redesign .profile-badge{margin-bottom:12px}
 
 /* Match the reference's low, wide card: 46px portrait, 20px name and badge pills. */
 .hiring-redesign .candidate-card{min-height:68px;padding:10px 12px;gap:8px;border-radius:16px}
@@ -171,4 +161,39 @@
 /* Hover feedback never draws a border or outline. Leave room for the small card scale. */
 .hiring-redesign .recruit-list{padding:5px 4px 12px}
 @media(hover:hover){.hiring-redesign .candidate-card:hover:not(:disabled){transform:scale(1.015);background:#fffaf0;box-shadow:none;outline:none;filter:none}}
+@media(prefers-reduced-motion:reduce){.hiring-redesign .candidate-card:hover:not(:disabled){transform:none}}
+.hiring-redesign .profile-name{font:500 32px/36px 'Season Mix',Georgia,serif;letter-spacing:-1px;text-align:center;margin:0 0 12px;padding:0;background:none;box-shadow:none}
+.hiring-redesign .profile-wage{flex:none;text-align:center;font-size:15px;line-height:20px;margin:0;color:#46614f}
+
+/* Figma measured geometry; explicit later requests retain dynamic dogs, stats and compact wages. */
+.hiring-redesign .staffing-phone{background:linear-gradient(137deg,#f9f4df 8.4861%,#e7eedc 91.514%)}
+.hiring-redesign .phone-page{padding-top:24px}
+.hiring-redesign .recruit-page{gap:16px}
+.hiring-redesign .recruit-page h2{width:175px;font:500 26px/30px 'Season Mix',Georgia,serif;letter-spacing:-1px;text-align:left;margin:0;flex:none}
+.hiring-redesign .recruit-list{padding-top:10.5px;gap:8px}
+.hiring-redesign .candidate-card{min-height:66px;padding:8px 16px 8px 12px;gap:8px;box-shadow:4px 4px 20px #0000000d}
+.hiring-redesign .candidate-details{row-gap:0}
+.hiring-redesign .candidate-heading h3{font-size:20px;line-height:30px;letter-spacing:-1px}
+.hiring-redesign .candidate-card .candidate-perks{gap:2px}
+.hiring-redesign .candidate-cost{font-size:15px;font-weight:500;letter-spacing:-.3px}
+.hiring-redesign .candidate-avatar img{width:57px;height:57px;top:-10.37px}
+.hiring-redesign .recruit-skip{background:#b7c3b6;color:#fff9e8;font-size:18px;font-weight:600}
+.hiring-redesign .phone-close,.hiring-redesign[data-screen="sheet"] .phone-close{right:18px;top:58.48px;width:36px;height:36px;border:0;border-radius:18px;background:#ffffffab;font:400 26px/1 'DM Sans',sans-serif;display:grid;place-items:center;padding:0}
+.hiring-redesign .phone-home{margin-top:14px}
+.hiring-redesign[data-screen="recruit"] .phone-home,.hiring-redesign[data-screen="profile"] .phone-home,.hiring-redesign[data-screen="assignment"] .phone-home,.hiring-redesign[data-screen="sheet"] .phone-home{width:95px;height:4px}
+.hiring-redesign .phone-call,.hiring-redesign .phone-intro{padding-top:72px}
+.hiring-redesign .friend-avatar{width:160px;height:160px;display:flex;align-items:center;justify-content:center}
+.hiring-redesign .friend-avatar img{display:block;flex:none}
+.hiring-redesign .phone-call h2{margin-top:20px}
+.hiring-redesign .phone-call p{font-family:'Nunito',sans-serif;font-weight:500;letter-spacing:-.3px;margin-top:0}
+.hiring-redesign .phone-intro .friend-message{font-family:'Nunito',sans-serif;font-weight:500;line-height:1.4;letter-spacing:-.3px;margin:20px 0 28px;padding-inline:20px}
+.hiring-redesign .profile-perks{width:max-content;max-width:100%;margin:0 auto;gap:8px}
+.hiring-redesign .profile-perks>div{background:transparent;border-radius:0;padding:0;min-height:24px;font-size:15px;font-weight:500;letter-spacing:-.3px;gap:8px}
+.hiring-redesign .profile-name{margin-bottom:24px;line-height:30px}
+.hiring-redesign select{appearance:none;border:0;border-radius:12px;background:#fffaf0 url('./hiring-assets/chevron.svg') no-repeat right 8px center;background-size:10px 6px;padding-right:24px;font-weight:500}
+.hiring-redesign .staff-row-controls select{padding-right:23px}
+.hiring-redesign .wage-total{background:#dce7c7;margin-left:20px;margin-right:20px;border-radius:16px 16px 0 0;font-size:15px;font-weight:500;padding:6px 12px 14px}
+@media(hover:hover){.hiring-redesign .candidate-card:hover:not(:disabled){background:#fffaf0;box-shadow:4px 4px 20px #0000000d;transform:scale(1.015);outline:none}.hiring-redesign .recruit-skip:hover:not(:disabled){background:#a8b7a6;box-shadow:none}}
+@media(max-height:650px){.hiring-redesign .phone-call,.hiring-redesign .phone-intro{padding-top:24px}.hiring-redesign .friend-avatar{width:160px;height:160px}}
+@media(max-height:520px){.hiring-redesign .phone-page{padding-top:12px}.hiring-redesign .phone-close,.hiring-redesign[data-screen="sheet"] .phone-close{top:46.48px}.hiring-redesign .phone-call,.hiring-redesign .phone-intro{padding-top:12px}.hiring-redesign .friend-avatar{height:110px}.hiring-redesign .friend-avatar img{transform:scale(.6875)}}
 @media(prefers-reduced-motion:reduce){.hiring-redesign .candidate-card:hover:not(:disabled){transform:none}}
