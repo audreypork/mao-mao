@@ -8,7 +8,7 @@ export function createCafeAudio(button){
  // Title screen: a licensed music track over a synthesized café ambience, instead of the in-game loop.
  let title=false,titleTrack,titleBus,titleSource,ambience,ambienceLoop,murmurBuffer,nextAmbience=0,titleFade,titleGrind;
  // Shift music: a licensed jazz track while a shift is running, sped up over the final 15 seconds.
- let shift=false,shiftTrack,shiftBus,shiftFade;
+ let shift=false,shiftTrack,shiftFade;
  const SPEEDUP_SECONDS=15,TOP_SPEED=1.25;
  // Balance sustained textures below brief cues; equal gain does not mean equal loudness.
  const levels={wash:.035,brew:.42,milk:.07,item:.24,voice:.18,slurp:.22,ready:.18,returned:.16,step:.14};
@@ -223,8 +223,8 @@ export function createCafeAudio(button){
   if(!title||titleSource)return;
   if(!titleBus){titleBus=ctx.createGain();titleBus.connect(master);const distance=ctx.createBiquadFilter();distance.type='lowpass';distance.frequency.value=3200;ambience=ctx.createGain();ambience.gain.value=.55;ambience.connect(distance);distance.connect(titleBus)}
   titleBus.gain.cancelScheduledValues(ctx.currentTime);titleBus.gain.setValueAtTime(0,ctx.currentTime);titleBus.gain.linearRampToValueAtTime(1,ctx.currentTime+1.2);
-  titleTrack??=mediaTrack('title-funk-gr0za.mp3',.55,titleBus);
-  titleTrack?.play().catch(()=>{});
+  titleTrack??=mediaTrack('title-funk-gr0za.mp3',.3);
+  if(titleTrack){fadeTrack(titleTrack,1,1.2);titleTrack.play().catch(()=>{})}
   titleSource=ctx.createBufferSource();titleSource.buffer=murmur();titleSource.loop=true;const bed=ctx.createGain();bed.gain.value=.5;titleSource.connect(bed);bed.connect(ambience);titleSource.start();
   nextAmbience=ctx.currentTime+2;
  }
@@ -234,29 +234,33 @@ export function createCafeAudio(button){
   if(on){if(ctx?.state==='running'&&!muted)startTitle();return}
   if(!ctx||!titleSource){pauseTitle();return}
   // Fade the title music out, then let the café's own loop come in after a short breath.
-  const at=ctx.currentTime;titleBus.gain.cancelScheduledValues(at);titleBus.gain.setValueAtTime(titleBus.gain.value,at);titleBus.gain.linearRampToValueAtTime(0,at+1.8);
+  const at=ctx.currentTime;titleBus.gain.cancelScheduledValues(at);titleBus.gain.setValueAtTime(titleBus.gain.value,at);titleBus.gain.linearRampToValueAtTime(0,at+1.8);fadeTrack(titleTrack,0,1.8);
   nextBeat=at+2.4;titleFade=setTimeout(()=>{if(!title)pauseTitle()},1900);
  }
- // Streams a music file through the mixer so the master volume and mute apply to it.
- function mediaTrack(file,volume,bus){
+ // Music files play straight from an <audio> element rather than through Web Audio, which Safari can leave silent.
+ // Fades step the element's own volume; base is its level relative to the synthesized mix.
+ function mediaTrack(file,base){
   if(typeof window.Audio!=='function')return null;
-  const track=new window.Audio(new URL('./music/'+file,import.meta.url).href);track.loop=true;track.preload='auto';
-  const gain=ctx.createGain();gain.gain.value=volume;ctx.createMediaElementSource(track).connect(gain);gain.connect(bus);return track;
+  const track=new window.Audio(new URL('./music/'+file,import.meta.url).href);track.loop=true;track.preload='auto';track.base=base;track.level=0;
+  try{track.volume=0}catch{}return track;
  }
- function fadeBus(bus,to,seconds){const at=ctx.currentTime;bus.gain.cancelScheduledValues(at);bus.gain.setValueAtTime(bus.gain.value,at);bus.gain.linearRampToValueAtTime(to,at+seconds)}
+ function fadeTrack(track,to,seconds){
+  if(!track)return;clearInterval(track.fading);const from=track.level,started=Date.now();
+  const step=()=>{const k=Math.min(1,(Date.now()-started)/(seconds*1000));track.level=from+(to-from)*k;try{track.volume=Math.max(0,Math.min(1,track.base*track.level))}catch{}if(k>=1)clearInterval(track.fading)};
+  step();track.fading=setInterval(step,40);
+ }
  function pauseShift(){shiftTrack?.pause()}
  // Called every frame: plays the jazz track during a running shift, pausing with the game.
  function shiftMusic(playing,remaining=Infinity,paused=false){
   if(!ctx)return;
   if(playing&&!shift){
    shift=true;clearTimeout(shiftFade);
-   if(!shiftBus){shiftBus=ctx.createGain();shiftBus.connect(master)}
-   shiftTrack??=mediaTrack('shift-jazz-atlasaudio.mp3',.5,shiftBus);
+   shiftTrack??=mediaTrack('shift-jazz-atlasaudio.mp3',.28);
    if(shiftTrack){shiftTrack.currentTime=0;shiftTrack.playbackRate=1}
-   shiftBus.gain.cancelScheduledValues(ctx.currentTime);shiftBus.gain.setValueAtTime(0,ctx.currentTime);fadeBus(shiftBus,1,.6);
+   if(shiftTrack){shiftTrack.level=0;fadeTrack(shiftTrack,1,.6)}
   }else if(!playing&&shift){
    // Ease out after the shift, then the café's own loop returns.
-   shift=false;fadeBus(shiftBus,0,1.2);nextBeat=ctx.currentTime+1.6;
+   shift=false;fadeTrack(shiftTrack,0,1.2);nextBeat=ctx.currentTime+1.6;
    shiftFade=setTimeout(()=>{if(!shift){pauseShift();if(shiftTrack)shiftTrack.playbackRate=1}},1300);return;
   }
   if(!shift||!shiftTrack)return;

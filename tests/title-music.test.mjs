@@ -12,7 +12,7 @@ test('title screen plays the title track and café ambience, then fades out for 
   createGain(){return node()}createBiquadFilter(){return node()}
   createOscillator(){const n=node();oscillators.push(n);return n}
   createBufferSource(){const n=node();sources.push(n);return n}
-  createMediaElementSource(){return node()}
+  
   createBuffer(channels,length){const samples=new Float32Array(length);return{getChannelData:()=>samples}}
   async resume(){}async suspend(){this.state='suspended'}async close(){}
  }
@@ -20,7 +20,7 @@ test('title screen plays the title track and café ambience, then fades out for 
  globalThis.window={AudioContext,Audio,addEventListener:(name,fn)=>handlers[name]=fn};
  globalThis.document={hidden:false,addEventListener(){},getElementById:()=>({focus(){}})};
  globalThis.localStorage={getItem:()=>null,setItem(){}};
- globalThis.setInterval=fn=>{interval=fn;return 1};globalThis.clearInterval=()=>{};
+ globalThis.setInterval=fn=>{interval??=fn;return 1};globalThis.clearInterval=()=>{};
  globalThis.setTimeout=fn=>{timeouts.push(fn);return timeouts.length};globalThis.clearTimeout=()=>{};
  try{
   const audio=createCafeAudio({classList:{toggle(){}},setAttribute(){},removeAttribute(){},addEventListener(){},contains:()=>false});
@@ -43,7 +43,7 @@ test('shift music plays during a shift, speeds up over the last 15 seconds and p
  const tracks=[],timeouts=[];
  const param=()=>({value:1,setValueAtTime(v){this.value=v},linearRampToValueAtTime(v){this.value=v},exponentialRampToValueAtTime(){},setTargetAtTime(){},cancelScheduledValues(){}});
  const node=()=>({gain:param(),frequency:param(),Q:param(),connect(){},disconnect(){},start(){},stop(){}});
- class AudioContext{state='running';currentTime=0;sampleRate=8000;destination={};createGain(){return node()}createBiquadFilter(){return node()}createOscillator(){return node()}createBufferSource(){return node()}createMediaElementSource(){return node()}createBuffer(c,length){const samples=new Float32Array(length);return{getChannelData:()=>samples}}async resume(){}async suspend(){}async close(){}}
+ class AudioContext{state='running';currentTime=0;sampleRate=8000;destination={};createGain(){return node()}createBiquadFilter(){return node()}createOscillator(){return node()}createBufferSource(){return node()}createBuffer(c,length){const samples=new Float32Array(length);return{getChannelData:()=>samples}}async resume(){}async suspend(){}async close(){}}
  class Audio{constructor(src){this.src=src;this.paused=true;this.playbackRate=1;this.currentTime=0;tracks.push(this)}play(){this.paused=false;return Promise.resolve()}pause(){this.paused=true}}
  globalThis.window={AudioContext,Audio,addEventListener(){}};
  globalThis.document={hidden:false,addEventListener(){},getElementById:()=>({focus(){}})};
