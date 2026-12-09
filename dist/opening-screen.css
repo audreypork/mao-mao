@@ -7,8 +7,8 @@
 .opening-progress{height:7px;margin-bottom:28px;overflow:hidden;background:#e8d7ba;border-radius:8px;position:relative}
 .opening-progress span{display:block;height:100%;width:38%;border-radius:8px;background:#91a077;animation:opening-load 1.5s ease-in-out infinite}
 #loading.is-loaded .opening-progress span{animation:none;width:100%;transition:width .3s}
-#loading #openingStatus:not(.sr-only){min-height:28px;margin:14px -20px 16px;font-size:11px;line-height:1.6;letter-spacing:.4px;color:#977c60}
-#loading button{width:100%;min-height:48px;border:1px solid #754631;border-radius:99px;background:#754631;color:#fff3dc;font-size:14px;letter-spacing:.5px;padding:12px 25px;box-shadow:0 4px 0 #513323;transition:opacity .25s,transform .2s,background .2s}
+#loading #openingStatus:not(.sr-only){min-height:28px;margin:14px -20px 16px;font-size:11px;line-height:1.6;color:#977c60}
+#loading button{width:100%;min-height:48px;border:1px solid #754631;border-radius:99px;background:#754631;color:#fff3dc;font-size:14px;padding:12px 25px;box-shadow:0 4px 0 #513323;transition:opacity .25s,transform .2s,background .2s}
 #loading button:disabled{opacity:.35;cursor:wait;box-shadow:none}
 #loading button:not(:disabled):hover{background:#85543c;transform:translateY(-2px)}
 #loading button:focus-visible{outline:3px solid #91a077;outline-offset:5px}

@@ -1,3 +1,5 @@
+import {applyCanvasFont,fontsReady} from './fonts.js?v=fonts1';
+await fontsReady;
 import {settleTray,swapTrayDrinks,isTrayCup} from './tray.js?v=tray-cups1';
 import {createFrameGate} from './performance-budget.js?v=performance1';
 import {staffSpecies,staffRole} from './staff-roles.js?v=dog-staff1';
@@ -112,7 +114,7 @@ function cylinder(rt,rb,h,m,x=0,y=0,z=0,parent=scene,n=24){const mesh=new THREE.
 function torus(r,t,m,x,y,z,parent=scene,arc=Math.PI*2){const mesh=new THREE.Mesh(new THREE.TorusGeometry(r,t,8,32,arc),m);mesh.position.set(x,y,z);mesh.castShadow=true;parent.add(mesh);return mesh}
 function group(x=0,y=0,z=0,parent=scene){const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);return g}
 function pipe(points,r,m,parent=scene){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,20,r,8,false),m);mesh.castShadow=true;parent.add(mesh);return mesh}
-function label(text,size,color='#79513b',font='500 70px Georgia'){const c=document.createElement('canvas');c.width=768;c.height=192;const g=c.getContext('2d');g.fillStyle=color;g.font=font;g.textAlign='center';g.textBaseline='middle';g.fillText(text,384,98);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const mesh=new THREE.Mesh(new THREE.PlaneGeometry(size,size/4),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));return mesh}
+function label(text,size,color='#79513b',kind='heading',px=70){const c=document.createElement('canvas');c.width=768;c.height=192;const g=c.getContext('2d');g.fillStyle=color;applyCanvasFont(g,kind,px);g.textAlign='center';g.textBaseline='middle';g.fillText(text,384,98);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const mesh=new THREE.Mesh(new THREE.PlaneGeometry(size,size/4),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));return mesh}
 scene.add(new THREE.HemisphereLight('#fff5da','#9d7960',2.4));const sun=new THREE.DirectionalLight('#fff2cf',4);sun.position.set(-3,12,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:.1,far:35});sun.shadow.normalBias=.035;sun.shadow.bias=-.0001;sun.shadow.radius=4;scene.add(sun);const fill=new THREE.DirectionalLight('#d5e5dc',1.2);fill.position.set(7,6,-2);scene.add(fill);
 // A cutaway room built from actual 3D surfaces. All counters share collision bounds.
 box(200,.1,200,mat('ground','#e6d3ba'),0,-.67,0);const foundation=box(10.05,.5,8.25,M.woodDark,0,-.36,0),floorTrim=box(9.9,.3,8.1,M.trim,0,-.12,0),floorBase=box(9.65,.1,7.85,M.cream,0,.02,0);
@@ -188,7 +190,7 @@ const orderZ=centerOf(CUSTOMER_ENTRY.column,CUSTOMER_ENTRY.row).z;
 const hatch=group(-4.93,0,orderZ);hatch.rotation.y=Math.PI/2;
 for(const x of [-.715,.715])box(.085,2.61-COUNTER_TOP,.27,M.wood,x,(2.49+COUNTER_TOP)/2,0,hatch);
 box(1.515,.09,.27,M.wood,0,2.55,0,hatch);
-box(1.55,.46,.08,M.cream,0,2.65,.22,hatch);const orderSign=label('ORDER',1.48,'#294635','700 160px Arial');orderSign.position.set(0,2.65,.265);orderSign.material.toneMapped=false;hatch.add(orderSign);
+box(1.55,.46,.08,M.cream,0,2.65,.22,hatch);const orderSign=label('ORDER',1.48,'#294635','heading',160);orderSign.position.set(0,2.65,.265);orderSign.material.toneMapped=false;hatch.add(orderSign);
 box(1.60,.12,.62,M.cream,0,COUNTER_TOP-.06,0,hatch);
 // A five-row, two-column lawn, reserved for future outdoor upgrades.
 const outdoor={rows:5,columns:2,size:GRID.size,minX:GRID.minX-2*GRID.size,minZ:GRID.minZ};

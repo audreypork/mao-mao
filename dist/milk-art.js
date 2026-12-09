@@ -1,3 +1,4 @@
+import {applyCanvasFont} from './fonts.js?v=fonts1';
 import * as THREE from 'three';
 export function milkCarton(){
  const g=new THREE.Group(),cream=new THREE.MeshStandardMaterial({color:'#fff6de'}),blue=new THREE.MeshStandardMaterial({color:'#568dad'});
@@ -5,7 +6,7 @@ export function milkCarton(){
  add(.25,.39,.22,cream,0,.195,0);add(.254,.14,.224,blue,0,.15,0);
  const triangle=new THREE.Shape();triangle.moveTo(-.125,.39);triangle.lineTo(0,.51);triangle.lineTo(.125,.39);triangle.closePath();const roofGeometry=new THREE.ExtrudeGeometry(triangle,{depth:.22,bevelEnabled:false});roofGeometry.translate(0,0,-.11);g.add(new THREE.Mesh(roofGeometry,cream));
  add(.025,.035,.23,blue,0,.515,0);
- const c=document.createElement('canvas');c.width=256;c.height=256;const ctx=c.getContext('2d');ctx.fillStyle='#568dad';ctx.fillRect(0,0,256,256);ctx.fillStyle='#fff6de';ctx.textAlign='center';ctx.font='bold 48px sans-serif';ctx.fillText('MILK',128,111);ctx.font='28px sans-serif';ctx.fillText('REGULAR',128,160);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+ const c=document.createElement('canvas');c.width=256;c.height=256;const ctx=c.getContext('2d');ctx.fillStyle='#568dad';ctx.fillRect(0,0,256,256);ctx.fillStyle='#fff6de';ctx.textAlign='center';applyCanvasFont(ctx,'heading',48);ctx.fillText('MILK',128,111);applyCanvasFont(ctx,'body',28);ctx.fillText('REGULAR',128,160);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
  const label=new THREE.Mesh(new THREE.PlaneGeometry(.23,.14),new THREE.MeshBasicMaterial({map:tex}));label.position.set(0,.15,.114);g.add(label);g.userData.labelTexture=tex;return g;
 }
 export function milkJug(){const g=new THREE.Group(),steel=new THREE.MeshStandardMaterial({color:'#b8c9c7',metalness:.65,roughness:.25});
