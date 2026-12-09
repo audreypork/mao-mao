@@ -199,8 +199,6 @@
 @media(prefers-reduced-motion:reduce){.hiring-redesign .candidate-card:hover:not(:disabled){transform:none}}
 
 /* Dec 2026 Figma pass ("Hiring phone · editable current UI"): Grandstander headings, Fredoka text and buttons. */
-@font-face{font-family:'Fredoka';src:url('./fonts/Fredoka-latin.woff2') format('woff2');font-weight:300 700;font-style:normal;font-display:swap}
-@font-face{font-family:'Grandstander';src:url('./fonts/Grandstander-latin.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
 .hiring-redesign .staffing-phone{font-family:var(--font-body,'Fredoka'),sans-serif;font-weight:500}
 .hiring-redesign h2,.hiring-redesign h3,.hiring-redesign .phone-page h2,.hiring-redesign .recruit-page h2,.hiring-redesign .profile-name{font-family:var(--font-heading,'Grandstander'),var(--font-body,'Fredoka'),sans-serif;font-weight:var(--weight-heading,600);color:#46614f}
 .hiring-redesign .phone-page h2,.hiring-redesign .recruit-page h2{width:auto;font-size:32px;line-height:30px;letter-spacing:var(--tracking-heading,-.05em);min-height:36px;display:flex;align-items:flex-end;margin:0 44px 0 0}
