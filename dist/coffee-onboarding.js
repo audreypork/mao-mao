@@ -45,5 +45,5 @@ export function coffeeLessonHint(kitchen,{near=null,extraHeld=null}={}){
  if(brew&&brew.remaining<=0)return hint('coffee','Your coffee is ready! Pick it up from the machine','Press F to pick up your coffee');
  if(brew)return hint('coffee','Your coffee is brewing, wait for it to finish');
  if(extraHeld==='clean')return hint('coffee','Your friend has a cup, bring it to the coffee machine!');
- return hint('cups','Let’s make your first coffee! Use WASD or the arrow keys to walk to the clean cups','Press F to pick up a clean cup!');
+ return hint('cups','Use WASD or the arrow keys to walk to the clean cups','Press F to pick up a clean cup!');
 }

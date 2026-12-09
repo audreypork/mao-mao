@@ -23,8 +23,8 @@ export function createLessonMarker(){
  document.body.append(marker);
  return{
   hide(){marker.hidden=true},
-  show(ndc,rect){
-   const place=lessonMarkerPlacement(ndc);if(!place){marker.hidden=true;return}
+  show(ndc,rect,{edgeOnly=false}={}){
+   const place=lessonMarkerPlacement(ndc);if(!place||(edgeOnly&&!place.edge)){marker.hidden=true;return}
    marker.hidden=false;marker.classList.toggle('on-edge',place.edge);
    marker.style.left=(rect.left+place.x*rect.width)+'px';marker.style.top=(rect.top+place.y*rect.height)+'px';
    marker.style.setProperty('--marker-angle',place.angle+'deg');
