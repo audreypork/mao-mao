@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {staffSpecies} from './staff-roles.js?v=dog-staff1';
-import {createCatBarista,createDogBarista} from './character-art.js?v=barista-handoff1';
+import {createCatBarista,createDogBarista} from './character-art.js?v=wave-fix1';
 import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser2';
 
 const DURATION=900;
