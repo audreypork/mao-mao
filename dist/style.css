@@ -274,3 +274,7 @@ body.inventory-open{--inventory-space:0px}
 #roundPanel .round-goal-summary{display:flex;align-items:center;gap:12px;max-width:none;padding-right:18px;font-size:inherit;color:#3f5c48}
 #roundShiftLabel{font:var(--weight-heading) 26px var(--font-heading);--tracking:var(--tracking-heading)}
 .round-target-pill{padding:7px 16px;border-radius:999px;background:#fffaf0;box-shadow:0 4px 14px #5a6b4a14;font:var(--weight-body) 18px var(--font-body);--tracking:var(--tracking-body)}
+.round-target-pill{display:flex;align-items:center;gap:8px;padding:6px 16px 6px 6px;font:var(--weight-heading) 20px var(--font-heading);--tracking:var(--tracking-heading)}
+.round-target-pill .coin-icon{display:grid;place-items:center;width:30px;height:30px;font-size:17px}
+/* auds: keep the card anchored top right. */
+.starter-inventory{inset:var(--inventory-gap) var(--inventory-gap) auto auto;margin:0}

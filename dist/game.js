@@ -641,7 +641,7 @@ function updateRoundGoal(){
  setText('roundGoalCount','$'+earned.toLocaleString('en-AU'));
  setText('roundGoalTarget','Goal $'+goal.toLocaleString('en-AU'));
  const fill=Math.round(Math.max(0,Math.min(1,goal>0?earned/goal:1))*1000)/10+'%';if($('roundGoalBar').style.width!==fill)$('roundGoalBar').style.width=fill;
- setText('roundShiftLabel','Shift '+(completedShifts(round)+1));setText('roundShiftTarget','Target $'+earningsTarget(nextRoundNumber(round)));
+ setText('roundShiftLabel','Shift '+(completedShifts(round)+1));const shiftTarget=earningsTarget(nextRoundNumber(round));setText('roundShiftTarget','$'+shiftTarget);$('roundShiftTarget').parentElement.setAttribute('aria-label','Target $'+shiftTarget);
  document.body.classList.toggle('round-playing',playing);
 }
 function returnToUpgradesAfterPlacement(){if(placementReturn.due({placing:!kitchenReady(layout,countertops,round)||purchasePlacement||edit.dragging,blocked:round.phase==='playing'||!!phone?.active||!!shop?.active||!!matchaUnlock?.active||!!shiftSummary?.active||!!pauseMenu?.active||!!saveMenu?.active||!!catCustomisation?.active}))openUpgradeShop()}
