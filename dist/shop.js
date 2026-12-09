@@ -10,7 +10,7 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
  root.innerHTML='<header><div class="shop-heading"><h2 id="shop-title">Upgrades</h2></div><div class="money-badge" aria-label="Available money"><span class="coin-icon" aria-hidden="true">$</span><span class="shop-wallet-amount" role="status" aria-live="polite"></span></div></header><div class="shop-body"><nav aria-label="Upgrade sections"></nav><div class="shop-scroll" tabindex="0" aria-label="All upgrades"></div></div><footer><p class="shop-message" role="status"></p><button class="shop-continue">Done</button></footer>';
  document.body.append(root);let tab='Stations',vote=null,looks={},role='host';
  const nav=root.querySelector('nav'),scroller=root.querySelector('.shop-scroll'),message=root.querySelector('.shop-message');
- const sectionLockReason=name=>LOCKED_SHOP_SECTIONS.includes(name)?'Locked · Not available yet':name==='Kitchen'&&!kitchenUnlocked(upgrades)?KITCHEN_LOCK_MESSAGE:name==='Garden'&&!upgrades.kitchenExpansion?'Requires kitchen renovation':null;
+ const sectionLockReason=name=>LOCKED_SHOP_SECTIONS.includes(name)?'Not available yet':name==='Kitchen'&&!kitchenUnlocked(upgrades)?KITCHEN_LOCK_MESSAGE:name==='Garden'&&!upgrades.kitchenExpansion?'Requires kitchen renovation':null;
  const sectionId=name=>'shop-section-'+name.toLowerCase();
  function updateNav(){
   for(const button of nav.children){const name=button.dataset.section,selected=name===tab,reason=sectionLockReason(name),locked=!!reason;
@@ -83,7 +83,7 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
    button.disabled=!canBuy(item.id)||['locked','owned','equipped'].includes(status)||(status==='buy'&&wallet.money<item.price);
    const votersForItem=upgradeVoters(vote,item.id);
    if(votersForItem.length){const voters=document.createElement('div');voters.className='shop-voters';for(const voter of votersForItem){const badge=document.createElement('span');badge.className='shop-voter';badge.title=(voter===role?'You':'Friend')+' voted for this upgrade';const avatar=document.createElement('img');avatar.alt=badge.title;try{avatar.src=catPortrait(looks[voter])}catch{avatar.alt=(voter===role?'Your':'Friend’s')+' cat vote';badge.textContent='🐱'}badge.append(avatar);voters.append(badge)}card.querySelector('.shop-portrait').append(voters);}
-   if(item.sellId&&item.sellPrice>0){const sell=document.createElement('button');sell.className='shop-sell';sell.textContent=(item.count>1?'Sell one · $':'Sell · $')+item.sellPrice;sell.setAttribute('aria-label','Sell '+(item.count>1?'one counter':item.title)+' for $'+item.sellPrice);sell.onclick=event=>{const result=onBuy('machine:sell:'+item.sellId,event);render();message.textContent=result.ok?'':result.message};card.querySelector('.shop-card-content').append(sell)}
+   if(item.sellId&&item.sellPrice>0){const sell=document.createElement('button');sell.className='shop-sell';sell.textContent=(item.count>1?'Sell one $':'Sell $')+item.sellPrice;sell.setAttribute('aria-label','Sell '+(item.count>1?'one counter':item.title)+' for $'+item.sellPrice);sell.onclick=event=>{const result=onBuy('machine:sell:'+item.sellId,event);render();message.textContent=result.ok?'':result.message};card.querySelector('.shop-card-content').append(sell)}
    button.onclick=event=>{if(votersForItem.includes(role))return;const result=onBuy(item.id,event);render();message.textContent=result.ok?'':result.message};items.append(card);
   }
   }
