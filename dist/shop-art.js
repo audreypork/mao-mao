@@ -3,7 +3,7 @@ import {iceDispenserArt} from './ice-dispenser.js?v=machine-rewards1';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
 import {trayArt} from './tray-art.js?v=on-brand6';
-import {stationArt} from './station-art.js?v=barista-handoff1';
+import {stationArt} from './station-art.js?v=round-cup1';
 
 // Render the café's own models into still product portraits, sharing one renderer.
 const portraits=new Map();

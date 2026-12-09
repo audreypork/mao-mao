@@ -26,7 +26,7 @@ test('milk added during matcha prep is visible without showing unpoured matcha',
  const empty={held:'milk',matcha:{inputCup:'clean',drink:'matcha',step:0,progress:0,ready:false}};addMatchaMilk(empty);assert.equal(visibleCup('matcha',empty.matcha),'clean');tickAutoMatcha(empty,3);assert.equal(visibleCup('matcha',empty.matcha),'milk');assert.equal(cupLayers('milk')[0].color,'#f5e9cb');
 });
 test('shared 3D contents retain coffee, milk, matcha and ice and reuse unchanged meshes',()=>{
- const g=createCupContents(THREE);g.setCup('dirty-iced-matcha-latte');const colors=g.children.map(m=>m.material.color.getHexString());for(const color of ['58301c','f5e9cb','90b34d','d4edf1'])assert.ok(colors.includes(color));assert.equal(g.children.filter(m=>m.userData.ice).length,2);
+ const g=createCupContents(THREE);g.setCup('dirty-iced-matcha-latte');const colors=g.children.map(m=>m.material.color.getHexString());for(const color of ['58301c','f5e9cb','90b34d','d4edf1'])assert.ok(colors.includes(color));assert.equal(g.children.filter(m=>m.userData.ice).length,3);assert.equal(g.children.filter(m=>m.userData.straw).length,1);
  const first=g.children[0];g.setCup('dirty-iced-matcha-latte');assert.equal(g.children[0],first);g.setCup('latte');assert.equal(g.children.some(m=>m.userData.ice),false);g.setCup('clean');assert.equal(g.visible,false);assert.equal(g.children.length,0);
 });
 test('cup mesh invalidation follows input contents even before production finishes',()=>{

@@ -1,4 +1,5 @@
-import {createCupContents,visibleCup} from './cup-contents.js?v=barista-handoff1';
+import {createCupContents,visibleCup} from './cup-contents.js?v=round-cup1';
+import {createCupShell} from './cup-model.js?v=round-cup1';
 import {cupGlass} from './cup-glass.js?v=barista-handoff1';
 import {createContextGuidance} from './station-guidance.js?v=barista-handoff1';
 import * as THREE from 'three';
@@ -37,8 +38,7 @@ export function createCoffeeCloseup({state,refresh,clearInput,focusGame,onCoffee
   const pipe=new THREE.CatmullRomCurve3([new THREE.Vector3(2.10,1.45,-.1),new THREE.Vector3(2.32,1.1,.2),new THREE.Vector3(2.28,.61,.42)]);mesh(new THREE.TubeGeometry(pipe,24,.035,10,false),steel,0,0,0,machine);
   light=mesh(new THREE.SphereGeometry(.055,16,12),material('#98bd7d'),1.88,1.57,-.10,machine);
   // Hollow cup waits below the group head.
-  const profile=[[0,0],[.16,0],[.22,.37],[.20,.40],[.17,.37],[.13,.06],[0,.06]].map(p=>new THREE.Vector2(...p));
-  mesh(new THREE.LatheGeometry(profile,32),blue,1.48,.27,.40);cupContents=createCupContents(THREE,{bottom:.06,top:.34,radiusBottom:.13,radiusTop:.18});cupContents.position.set(1.48,.27,.40);scene.add(cupContents);mesh(new THREE.TorusGeometry(.115,.032,12,28),blue,1.75,.48,.40);
+    const cupModel=createCupShell(THREE,blue);cupContents=createCupContents(THREE);cupModel.add(cupContents);cupModel.scale.setScalar(2.2);cupModel.position.set(1.48,.27,.40);scene.add(cupModel);
   box(.9,.035,.78,dark,-.20,.025,.95);
   filter=new THREE.Group();scene.add(filter);filter.userData.step=1;targets.push(filter);
   const basketProfile=[[0,0],[.20,0],[.25,.13],[.23,.17],[.20,.15],[.17,.035],[0,.035]].map(p=>new THREE.Vector2(...p));
