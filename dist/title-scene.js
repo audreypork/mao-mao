@@ -31,7 +31,7 @@ export function createTitleScene(host,{look={},reducedMotion=false}={}){
 
  // Lawn with a soft stone path from the café door to the tables.
  const ground=add(scene,new THREE.CircleGeometry(60,48),'#a9c486',0,0,-8);ground.rotation.x=-Math.PI/2;
- for(let i=0;i<11;i++){const s=add(scene,new THREE.CylinderGeometry(.42,.46,.05,18),'#e6dcc4',-3+Math.sin(i*.9)*.5,.02,-16+i*1.1);s.scale.z=.7}
+ for(let i=0;i<11;i++){const s=add(scene,new THREE.CylinderGeometry(.42,.46,.05,18),'#e6dcc4',-1.9+Math.sin(i*.9)*.25,.02,-15.6+i*1.05);s.scale.z=.7}
 
  // The café: cream walls, green door, warm windows and a striped awning.
  const cafe=new THREE.Group();cafe.position.set(-3.6,0,-19);scene.add(cafe);
@@ -41,7 +41,6 @@ export function createTitleScene(host,{look={},reducedMotion=false}={}){
  for(const x of [-2.6,3.4]){box(cafe,x,1.7,1.52,1.9,1.4,.08,'#ffe3a6');box(cafe,x,1.7,1.56,.08,1.4,.06,'#bb8863');box(cafe,x,1.7,1.56,1.9,.08,.06,'#bb8863');box(cafe,x,.92,1.62,2.1,.12,.26,'#bb8863')}
  const awning=new THREE.Group();awning.position.set(0,2.95,2.05);cafe.add(awning);
  for(let i=0;i<14;i++){const stripe=box(awning,-4.2+i*.65,0,0,.65,.06,1.1,i%2?'#f6ead2':'#6e9a5b');stripe.rotation.x=.42}
- for(let i=0;i<14;i++){const flap=add(awning,new THREE.CylinderGeometry(.325,.325,.05,16,1,false,0,Math.PI),i%2?'#f6ead2':'#6e9a5b',-4.2+i*.65,-.23,.52);flap.rotation.set(Math.PI/2,0,Math.PI/2)}
  for(const x of [-4.1,4.1]){cyl(cafe,x,.35,1.9,.32,.26,.6,'#b77255');add(cafe,new THREE.SphereGeometry(.45,14,10),'#6f9158',x,.95,1.9)}
 
  // Garden tables with chairs and little cups.
@@ -74,7 +73,7 @@ export function createTitleScene(host,{look={},reducedMotion=false}={}){
  hero.setExpression('sparkle');
  const {leftArm,rightArm}=hero.limbs;
  // Elbows out, paws resting on the hips: swing each arm out, then fold the forearm back in.
- for(const [arm,side] of [[leftArm,-1],[rightArm,1]]){arm.rotation.z=side*.55;bendElbow(arm,side,1.3)}
+ for(const [arm,side] of [[leftArm,-1],[rightArm,1]]){arm.rotation.set(0,-side*.4,side*.38);arm.position.y-=.05;bendElbow(arm,side,1.1)}
 
  // Server cats in other fur colours run drinks between the café door and the tables.
  const servers=[];
@@ -86,7 +85,10 @@ export function createTitleScene(host,{look={},reducedMotion=false}={}){
   cat.limbs.rightArm.rotation.set(-1.15,0,.1);
   servers.push({cat,table:tables[(i+1)%tables.length],offset:i*2.3,speed:.11+i*.012});
  }
- const door=new THREE.Vector3(-3,0,-16.6);
+ // Each server walks a lane between the tables, never through the furniture.
+ const routes=[[[-3,-16.6],[-1.9,-14.4],[-1.9,-9.9],[1.6,-8.9]],[[-3,-16.6],[-4.3,-14.2],[-4.3,-10.6]],[[-3,-16.6],[-1.9,-14.4],[-1.9,-7.7]]];
+ routes.forEach((route,i)=>{servers[i].route=route.map(([x,z])=>new THREE.Vector2(x,z));servers[i].length=route.slice(1).reduce((sum,p,k)=>sum+Math.hypot(p[0]-route[k][0],p[1]-route[k][1]),0)});
+ function along(route,d){for(let k=1;k<route.length;k++){const seg=route[k].distanceTo(route[k-1]);if(d<=seg||k===route.length-1){const t=Math.min(1,d/seg);return{pos:route[k-1].clone().lerp(route[k],t),dir:route[k].clone().sub(route[k-1])}}d-=seg}}
 
  function pose(t){
   const wind=Math.sin(t*1.3)*.6+Math.sin(t*2.9)*.4;
@@ -101,11 +103,13 @@ export function createTitleScene(host,{look={},reducedMotion=false}={}){
   for(let i=0;i<grass.count;i++){const b=blades[i];dummy.position.set(b.x,.14*b.s,b.z);dummy.scale.set(1,b.s,1);dummy.rotation.set(0,0,-.18-Math.sin(t*2.2+b.p+b.x*.4)*.14);dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix)}grass.instanceMatrix.needsUpdate=true;
   for(let i=0;i<petals.count;i++){const p=petalData[i],x=((p.x+t*p.v+9)%18)-9;dummy.position.set(x,p.y+Math.sin(t*1.7+p.p)*.25,p.z+Math.sin(t*.6+p.p)*.4);dummy.rotation.set(t*2+p.p,t*1.3+p.p,t+p.p);dummy.scale.setScalar(1);dummy.updateMatrix();petals.setMatrixAt(i,dummy.matrix)}petals.instanceMatrix.needsUpdate=true;
   for(const s of servers){
-   const cycle=((t*s.speed+s.offset/10)%1+1)%1,out=cycle<.5,k=out?cycle*2:(1-cycle)*2,e=k<.5?2*k*k:1-((-2*k+2)**2)/2;
-   const to=new THREE.Vector3(s.table[0]+.6,0,s.table[1]+.9);const x=THREE.MathUtils.lerp(door.x,to.x,e),z=THREE.MathUtils.lerp(door.z,to.z,e);
-   const dx=(to.x-door.x)*(out?1:-1),dz=(to.z-door.z)*(out?1:-1);
-   const moving=k>.04&&k<.96,gait=moving?Math.sin(t*13+s.offset):0;
-   s.cat.model.position.set(x,Math.abs(gait)*.03,z);s.cat.model.rotation.y=Math.atan2(dx,dz);
+   // Walk out, pause at the table, walk back, pause at the door.
+   const walk=s.length/1.3,cycle=walk*2+3,u=((t+s.offset*2.7)%cycle+cycle)%cycle;
+   let d,out,moving=true;
+   if(u<walk){d=u/walk*s.length;out=true}else if(u<walk+1.5){d=s.length;out=true;moving=false}else if(u<walk*2+1.5){d=(1-(u-walk-1.5)/walk)*s.length;out=false}else{d=0;out=false;moving=false}
+   const {pos,dir}=along(s.route,Math.min(s.length-1e-4,Math.max(1e-4,d)));if(!out)dir.negate();
+   const gait=moving?Math.sin(t*13+s.offset):0;
+   s.cat.model.position.set(pos.x,Math.abs(gait)*.03,pos.y);s.cat.model.rotation.y=Math.atan2(dir.x,dir.y);
    s.cat.limbs.leftLeg.rotation.x=gait*.55;s.cat.limbs.rightLeg.rotation.x=-gait*.55;s.cat.limbs.leftArm.rotation.x=-gait*.35;
    s.cat.tail.rotation.y=Math.sin(t*6+s.offset)*.25;s.cat.update(1/60);
   }
@@ -113,7 +117,7 @@ export function createTitleScene(host,{look={},reducedMotion=false}={}){
  function resize(){const w=host.clientWidth||innerWidth,h=host.clientHeight||innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
   // Keep the hero on the right third whatever the window shape.
   const q=new URLSearchParams(location.search),n=(k,d)=>+(q.get(k)??d),shift=Math.max(0,camera.aspect-1.6)*.5;
-  camera.fov=n('fov',26);camera.position.set(n('cx',-1.05)-shift,n('cy',1.4),n('cz',4.6));camera.lookAt(n('lx',-1.0)-shift,n('ly',1.2),n('lz',0));camera.updateProjectionMatrix()}
+  camera.fov=n('fov',26);camera.position.set(n('cx',-.7)-shift,n('cy',1.4),n('cz',4.6));camera.lookAt(n('lx',-.62)-shift,n('ly',1.2),n('lz',0));camera.updateProjectionMatrix()}
  resize();addEventListener('resize',resize);
  let frame=0,start=performance.now();
  function loop(){pose((performance.now()-start)/1000);renderer.render(scene,camera);frame=requestAnimationFrame(loop)}
