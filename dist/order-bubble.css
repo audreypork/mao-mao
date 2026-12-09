@@ -1,0 +1,19 @@
+/* Customer order: a squarish thought bubble holding the real 3D drink, with two
+   little thought dots trailing down to the rat. Soft fills only, no outlines. */
+.customer-order,.customer-order[data-drink],.customer-order.multi-order{
+ display:flex;flex-direction:column;align-items:center;gap:6px;
+ width:auto;min-width:104px;height:auto;padding:6px 12px 12px;
+ background:#fff8ec;border:0;border-radius:28px;box-shadow:0 6px 16px #5a3f2a2e;
+ transform:translate(-50%,calc(-100% - 30px));color:#5f9a57}
+.customer-order[data-mood="neutral"]{color:#d49a35}
+.customer-order[data-mood="unhappy"],.customer-order[data-mood="angry"]{color:#cf5f4b}
+.customer-order:before,.customer-order:after{content:"";position:absolute;left:44%;background:#fff8ec;border-radius:50%;box-shadow:0 4px 10px #5a3f2a24}
+.customer-order:before{width:18px;height:18px;bottom:-24px}
+.customer-order:after{width:10px;height:10px;bottom:-38px;left:40%}
+.customer-order .order-items{display:flex;align-items:center;justify-content:center;gap:0}
+.customer-order .order-items>span{display:flex}
+.customer-order .order-items img{display:block;width:84px;height:84px;margin:0 -4px}
+.customer-order .order-items svg{width:60px;height:60px}
+.customer-order .patience-meter{width:72px;height:8px;background:#efe2cd;border-radius:99px;overflow:hidden}
+.customer-order .patience-meter:after{display:none}
+.customer-order .patience-meter i{border-radius:99px;background:currentColor}
