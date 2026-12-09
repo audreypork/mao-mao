@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {indexTrousers} from './index-trousers.js';
 import {createTrouserAnimation} from './trouser-animation.js';
-import {createCatAccessories} from './cat-accessories.js?v=cat-customiser4';
+import {createCatAccessories} from './cat-accessories.js?v=cat-customiser6';
 
 // Shared rounded silhouettes and tiny facial features, sized for the existing kitchen.
 const geometry=new THREE.SphereGeometry(1,40,28),materials=new Map();
