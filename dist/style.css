@@ -242,3 +242,5 @@ body .money-controls,body.between-rounds .money-controls{right:calc(var(--invent
 .coin-icon{background:#e6b557;box-shadow:inset 0 -3px 0 #c9953f;border:0;color:#fff3dc;padding-top:0;padding-bottom:2px}
 /* During a shift the top right stays empty: Esc opens settings, and the shift counter shows the cash. */
 body.round-playing .money-controls{display:none}
+/* First café setup: the top right stays empty until everything is placed. */
+body.first-setup .money-controls{display:none}
