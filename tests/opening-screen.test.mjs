@@ -4,11 +4,11 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 function opening(resume){
  const nodes=new Map(),timers=[];
- function node(id){if(!nodes.has(id))nodes.set(id,{hidden:false,disabled:true,classes:new Set(),classList:{add(name){nodes.get(id).classes.add(name)},remove(name){nodes.get(id).classes.delete(name)},contains(name){return nodes.get(id).classes.has(name)}},setAttribute(){},after(){},append(){},addEventListener(){},showModal(){},close(){this.closed=true},focus(){this.focused=true}});return nodes.get(id)}
+ function node(id){if(!nodes.has(id))nodes.set(id,{hidden:false,disabled:true,classes:new Set(),classList:{add(name){nodes.get(id).classes.add(name)},remove(name){nodes.get(id).classes.delete(name)},contains(name){return nodes.get(id).classes.has(name)}},setAttribute(){},after(){},append(){},prepend(){},addEventListener(){},showModal(){},close(){this.closed=true},focus(){this.focused=true}});return nodes.get(id)}
  const window={};let launches=0;
  const context=vm.createContext({window,document:{getElementById:node,createElement:()=>node('new'+nodes.size)},performance:{now:()=>0},setTimeout:fn=>timers.push(fn)});
  const source=fs.readFileSync(new URL('../dist/opening-screen.js',import.meta.url),'utf8');
- vm.runInContext(source.slice(0,source.indexOf("import('./game.js")),context);
+ vm.runInContext(source.slice(0,source.indexOf('// Browser-only from here')),context);
  window.maoOpening.resume=resume;window.maoOpening.onPlay=()=>launches++;window.maoOpening.hasSaves=()=>true;
  window.maoOpening.ready();
  return{node,window,get launches(){return launches},timers};
