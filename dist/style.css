@@ -238,3 +238,5 @@ body .round-goal{left:max(24px,env(safe-area-inset-left))}
 /* Keep settings and cash beside the setup panel instead of underneath it. */
 body .money-controls,body.between-rounds .money-controls{right:calc(var(--inventory-space) + max(24px,env(safe-area-inset-right)));transition:right .32s cubic-bezier(.22,.68,0,1)}
 @media(prefers-reduced-motion:reduce){body .money-controls{transition:none}}
+/* Chunky coin (auds's pick): gold face, darker bottom edge, cream $. */
+.coin-icon{background:#e6b557;box-shadow:inset 0 -3px 0 #c9953f;border:0;color:#fff3dc;padding-top:0;padding-bottom:2px}
