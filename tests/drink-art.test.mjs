@@ -39,3 +39,14 @@ test('hot latte gets latte art, iced drinks get ice and a straw, and the dirty c
  assert.equal(find(art.cup(false,true,'iced-coffee'),'straw'),1);assert.equal(find(art.cup(false,true,'latte'),'straw'),0);
  const dirty=art.cup(true);assert.equal(find(dirty,'dirt'),1);let torus=0;dirty.traverse(o=>{if(o.geometry?.type==='TorusGeometry'&&!o.userData.cupHandle)torus++});assert.equal(torus,0);
 });
+
+test('the mystery drink is murky, has its own colour and never steams',()=>{
+ const cup=art.cup(false,true,'mystery'),colors=[];let steam=false,mystery=false;
+ cup.traverse(o=>{if(o.userData.steam)steam=true;if(o.userData.mystery)mystery=true;if(o.isMesh)colors.push(o.material.color.getHexString())});
+ assert.equal(steam,false);assert.equal(mystery,true);
+ for(const kind of ['coffee','latte','matcha','matcha-latte']){const other=[];art.cup(false,true,kind).traverse(o=>{if(o.userData.ingredientLayer)other.push(o.material.color.getHexString())});assert.ok(!other.includes('7a7155'))}
+ assert.ok(colors.includes('7a7155'));
+});
+test('dirty cup layers draw after the glass so they cannot flicker',()=>{
+ art.cup(true).traverse(o=>{if(o.isMesh&&o.parent?.userData.dirt)assert.ok(o.renderOrder>=1)});
+});
