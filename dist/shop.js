@@ -1,4 +1,4 @@
-import {machineCatalogue} from './machine-shop.js?v=pop2';
+import {machineCatalogue} from './machine-shop.js?v=pop3';
 import {upgradeVoters} from './cooperation.js?v=counter-front1';
 import {catPortrait} from './cat-portrait.js?v=cat-customiser4';
 import {UPGRADES,upgradeStatus,catalogueItems,SHOP_SECTIONS,LOCKED_SHOP_SECTIONS,kitchenUnlocked,KITCHEN_LOCK_MESSAGE,upgradeLockReason} from './upgrades.js?v=on-brand10';
@@ -7,9 +7,26 @@ export {catalogueItems} from './upgrades.js?v=on-brand10';
 const STAR_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.00,4.00 14.88,8.64 20.18,9.94 16.66,14.11 17.05,19.56 12.00,17.50 6.95,19.56 7.34,14.11 3.82,9.94 9.12,8.64"/></svg>';
 export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=>{},canBuy=()=>true,getRound=()=>0,getProfit=()=>0,getLayout=()=>[]}){
  const root=document.createElement('dialog');root.className='upgrade-shop simple-catalogue';root.setAttribute('aria-labelledby','shop-title');
- root.innerHTML='<header><div class="shop-heading"><h2 id="shop-title">Upgrades</h2></div><div class="money-badge" aria-label="Available money"><span class="coin-icon" aria-hidden="true">$</span><span class="shop-wallet-amount" role="status" aria-live="polite"></span></div></header><div class="shop-body"><nav aria-label="Upgrade sections"></nav><div class="shop-scroll" tabindex="0" aria-label="All upgrades"></div></div><footer><p class="shop-message" role="status"></p><button class="shop-continue">Done</button></footer>';
+ root.innerHTML='<header><div class="shop-heading"><h2 id="shop-title">Upgrades</h2></div><div class="shop-header-actions"><button class="btn btn-primary shop-buy" aria-haspopup="dialog"><span aria-hidden="true">+</span> Buy</button><div class="money-badge" aria-label="Available money"><span class="coin-icon" aria-hidden="true">$</span><span class="shop-wallet-amount" role="status" aria-live="polite"></span></div></div></header><div class="shop-picker-shade" hidden></div><div class="shop-picker" role="dialog" aria-label="Buy" hidden><div class="shop-picker-items"></div></div><div class="shop-body"><nav aria-label="Upgrade sections"></nav><div class="shop-scroll" tabindex="0" aria-label="All upgrades"></div></div><footer><p class="shop-message" role="status"></p><button class="shop-continue">Done</button></footer>';
  document.body.append(root);let tab='Stations',vote=null,looks={},role='host';
  const nav=root.querySelector('nav'),scroller=root.querySelector('.shop-scroll'),message=root.querySelector('.shop-message');
+ // One Buy button for new things; the list below only shows what you own (one card per machine).
+ const buyButton=root.querySelector('.shop-buy'),picker=root.querySelector('.shop-picker'),pickerShade=root.querySelector('.shop-picker-shade'),pickerItems=root.querySelector('.shop-picker-items');let buyable=[];
+ const showPicker=on=>{picker.hidden=pickerShade.hidden=!on;buyButton.setAttribute('aria-expanded',String(on));if(on)(pickerItems.querySelector('button:not(:disabled)')??picker).focus()};
+ buyButton.onclick=()=>showPicker(picker.hidden);pickerShade.onclick=()=>showPicker(false);
+ picker.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();showPicker(false);buyButton.focus()}});
+ function renderPicker(){
+  pickerItems.replaceChildren();buyButton.hidden=!buyable.length;if(!buyable.length)showPicker(false);
+  for(const item of buyable){
+   const option=document.createElement('button');option.className='shop-pick';option.dataset.item=item.id;
+   option.innerHTML='<img alt=""><span><strong></strong><small></small></span>';option.querySelector('strong').textContent=item.title;
+   const ok=canBuy(item.id)&&!item.locked;option.querySelector('small').textContent=ok?'$'+item.price:item.locked??'Needs an empty counter';
+   option.disabled=!ok||wallet.money<item.price;option.setAttribute('aria-label','Buy '+item.title+' for $'+item.price);
+   try{option.querySelector('img').src=upgradePortrait({id:item.art})}catch{option.querySelector('img').hidden=true}
+   option.onclick=event=>{showPicker(false);const result=onBuy(item.id,event);render();message.textContent=result.ok?'':result.message};
+   pickerItems.append(option);
+  }
+ }
  const sectionLockReason=name=>LOCKED_SHOP_SECTIONS.includes(name)?'Not available yet':name==='Kitchen'&&!kitchenUnlocked(upgrades)?KITCHEN_LOCK_MESSAGE:name==='Garden'&&!upgrades.kitchenExpansion?'Requires kitchen renovation':null;
  const sectionId=name=>'shop-section-'+name.toLowerCase();
  function updateNav(){
@@ -58,9 +75,14 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
    }
    if(locked){const notice=document.createElement('p');notice.className='shop-section-notice';notice.textContent=reason;section.append(notice)}
    const items=document.createElement('div');items.className='shop-items';section.append(items);scroller.append(section);
-  const sectionItems=[...catalogueItems(upgrades,name).filter(item=>!kitchen||(!item.key&&!item.tree&&item.id!=='counter'&&item.id!=='cups')),...(kitchen?machineCatalogue(kitchen,getRound(),getProfit(),getLayout()).filter(item=>item.tab===name):[])];
+  const machines=kitchen?machineCatalogue(kitchen,getRound(),getProfit(),getLayout()).filter(item=>item.tab===name):[];
+  if(name==='Stations')buyable=machines.filter(item=>item.id.startsWith('machine:new:')&&!item.stack);
+  const sectionItems=[...catalogueItems(upgrades,name).filter(item=>!kitchen||(!item.key&&!item.tree&&item.id!=='counter'&&item.id!=='cups')),...machines.filter(item=>!(item.id.startsWith('machine:new:')&&!item.stack))];
+  const sameKind=item=>sectionItems.filter(other=>other.ownedMachine&&!other.stack&&other.title===item.title);
   const isOwned=item=>item.ownedMachine||['owned','equipped','equip'].includes(item.machine?'buy':upgradeStatus(upgrades,item,getProfit()));
   sectionItems.sort((a,b)=>Number(!!isOwned(b))-Number(!!isOwned(a)));
+  // Keep machines of the same kind side by side (Coffee machine 1, 2, then Sink...).
+  const firstOf=new Map();sectionItems.forEach((item,i)=>{if(!firstOf.has(item.title))firstOf.set(item.title,i)});sectionItems.sort((a,b)=>Number(!!isOwned(b))-Number(!!isOwned(a))||firstOf.get(a.title)-firstOf.get(b.title));
   for(const item of sectionItems){
    const status=item.machine?(item.maxed?'owned':item.locked?'locked':'buy'):upgradeStatus(upgrades,item,getProfit()),card=document.createElement('article');card.className='shop-card';card.classList.toggle('is-owned',!!isOwned(item));card.dataset.status=status;card.dataset.item=item.id;card.dataset.slot=item.tree??item.key??(['paint','sage'].includes(item.id)?'paint':item.id);card.tabIndex=-1;
    card.innerHTML='<div class="shop-portrait"><img></div><div class="shop-card-content"><div class="shop-card-heading"><h3></h3><p class="shop-stars"></p></div><p class="shop-description"></p><button></button></div>';
@@ -73,6 +95,7 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
    const img=card.querySelector('img');img.alt=item.title;img.width=720;img.height=420;
    // A failed preview must never prevent purchases or the next round.
    try{img.src=upgradePortrait(item.machine?{id:item.art,...(item.art.startsWith('sink')?{level:(item.currentLevel??1)-1}:item.art==='cups'&&item.currentLevel?{level:item.currentLevel}:{})}:item)}catch(error){img.hidden=true;console.error('Could not render upgrade preview:',item.id,error)}
+   if(item.ownedMachine&&!item.stack&&sameKind(item).length>1){const number=document.createElement('span');number.className='shop-num';number.textContent=sameKind(item).indexOf(item)+1;number.setAttribute('aria-label','Number '+number.textContent);card.querySelector('.shop-portrait').append(number)}
    if(item.count>1){const qty=document.createElement('span');qty.className='shop-qty';qty.textContent='×'+item.count;qty.setAttribute('aria-label',item.count+' owned');card.querySelector('.shop-portrait').append(qty)}
    const stars=card.querySelector('.shop-stars');stars.hidden=!item.currentLevel&&!item.key&&!item.tree;
    if(item.currentLevel){stars.classList.add('shop-level');stars.setAttribute('aria-label','Level '+item.currentLevel+' of '+(item.maxLevel??5));stars.title='Level '+item.currentLevel+' of '+(item.maxLevel??5);for(let i=1;i<=(item.maxLevel??5);i++){const star=document.createElement('span');star.innerHTML=STAR_SVG;star.className=i<=item.currentLevel?'earned':i===item.currentLevel+1?'next':'';star.setAttribute('aria-hidden','true');stars.append(star)}}
@@ -85,13 +108,14 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
    const votersForItem=upgradeVoters(vote,item.id);
    if(votersForItem.length){const voters=document.createElement('div');voters.className='shop-voters';for(const voter of votersForItem){const badge=document.createElement('span');badge.className='shop-voter';badge.title=(voter===role?'You':'Friend')+' voted for this upgrade';const avatar=document.createElement('img');avatar.alt=badge.title;try{avatar.src=catPortrait(looks[voter])}catch{avatar.alt=(voter===role?'Your':'Friend’s')+' cat vote';badge.textContent='🐱'}badge.append(avatar);voters.append(badge)}card.querySelector('.shop-portrait').append(voters);}
    if(!item.stack&&item.sellId&&item.sellPrice>0){const sell=document.createElement('button');sell.className='shop-sell';sell.textContent=(item.count>1?'Sell one $':'Sell $')+item.sellPrice;sell.setAttribute('aria-label','Sell '+(item.count>1?'one counter':item.title)+' for $'+item.sellPrice);sell.onclick=event=>{const result=onBuy('machine:sell:'+item.sellId,event);render();message.textContent=result.ok?'':result.message};card.querySelector('.shop-card-content').append(sell)}
+   else{const spacer=document.createElement('span');spacer.className='shop-sell shop-sell-spacer';spacer.setAttribute('aria-hidden','true');spacer.textContent='Sell';card.querySelector('.shop-card-content').append(spacer)}
    button.onclick=event=>{if(votersForItem.includes(role))return;const result=onBuy(item.id,event);render();message.textContent=result.ok?'':result.message};
    if(item.nextDescription&&!item.maxed&&status!=='locked')previewOnHover(card,item,button,img);
    if(item.stack)stackStepper(card,item,button);items.append(card);
   }
   }
   if(focusedSlot){const card=[...scroller.querySelectorAll('.shop-card')].find(card=>card.dataset.slot===focusedSlot);if(card){const button=card.querySelector('button');(button.disabled?card:button).focus({preventScroll:true})}}
-  scroller.scrollTop=scrollTop;
+  scroller.scrollTop=scrollTop;renderPicker();
  }
  // Hovering Upgrade shows the next level: its machine in the picture and what it adds.
  function previewOnHover(card,item,button,img){

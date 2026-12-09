@@ -217,3 +217,36 @@
 .shop-card.is-previewing .shop-level span.next svg{fill:#e56f7a;stroke:#e56f7a;animation:shop-star-pop .9s ease-in-out infinite alternate}
 @keyframes shop-star-pop{from{transform:scale(1.1)}to{transform:scale(1.3)}}
 @media(prefers-reduced-motion:reduce){.shop-sliding>span{transition:none}.shop-card.is-previewing .shop-level span.next svg{animation:none}}
+
+/* One "+ Buy" button beside the cash opens a picker of new things (auds Dec 10) */
+.upgrade-shop header .shop-header-actions{display:flex;align-items:center;gap:14px}
+.upgrade-shop .shop-buy{min-height:52px;padding:0 24px 0 20px;font-size:19px;display:inline-flex;align-items:center;gap:6px}
+.upgrade-shop .shop-buy span{font-size:24px;line-height:0;margin-top:-2px}
+.upgrade-shop .shop-buy[hidden]{display:none}
+.shop-picker-shade{position:absolute;inset:0;background:#30261e33;z-index:20;border-radius:inherit}
+.shop-picker{position:absolute;top:104px;right:32px;width:540px;max-height:calc(100% - 140px);overflow:auto;background:#fffaf0;border-radius:24px;z-index:21;padding:22px;box-shadow:8px 14px 40px #0000002a;outline:none}
+.shop-picker[hidden],.shop-picker-shade[hidden]{display:none}
+.shop-picker h2{font:var(--weight-heading) 26px var(--font-heading);letter-spacing:-.05em;margin:0 6px 14px;color:#46614f}
+.shop-picker-items{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shop-pick{display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center;text-align:left;border:0;background:#f6f1e2;border-radius:18px;padding:8px 14px 8px 8px;cursor:pointer;color:#46614f;font:inherit;transition:background .2s,transform .2s}
+.shop-pick:not(:disabled):hover,.shop-pick:focus-visible{background:#ece6d2;transform:translateY(-2px);outline:none}
+.shop-pick:disabled{opacity:.45;cursor:default}
+.shop-pick img{width:84px;height:62px;object-fit:contain;border-radius:12px;background:radial-gradient(ellipse at 50% 70%,#e4ecd5 0,#eef2e2 60%,#f5f3e6 100%)}
+.shop-pick strong{display:block;font:var(--weight-heading) 19px var(--font-heading);letter-spacing:-.05em}
+.shop-pick small{display:block;font-size:16px;color:#557854;margin-top:2px}
+.simple-catalogue .shop-portrait .shop-num{position:absolute;top:10px;left:10px;width:30px;height:30px;border-radius:15px;background:#fffaf0e6;display:grid;place-items:center;font:var(--weight-body) 16px var(--font-body);color:#46614f}
+
+/* Picker round 2: a scrollable vertical list, no title, in the phone/shop colours, no dark overlay */
+.shop-picker-shade{background:transparent}
+.shop-picker{top:96px;right:30px;width:380px;max-height:min(520px,calc(100% - 130px));padding:10px;background:linear-gradient(137deg,#f9f4df 8%,#e7eedc 92%);box-shadow:4px 8px 30px #0000001f;overscroll-behavior:contain}
+.shop-picker-items{grid-template-columns:1fr;gap:8px}
+.shop-pick{grid-template-columns:96px 1fr;background:#fffaf0;border-radius:16px;padding:6px 16px 6px 6px;box-shadow:4px 4px 20px #0000000d}
+.shop-pick:not(:disabled):hover,.shop-pick:focus-visible{background:#fffdf6}
+.shop-pick img{width:96px;height:64px;background:radial-gradient(ellipse at 50% 70%,#e4ecd5 0,#eef2e2 55%,#f5f3e6 100%)}
+.shop-pick strong{font-size:20px}
+.shop-pick small{font-size:16px;color:#5d7259}
+
+/* Sell under Upgrade is quiet text, not a second button */
+.simple-catalogue .shop-card .shop-sell{box-shadow:none!important;background:transparent!important;transform:none!important;min-height:30px;margin-top:4px;padding:4px;color:#7d8f78;font-size:15px}
+.simple-catalogue .shop-card .shop-sell:hover{color:#46614f}
+.simple-catalogue .shop-card .shop-sell-spacer{display:block;visibility:hidden;text-align:center;line-height:22px}
