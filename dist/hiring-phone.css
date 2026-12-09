@@ -17,7 +17,7 @@
 .hiring-redesign .phone-call p{font-size:18px;margin:6px 0 24px}
 .hiring-redesign .phone-answer{margin-top:auto}
 .hiring-redesign .phone-intro .friend-label{font:500 26px/30px 'Season Mix',Georgia,serif;margin:18px 0 12px;letter-spacing:-1px}
-.hiring-redesign .phone-intro .friend-message{white-space:pre-line;font-size:18px;font-weight:500;letter-spacing:-.3px;line-height:1.45;margin:12px 0 20px;min-height:115px;flex:1}
+.hiring-redesign .phone-intro .friend-message{padding-inline:20px;white-space:pre-line;font-size:18px;font-weight:500;letter-spacing:-.3px;line-height:1.45;margin:12px 0 20px;min-height:115px;flex:1}
 .hiring-redesign .recruit-list{display:flex;flex-direction:column;gap:8px;min-height:0;flex:1;overflow-y:auto;padding:5px 4px 12px;margin:0 -4px;scrollbar-width:thin}
 .hiring-redesign .candidate-card{display:flex;align-items:center;gap:10px;flex-shrink:0;position:relative;width:100%;min-height:82px;border:0;border-radius:16px;background:#fffaf0;box-shadow:4px 4px 20px #0000000d;color:#46614f;text-align:left;padding:12px 10px;transition:transform .18s,box-shadow .18s;animation:friend-arrival .4s var(--arrival,0ms) both cubic-bezier(.2,.8,.3,1)}
 .hiring-redesign .candidate-card:hover,.hiring-redesign .candidate-card:focus-visible{transform:scale(1.015);box-shadow:4px 5px 15px #46614f22;z-index:1}
@@ -72,3 +72,20 @@
 @media(prefers-reduced-motion:reduce){.hiring-redesign .candidate-card{animation:none;transition:none}.hiring-redesign .candidate-card:hover{transform:none}}
 .hiring-redesign .staff-row-heading{width:100%;border:0;background:none;color:inherit;text-align:left;padding:0;border-radius:10px}
 @media(max-height:520px){.hiring-redesign .phone-page{overflow-y:auto;flex-shrink:1;gap:8px;padding-top:12px}.hiring-redesign .candidate-profile,.hiring-redesign .hire-assignment{padding-top:8px}.hiring-redesign .phone-page>h2{margin-bottom:4px}.hiring-redesign .hire-assignment>*{flex-shrink:0}.hiring-redesign .hiring-stage{min-height:230px}.hiring-redesign .profile-scroll{min-height:140px}.hiring-redesign .friend-avatar{width:85px;height:85px}.hiring-redesign .phone-call,.hiring-redesign .phone-intro{padding-top:12px}.hiring-redesign .phone-call h2{font-size:30px;line-height:34px;margin-top:10px}}
+
+/* Handset status and tactile feedback for every interactive button. */
+.hiring-redesign .phone-status{color:#46614f}
+.hiring-redesign .phone-status svg{display:block;flex:none;width:23px;height:18px}
+.hiring-redesign .phone-status .phone-battery{width:27px}
+.hiring-redesign button{transition:background-color .16s ease,color .16s ease,box-shadow .16s ease,transform .16s ease}
+@media(hover:hover){
+ .hiring-redesign .primary:hover:not(:disabled){background:#456543;box-shadow:0 4px 10px #344e4024;transform:translateY(-2px)}
+ .hiring-redesign .secondary:hover:not(:disabled){background:#c5d4b5;box-shadow:0 3px 8px #344e401a;transform:translateY(-2px)}
+ .hiring-redesign .back-link:hover:not(:disabled){color:#29492d;text-decoration:underline;text-underline-offset:4px}
+ .hiring-redesign .phone-close:hover:not(:disabled),.hiring-redesign .staff-remove:hover:not(:disabled){background:#d7e1c9;color:#29492d}
+ .hiring-redesign .staff-row-heading:hover:not(:disabled){background:#fffaf0;box-shadow:0 0 0 6px #fffaf0}
+}
+.hiring-redesign button:active:not(:disabled){transform:translateY(1px);box-shadow:none}
+.hiring-redesign .primary:active:not(:disabled){background:#3c5b3b}
+.hiring-redesign .secondary:active:not(:disabled){background:#b8caa5}
+@media(prefers-reduced-motion:reduce){.hiring-redesign button{transition:none}.hiring-redesign button:hover:not(:disabled),.hiring-redesign button:active:not(:disabled){transform:none}}
