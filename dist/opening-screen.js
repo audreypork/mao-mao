@@ -1,12 +1,20 @@
 const screen=document.getElementById('loading');
 const play=document.getElementById('openingPlay');
-play.hidden=true;play.disabled=true;play.textContent='New';
+play.hidden=true;play.disabled=true;play.className='mug mug-start';
+play.innerHTML='Start<span class="mug-handle" aria-hidden="true"></span>';
 const status=document.getElementById('openingStatus');
 const progress=document.getElementById('openingProgress');
 const retry=document.getElementById('openingRetry');
 const choices=document.createElement('div');choices.className='opening-menu';choices.hidden=true;
-for(const [label,handler] of [['Load game','onSaved'],['Multiplayer','onMultiplayer'],['Settings','onAudio']]){const button=document.createElement('button');button.textContent=label;button.onclick=()=>window.maoOpening[handler]?.();if(handler==='onSaved')button.id='openingSaved';choices.append(button)}
-play.after(choices);
+// Menu buttons are coffee mugs; the cat peeking out of Start lives in opening-screen.css.
+for(const [label,handler,id] of [['Load','onSaved','openingSaved'],['Multiplayer','onMultiplayer','openingMultiplayer']]){const button=document.createElement('button');button.type='button';button.id=id;button.className='mug mug-secondary';button.innerHTML=label+'<span class="mug-handle" aria-hidden="true"></span>';button.onclick=()=>window.maoOpening[handler]?.();choices.append(button)}
+const startStage=document.createElement('div');startStage.className='mug-stage';
+const startCat=document.createElement('span');startCat.className='mug-cat';startCat.setAttribute('aria-hidden','true');
+play.after(startStage);startStage.append(play);startStage.append(startCat);startStage.after(choices);
+const settings=document.createElement('button');settings.type='button';settings.id='openingSettings';settings.className='opening-gear';settings.hidden=true;settings.setAttribute('aria-label','Settings');
+settings.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" d="M20.39 10.12 L23.11 10.55 L23.11 13.45 L20.39 13.88 L19.26 16.61 L20.88 18.83 L18.83 20.88 L16.61 19.26 L13.88 20.39 L13.45 23.11 L10.55 23.11 L10.12 20.39 L7.39 19.26 L5.17 20.88 L3.12 18.83 L4.74 16.61 L3.61 13.88 L0.89 13.45 L0.89 10.55 L3.61 10.12 L4.74 7.39 L3.12 5.17 L5.17 3.12 L7.39 4.74 L10.12 3.61 L10.55 0.89 L13.45 0.89 L13.88 3.61 L16.61 4.74 L18.83 3.12 L20.88 5.17 L19.26 7.39 Z M12 8.4 A3.6 3.6 0 1 0 12 15.6 A3.6 3.6 0 1 0 12 8.4 Z"></path></svg>';
+settings.onclick=()=>window.maoOpening.onAudio?.();
+screen.append(settings);
 let failed=false,leaving=false,village=null;
 const stopVillage=()=>{village?.dispose();village=null};
 screen.showModal();
@@ -27,7 +35,7 @@ window.maoOpening={
       screen.classList.add('is-loaded');
       progress.setAttribute('aria-valuenow','100');
       status.textContent='Your little café is ready.';
-      play.hidden=false;play.disabled=false;choices.hidden=false;document.getElementById('openingSaved').disabled=!window.maoOpening.hasSaves?.();
+      play.hidden=false;play.disabled=false;choices.hidden=false;settings.hidden=false;document.getElementById('openingSaved').disabled=!window.maoOpening.hasSaves?.();
       play.focus({preventScroll:true});
   }
 };
