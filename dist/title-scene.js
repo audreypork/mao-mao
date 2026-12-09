@@ -2,7 +2,7 @@
 // café garden while server cats carry drinks between the café door and the garden tables.
 // Uses the game's own character rigs and garden art. Self-contained: nothing here touches the kitchen.
 import * as THREE from 'three';
-import {createCatBarista} from './character-art.js?v=barista-handoff1';
+import {createCatBarista,createDogBarista} from './character-art.js?v=barista-handoff1';
 import {applyCatLook,cleanLook,CAT_COLOURS} from './cat-customisation.js?v=barista-handoff1';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
 
@@ -20,9 +20,6 @@ export function createTitleScene(host,{look={},reducedMotion=false}={}){
  const sun=new THREE.DirectionalLight('#fff0cf',3.4);sun.position.set(-6,10,7);sun.castShadow=true;
  sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:40});sun.shadow.bias=-.0006;scene.add(sun);
 
- function bendElbow(arm,side,angle){arm.traverse(m=>{if(!m.isMesh)return;m.geometry=m.geometry.clone();const a=m.geometry.attributes.position,ey=-.19,ex=side*.145;
-  for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),k=THREE.MathUtils.smoothstep(-y,.15,.23),r=-side*angle*k,dx=x-ex,dy=y-ey;a.setXY(i,ex+dx*Math.cos(r)-dy*Math.sin(r),ey+dx*Math.sin(r)+dy*Math.cos(r))}
-  m.geometry.computeVertexNormals()})}
  const mats=new Map();
  const mat=(color,roughness=.85)=>{const key=color+roughness;if(!mats.has(key))mats.set(key,new THREE.MeshStandardMaterial({color,roughness}));return mats.get(key)};
  const add=(parent,geometry,color,x,y,z)=>{const m=new THREE.Mesh(geometry,mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m};
@@ -71,15 +68,13 @@ export function createTitleScene(host,{look={},reducedMotion=false}={}){
  const hero=createCatBarista();applyCatLook(hero,cleanLook(look));hero.accessory.update(0);
  hero.model.position.set(0,0,0);hero.model.rotation.y=-.32;hero.model.traverse(m=>{if(m.isMesh)m.castShadow=true});scene.add(hero.model);
  hero.setExpression('sparkle');
- const {leftArm,rightArm}=hero.limbs;
- // Elbows out, paws resting on the hips: swing each arm out, then fold the forearm back in.
- for(const [arm,side] of [[leftArm,-1],[rightArm,1]]){arm.rotation.set(0,-side*.4,side*.38);arm.position.y-=.05;bendElbow(arm,side,1.1)}
+ // Arms stay in the rig's own relaxed pose.
 
- // Server cats in other fur colours run drinks between the café door and the tables.
+ // Dog staff, as hired in the game, run drinks between the café door and the tables.
  const servers=[];
- const furs=['cream','grey','black','chocolate'];
+ const furs=['ginger','cream','chocolate'];
  for(let i=0;i<3;i++){
-  const cat=createCatBarista();applyCatLook(cat,cleanLook({fur:furs[i],apron:['sage','berry','mustard'][i]}));cat.accessory.update(0);
+  const cat=createDogBarista();applyCatLook(cat,cleanLook({fur:furs[i],apron:['sage','berry','mustard'][i]}));cat.accessory.update(0);
   cat.model.scale.setScalar(.95);cat.model.traverse(m=>{if(m.isMesh)m.castShadow=true});scene.add(cat.model);
   const tray=new THREE.Group();tray.position.set(.26,.62,.3);cat.body.add(tray);cyl(tray,0,0,0,.2,.2,.03,'#bb8863');cyl(tray,.03,.08,0,.06,.05,.13,'#fff6e2',16);
   cat.limbs.rightArm.rotation.set(-1.15,0,.1);
