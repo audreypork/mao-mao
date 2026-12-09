@@ -4,6 +4,7 @@ import {catPortrait} from './cat-portrait.js?v=cat-customiser4';
 import {UPGRADES,upgradeStatus,catalogueItems,SHOP_SECTIONS,LOCKED_SHOP_SECTIONS,kitchenUnlocked,KITCHEN_LOCK_MESSAGE,upgradeLockReason} from './upgrades.js?v=on-brand10';
 import {upgradePortrait} from './shop-art.js?v=pop9';
 export {catalogueItems} from './upgrades.js?v=on-brand10';
+export const CART_MINUS_SVG='<svg class="shop-cart-minus" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 6.5h1.8c.4 0 .8.3.9.7l1.5 7.3c.1.5.5.8 1 .8h7.1c.5 0 .9-.3 1-.8l1.1-4.3"/><path d="M4.6 9.4h7.4"/><circle cx="7.4" cy="19.3" r="1.5"/><circle cx="13.3" cy="19.3" r="1.5"/><circle class="badge" cx="18" cy="6" r="5"/><path class="minus" d="M15.6 6h4.8"/></svg>';
 const STAR_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.00,4.00 14.88,8.64 20.18,9.94 16.66,14.11 17.05,19.56 12.00,17.50 6.95,19.56 7.34,14.11 3.82,9.94 9.12,8.64"/></svg>';
 export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=>{},canBuy=()=>true,getRound=()=>0,getProfit=()=>0,getLayout=()=>[]}){
  const root=document.createElement('dialog');root.className='upgrade-shop simple-catalogue';root.setAttribute('aria-labelledby','shop-title');
@@ -107,7 +108,7 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
    button.disabled=!canBuy(item.id)||['locked','owned','equipped'].includes(status)||(status==='buy'&&wallet.money<item.price);
    const votersForItem=upgradeVoters(vote,item.id);
    if(votersForItem.length){const voters=document.createElement('div');voters.className='shop-voters';for(const voter of votersForItem){const badge=document.createElement('span');badge.className='shop-voter';badge.title=(voter===role?'You':'Friend')+' voted for this upgrade';const avatar=document.createElement('img');avatar.alt=badge.title;try{avatar.src=catPortrait(looks[voter])}catch{avatar.alt=(voter===role?'Your':'Friend’s')+' cat vote';badge.textContent='🐱'}badge.append(avatar);voters.append(badge)}card.querySelector('.shop-portrait').append(voters);}
-   if(!item.stack&&item.sellId&&item.sellPrice>0){const sell=document.createElement('button');sell.className='shop-sell btn-secondary';sell.textContent=(item.count>1?'Sell one $':'Sell $')+item.sellPrice;sell.setAttribute('aria-label','Sell '+(item.count>1?'one counter':item.title)+' for $'+item.sellPrice);sell.onclick=event=>{const result=onBuy('machine:sell:'+item.sellId,event);render();message.textContent=result.ok?'':result.message};const actions=document.createElement('div');actions.className='shop-actions';button.replaceWith(actions);actions.append(sell,button)}
+   if(!item.stack&&item.sellId&&item.sellPrice>0){const sell=document.createElement('button');sell.className='shop-sell-icon';sell.innerHTML=CART_MINUS_SVG;sell.title='Sell $'+item.sellPrice;sell.setAttribute('aria-label','Sell '+item.title.toLowerCase()+' for $'+item.sellPrice);sell.onclick=event=>confirmSell(card,item.title,item.sellPrice,()=>{const result=onBuy('machine:sell:'+item.sellId,event);render();message.textContent=result.ok?'':result.message});const actions=document.createElement('div');actions.className='shop-actions';button.replaceWith(actions);actions.append(sell,button)}
    button.onclick=event=>{if(votersForItem.includes(role))return;const result=onBuy(item.id,event);render();message.textContent=result.ok?'':result.message};
    if(item.nextDescription&&!item.maxed&&status!=='locked')previewOnHover(card,item,button,img);
    if(item.stack)stackStepper(card,item,button);items.append(card);
@@ -125,6 +126,16 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
   const hide=()=>{img.src=now.src;card.classList.remove('is-previewing')};
   button.addEventListener('pointerenter',show);button.addEventListener('pointerleave',hide);button.addEventListener('focus',show);button.addEventListener('blur',hide);
  }
+ // Selling can't be undone, so ask first, inside the card itself.
+ function confirmSell(card,title,price,sell){
+  card.querySelector('.shop-confirm')?.remove();
+  const box=document.createElement('div');box.className='shop-confirm';box.setAttribute('role','alertdialog');
+  box.innerHTML='<p></p><div><button class="btn btn-tertiary shop-confirm-keep">Keep</button><button class="btn btn-secondary shop-confirm-sell"></button></div>';
+  box.querySelector('p').textContent='Sell this '+title.toLowerCase()+'?';box.querySelector('.shop-confirm-sell').textContent='Sell $'+price;
+  box.querySelector('.shop-confirm-keep').onclick=()=>box.remove();box.querySelector('.shop-confirm-sell').onclick=()=>{box.remove();sell()};
+  box.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();box.remove()}});
+  card.querySelector('.shop-card-content').append(box);box.querySelector('.shop-confirm-keep').focus();
+ }
  // Things you can own several of: − sells one, the count, + buys one.
  function stackStepper(card,item,buy){
   card.querySelector('.shop-qty')?.remove();
@@ -132,7 +143,7 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
   const less=document.createElement('button');less.className='shop-step shop-step-less';less.textContent='−';
   const canSell=!!(item.sellId&&item.sellPrice>0);less.disabled=!canSell;less.hidden=!canSell;row.classList.toggle('cannot-sell',!canSell);
   less.title=canSell?'Sell one for $'+item.sellPrice:'None you can sell right now';less.setAttribute('aria-label',(canSell?'Sell one '+item.title.toLowerCase()+' for $'+item.sellPrice:'Nothing to sell'));
-  less.onclick=event=>{const result=onBuy('machine:sell:'+item.sellId,event);render();message.textContent=result.ok?'':result.message};
+  less.onclick=event=>confirmSell(card,item.title,item.sellPrice,()=>{const result=onBuy('machine:sell:'+item.sellId,event);render();message.textContent=result.ok?'':result.message});
   const count=document.createElement('span');count.className='shop-step-count';count.textContent=item.count;count.setAttribute('aria-label',item.count+' owned');
   buy.classList.add('shop-step','shop-step-more');buy.textContent='+ $'+item.price;buy.setAttribute('aria-label','Buy one more '+item.title.toLowerCase()+' for $'+item.price);
   if(!canBuy(item.id))buy.textContent='Needs an empty counter';

@@ -29,3 +29,19 @@
 @media(prefers-reduced-motion:reduce){.machine-pop-description>span{transition:none}.machine-pop.is-entering,.machine-pop.is-previewing .machine-pop-stars span.next svg{animation:none}}
 /* Flat buttons here: no offset shadow (auds: the shadow was too much) */
 .machine-pop .machine-pop-actions .btn{box-shadow:none!important}
+/* Sell = small minus-cart icon left of Upgrade; asks before selling */
+.machine-pop-actions{grid-template-columns:48px 1fr}
+.machine-pop-actions.cannot-sell{grid-template-columns:1fr}
+.machine-pop-actions[hidden],.machine-pop-confirm[hidden],.machine-pop-sell[hidden]{display:none}
+.machine-pop-sell{display:grid;place-items:center;min-height:46px;padding:0;border:0;cursor:pointer;background:#f1e6d6;color:#754631;border-radius:var(--btn-shape-mirror);transition:background .2s}
+.machine-pop-sell:hover{background:#ead9c2}
+.machine-pop-cart{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.machine-pop-cart circle{fill:currentColor;stroke:none}
+.machine-pop-confirm p{margin:0 4px 10px;font:var(--weight-heading) 19px var(--font-heading);letter-spacing:-.05em}
+.machine-pop-confirm>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.machine-pop-confirm .btn{min-height:46px;padding:0 10px;box-shadow:none!important}
+.machine-pop-confirm .machine-pop-keep{background:#f1e6d6;color:#754631}
+.machine-pop-cart .minus{stroke-width:2.8}
+.machine-pop-cart{width:26px;height:26px}
+.machine-pop-cart .badge{fill:currentColor;stroke:none}
+.machine-pop-cart .minus{stroke:#f1e6d6;stroke-width:2.2}

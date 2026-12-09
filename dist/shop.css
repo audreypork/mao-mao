@@ -275,3 +275,22 @@
 /* auds: never show a greyed-out − ; when nothing can be sold it simply isn't there */
 .simple-catalogue .shop-card .shop-step-less[hidden]{display:none}
 .simple-catalogue .shop-stepper.cannot-sell .shop-step-count{min-width:44px}
+/* Round 4 (auds Dec 10): Sell is a small minus-cart icon left of Upgrade, and asks before selling */
+.simple-catalogue .shop-card .shop-actions{grid-template-columns:48px 1fr}
+.simple-catalogue .shop-card .shop-sell-icon{display:grid;place-items:center;width:48px;min-width:0;min-height:46px;padding:0;background:#f1e6d6;color:#754631;box-shadow:none!important;--btn-tilt:1.2deg;border-radius:var(--btn-shape-mirror)}
+.simple-catalogue .shop-card .shop-sell-icon:hover{background:#ead9c2}
+.shop-cart-minus{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.shop-cart-minus circle{fill:currentColor;stroke:none}
+.simple-catalogue .shop-card-content{position:relative}
+.shop-confirm{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:16px 18px;background:#fffaf0;border-radius:0 0 20px 20px;animation:shop-confirm-in .2s ease-out}
+.shop-confirm p{margin:0;font:var(--weight-heading) 20px var(--font-heading);letter-spacing:-.05em;color:#46614f}
+.shop-confirm>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.simple-catalogue .shop-card .shop-confirm button{min-height:46px;width:auto}
+.simple-catalogue .shop-card .shop-confirm .shop-confirm-keep{background:#f1e6d6!important;color:#754631;box-shadow:none!important}
+.simple-catalogue .shop-card .shop-confirm .shop-confirm-sell{background:var(--btn-brown)!important;color:var(--btn-brown-ink)}
+@keyframes shop-confirm-in{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.shop-confirm{animation:none}}
+.shop-cart-minus .minus{stroke-width:2.8}
+.shop-cart-minus{width:26px;height:26px}
+.shop-cart-minus .badge{fill:currentColor;stroke:none}
+.shop-cart-minus .minus{stroke:#f1e6d6;stroke-width:2.2}
