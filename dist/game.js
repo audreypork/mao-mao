@@ -17,7 +17,7 @@ import {closeRecruitment,recruitCandidates,hireBarista,assignStaff,removeStaff,s
 import {syncFridgeState} from './fridge.js?v=machine-rewards1';
 import {renderMachineContents,createMachineTimers} from './machine-render.js?v=barista-handoff1';
 import {migrateMachines,bindMachineAliases,machineView,forMachines} from './machines.js?v=machine-rewards1';
-import {purchaseMachine,canAddMachine,resaleValue} from './machine-shop.js?v=on-brand4';
+import {purchaseMachine,canAddMachine,resaleValue} from './machine-shop.js?v=on-brand5';
 import {iceLessonHint,iceLessonPaused} from './ice-onboarding.js?v=barista-handoff1';
 import {nearbyDrinkFixture} from './fridge-interaction.js?v=barista-handoff1';
 import {createOnboardingCompletion} from './onboarding-completion.js?v=barista-handoff1';
@@ -47,7 +47,8 @@ let matchaUnlock=null,shiftSummary=null;
 import {steerJoystick} from './joystick-steering.js?v=barista-handoff1';
 import {createTouchControls} from './touch.js?v=barista-handoff1';
 import {inventoryItems,kitchenReady} from './inventory.js?v=place-sell1';
-import {upgradePortrait} from './shop-art.js?v=on-brand4';
+import {trayArt} from './tray-art.js?v=on-brand5';
+import {upgradePortrait} from './shop-art.js?v=on-brand5';
 import {applyKitchenEdit,moveUpgradeVote,agreedUpgrade} from './cooperation.js?v=place-sell1';
 import {cupVisualKey} from './network-performance.js?v=tray-cups1';
 import {moveCharacter,clearOfPlayer,findPlayerSpawn} from './player-movement.js?v=worker-counter-wages1';
@@ -68,7 +69,7 @@ import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './c
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=drink-owner2';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=tray-cups1';
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=on-brand1';
-import {createShop} from './shop.js?v=on-brand4';
+import {createShop} from './shop.js?v=on-brand5';
 import {createCatCustomisation} from './cat-customisation.js?v=cat-customiser2';
 import {createCafeNaming,cleanCafeName} from './cafe-name.js?v=cafe-name1';
 let cafeName=cleanCafeName(savedGame?.cafeName).trim();const cafeNaming=createCafeNaming();
@@ -408,7 +409,7 @@ function carriedItem(kind){return kind==='milk'?milkCarton():art.cup(kind==='dir
 const traySwap=document.createElement('button');traySwap.id='swapTray';traySwap.hidden=true;traySwap.type='button';traySwap.onclick=swapCarriedDrinks;document.body.append(traySwap);
 function carriedLoad(held,spare=null){
  if(!spare&&(!upgrades.tray||!isTrayCup(held)))return carriedItem(held);
- const load=new THREE.Group();box(.85,.045,.43,M.wood,0,0,0,load);for(const z of [-.21,.21])box(.85,.065,.035,M.olive,0,.04,z,load);
+ const load=new THREE.Group();load.add(trayArt(THREE,{wood:mat('trayWood','#c98f5e',.7),rim:mat('trayRim','#a8724a',.7)}));
  for(const [i,kind] of [held,spare].filter(Boolean).entries()){const cup=carriedItem(kind);cup.position.set(spare?(i? .22:-.22):0,.035,0);load.add(cup)}return load;
 }
 let renderedCupShape=null;
