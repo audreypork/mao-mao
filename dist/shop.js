@@ -84,12 +84,26 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
    button.disabled=!canBuy(item.id)||['locked','owned','equipped'].includes(status)||(status==='buy'&&wallet.money<item.price);
    const votersForItem=upgradeVoters(vote,item.id);
    if(votersForItem.length){const voters=document.createElement('div');voters.className='shop-voters';for(const voter of votersForItem){const badge=document.createElement('span');badge.className='shop-voter';badge.title=(voter===role?'You':'Friend')+' voted for this upgrade';const avatar=document.createElement('img');avatar.alt=badge.title;try{avatar.src=catPortrait(looks[voter])}catch{avatar.alt=(voter===role?'Your':'Friend’s')+' cat vote';badge.textContent='🐱'}badge.append(avatar);voters.append(badge)}card.querySelector('.shop-portrait').append(voters);}
-   if(item.sellId&&item.sellPrice>0){const sell=document.createElement('button');sell.className='shop-sell';sell.textContent=(item.count>1?'Sell one $':'Sell $')+item.sellPrice;sell.setAttribute('aria-label','Sell '+(item.count>1?'one counter':item.title)+' for $'+item.sellPrice);sell.onclick=event=>{const result=onBuy('machine:sell:'+item.sellId,event);render();message.textContent=result.ok?'':result.message};card.querySelector('.shop-card-content').append(sell)}
-   button.onclick=event=>{if(votersForItem.includes(role))return;const result=onBuy(item.id,event);render();message.textContent=result.ok?'':result.message};items.append(card);
+   if(!item.stack&&item.sellId&&item.sellPrice>0){const sell=document.createElement('button');sell.className='shop-sell';sell.textContent=(item.count>1?'Sell one $':'Sell $')+item.sellPrice;sell.setAttribute('aria-label','Sell '+(item.count>1?'one counter':item.title)+' for $'+item.sellPrice);sell.onclick=event=>{const result=onBuy('machine:sell:'+item.sellId,event);render();message.textContent=result.ok?'':result.message};card.querySelector('.shop-card-content').append(sell)}
+   button.onclick=event=>{if(votersForItem.includes(role))return;const result=onBuy(item.id,event);render();message.textContent=result.ok?'':result.message};
+   if(item.stack)stackStepper(card,item,button);items.append(card);
   }
   }
   if(focusedSlot){const card=[...scroller.querySelectorAll('.shop-card')].find(card=>card.dataset.slot===focusedSlot);if(card){const button=card.querySelector('button');(button.disabled?card:button).focus({preventScroll:true})}}
   scroller.scrollTop=scrollTop;
+ }
+ // Things you can own several of: − sells one, the count, + buys one.
+ function stackStepper(card,item,buy){
+  card.querySelector('.shop-qty')?.remove();
+  const row=document.createElement('div');row.className='shop-stepper';
+  const less=document.createElement('button');less.className='shop-step shop-step-less';less.textContent='−';
+  const canSell=!!(item.sellId&&item.sellPrice>0);less.disabled=!canSell;
+  less.title=canSell?'Sell one for $'+item.sellPrice:'None you can sell right now';less.setAttribute('aria-label',(canSell?'Sell one '+item.title.toLowerCase()+' for $'+item.sellPrice:'Nothing to sell'));
+  less.onclick=event=>{const result=onBuy('machine:sell:'+item.sellId,event);render();message.textContent=result.ok?'':result.message};
+  const count=document.createElement('span');count.className='shop-step-count';count.textContent=item.count;count.setAttribute('aria-label',item.count+' owned');
+  buy.classList.add('shop-step','shop-step-more');buy.textContent='+ $'+item.price;buy.setAttribute('aria-label','Buy one more '+item.title.toLowerCase()+' for $'+item.price);
+  if(!canBuy(item.id))buy.textContent='Needs an empty counter';
+  buy.replaceWith(row);row.append(less,count,buy);
  }
  function close(reason='programmatic'){root.close();onClose(reason)}
  root.querySelector('.shop-continue').onclick=()=>close('done');root.addEventListener('cancel',e=>{e.preventDefault();close()});
