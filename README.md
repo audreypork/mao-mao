@@ -22,7 +22,9 @@ Use **Saved games** in the café or pause menu to save into an empty slot, confi
 
 Saves belong to this browser and site; they are not cloud accounts or downloadable files. Clearing site data removes them. Saving and loading are available in solo play; leave a co-op room before managing saves.
 
-## Two-player co-op (first version)
+## Two-player co-op (switched off)
+
+Co-op is currently switched off: `MULTIPLAYER_ENABLED` in `dist/features.js` is `false`, so the Multiplayer buttons are hidden, `?room=` invite links are ignored, and PeerJS is never loaded. The co-op code is kept as-is; set the flag to `true` to bring it back. The notes below describe co-op when it is on.
 
 1. Finish choosing your cat, then use the two-person icon at the top left.
 2. Choose a 4–12 character game code and create a room.
