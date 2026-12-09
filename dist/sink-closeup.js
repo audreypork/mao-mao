@@ -1,4 +1,5 @@
 import {cupGlass} from './cup-glass.js?v=barista-handoff1';
+import {createCupDirt,createCupShell,CUP} from './cup-model.js?v=round-cup1';
 import {createContextGuidance} from './station-guidance.js?v=barista-handoff1';
 import * as THREE from 'three';
 export function createSinkCloseup({state,refresh,clearInput,focusGame}){
@@ -21,10 +22,10 @@ export function createSinkCloseup({state,refresh,clearInput,focusGame}){
   const waterMat=mat('#369bc0',.1,.2);waterMat.transparent=true;waterMat.opacity=.55;waterMat.depthWrite=false;box(2.55,.015,1.80,waterMat,0,-.14,.15);
   const pipe=new THREE.CatmullRomCurve3([new THREE.Vector3(.35,0,-1),new THREE.Vector3(.35,.9,-1),new THREE.Vector3(.35,1.05,-.6),new THREE.Vector3(.35,.85,-.12)]);mesh(new THREE.TubeGeometry(pipe,40,.045,12,false),steel,0,0,0);mesh(new THREE.CylinderGeometry(.13,.16,.07,32),steel,.35,.04,-1);
   const streamMat=mat('#89dcf0');streamMat.transparent=true;streamMat.opacity=.6;stream=mesh(new THREE.CylinderGeometry(.025,.04,.99,16),streamMat,.35,.355,-.12);
-  cup=new THREE.Group();scene.add(cup);cup.position.copy(home);const profile=[[0,0],[.27,0],[.36,.55],[.33,.58],[.29,.54],[.23,.07],[0,.07]].map(p=>new THREE.Vector2(...p));mesh(new THREE.LatheGeometry(profile,48),blue,0,0,0,cup);mesh(new THREE.TorusGeometry(.18,.055,16,32),blue,.44,.31,0,cup);
+  cup=new THREE.Group();scene.add(cup);cup.position.copy(home);const shell=createCupShell(THREE,blue);shell.scale.setScalar(3.2);cup.add(shell);
   brown.transparent=true;brown.depthWrite=false;
-  dirtyInside=mesh(new THREE.LatheGeometry([[.224,.075],[.282,.535],[.314,.566]].map(p=>new THREE.Vector2(...p)),48),brown,0,0,0,cup);dirtyInside.material.side=THREE.DoubleSide;
-  dirtyLiquid=mesh(new THREE.CylinderGeometry(.237,.237,.008,48),brown,0,.09,0,cup);
+  dirtyInside=createCupDirt(THREE);dirtyInside.scale.setScalar(3.2);cup.add(dirtyInside);
+  dirtyLiquid=dirtyInside.userData.puddle;
   const bottle=mat('#8cae9a',.05,.3);box(.29,.42,.29,bottle,1.52,.22,-.48);mesh(new THREE.CylinderGeometry(.08,.09,.12,24),cream,1.52,.48,-.48);
   soapPump=new THREE.Group();scene.add(soapPump);box(.14,.055,.32,cream,1.52,.56,-.37,soapPump);
   soapStream=mesh(new THREE.CylinderGeometry(.018,.025,.27,12),mat('#f8efc0'),1.52,.39,-.20);
@@ -54,7 +55,7 @@ export function createSinkCloseup({state,refresh,clearInput,focusGame}){
   if(rinsing&&!auto&&!document.hidden){state.washDetail.rinse=Math.min(1,state.washDetail.rinse+dt);state.washRemaining=.4*(1-state.washDetail.rinse);if(state.washDetail.rinse===1){state.sinkCup='clean';state.washRemaining=2;refresh()}}
   if(rinsing){const t=state.washDetail.rinse;cup.position.copy(home).lerp(new THREE.Vector3(.35,-.58,.35),Math.min(1,t*5));cup.rotation.x=-Math.min(1,t*5)*.9}
   if(state.sinkCup==='clean'){guidance.complete();cleanTime+=dt;cup.position.lerp(home,Math.min(1,dt*10));cup.rotation.x*=Math.max(0,1-dt*10);if(cleanTime>.5){close();return}}
-  cup.visible=!!state.sinkCup;const residue=dirty?(state.washDetail?.marks[0]??1):0;dirtyInside.visible=dirtyLiquid.visible=residue>0;dirtyInside.material.opacity=residue;dirtyLiquid.position.y=.09+Math.sin(now*.003)*.003;
+  cup.visible=!!state.sinkCup;const residue=dirty?(state.washDetail?.marks[0]??1):0;dirtyInside.setResidue(residue);dirtyLiquid.position.y=CUP.base+.002+Math.sin(now*.003)*.001;
   stream.visible=true;stream.scale.x=1+Math.sin(now*.025)*.12;ripples.children.forEach((r,i)=>{const t=(now*.001+i/3)%1;r.scale.setScalar(.4+t*2);r.material.transparent=true;r.material.opacity=(1-t)*.6});
   bubbles.visible=dirty&&!!state.washDetail&&state.washDetail.marks[0]<1;bubbles.children.forEach((b,i)=>{b.position.y=.42+Math.sin(now*.003+i)*.07;b.scale.setScalar((1-(state.washDetail?.rinse??0))*(.85+Math.sin(now*.005+i)*.15))});
   const target=!state.washDetail?.soaped?soapSpot:ready?rinseSpot:cup.position.clone().add(new THREE.Vector3(0,.4,0));ring.hidden=!dirty||plunging||soapTime>0||(ready&&auto);const at=project(target);ring.style.left=at.x+'px';ring.style.top=at.y+'px';if(dirty&&!plunging&&soapTime<=0){const soaped=!!state.washDetail?.soaped;const source=ready?cup.position.clone().add(new THREE.Vector3(0,.3,0)):sponge.position;

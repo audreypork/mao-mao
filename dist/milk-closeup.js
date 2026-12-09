@@ -1,4 +1,5 @@
-import {createCupContents} from './cup-contents.js?v=barista-handoff1';
+import {createCupContents} from './cup-contents.js?v=round-cup1';
+import {createCupShell} from './cup-model.js?v=round-cup1';
 import {addIngredient} from './recipes.js?v=barista-handoff1';
 import {cupGlass} from './cup-glass.js?v=barista-handoff1';
 import {createContextGuidance} from './station-guidance.js?v=barista-handoff1';
@@ -24,7 +25,7 @@ export function createMilkCloseup({state,refresh,clearInput,focusGame}){
  const path=new THREE.CatmullRomCurve3([new THREE.Vector3(.99,1.38,-.12),new THREE.Vector3(1.2,1.2,.35),new THREE.Vector3(.95,1,.65)]);machine.add(new THREE.Mesh(new THREE.TubeGeometry(path,30,.028,12,false),steel));
  const knob=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.08,24),dark);knob.rotation.x=Math.PI/2;knob.position.set(1.03,1.35,.02);machine.add(knob);
  jug=milkJug();room.add(jug);carton=milkCarton();carton.scale.setScalar(1.6);scene.add(carton);
- cup=new THREE.Group();room.add(cup);cup.position.set(.22,.25,.42);const profile=[[0,0],[.14,0],[.20,.32],[.18,.35],[.16,.32],[.12,.04],[0,.04]].map(p=>new THREE.Vector2(...p));const blue=cupGlass(THREE);cup.add(new THREE.Mesh(new THREE.LatheGeometry(profile,36),blue));const handle=new THREE.Mesh(new THREE.TorusGeometry(.10,.025,12,24),blue);handle.position.set(.25,.17,0);cup.add(handle);coffee=createCupContents(THREE,{bottom:.04,top:.28,radiusBottom:.12,radiusTop:.16});cup.add(coffee);
+ cup=new THREE.Group();room.add(cup);cup.position.set(.22,.25,.42);const shell=createCupShell(THREE,cupGlass(THREE));shell.scale.setScalar(1.95);cup.add(shell);coffee=createCupContents(THREE);coffee.scale.setScalar(1.95);cup.add(coffee);
  stream=new THREE.Mesh(new THREE.CylinderGeometry(.017,.021,1,12),mat('#fff5dd'));scene.add(stream);stream.visible=false;
  steam=new THREE.Group();scene.add(steam);for(let i=0;i<15;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.027,10,8),new THREE.MeshBasicMaterial({color:'#fffdf3',transparent:true,opacity:.45,depthWrite:false}));steam.add(p)}
  fridge=new THREE.Group();scene.add(fridge);box(1.9,2.5,.13,cream,0,1.3,-.7,fridge);for(const x of [-.96,.96])box(.12,2.6,1,cream,x,1.3,-.2,fridge);box(2,.12,1,cream,0,2.6,-.2,fridge);box(2,.12,1,cream,0,.02,-.2,fridge);for(const y of [.6,1.3,2])box(1.8,.055,.85,steel,0,y,-.18,fridge);
