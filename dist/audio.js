@@ -7,7 +7,7 @@ import {phoneRingtoneSamples} from './phone-ringtone.js?v=barista-handoff1';
 export function createCafeAudio(button){
  let ctx,master,music,fx,noise,muted=false,timer,previous=null,lastStep=0;
  // Title screen: a licensed music track over a synthesized café ambience, instead of the in-game loop.
- let title=false,titleTrack=window.maoTitleTrack??undefined,titleBus,titleSource,ambience,ambienceLoop,murmurBuffer,nextAmbience=0,titleFade,titleGrind;
+ let title=false,titleTrack=window.maoTitleTrack??undefined,ambienceTrack,titleBus,titleSource,ambience,ambienceLoop,murmurBuffer,nextAmbience=0,titleFade,titleGrind;
  // Shift music: a licensed jazz track while a shift is running, sped up over the final 15 seconds.
  let shift=false,shiftTrack,shiftFade,homeFade,shiftSoft=false;
  const SUMMARY_LEVEL=.55;
@@ -21,7 +21,21 @@ export function createCafeAudio(button){
  const coffeeSources=new Set(),cloverSources=new Set();let cloverGeneration=0;
  function stopCloverSpeech(){cloverGeneration++;for(const source of cloverSources){try{source.stop()}catch{}source.disconnect()}cloverSources.clear()}
  function stopCoffeeSounds(){coffeeGeneration++;for(const source of coffeeSources){source.stop();source.disconnect()}coffeeSources.clear()}
+ // Recorded station sounds (Pixabay Content License): grinder and pouring by Dragon Studio, machine hum by
+ // alex_jauk, sink washing by freesound_community. Trimmed with fades in dist/sfx/; decoded once and played through the SFX bus. Synth versions remain as a
+ // fallback until they load.
+ const sampleFiles={grind:'coffee-grind.mp3',pour:'coffee-pour.mp3',machine:'coffee-machine-loop.mp3',wash:'sink-wash-loop.mp3'},samples={};let samplesRequested=false;
+ function loadSamples(){
+  if(samplesRequested||typeof fetch!=='function')return;samplesRequested=true;
+  for(const [name,file] of Object.entries(sampleFiles))fetch(new URL('./sfx/'+file,import.meta.url)).then(response=>response.arrayBuffer()).then(data=>ctx.decodeAudioData(data)).then(buffer=>{samples[name]=buffer}).catch(()=>{});
+ }
+ function playSample(name,volume,at=ctx.currentTime,track){
+  const buffer=samples[name];if(!buffer)return false;
+  const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;gain.gain.value=volume;source.connect(gain);gain.connect(fx);
+  track?.add(source);source.onended=()=>{track?.delete(source);source.disconnect();gain.disconnect()};source.start(at);return true;
+ }
  function grinder(){
+  if(playSample('grind',.55,ctx.currentTime,coffeeSources))return;
   if(!grindNoise){const rate=ctx.sampleRate;grindNoise=ctx.createBuffer(1,Math.ceil(rate*.75),rate);const data=grindNoise.getChannelData(0);let grit=0;for(let i=0;i<data.length;i++){const t=i/rate,fade=Math.min(1,t/.035,(.75-t)/.08);grit+=.42*((Math.random()*2-1)-grit);data[i]=fade*(grit*.7+Math.sin(2*Math.PI*145*t)*.24+Math.sin(2*Math.PI*290*t)*.1)*(.8+.2*Math.sin(2*Math.PI*31*t))}}
   const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=grindNoise;gain.gain.value=.10;source.connect(gain);gain.connect(fx);coffeeSources.add(source);source.onended=()=>{coffeeSources.delete(source);source.disconnect();gain.disconnect()};source.start();
  }
@@ -31,8 +45,8 @@ export function createCafeAudio(button){
  // Player volume settings (0-1) from the Audio sliders: music scales the music tracks, sfx scales every synthesized sound.
  const storedVolume=key=>{try{const v=parseFloat(localStorage.getItem(key));return Number.isFinite(v)?Math.max(0,Math.min(1,v)):1}catch{return 1}};
  let musicVolume=storedVolume('cafe-music-volume'),sfxVolume=storedVolume('cafe-sfx-volume');
- const trackVolume=track=>Math.max(0,Math.min(1,track.base*track.level*musicVolume));
- function applyMusicVolume(){for(const track of [titleTrack,shiftTrack])if(track)try{track.volume=trackVolume(track)}catch{}}
+ const trackVolume=track=>Math.max(0,Math.min(1,track.base*track.level*(track.sfx?sfxVolume:musicVolume)));
+ function applyMusicVolume(){for(const track of [titleTrack,shiftTrack,ambienceTrack])if(track)try{track.volume=trackVolume(track)}catch{}}
  function tone(note,at,duration,volume,bus=music,type='sine'){
   const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=type;osc.frequency.value=440*2**((note-69)/12);
   gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(volume,at+.018);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
@@ -149,13 +163,15 @@ export function createCafeAudio(button){
  // One loop per sound type: coffee and matcha share the same quiet milk steam.
  function machine(name,active){
   const existing=loops.get(name),at=ctx.currentTime;
-  if(existing&&!active){existing.gain.gain.cancelScheduledValues(at);existing.gain.gain.setTargetAtTime(0,at,.025);existing.source.stop(at+.16);loops.delete(name)}
+  if(existing&&!active){existing.gain.gain.cancelScheduledValues(at);existing.gain.gain.setTargetAtTime(0,at,.06);existing.source.stop(at+.4);loops.delete(name)}
   if(!active||existing)return;
-  if(name==='steam'){pop(180,.25);rustle(.16,.12,700)}
+  const recorded=name==='steam'?!!samples.machine:name==='wash'&&!!samples.wash;
+  // The espresso pour starts a moment after the pump kicks in.
+  if(name==='steam'&&!playSample('pour',.6,at+.35,coffeeSources)){pop(180,.25);rustle(.16,.12,700)}
   const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),soften=ctx.createBiquadFilter(),gain=ctx.createGain();
-  source.buffer=name==='steam'?brewingBuffer():name==='milk'?steamingBuffer():washingBuffer();source.loop=true;filter.type='highpass';filter.frequency.value=name==='steam'?65:name==='milk'?650:140;filter.Q.value=.55;
-  soften.type='lowpass';soften.frequency.value=name==='steam'?2800:name==='milk'?3200:4600;
-  gain.gain.setValueAtTime(0,at);gain.gain.setTargetAtTime(name==='steam'?levels.brew:name==='milk'?levels.milk:levels.wash,at,.06);
+  source.buffer=recorded?samples[name==='steam'?'machine':'wash']:name==='steam'?brewingBuffer():name==='milk'?steamingBuffer():washingBuffer();source.loop=true;filter.type='highpass';filter.frequency.value=recorded?30:name==='steam'?65:name==='milk'?650:140;filter.Q.value=.55;
+  soften.type='lowpass';soften.frequency.value=recorded?12000:name==='steam'?2800:name==='milk'?3200:4600;
+  gain.gain.setValueAtTime(0,at);gain.gain.setTargetAtTime(recorded?(name==='steam'?.38:.3):name==='steam'?levels.brew:name==='milk'?levels.milk:levels.wash,at,.06);
   source.connect(filter);filter.connect(soften);soften.connect(gain);gain.connect(fx);source.start(at);
   source.onended=()=>{source.disconnect();filter.disconnect();soften.disconnect();gain.disconnect()};loops.set(name,{source,gain});
  }
@@ -209,10 +225,8 @@ export function createCafeAudio(button){
  function scheduleAmbience(){
   const now=ctx.currentTime;if(nextAmbience<now)nextAmbience=now+1.5;if(nextAmbience>now+.2)return;
   const at=nextAmbience,roll=Math.random();
-  if(roll<.45){clink(at,.85+Math.random()*.4);if(Math.random()<.6)clink(at+.12+Math.random()*.1,.8+Math.random()*.3,.03)}
-  else if(roll<.62)ambienceBurst(titleGrind??=(()=>{const rate=ctx.sampleRate,b=ctx.createBuffer(1,rate,rate),d=b.getChannelData(0);let g=0;for(let i=0;i<d.length;i++){const t=i/rate;g+=.42*((Math.random()*2-1)-g);d[i]=g*.7+Math.sin(2*Math.PI*145*t)*.24}return b})(),at,1.6+Math.random(),.05,90);
-  else if(roll<.82)ambienceBurst(brewingBuffer(),at,3+Math.random()*2,.12,65);
-  else ambienceBurst(steamingBuffer(),at,2+Math.random()*1.5,.05,650);
+  // Only cup-and-saucer clinks: the noise-based grinder, pump and steam bursts sounded like gusts of wind.
+  clink(at,.85+Math.random()*.4);if(roll<.6)clink(at+.12+Math.random()*.1,.8+Math.random()*.3,.03);
   nextAmbience=at+2.5+Math.random()*5;
  }
  // Café ambience under the menus: murmur bed plus occasional moments, faded with the menus.
@@ -220,10 +234,15 @@ export function createCafeAudio(button){
   if(!title||titleSource)return;
   if(!titleBus){titleBus=ctx.createGain();titleBus.connect(master);const distance=ctx.createBiquadFilter();distance.type='lowpass';distance.frequency.value=3200;ambience=ctx.createGain();ambience.gain.value=.55;ambience.connect(distance);distance.connect(titleBus)}
   titleBus.gain.cancelScheduledValues(ctx.currentTime);titleBus.gain.setValueAtTime(0,ctx.currentTime);titleBus.gain.linearRampToValueAtTime(1,ctx.currentTime+1.2);
-  titleSource=ctx.createBufferSource();titleSource.buffer=murmur();titleSource.loop=true;const bed=ctx.createGain();bed.gain.value=.5;titleSource.connect(bed);bed.connect(ambience);titleSource.start();
+  // Café chatter: a recorded loop ("People talking at cafe ambience", freesound_community, Pixabay Content License,
+  // https://pixabay.com/sound-effects/city-people-talking-at-cafe-ambience-6159/), loudness-normalised with a crossfaded seam.
+  // It follows the SFX slider. The synthesized cup clinks play on top; titleSource only marks the ambience as running.
+  ambienceTrack??=mediaTrack('cafe-ambience.mp3',.18);
+  if(ambienceTrack){ambienceTrack.sfx=true;fadeTrack(ambienceTrack,1,1.2);ambienceTrack.play().catch(()=>{})}
+  titleSource=ctx.createBufferSource();titleSource.buffer=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);titleSource.loop=true;titleSource.connect(ambience);titleSource.start();
   nextAmbience=ctx.currentTime+2;
  }
- function stopAmbience(){if(titleSource){try{titleSource.stop()}catch{}titleSource.disconnect();titleSource=null}}
+ function stopAmbience(){if(ambienceTrack){clearInterval(ambienceTrack.fading);ambienceTrack.level=0;ambienceTrack.pause()}if(titleSource){try{titleSource.stop()}catch{}titleSource.disconnect();titleSource=null}}
  // The title track is the café's music everywhere outside a shift: menus, naming, the customiser and prep time.
  if(titleTrack)titleTrack.adopted=true;
  function playHome(){
@@ -238,7 +257,7 @@ export function createCafeAudio(button){
   if(on){if(ctx?.state==='running'&&!muted)startAmbience();return}
   if(!ctx||!titleSource){stopAmbience();return}
   // Leaving the menus: only the ambience fades; the music carries on into the café.
-  const at=ctx.currentTime;titleBus.gain.cancelScheduledValues(at);titleBus.gain.setValueAtTime(titleBus.gain.value,at);titleBus.gain.linearRampToValueAtTime(0,at+1.8);
+  const at=ctx.currentTime;titleBus.gain.cancelScheduledValues(at);titleBus.gain.setValueAtTime(titleBus.gain.value,at);titleBus.gain.linearRampToValueAtTime(0,at+1.8);fadeTrack(ambienceTrack,0,1.8);
   titleFade=setTimeout(()=>{if(!title)stopAmbience()},1900);
  }
  // Music files play straight from an <audio> element rather than through Web Audio, which Safari can leave silent.
@@ -277,14 +296,14 @@ export function createCafeAudio(button){
   if(shiftTrack.paused)shiftTrack.play().catch(()=>{});
  }
  function renderButton(){button.classList.toggle('is-muted',muted);button.setAttribute('aria-label',muted?'Turn sound on':'Mute music and sound effects');button.setAttribute('aria-pressed',String(!muted));button.removeAttribute('title');button.setAttribute('aria-keyshortcuts','M')}
- async function start(){try{if(muted||document.hidden)return;if(!ctx){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio){button.hidden=true;return}ctx=new Audio();master=ctx.createGain();master.gain.value=.5*sfxVolume;master.connect(ctx.destination);music=ctx.createGain();music.gain.value=1.5;music.connect(master);fx=ctx.createGain();fx.gain.value=.55;fx.connect(master);noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;timer=setInterval(schedule,80)}playHome();startAmbience();if(ctx.state!=='running')await ctx.resume();startAmbience();schedule()}catch{/* Audio must never interrupt play. */}}
+ async function start(){try{if(muted||document.hidden)return;if(!ctx){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio){button.hidden=true;return}ctx=new Audio();setTimeout(loadSamples,0);master=ctx.createGain();master.gain.value=.5*sfxVolume;master.connect(ctx.destination);music=ctx.createGain();music.gain.value=1.5;music.connect(master);fx=ctx.createGain();fx.gain.value=.55;fx.connect(master);noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;timer=setInterval(schedule,80)}playHome();startAmbience();if(ctx.state!=='running')await ctx.resume();startAmbience();schedule()}catch{/* Audio must never interrupt play. */}}
  function toggleSound(){muted=!muted;try{localStorage.setItem('cafe-muted',String(muted))}catch{}renderButton();if(muted){stopPhoneRing();stopMachines();pauseMusic();ctx?.suspend().catch(()=>{})}else start()}
  button.addEventListener('click',()=>{toggleSound();document.getElementById('world').focus()});
  window.addEventListener('pointerdown',e=>{if(!button.contains(e.target))start()});window.addEventListener('keydown',e=>{if(e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])')||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.toLowerCase()==='m'){if(!e.repeat){e.preventDefault();toggleSound()}return}if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','f','F'].includes(e.key))start()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPhoneRing();stopMachines();pauseMusic();ctx?.suspend().catch(()=>{})}else start()});window.addEventListener('pagehide',()=>{clearInterval(timer);ctx?.close().catch(()=>{})});renderButton();
  function setVolume(kind,value){
   value=Math.max(0,Math.min(1,+value||0));
-  if(kind==='music'){musicVolume=value;applyMusicVolume()}else{sfxVolume=value;if(master)master.gain.setTargetAtTime(.5*sfxVolume,ctx.currentTime,.02)}
+  if(kind==='music'){musicVolume=value;applyMusicVolume()}else{sfxVolume=value;applyMusicVolume();if(master)master.gain.setTargetAtTime(.5*sfxVolume,ctx.currentTime,.02)}
   try{localStorage.setItem(kind==='music'?'cafe-music-volume':'cafe-sfx-volume',String(value))}catch{}
   if(muted&&value>0)toggleSound();
  }
