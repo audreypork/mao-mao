@@ -195,10 +195,10 @@ function createBarista(dog,business=null){const fur='#eea34b',stripe='#cd8038',a
   const vertices=[],straight=[],indices=[],rows=64,cols=40;
   for(let j=0;j<=rows;j++){
    const t=j/rows,radius=.092*Math.pow(Math.sin(Math.PI*t),.40)*(1+.08*Math.exp(-(((t-.23)/.14)**2))),cx=side*.20*Math.pow(Math.sin(t*Math.PI/2),.90),cy=-.39*t,cz=.025*t;
-   for(let i=0;i<=cols;i++){const a=i/cols*Math.PI*2,rx=Math.cos(a)*(radius+(j<=32?.012:0)),rz=Math.sin(a)*(radius+(j<=32?.015:0));vertices.push(cx+rx,cy,cz+rz);straight.push(side*.20*t+rx,cy,cz+rz);if(j&&i){const n=j*(cols+1)+i;indices.push(n,n-1,n-cols-1,n-1,n-cols-2,n-cols-1)}}
+   for(let i=0;i<=cols;i++){const a=i/cols*Math.PI*2,rx=Math.cos(a)*(radius+(j<=32?.012:0)),rz=Math.sin(a)*(radius+(j<=32?.015:0));vertices.push(cx+rx,cy,cz+rz);straight.push(side*.30*t+rx,-.42*t,cz+rz);if(j&&i){const n=j*(cols+1)+i;indices.push(n,n-1,n-cols-1,n-1,n-cols-2,n-cols-1)}}
   }
   const armGeometry=new THREE.BufferGeometry();armGeometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));armGeometry.setIndex(indices);armGeometry.computeVertexNormals();
-  // A straightened copy of the same arm for raised poses, so a lifted paw does not droop at the elbow.
+  // A straightened, outstretched copy of the same arm for raised poses, so a lifted paw does not droop at the elbow.
   const straightGeometry=new THREE.BufferGeometry();straightGeometry.setAttribute('position',new THREE.Float32BufferAttribute(straight,3));straightGeometry.setIndex(indices);straightGeometry.computeVertexNormals();
   armGeometry.morphAttributes.position=[straightGeometry.attributes.position];armGeometry.morphAttributes.normal=[straightGeometry.attributes.normal];
   const cuff=32*cols*6;armGeometry.addGroup(0,cuff,0);armGeometry.addGroup(cuff,indices.length-cuff,1);
