@@ -5,7 +5,7 @@ const status=document.getElementById('openingStatus');
 const progress=document.getElementById('openingProgress');
 const retry=document.getElementById('openingRetry');
 const choices=document.createElement('div');choices.className='opening-menu';choices.hidden=true;
-for(const [label,handler] of [['Load game','onSaved'],['Multiplayer','onMultiplayer'],['Settings','onAudio']]){const button=document.createElement('button');button.textContent=label;button.onclick=()=>window.maoOpening[handler]?.();if(handler==='onSaved')button.id='openingSaved';choices.append(button)}
+for(const [label,handler] of [['Load game','onSaved'],['Multiplayer','onMultiplayer'],['Settings','onAudio']]){const button=document.createElement('button');button.textContent=label;button.onclick=()=>window.maoOpening[handler]?.();if(handler==='onSaved')button.id='openingSaved';if(handler==='onMultiplayer')button.id='openingMultiplayer';choices.append(button)}
 play.after(choices);
 const started=performance.now();
 let failed=false,leaving=false,village=null;

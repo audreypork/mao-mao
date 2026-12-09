@@ -22,3 +22,13 @@ test('Settings → Save Game shows three slots, saves, confirms overwrite and re
 
  }finally{Object.assign(globalThis,original)}
 });
+test('Settings hides and ignores the Multiplayer button while multiplayer is switched off',()=>{
+ const original={document:globalThis.document,window:globalThis.window};let dialog,opened=0;
+ function element(){const nodes=new Map();return{nodes,children:[],open:false,hidden:false,textContent:'',disabled:false,setAttribute(){},focus(){},addEventListener(){},showModal(){this.open=true},close(){this.open=false},append(child){this.children.push(child)},replaceChildren(){this.children=[]},querySelector(key){if(key==='button'&&this.children.length)return this.children[0];if(!nodes.has(key))nodes.set(key,element());return nodes.get(key)}}}
+ try{
+  globalThis.window={addEventListener(){}};globalThis.document={activeElement:null,createElement:()=>element(),body:{append(el){dialog=el}}};
+  const menu=createPauseMenu({canOpen:()=>true,onPause(){},onResume(){},onChange(){},getMode:()=>'setup',multiplayer:false,onMultiplayer:()=>opened++});
+  menu.open();assert.equal(dialog.querySelector('.pause-multiplayer').hidden,true);
+  dialog.querySelector('.pause-multiplayer').onclick();assert.equal(opened,0);assert.equal(menu.active,true);
+ }finally{Object.assign(globalThis,original)}
+});
