@@ -9,7 +9,7 @@ import {deliverFriendFridge} from '../dist/friend-gift.js';
 const round={phase:'finished',earned:100,shiftsCompleted:5,number:5};
 function setup(){const k=initialStations();migrateMachines(k);k.stations.push(createMachine('matcha','matcha',{counter:'counter-2'}));return k}
 test('three distinct candidates stay stable across reopening, hiring, removal and save restoration',()=>{
- const k=setup(),list=structuredClone(recruitCandidates(k,round,()=>.2));assert.equal(list.length,3);assert.equal(new Set(list.map(c=>c.speed)).size,3);assert.ok(list.slice(0,3).every(c=>c.workAreaSize===3));assert.equal(new Set(list.slice(0,3).map(c=>c.specialty)).size,2);
+ const k=setup(),list=structuredClone(recruitCandidates(k,round,()=>.2));assert.equal(list.length,3);assert.equal(new Set(list.map(c=>c.candidateId)).size,3);assert.ok(list.every(c=>c.speed===1.8));assert.ok(list.filter(c=>!c.role).every(c=>c.workAreaSize===3&&c.specialty===null));
  assert.equal(hireBarista(k,round,100,list[1].candidateId).ok,true);assert.equal(hireBarista(k,round,100,list[1].candidateId).ok,false);assert.deepEqual(recruitCandidates(k,round),list);assert.deepEqual(recruitCandidates(JSON.parse(JSON.stringify(k)),round),list);removeStaff(k,round,staffMembers(k)[0].id);assert.deepEqual(recruitCandidates(k,round),list);assert.notDeepEqual(recruitCandidates(k,{...round,shiftsCompleted:6}),list);
 });
 test('assignment preserves the cat’s fixed walking ability',()=>{const k=setup(),c=recruitCandidates(k,round,()=>.1)[2];hireBarista(k,round,100,c.candidateId);const p=staffMembers(k)[0];assignStaff(k,round,p.id,'matcha');assert.equal(p.workAreaSize,c.workAreaSize);assert.equal(p.speed,c.speed);assert.equal(p.specialty,c.specialty)});

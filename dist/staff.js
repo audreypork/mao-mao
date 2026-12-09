@@ -2,7 +2,8 @@ import {createRouteCache} from './performance-budget.js?v=performance1';
 import {staffRole} from './staff-roles.js';
 import {tickServer,tickWasher} from './staff-service.js?v=washer-bin1';
 import {preparationCustomers} from './order-queue.js';
-import {workerAreaSize,rollWorkerArea,squareWorkArea,inWorkArea} from './staff-area.js?v=worker-area1';
+import {workerAreaSize,rollWorkerArea,squareWorkArea,inWorkArea} from './staff-area.js?v=recruit-rarity1';
+import {rollSpeed,rollSpecialty} from './recruit-rarity.js';
 import {canPassActors} from './player-movement.js?v=worker-counter-wages1';
 import {syncStaffOrders,canWorkDrink} from './staff-orders.js?v=dirty-handoff2';
 import {startAutoMilk} from './milk.js?v=ready-milk1';
@@ -21,11 +22,13 @@ const NAMES=['Mochi','Miso','Maple','Bean','Coco','Peach','Sesame','Olive'];
 export function recruitCandidates(kitchen,round,random=Math.random){
  const key=Math.max(0,round.shiftsCompleted??round.number??0),staff=kitchen.staff??={};
  if(staff.shortlistRound!==key||!Array.isArray(staff.shortlist)){
-  const pool=Array.from({length:3},(_,i)=>({candidateId:'candidate-'+key+'-'+i,name:NAMES[(key*3+i)%NAMES.length],face:(key*3+i)%NAMES.length,speed:[1.8,2.3,2.8][i],workAreaSize:rollWorkerArea(random),specialty:(key+i)%2?'matcha':'coffee'}));
-  for(const [i,role] of ['server','washer'].entries())pool.push({candidateId:'candidate-'+key+'-'+role,name:NAMES[(key*3+3+i)%NAMES.length],face:(key*3+3+i)%NAMES.length,role,speed:role==='server'?2.8:2.3,workAreaSize:workerAreaSize(pool[i])+(role==='server'?2:0)});
+  const pool=Array.from({length:3},(_,i)=>({candidateId:'candidate-'+key+'-'+i,name:NAMES[(key*3+i)%NAMES.length],face:(key*3+i)%NAMES.length,workAreaSize:rollWorkerArea(random,key)}));
+  for(const [i,role] of ['server','washer'].entries())pool.push({candidateId:'candidate-'+key+'-'+role,name:NAMES[(key*3+3+i)%NAMES.length],face:(key*3+3+i)%NAMES.length,role,workAreaSize:workerAreaSize(pool[i])+(role==='server'?2:0)});
   const remaining=[0,1,2,3,4],chosen=[];
   for(let i=0;i<3;i++){const roll=random(),at=Math.floor(Math.max(0,Math.min(.999999,Number.isFinite(roll)?roll:0))*remaining.length);chosen.push(remaining.splice(at,1)[0])}
   staff.shortlistRound=key;staff.shortlist=chosen.sort((a,b)=>a-b).map(i=>pool[i]);
+  // Speed and the +$1 drink bonus are rolled after the pick, so slow and plain recruits are the norm.
+  for(const person of staff.shortlist){person.speed=rollSpeed(key,random);if(staffRole(person)==='barista')person.specialty=rollSpecialty(key,random)}
  }
  // Older saves offered five friends. Keep their rolled traits and any already hired friend
  // while reducing that saved offer to three. Never reroll by reopening the phone.
