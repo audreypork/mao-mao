@@ -7,7 +7,7 @@ import {phoneRingtoneSamples} from './phone-ringtone.js?v=barista-handoff1';
 export function createCafeAudio(button){
  let ctx,master,music,fx,noise,muted=false,timer,previous=null,lastStep=0;
  // Title screen: a licensed music track over a synthesized café ambience, instead of the in-game loop.
- let title=false,titleTrack,titleBus,titleSource,ambience,ambienceLoop,murmurBuffer,nextAmbience=0,titleFade,titleGrind;
+ let title=false,titleTrack=window.maoTitleTrack??undefined,titleBus,titleSource,ambience,ambienceLoop,murmurBuffer,nextAmbience=0,titleFade,titleGrind;
  // Shift music: a licensed jazz track while a shift is running, sped up over the final 15 seconds.
  let shift=false,shiftTrack,shiftFade,homeFade,shiftSoft=false;
  const SUMMARY_LEVEL=.55;
@@ -218,10 +218,11 @@ export function createCafeAudio(button){
  }
  function stopAmbience(){if(titleSource){try{titleSource.stop()}catch{}titleSource.disconnect();titleSource=null}}
  // The title track is the café's music everywhere outside a shift: menus, naming, the customiser and prep time.
+ if(titleTrack)titleTrack.adopted=true;
  function playHome(){
   if(shift||muted||document.hidden)return;
   titleTrack??=mediaTrack('title-funk-gr0za.mp3',.2);if(!titleTrack)return;
-  clearTimeout(homeFade);fadeTrack(titleTrack,1,1.2);if(titleTrack.paused)titleTrack.play().catch(()=>{});
+  clearTimeout(homeFade);fadeTrack(titleTrack,1,titleTrack.level>.9?.01:.6);if(titleTrack.paused)titleTrack.play().catch(()=>{});
  }
  function pauseMusic(){titleTrack?.pause();shiftTrack?.pause();stopAmbience()}
  function setTitleScreen(on){
