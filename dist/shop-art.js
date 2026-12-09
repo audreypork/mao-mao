@@ -2,6 +2,7 @@ import {applyCanvasFont} from './fonts.js?v=fonts1';
 import {iceDispenserArt} from './ice-dispenser.js?v=machine-rewards1';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
+import {trayArt} from './tray-art.js?v=on-brand6';
 import {stationArt} from './station-art.js?v=round-cup1';
 
 // Render the café's own models into still product portraits, sharing one renderer.
@@ -46,12 +47,14 @@ export function upgradePortrait(item){
   for(const z of [-.63,.63])box(1.12,.10,.14,M.cream,0,.43,z,model);
   const slots=level>=4?3:level>=3?2:1;for(let i=0;i<slots;i++)cup((i-(slots-1)/2)*.32,.23,.07);
  }else if(item.id==='tray'){
-  box(1.25,.07,.75,M.wood,0,.08,0,model);for(const z of [-.36,.36])box(1.25,.10,.05,M.olive,0,.15,z,model);for(const x of [-.60,.60])box(.05,.10,.75,M.olive,x,.15,0,model);cup(-.28,.13,0);cup(.28,.13,0);
+  // Same tray the cat carries in the café.
+  model.add(trayArt(THREE,{wood:mat('trayWood','#c98f5e',.7),rim:mat('trayRim','#a8724a',.7)}));cup(-.24,.045,0);cup(.24,.045,0);
  }else if(item.id==='cups'){
-  box(1.18,.06,.82,M.wood,0,.04,0,model);for(const [x,z] of [[-.38,.21],[0,.21],[.38,.21],[-.19,-.21],[.19,-.21]])cup(x,.08,z);
+  box(1.18,.06,.82,M.wood,0,.04,0,model);const spots=item.level===1?[[-.38,0],[0,0],[.38,0]]:[[-.38,.21],[0,.21],[.38,.21],[-.19,-.21],[.19,-.21]];for(const [x,z] of spots)cup(x,.08,z);
  }else if(item.id==='fridge'){box(1.05,1.8,.94,M.cream,0,.9,0,model);box(.99,1.7,.035,M.cream,0,.9,.49,model);box(.05,.54,.06,M.brass,-.36,.9,.53,model)}
  else if(item.id==='ice-dispenser'){model.add(iceDispenserArt({group,box,label,M}))}
- else if(item.id==='bin'){cylinder(.40,.32,.75,M.olive,0,.39,0,model);const rim=torus(.39,.04,M.black,0,.78,0,model);rim.rotation.x=Math.PI/2}
+ else if(item.id==='bin'){// Same enamel bin as in the café.
+  const enamel=mat('binEnamel','#526b79',.48),chrome=mat('chrome','#babdb3',.24,.72);cylinder(.40,.33,.73,enamel,0,.48,0,model);cylinder(.425,.425,.07,chrome,0,.87,0,model);cylinder(.34,.34,.012,M.black,0,.912,0,model);torus(.38,.035,enamel,0,.925,0,model).rotation.x=Math.PI/2;box(.24,.06,.12,chrome,0,.18,.34,model)}
  else if(['counter','paint','sage'].includes(item.id)){counter(item.color??'#668571')}
  else{
   const color=item.color??'#ac604b',apron=mat('apron',color);
@@ -80,7 +83,7 @@ export function upgradePortrait(item){
  scene.add(new THREE.HemisphereLight('#fff8e5','#7c8a83',3));const light=new THREE.DirectionalLight('#fff1d5',3.5);light.position.set(-3,5,4);scene.add(light);
  const bounds=new THREE.Box3().setFromObject(model),center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3());
  const extent=Math.max(size.y*1.15,size.x*.75,size.z*.95,1.05),aspect=720/420,camera=new THREE.OrthographicCamera(-extent*aspect/2,extent*aspect/2,extent/2,-extent/2,.1,30);
- camera.position.copy(center).add(new THREE.Vector3(2.2,1.65,3.5));camera.lookAt(center);camera.zoom=.78;camera.updateProjectionMatrix();
+ camera.position.copy(center).add(new THREE.Vector3(2.2,1.65,3.5));camera.lookAt(center);camera.zoom=['counter','paint','sage'].includes(item.id)?.62:item.id==='tray'?1.15:.78;camera.updateProjectionMatrix();
  renderer.render(scene,camera);const url=renderer.domElement.toDataURL('image/png');portraits.set(cacheKey,url);
  scene.traverse(o=>o.geometry?.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());return url;
 }
