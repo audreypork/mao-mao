@@ -25,18 +25,20 @@ export function createCupShell(THREE,material=cupGlass(THREE)){
 // smudges. No hard rim ring. setResidue(0..1) fades it while washing.
 export function createCupDirt(THREE){
  const g=new THREE.Group(),{bottom,top}=CUP_INSIDE,line=bottom+(top-bottom)*.5;
- const film=new THREE.MeshStandardMaterial({color:'#7a4c2e',roughness:.8,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide});
- const puddle=new THREE.MeshStandardMaterial({color:'#6e3f22',roughness:.55,transparent:true,opacity:.9,depthWrite:false});
- const add=(geometry,material)=>{const m=new THREE.Mesh(geometry,material);g.add(m);return m};
+ const film=new THREE.MeshStandardMaterial({color:'#76563f',roughness:.8,transparent:true,opacity:.34,depthWrite:false,side:THREE.DoubleSide});
+ const puddle=new THREE.MeshStandardMaterial({color:'#5e3d27',roughness:.55,transparent:true,opacity:.7,depthWrite:false});
+ // Draw after the glass in a fixed order: transparent layers that share a centre
+ // otherwise swap sort order as the cup moves and flicker.
+ const add=(geometry,material,order=1)=>{const m=new THREE.Mesh(geometry,material);m.renderOrder=order;g.add(m);return m};
  // Film on the inside wall whose top edge wobbles, so it reads as a drained drink.
  const segments=48,rows=8,positions=[],index=[];
  for(let j=0;j<=rows;j++)for(let i=0;i<=segments;i++){const a=i/segments*Math.PI*2,edge=line+(Math.sin(a*3)*.5+Math.sin(a*5+1)*.3)*.018,y=bottom+(edge-bottom)*j/rows,r=cupInnerRadius(y)-.0005;positions.push(Math.cos(a)*r,y,Math.sin(a)*r)}
  for(let j=0;j<rows;j++)for(let i=0;i<segments;i++){const k=j*(segments+1)+i;index.push(k,k+segments+1,k+1,k+1,k+segments+1,k+segments+2)}
  const wall=new THREE.BufferGeometry();wall.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));wall.setIndex(index);wall.computeVertexNormals();
  add(wall,film).userData.dirtFilm=true;
- const floor=add(new THREE.CircleGeometry(cupInnerRadius(bottom),40),film);floor.rotation.x=-Math.PI/2;floor.position.y=bottom+.001;
- const pool=add(new THREE.CircleGeometry(cupInnerRadius(bottom)*.72,32),puddle);pool.rotation.x=-Math.PI/2;pool.position.y=bottom+.002;pool.userData.dirtPuddle=true;
+ const floor=add(new THREE.CircleGeometry(cupInnerRadius(bottom),40),film);floor.rotation.x=-Math.PI/2;floor.position.y=bottom+.0015;
+ const pool=add(new THREE.CircleGeometry(cupInnerRadius(bottom)*.72,32),puddle,2);pool.rotation.x=-Math.PI/2;pool.position.y=bottom+.004;pool.userData.dirtPuddle=true;
  g.userData.dirt=true;g.userData.puddle=pool;
- g.setResidue=amount=>{g.visible=amount>0;film.opacity=.5*amount;puddle.opacity=.9*amount};
+ g.setResidue=amount=>{g.visible=amount>0;film.opacity=.34*amount;puddle.opacity=.7*amount};
  return g;
 }
