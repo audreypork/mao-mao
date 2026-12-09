@@ -158,3 +158,8 @@
 .upgrade-shop .money-badge .coin-icon{width:36px;height:36px;font:var(--weight-body) 18px var(--font-body)}
 .simple-catalogue .shop-card-heading .shop-stars{font-size:21px;gap:1px}
 .simple-catalogue .shop-card-heading{flex-direction:column;align-items:flex-start;row-gap:2px}
+/* Every tab keeps the same bold heading weight; the balance uses the body font. */
+.simple-catalogue nav button,.simple-catalogue nav button[aria-current=location],.simple-catalogue nav button.is-locked{font-weight:var(--weight-heading)}
+.simple-catalogue nav{flex-basis:250px}
+.simple-catalogue nav button{justify-content:space-between;gap:20px}
+.upgrade-shop .money-badge{font:var(--weight-body) 26px var(--font-body);--tracking:var(--tracking-body)}
