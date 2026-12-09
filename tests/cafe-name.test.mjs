@@ -31,3 +31,11 @@ test('the sign never covers the Start button',()=>{
  assert.match(css,/\.cafe-naming-scene\{pointer-events:none\}/);
  assert.match(css,/\.cafe-naming-start\{position:relative;z-index:2\}/);
 });
+
+test('selection and caret are painted on the sign, following the real input',()=>{
+ const js=readFileSync(new URL('../dist/cafe-name.js',import.meta.url),'utf8'),css=readFileSync(new URL('../dist/cafe-name.css',import.meta.url),'utf8');
+ assert.match(js,/selection:\[input\.selectionStart/);
+ assert.match(js,/document\.addEventListener\('selectionchange'/);
+ assert.match(js,/indexAt\(event\.clientX,event\.clientY\)/);
+ assert.match(css,/input::selection\{background:transparent/);
+});
