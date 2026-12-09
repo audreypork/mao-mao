@@ -63,6 +63,7 @@ test('shift music plays during a shift, speeds up over the last 15 seconds and p
   audio.shiftMusic(true,0,false);assert.ok(Math.abs(jazz.playbackRate-1.25)<.01);
   audio.shiftMusic(true,5,true);assert.equal(jazz.paused,true,'paused game pauses the music');
   audio.shiftMusic(true,5,false);assert.equal(jazz.paused,false);
+  audio.shiftMusic(true,0,false,true);assert.equal(jazz.playbackRate,1,'summary plays at normal speed');assert.equal(jazz.paused,false,'jazz carries on under the shift summary');
   audio.shiftMusic(false);timeouts.splice(0).forEach(fn=>fn());assert.equal(jazz.paused,true);assert.equal(jazz.playbackRate,1);assert.equal(home.paused,false,'title track returns after the shift');
   audio.shiftMusic(true,120,false);assert.equal(tracks.length,2,'the next shift reuses the track');assert.equal(jazz.currentTime,0);assert.equal(jazz.paused,false);
  }finally{Object.assign(globalThis,saved)}

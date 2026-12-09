@@ -79,17 +79,17 @@ test('legacy service saves return to kitchen preparation for the same round',()=
  const loaded=store.load(0);
  assert.equal(loaded.round.phase,'ready');assert.equal(loaded.round.retrying,true);
  assert.equal(loaded.customers.money,63);assert.equal(loaded.kitchen.groceryMilk,undefined);assert.equal(loaded.kitchen.held,null);
- assert.equal(savedGameLabel(loaded),'1 shift played • $63');
+ assert.equal(savedGameLabel(loaded),'1 shift · $63');
  startRound(loaded.round,63);assert.equal(loaded.round.number,2);
 });
 test('save cards show completed shifts and current cash',()=>{
  const state=game();state.round=initialRound();state.customers.money=0;
- assert.equal(savedGameLabel(state),'0 shifts played • $0');
+ assert.equal(savedGameLabel(state),'0 shifts · $0');
  state.round={...state.round,number:2,shiftsCompleted:2,phase:'finished',result:'passed'};state.customers.money=120;
- assert.equal(savedGameLabel(state),'2 shifts played • $120');
- state.round.result='failed';assert.equal(savedGameLabel(state),'2 shifts played • $120');
+ assert.equal(savedGameLabel(state),'2 shifts · $120');
+ state.round.result='failed';assert.equal(savedGameLabel(state),'2 shifts · $120');
  state.round.phase='ready';state.round.result=null;state.round.retrying=true;
- assert.equal(savedGameLabel(state),'2 shifts played • $120');
+ assert.equal(savedGameLabel(state),'2 shifts · $120');
 });
 
 test('manual saving remains restricted to kitchen preparation',()=>{
@@ -106,7 +106,7 @@ test('save and load confirmations recheck kitchen access before changing a game'
   globalThis.document={createElement:node,body:{append(el){dialog=el}}};
   const menu=createSaveMenu({store:{list:()=>[{id:0,entry:{game:game()}}],save(){saves++}},getGame:game,canSave:()=>allowed,canLoad:()=>allowed,onLaunch(){loads++}});
   menu.open();
-  const actions=dialog.querySelector('.save-slots').children[0].children[2].children;
+  const actions=dialog.querySelector('.save-slots').children[0].children[1].children;
   actions[0].onclick();allowed=false;dialog.querySelector('.save-confirm-yes').onclick();assert.equal(loads,0);
   allowed=true;actions[1].onclick();allowed=false;dialog.querySelector('.save-confirm-yes').onclick();assert.equal(saves,0);
   allowed=true;actions[0].onclick();dialog.querySelector('.save-confirm-yes').onclick();assert.equal(loads,1);

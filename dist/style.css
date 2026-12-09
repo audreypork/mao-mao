@@ -208,3 +208,39 @@ body .round-goal{left:max(84px,calc(env(safe-area-inset-left) + 64px))}@media(ma
 @media(max-width:650px){.placement-prompt{flex-wrap:wrap;gap:8px;bottom:12px}.placement-prompt span{font-size:14px}}
 
 #swapTray{position:fixed;z-index:7;right:max(24px,env(safe-area-inset-right));bottom:max(100px,env(safe-area-inset-bottom));border:1px solid #fffdf3;border-radius:24px;background:#557854;color:#fffaf0;padding:13px 20px;font:var(--weight-body) 15px var(--font-body);box-shadow:0 4px 18px #453d3520;--tracking:var(--tracking-body)}#swapTray:hover{background:#446644}.shift-summary[open]~#swapTray{display:none}
+
+/* Shift cash counter: current total over a slim progress bar toward the goal. */
+body .round-goal{gap:12px;min-width:224px;padding:10px 18px 10px 10px}
+.round-goal .goal-body{display:grid;gap:7px;flex:1}
+.round-goal .goal-row{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
+.round-goal .goal-target{font-size:14px;line-height:1;color:#8a8f74;white-space:nowrap}
+.round-goal .goal-bar{display:block;height:10px;border-radius:99px;background:#efe5cf;overflow:hidden}
+.round-goal .goal-bar i{display:block;width:0;height:100%;border-radius:99px;background:#7ea468;transition:width .5s ease-out}
+.round-goal.goal-met .goal-bar{background:#cfe0c2}.round-goal.goal-met .goal-target{color:#5f7d55}
+@media(prefers-reduced-motion:reduce){.round-goal .goal-bar i{transition:none}}
+
+/* Top-right controls: settings sits with the cash as a square button; a shift only shows settings and cash. */
+.money-controls .hud-square{display:grid;place-items:center;flex-shrink:0;width:57px;min-height:57px;padding:0;border:1px solid #fffdf3;border-radius:18px;background:#fffaf0ed;box-shadow:0 4px 18px #453d3517;color:#4b6045;pointer-events:auto;cursor:pointer}
+.money-controls .hud-square svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.money-controls .hud-square:hover{background:#fffdf5}.money-controls .hud-square:active{background:#efe8d9}
+body.round-playing .money-controls #openPhone,body.round-playing .money-controls #openShop{display:none}
+body .round-goal{left:max(24px,env(safe-area-inset-left))}
+/* Phone lock: a small badge on the corner instead of an emoji tucked in the edge. */
+#openPhone .phone-lock{right:-5px;top:-5px;bottom:auto;width:22px;height:22px;border-radius:50%;background:#efe5cf;border:0;color:#6d6a52;place-items:center}
+.phone-locked .phone-lock{display:grid}
+#openPhone .phone-lock svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.money-controls #openPhone:disabled{opacity:1;background:#fffaf0ed}#openPhone:disabled>svg{opacity:.5}
+/* One coin and one number style for every cash readout (shift counter, wallet, shop). */
+.coin-icon{width:34px;height:34px;border:0;border-radius:50%;background:#e6b557;box-shadow:inset 0 0 0 3px #e6b557,inset 0 0 0 5px #fff1ce;color:#725327;font:var(--weight-heading) 19px/1 var(--font-heading);--tracking:0;letter-spacing:0;padding-top:1px}
+.money-badge,.round-goal strong{font-family:var(--font-heading);font-weight:var(--weight-heading);font-size:24px;line-height:1;--tracking:var(--tracking-heading);letter-spacing:var(--tracking-heading);color:#4b6045;font-variant-numeric:tabular-nums}
+.money-badge{gap:10px}
+.round-goal .coin-icon{flex:none;font-size:19px;font-weight:var(--weight-heading)}
+/* Keep settings and cash beside the setup panel instead of underneath it. */
+body .money-controls,body.between-rounds .money-controls{right:calc(var(--inventory-space) + max(24px,env(safe-area-inset-right)));transition:right .32s cubic-bezier(.22,.68,0,1)}
+@media(prefers-reduced-motion:reduce){body .money-controls{transition:none}}
+/* Chunky coin (auds's pick): gold face, darker bottom edge, cream $. */
+.coin-icon{background:#e6b557;box-shadow:inset 0 -3px 0 #c9953f;border:0;color:#fff3dc;padding-top:0;padding-bottom:2px}
+/* During a shift the top right stays empty: Esc opens settings, and the shift counter shows the cash. */
+body.round-playing .money-controls{display:none}
+/* First café setup: the top right stays empty until everything is placed. */
+body.first-setup .money-controls{display:none}

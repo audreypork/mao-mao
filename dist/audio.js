@@ -7,9 +7,10 @@ import {phoneRingtoneSamples} from './phone-ringtone.js?v=barista-handoff1';
 export function createCafeAudio(button){
  let ctx,master,music,fx,noise,muted=false,timer,previous=null,lastStep=0;
  // Title screen: a licensed music track over a synthesized café ambience, instead of the in-game loop.
- let title=false,titleTrack,titleBus,titleSource,ambience,ambienceLoop,murmurBuffer,nextAmbience=0,titleFade,titleGrind;
+ let title=false,titleTrack=window.maoTitleTrack??undefined,titleBus,titleSource,ambience,ambienceLoop,murmurBuffer,nextAmbience=0,titleFade,titleGrind;
  // Shift music: a licensed jazz track while a shift is running, sped up over the final 15 seconds.
- let shift=false,shiftTrack,shiftFade,homeFade;
+ let shift=false,shiftTrack,shiftFade,homeFade,shiftSoft=false;
+ const SUMMARY_LEVEL=.55;
  const SPEEDUP_SECONDS=15,TOP_SPEED=1.25;
  // Balance sustained textures below brief cues; equal gain does not mean equal loudness.
  const levels={wash:.035,brew:.42,milk:.07,item:.24,voice:.18,slurp:.22,ready:.18,returned:.16,step:.14};
@@ -217,10 +218,11 @@ export function createCafeAudio(button){
  }
  function stopAmbience(){if(titleSource){try{titleSource.stop()}catch{}titleSource.disconnect();titleSource=null}}
  // The title track is the café's music everywhere outside a shift: menus, naming, the customiser and prep time.
+ if(titleTrack)titleTrack.adopted=true;
  function playHome(){
   if(shift||muted||document.hidden)return;
   titleTrack??=mediaTrack('title-funk-gr0za.mp3',.2);if(!titleTrack)return;
-  clearTimeout(homeFade);fadeTrack(titleTrack,1,1.2);if(titleTrack.paused)titleTrack.play().catch(()=>{});
+  clearTimeout(homeFade);fadeTrack(titleTrack,1,titleTrack.level>.9?.01:.6);if(titleTrack.paused)titleTrack.play().catch(()=>{});
  }
  function pauseMusic(){titleTrack?.pause();shiftTrack?.pause();stopAmbience()}
  function setTitleScreen(on){
@@ -244,23 +246,25 @@ export function createCafeAudio(button){
   step();track.fading=setInterval(step,40);
  }
  // Called every frame: swaps to the jazz track while a shift runs, pausing with the game.
- function shiftMusic(playing,remaining=Infinity,paused=false){
+ // soft: the end-of-shift summary, where the jazz carries on at normal speed and lower, under the sound effects.
+ function shiftMusic(playing,remaining=Infinity,paused=false,soft=false){
   if(!ctx)return;
   if(playing&&!shift){
    shift=true;clearTimeout(shiftFade);
    if(titleTrack&&!titleTrack.paused){fadeTrack(titleTrack,0,.8);homeFade=setTimeout(()=>{if(shift)titleTrack.pause()},850)}
    shiftTrack??=mediaTrack('shift-jazz-atlasaudio.mp3',.15);
-   if(shiftTrack){shiftTrack.currentTime=0;shiftTrack.playbackRate=1;shiftTrack.level=0;fadeTrack(shiftTrack,1,.6)}
+   shiftSoft=soft;if(shiftTrack){shiftTrack.currentTime=0;shiftTrack.playbackRate=1;shiftTrack.level=0;fadeTrack(shiftTrack,soft?SUMMARY_LEVEL:1,.6)}
   }else if(!playing&&shift){
    // Ease the jazz out after the shift, then the title track comes back.
-   shift=false;fadeTrack(shiftTrack,0,1.2);
+   shift=false;shiftSoft=false;fadeTrack(shiftTrack,0,1.2);
    shiftFade=setTimeout(()=>{if(!shift){shiftTrack?.pause();if(shiftTrack)shiftTrack.playbackRate=1;if(ctx.state==='running')playHome()}},1300);return;
   }
   if(!shift||!shiftTrack)return;
+  if(soft!==shiftSoft){shiftSoft=soft;fadeTrack(shiftTrack,soft?SUMMARY_LEVEL:1,.8)}
   const audible=ctx.state==='running'&&!muted&&!document.hidden&&!paused;
   if(!audible){if(!shiftTrack.paused)shiftTrack.pause();return}
   // Gradual tempo rise over the final seconds (pitch is preserved by the browser).
-  const rate=1+(TOP_SPEED-1)*Math.max(0,Math.min(1,1-remaining/SPEEDUP_SECONDS));
+  const rate=soft?1:1+(TOP_SPEED-1)*Math.max(0,Math.min(1,1-remaining/SPEEDUP_SECONDS));
   if(Math.abs(shiftTrack.playbackRate-rate)>.004)shiftTrack.playbackRate=rate;
   if(shiftTrack.paused)shiftTrack.play().catch(()=>{});
  }

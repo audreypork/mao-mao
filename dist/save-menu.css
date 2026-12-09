@@ -15,4 +15,16 @@
 .saved-games-button{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:max(18px,env(safe-area-inset-left));z-index:7;border:1px solid #fffdf3;border-radius:12px;padding:11px 14px;background:#fffaf0ed;color:#4b6545;font:var(--weight-body) 13px var(--font-body);--tracking:var(--tracking-body)}
 .cat-customising .saved-games-button,.shop-open .saved-games-button{display:none}
 @media(max-width:600px){.save-menu{padding:18px}.save-slot{padding:14px}.saved-games-button{bottom:max(84px,calc(env(safe-area-inset-bottom) + 74px));left:12px}}
-.save-slot-number{display:block;font-size:12px;color:#9a8166;margin-bottom:2px}
+.save-slot{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.save-slot-info{min-width:0}.save-slot .save-slot-info p{margin:6px 0 0}
+.save-slot .save-actions{flex:none;justify-content:flex-end}
+.save-slot-info p:empty{display:none}
+.save-menu .save-overwrite{background:transparent;color:#754631}
+.save-menu .save-overwrite:not(:disabled):hover{background:#f1e5cf}
+.save-menu .save-save{background:#754631}
+.save-slot.is-empty h3{opacity:.3}
+.save-menu .save-load{order:2}.save-menu .save-overwrite{padding-left:6px;padding-right:6px}.save-actions{gap:14px}
+.save-slot{border:0}
+.save-slot .save-slot-info .save-slot-detail{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:15px;color:#7d6b5b}
+.save-money{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 5px;border-radius:14px;background:#f3e8d2;color:#4b6045;font:var(--weight-heading) 17px/1 var(--font-heading);--tracking:var(--tracking-heading);letter-spacing:var(--tracking-heading)}
+.save-money .coin-icon{width:22px;height:22px;font-size:13px;padding-bottom:1px}
