@@ -67,7 +67,7 @@ play.addEventListener('click',()=>{
   },matchMedia('(prefers-reduced-motion: reduce)').matches?0:350);
 });
 retry.addEventListener('click',()=>location.reload());
-import('./game.js?v=cat-customiser4').catch(error=>{
+import('./game.js?v=cafe-name11').catch(error=>{
   console.error('Unable to open the café',error);
   failed=true;stopVillage();progress.hidden=true;play.hidden=true;retry.hidden=false;
   status.classList.remove('sr-only');
