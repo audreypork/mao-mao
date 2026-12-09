@@ -264,7 +264,7 @@ resize();window.addEventListener('resize',resize);
 // so the browser never presents a cleared canvas during the inventory slide.
 // The setup card floats over the right of the canvas; slide the kitchen left to stay centred in the open space.
 let viewShift=0;
-function updateViewShift(){const open=document.body.classList.contains('inventory-open'),target=open?(document.getElementById('starterInventory')?.offsetWidth??0)/2+24:0;viewShift=document.body.classList.contains('inventory-arrival')||Math.abs(target-viewShift)<.5?target:viewShift+(target-viewShift)*.2;if(viewShift>0)overheadCamera.setViewOffset(viewport.width,viewport.height,viewShift,0,viewport.width,viewport.height);else if(overheadCamera.view?.enabled)overheadCamera.clearViewOffset()}
+function updateViewShift(){const open=document.body.classList.contains('inventory-open'),target=open?(document.getElementById('starterInventory')?.offsetWidth??0)/2+40:0;viewShift=document.body.classList.contains('inventory-arrival')||Math.abs(target-viewShift)<.5?target:viewShift+(target-viewShift)*.2;if(viewShift>0)overheadCamera.setViewOffset(viewport.width,viewport.height,viewShift,0,viewport.width,viewport.height);else if(overheadCamera.view?.enabled)overheadCamera.clearViewOffset()}
 function renderScene(){if(rendererSizePending){renderer.setSize(viewport.width,viewport.height,false);rendererSizePending=false}if(camera===overheadCamera)updateViewShift();renderer.render(scene,camera)}
 new ResizeObserver(resize).observe(canvas);
 const raycaster=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.10),pointer=new THREE.Vector2();let drag=null;
@@ -309,7 +309,7 @@ function updateItemStorageControl(){
  if(control.hidden)return;
  message.hidden=storageNoticeItem!==id||performance.now()>=storageNoticeUntil;
  // Both actions share one anchor above the selected item's top.
- const value=resaleValue(countertops.stations.find(s=>s.id===id)??piece);$('storePiece').textContent='Sell · $'+value;$('storePiece').hidden=value<=0;
+ const value=resaleValue(countertops.stations.find(s=>s.id===id)??piece);$('storePiece').textContent='Sell $'+value;$('storePiece').hidden=value<=0;
  $('rotatePiece').hidden=!station&&!['fridge','ice-dispenser','counter','bin'].includes(piece?.kind);
  model.updateWorldMatrix(true,false);
  const stationType=countertops.stations.find(m=>m.id===station)?.type??station;const height=station?(stationType==='coffee'?.87:stationType==='cups'?.40:.72):(piece?.kind==='counter'?1.25:piece?.kind==='bin'?1.1:2.3);
@@ -418,7 +418,7 @@ function carriedLoad(held,spare=null){
 }
 let renderedCupShape=null;
 function refreshCups(){
- settleTray(countertops);traySwap.hidden=!countertops.trayDrink;traySwap.textContent='Swap cups · Q';traySwap.setAttribute('aria-label','Swap cups. Holding '+drinkName(countertops.held)+', tray '+drinkName(countertops.trayDrink));
+ settleTray(countertops);traySwap.hidden=!countertops.trayDrink;traySwap.textContent='Swap cups [Q]';traySwap.setAttribute('aria-label','Swap cups. Holding '+drinkName(countertops.held)+', tray '+drinkName(countertops.trayDrink));
  const shape=cupVisualKey(countertops);
  if(shape===renderedCupShape)return;
  renderedCupShape=shape;
@@ -540,7 +540,7 @@ function updateInventory(){
  $('placementName').textContent=room?'Place '+current.title.toLowerCase():noRoomMessage(current);
  panel.classList.toggle('no-room',!room);
  const owned=countertops.stations.find(s=>s.id===current.id)??layout.find(p=>p.id===current.id);
- $('sellPlacement').textContent='Sell · $'+resaleValue(owned);
+ $('sellPlacement').textContent='Sell $'+resaleValue(owned);
  // Free rewards cannot be sold, so only offer Sell when it can work.
  $('sellPlacement').hidden=resaleValue(owned)<=0;
 if(room&&!purchasePlacement&&!edit.dragging){const rect=canvas.getBoundingClientRect();holdInventoryItem(current,{clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2})}
@@ -641,11 +641,11 @@ function updateRoundGoal(){
  setText('roundGoalCount','$'+earned.toLocaleString('en-AU'));
  setText('roundGoalTarget','Goal $'+goal.toLocaleString('en-AU'));
  const fill=Math.round(Math.max(0,Math.min(1,goal>0?earned/goal:1))*1000)/10+'%';if($('roundGoalBar').style.width!==fill)$('roundGoalBar').style.width=fill;
- setText('roundGoalSummary','Shift '+(completedShifts(round)+1)+' · Profit target $'+earningsTarget(nextRoundNumber(round)));
+ setText('roundShiftLabel','Shift '+(completedShifts(round)+1));setText('roundShiftTarget','Target $'+earningsTarget(nextRoundNumber(round)));
  document.body.classList.toggle('round-playing',playing);
 }
 function returnToUpgradesAfterPlacement(){if(placementReturn.due({placing:!kitchenReady(layout,countertops,round)||purchasePlacement||edit.dragging,blocked:round.phase==='playing'||!!phone?.active||!!shop?.active||!!matchaUnlock?.active||!!shiftSummary?.active||!!pauseMenu?.active||!!saveMenu?.active||!!catCustomisation?.active}))openUpgradeShop()}
-function updateRoundUI(){updateRoundGoal();phone?.update();updateInventory();returnToUpgradesAfterPlacement();const ready=kitchenReady(layout,countertops,round);document.body.classList.toggle('first-setup',!ready&&completedShifts(round)===0&&round.phase!=='playing');$('startRound').disabled=!ready;const startLabel='Start shift '+(completedShifts(round)+1);$('startRound').title=ready?startLabel:'Place or sell your new items first';$('startRound').setAttribute('aria-label',startLabel);$('startRound').classList.toggle('ready-to-play',ready&&round.number===0&&round.phase!=='playing'&&!edit.dragging&&!catCustomisation?.active&&!phone?.active&&!shop?.active&&!planning.vote&&!multiplayer?.active&&multiplayer?.role!=='guest');const playing=round.phase==='playing';$('openShop').hidden=false;$('openShop').disabled=playing||!!phone?.active||!!shop?.active;$('openShop').title=playing?'Upgrades · shop between shifts':'Upgrades';$('roundPanel').hidden=playing;$('roundClock').hidden=!playing;const seconds=Math.ceil(round.remaining);$('clockHand').setAttribute('transform','rotate('+((1-Math.max(0,Math.min(1,round.remaining/roundDuration(round.number))))*360)+' 32 32)');const paused=onboardingPaused()||recipeTrainingPaused();document.body.classList.toggle('milk-training',recipeTrainingPaused());$('roundClock').setAttribute('aria-label',(paused?'Paused for station onboarding. ':'')+seconds+' seconds remaining');$('roundClock').classList.toggle('urgent',seconds<=15&&!paused);$('roundClock').classList.toggle('paused',paused);$('roundClockPaused').hidden=!paused;$('trainingSign').hidden=!paused;document.body.classList.toggle('between-rounds',!playing)}
+function updateRoundUI(){updateRoundGoal();phone?.update();updateInventory();returnToUpgradesAfterPlacement();const ready=kitchenReady(layout,countertops,round);document.body.classList.toggle('first-setup',!ready&&completedShifts(round)===0&&round.phase!=='playing');$('startRound').disabled=!ready;const startLabel='Start shift '+(completedShifts(round)+1);$('startRound').title=ready?startLabel:'Place or sell your new items first';$('startRound').setAttribute('aria-label',startLabel);$('startRound').classList.toggle('ready-to-play',ready&&round.number===0&&round.phase!=='playing'&&!edit.dragging&&!catCustomisation?.active&&!phone?.active&&!shop?.active&&!planning.vote&&!multiplayer?.active&&multiplayer?.role!=='guest');const playing=round.phase==='playing';$('openShop').hidden=false;$('openShop').disabled=playing||!!phone?.active||!!shop?.active;$('openShop').title=playing?'Upgrades open between shifts':'Upgrades';$('roundPanel').hidden=playing;$('roundClock').hidden=!playing;const seconds=Math.ceil(round.remaining);$('clockHand').setAttribute('transform','rotate('+((1-Math.max(0,Math.min(1,round.remaining/roundDuration(round.number))))*360)+' 32 32)');const paused=onboardingPaused()||recipeTrainingPaused();document.body.classList.toggle('milk-training',recipeTrainingPaused());$('roundClock').setAttribute('aria-label',(paused?'Paused for station onboarding. ':'')+seconds+' seconds remaining');$('roundClock').classList.toggle('urgent',seconds<=15&&!paused);$('roundClock').classList.toggle('paused',paused);$('roundClockPaused').hidden=!paused;$('trainingSign').hidden=!paused;document.body.classList.toggle('between-rounds',!playing)}
 function createOrderBubble(element=document.createElement('div')){
  element.className='customer-order';element.removeAttribute('role');element.hidden=true;
  element.innerHTML='<div class="order-items"></div><span class="patience-meter"><i></i></span>';

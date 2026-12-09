@@ -265,3 +265,12 @@ body.inventory-open .money-controls{visibility:hidden}
 #starterInventory[hidden]{transform:translateX(calc(100% + var(--inventory-gap)))}
 /* The kitchen stays full-width under the card; game.js shifts the camera instead. */
 body.inventory-open{--inventory-space:0px}
+/* Feedback pass: float the card further in, centred down the right side. */
+:root{--inventory-gap:40px}
+.starter-inventory{inset:0 var(--inventory-gap) 0 auto;margin:auto 0;height:fit-content;max-height:calc(100dvh - 2*var(--inventory-gap));padding:30px 22px 22px}
+.inventory-header h2{font-size:30px;line-height:1.1}
+.inventory-items{margin-top:24px}
+/* Next shift, with its target in a pill beside the start button. */
+#roundPanel .round-goal-summary{display:flex;align-items:center;gap:12px;max-width:none;padding-right:18px;font-size:inherit;color:#3f5c48}
+#roundShiftLabel{font:var(--weight-heading) 26px var(--font-heading);--tracking:var(--tracking-heading)}
+.round-target-pill{padding:7px 16px;border-radius:999px;background:#fffaf0;box-shadow:0 4px 14px #5a6b4a14;font:var(--weight-body) 18px var(--font-body);--tracking:var(--tracking-body)}

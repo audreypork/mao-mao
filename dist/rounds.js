@@ -5,7 +5,7 @@ export const ROUND_SECONDS=90;
 export function roundDuration(number=1){return earningsTarget(number)>=100?120:ROUND_SECONDS}
 export function earningsTarget(number){return [25,40,60,80,100,115,130,150][Math.max(0,Math.min(7,number-1))]}
 export function nextRoundNumber(round){return round.result==='failed'||round.retrying?round.number:round.number+1}
-export function roundResultText(round){return round.result?'Shift '+completedShifts(round)+' complete'+' · '+'$'+shiftProfit(round)+' / $'+round.target+' profit · '+round.served+' customers served':''}
+export function roundResultText(round){return round.result?'Shift '+completedShifts(round)+' complete. You made $'+shiftProfit(round)+' of your $'+round.target+' target and served '+round.served+' customers':''}
 export function initialRound(){return{phase:'ready',number:0,shiftsCompleted:0,remaining:roundDuration(),startingMoney:0,earned:0,target:earningsTarget(1),served:0,result:null}}
 export function startRound(round,money,shiftCosts=0){
  if(round.phase==='playing')return false;
