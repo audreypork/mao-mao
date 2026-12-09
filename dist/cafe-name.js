@@ -92,12 +92,11 @@ function createSign(host){
  return{draw,indexAt,nudge(){nudgeAt=performance.now()},dispose(){cancelAnimationFrame(frame);renderer.dispose();texture.dispose();for(const m of Object.values(mats))m.dispose();renderer.domElement.remove()}};
 }
 
-export function createCafeNaming(){
+export function createCafeNaming({onCancel=null}={}){
  const dialog=document.createElement('dialog');dialog.className='cafe-naming';dialog.setAttribute('aria-labelledby','cafe-naming-title');
  dialog.innerHTML='<h2 id="cafe-naming-title">Name your café</h2><label class="cafe-naming-sign"><span class="sr-only">Café name</span><div class="cafe-naming-scene" aria-hidden="true"></div><input type="text" autocomplete="off" spellcheck="false" maxlength="'+CAFE_NAME_LIMIT+'"></label><button type="button" class="cafe-naming-start">Start</button>';
  const input=dialog.querySelector('input'),start=dialog.querySelector('.cafe-naming-start'),host=dialog.querySelector('.cafe-naming-scene');
  dialog.addEventListener('keydown',event=>event.stopPropagation());
- dialog.addEventListener('cancel',event=>event.preventDefault());
  return{
   get active(){return dialog.open},
   open(initial=''){
@@ -122,7 +121,11 @@ export function createCafeNaming(){
     signArea.ondblclick=event=>{event.preventDefault();input.select();wake()};
     signArea.onclick=event=>event.preventDefault();
     fontsReady.then(refresh);refresh();input.focus();
-    const finish=()=>{if(!validCafeName(input.value)){sign?.nudge();input.focus({preventScroll:true});return}const name=cleanCafeName(input.value).trim();clearInterval(timer);document.removeEventListener('selectionchange',onSelection);sign?.dispose();dialog.close();dialog.remove();resolve(name)};
+    const finish=()=>{if(!validCafeName(input.value)){sign?.nudge();input.focus({preventScroll:true});return}const name=cleanCafeName(input.value).trim();clearInterval(timer);document.removeEventListener('selectionchange',onSelection);close();resolve(name)};
+    // Esc leaves naming for the main menu; the café is not made yet, so nothing is lost.
+    const close=()=>{clearInterval(timer);document.removeEventListener('selectionchange',onSelection);sign?.dispose();dialog.close();dialog.remove()};
+    const cancel=event=>{event.preventDefault();if(!onCancel||!dialog.open)return;close();onCancel()};
+    dialog.oncancel=cancel;dialog.onkeydown=event=>{if(event.key==='Escape')cancel(event)};
     start.onclick=finish;
     // preventDefault stops this Enter from also pressing the next screen's focused button.
     input.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();finish()}};

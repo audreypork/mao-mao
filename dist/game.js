@@ -75,8 +75,8 @@ import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,s
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=on-brand10';
 import {createShop} from './shop.js?v=mystery-cup1';
 import {createCatCustomisation} from './cat-customisation.js?v=cat-customiser7';
-import {createCafeNaming,cleanCafeName} from './cafe-name.js?v=cafe-name12';
-let cafeName=cleanCafeName(savedGame?.cafeName).trim();const cafeNaming=createCafeNaming();
+import {createCafeNaming,cleanCafeName} from './cafe-name.js?v=cafe-name13';
+let cafeName=cleanCafeName(savedGame?.cafeName).trim();const cafeNaming=createCafeNaming({onCancel:()=>{gameStarted=false;clearInput();window.maoOpening.show()}});
 let catCustomisation=null,touchControls=null;
 const upgrades={...initialUpgrades(),...savedGame?.upgrades};let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
 const round=savedGame?.round??initialRound();round.target=earningsTarget(round.number||1);round.remaining=Math.min(90,round.remaining);
@@ -863,7 +863,7 @@ phone=createPhone({savedState:savedGame?.phone,getState:()=>({round,money:custom
 touchControls=createTouchControls({onAction:performAction,onDash:performDash});
 refreshCups();syncStations();
 pauseMenu=createPauseMenu({
- canOpen:()=>gameStarted&&!saveMenu?.active&&$('loading').hidden&&!catCustomisation.active,
+ canOpen:()=>gameStarted&&!cafeNaming.active&&!saveMenu?.active&&$('loading').hidden&&!catCustomisation.active,
  onPause:()=>{stationCloseups.close();if(edit.dragging)cancelPieceDrag();clearInput();cafeAudio.stopPhoneRing();syncShiftMusic(true)},
  getMode:()=>round.phase==='playing'?'playing':'setup',
  isMuted:()=>cafeAudio.muted,
