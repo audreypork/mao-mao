@@ -20,7 +20,7 @@ export function patienceTipState(state,{eligible,personKey,dt=0}){
 
 export function createPatienceTip({isSeen,markSeen}){
  const tip=document.createElement('div');tip.className='patience-tip';tip.setAttribute('role','status');tip.hidden=true;
- tip.innerHTML='<strong>Uh oh!</strong><span>Rats get pissy when you’re slow. Serve while their bar is green for tips!</span>';
+ tip.innerHTML='<strong>Uh oh!</strong><span>Rats get pissy when you’re slow, serve while their bar is green for tips!</span>';
  document.body.append(tip);
  let state={key:null,shown:0,done:false,visible:false};
  return{

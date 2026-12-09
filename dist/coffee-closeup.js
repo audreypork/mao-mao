@@ -100,7 +100,7 @@ export function createCoffeeCloseup({state,refresh,clearInput,focusGame,onCoffee
   const at=project(grindButtonAt);hotspot.style.left=at.x+'px';hotspot.style.top=at.y+'px';
   if(!drop.hidden){const target=step===1?pad:step===2?pad.clone().add(new THREE.Vector3(0,.16,0)):head,at=project(target);drop.style.left=at.x+'px';drop.style.top=at.y+'px';const held=dragging?project(dragging.object.position):null;drop.classList.toggle('near',!!held&&Math.hypot(held.x-at.x,held.y-at.y)<70)}
   if(!motion){const source=step===0?grindButtonAt.clone():step===2?tamper.position.clone().add(new THREE.Vector3(0,.2,0)):filter.position.clone().add(new THREE.Vector3(0,.12,0));
-   const texts=['Press the grinder button to grind coffee.','Drag the portafilter onto the dark tamping mat.','Drag the tamper onto the coffee grounds.','Drag the portafilter into the machine’s group head.','Drag the handle to the right to lock it in.'];
+   const texts=['Press the grinder button to grind coffee','Drag the portafilter onto the dark tamping mat','Drag the tamper onto the coffee grounds','Drag the portafilter into the machine’s group head','Drag the handle to the right to lock it in'];
    guidance.show(texts[step],project(source));}else guidance.hide();
   renderer.render(scene,camera);raf=requestAnimationFrame(render);
  }

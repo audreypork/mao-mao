@@ -14,5 +14,5 @@ export function iceLessonPaused(kitchen,customers){
 }
 export function iceLessonHint(kitchen,{near=null}={}){
  if(!kitchen.iceLesson?.started||kitchen.iceLesson.complete||!isDrink(kitchen.held)||containsIngredient(kitchen.held,'ice'))return null;
- return{target:'ice-dispenser',canInteract:true,text:near==='ice-dispenser'?'Press F to add ice to your drink!':'Bring your drink to the ice dispenser and press F to add ice.'};
+ return{target:'ice-dispenser',canInteract:true,text:near==='ice-dispenser'?'Press F to add ice to your drink!':'Bring your drink to the ice dispenser and press F to add ice'};
 }

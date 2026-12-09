@@ -21,29 +21,29 @@ export function coffeeLessonHint(kitchen,{near=null,extraHeld=null}={}){
  const hint=(target,text,action)=>({target,canInteract:!!action,text:near===target&&action?action:text});
  if(kitchen.coffeeLesson.washing){
   const trash=kitchen.coffeeLesson.trash;
-  if(trash==='waiting')return hint(null,'Your customer is taking their coffee to a table.');
-  if(trash==='ready')return hint('return-counter','Ew, someone left that cup over there and it’s filled with something! Pick it up from the Out counter.','Press F to pick up the mystery drink from the Out counter.');
+  if(trash==='waiting')return hint(null,'Your customer is taking their coffee to a table');
+  if(trash==='ready')return hint('return-counter','Ew, someone left that cup over there and it’s filled with something! Pick it up from the Out counter','Press F to pick up the mystery drink from the Out counter');
   if(trash==='picked'){
-   if(kitchen.held==='coffee')return hint('bin','Take that mystery drink to the bin to empty it. You’ll keep the cup!','Press F to empty the mystery drink into the bin.');
-   if(extraHeld==='coffee')return hint('bin','Your friend has the mystery drink. Take it to the bin to empty it!');
-   return hint('return-counter','Pick up the mystery drink from the Out counter.','Press F to pick up the mystery drink.');
+   if(kitchen.held==='coffee')return hint('bin','Take that mystery drink to the bin to empty it, you’ll keep the cup!','Press F to empty the mystery drink into the bin');
+   if(extraHeld==='coffee')return hint('bin','Your friend has the mystery drink, take it to the bin to empty it!');
+   return hint('return-counter','Pick up the mystery drink from the Out counter','Press F to pick up the mystery drink');
   }
-  if(kitchen.held==='dirty')return hint('sink','Bring the dirty mug to the Sink.','Press F to put the dirty mug in the sink.');
-  if(kitchen.sinkCup==='dirty')return hint('sink','Now wash the mug at the Sink.','Press F to start washing the mug.');
-  if(extraHeld==='dirty')return hint('sink','Your friend has the dirty mug. Bring it to the Sink.');
-  if(kitchen.returns?.includes('dirty'))return hint('return-counter','The customer has returned their mug! Pick up the dirty mug.','Press F to pick up the dirty mug.');
-  return hint(null,'Your customer is enjoying their coffee. Wait for them to return the dirty mug.');
+  if(kitchen.held==='dirty')return hint('sink','Bring the dirty mug to the Sink','Press F to put the dirty mug in the sink');
+  if(kitchen.sinkCup==='dirty')return hint('sink','Now wash the mug at the Sink','Press F to start washing the mug');
+  if(extraHeld==='dirty')return hint('sink','Your friend has the dirty mug, bring it to the Sink');
+  if(kitchen.returns?.includes('dirty'))return hint('return-counter','The customer has returned their mug! Pick up the dirty mug','Press F to pick up the dirty mug');
+  return hint(null,'Your customer is enjoying their coffee, wait for them to return the dirty mug');
  }
- if(kitchen.held==='coffee')return hint('order-counter','Bring your first coffee to the customer at the serving counter.','Press F to serve your first coffee!');
- if(kitchen.held==='clean')return hint('coffee','Take your clean cup to the coffee machine.','Press F to put your cup in the coffee machine.');
- if(kitchen.held)return hint('counter','Put down what you’re holding to continue making coffee.');
- if(extraHeld==='coffee')return hint('order-counter','Your friend has the coffee. Bring it to the customer to serve!');
+ if(kitchen.held==='coffee')return hint('order-counter','Bring your first coffee to the customer at the serving counter','Press F to serve your first coffee!');
+ if(kitchen.held==='clean')return hint('coffee','Take your clean cup to the coffee machine','Press F to put your cup in the coffee machine');
+ if(kitchen.held)return hint('counter','Put down what you’re holding to continue making coffee');
+ if(extraHeld==='coffee')return hint('order-counter','Your friend has the coffee, bring it to the customer to serve!');
  const loose=Object.entries(kitchen.loose??{}).find(([,item])=>item==='coffee'||item==='clean');
- if(loose)return hint(loose[0],`Pick up the ${loose[1]==='coffee'?'coffee':'clean cup'} from the counter to continue.`,`Press F to pick up the ${loose[1]==='coffee'?'coffee':'clean cup'}.`);
+ if(loose)return hint(loose[0],`Pick up the ${loose[1]==='coffee'?'coffee':'clean cup'} from the counter to continue`,`Press F to pick up the ${loose[1]==='coffee'?'coffee':'clean cup'}`);
  const brew=kitchen.brew??kitchen.brew2;
- if(brew?.manual)return hint('coffee','Go to the coffee machine to prepare your coffee.','Press F to open the coffee machine.');
- if(brew&&brew.remaining<=0)return hint('coffee','Your coffee is ready! Pick it up from the machine.','Press F to pick up your coffee.');
- if(brew)return hint('coffee','Your coffee is brewing. Wait for it to finish.');
- if(extraHeld==='clean')return hint('coffee','Your friend has a cup. Bring it to the coffee machine!');
- return hint('cups','Let’s make your first coffee! Use WASD or the arrow keys to walk to the clean cups.','Press F to pick up a clean cup!');
+ if(brew?.manual)return hint('coffee','Go to the coffee machine to prepare your coffee','Press F to open the coffee machine');
+ if(brew&&brew.remaining<=0)return hint('coffee','Your coffee is ready! Pick it up from the machine','Press F to pick up your coffee');
+ if(brew)return hint('coffee','Your coffee is brewing, wait for it to finish');
+ if(extraHeld==='clean')return hint('coffee','Your friend has a cup, bring it to the coffee machine!');
+ return hint('cups','Let’s make your first coffee! Use WASD or the arrow keys to walk to the clean cups','Press F to pick up a clean cup!');
 }

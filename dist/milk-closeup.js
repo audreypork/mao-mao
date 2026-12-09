@@ -62,9 +62,9 @@ export function createMilkCloseup({state,refresh,clearInput,focusGame}){
   gauge.querySelector('i').style.bottom=((milk.temperature-20)/60*100)+'%';gauge.querySelector('output').textContent=Math.round(milk.temperature)+'°';gauge.setAttribute('aria-valuenow',String(Math.round(milk.temperature)));gauge.classList.toggle('good',steaming&&depth>=.25&&depth<=.75);gauge.classList.toggle('hot',milk.temperature>70);
  }
  if(mode==='fridge'&&elapsed<.325)guidance.hide();
- else if(mode==='fridge')guidance.show('Click the milk to pick it up.',project(carton.position.clone().add(new THREE.Vector3(0,.38,0))));
+ else if(mode==='fridge')guidance.show('Click the milk to pick it up',project(carton.position.clone().add(new THREE.Vector3(0,.38,0))));
  else if(pourMotion)guidance.hide();
- else{const step=milkStep(state),source=step==='fill'?carton:jug;guidance.show(step==='fill'?'Drag the carton over the jug to fill it.':step==='steam'?'Hold the jug under the wand. Adjust its height; aim for the green temperature range.':canPourMilk(state)?'Drag the jug over your espresso to pour.':'Milk is ready. Make an espresso, then return here to pour.',project(source.position.clone().add(new THREE.Vector3(0,.35,0))))}
+ else{const step=milkStep(state),source=step==='fill'?carton:jug;guidance.show(step==='fill'?'Drag the carton over the jug to fill it':step==='steam'?'Hold the jug under the wand and adjust its height to hit the green temperature range':canPourMilk(state)?'Drag the jug over your espresso to pour':'Milk is ready, make an espresso, then return here to pour',project(source.position.clone().add(new THREE.Vector3(0,.35,0))))}
  feedback.textContent=scalded?'↻':mode==='milk'&&milkStep(state)==='pour'&&!canPourMilk(state)?'☕': '';renderer.render(scene,camera);raf=requestAnimationFrame(render)
  }
  function drawStream(from,to){stream.visible=true;stream.position.copy(from).add(to).multiplyScalar(.5);stream.scale.y=from.distanceTo(to);stream.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),to.clone().sub(from).normalize())}
