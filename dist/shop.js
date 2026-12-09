@@ -58,7 +58,7 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
    }
    if(locked){const notice=document.createElement('p');notice.className='shop-section-notice';notice.textContent=reason;section.append(notice)}
    const items=document.createElement('div');items.className='shop-items';section.append(items);scroller.append(section);
-  const sectionItems=[...catalogueItems(upgrades,name).filter(item=>!kitchen||(!item.key&&!item.tree&&item.id!=='counter')),...(kitchen?machineCatalogue(kitchen,getRound(),getProfit(),getLayout()).filter(item=>item.tab===name):[])];
+  const sectionItems=[...catalogueItems(upgrades,name).filter(item=>!kitchen||(!item.key&&!item.tree&&item.id!=='counter'&&item.id!=='cups')),...(kitchen?machineCatalogue(kitchen,getRound(),getProfit(),getLayout()).filter(item=>item.tab===name):[])];
   const isOwned=item=>item.ownedMachine||['owned','equipped','equip'].includes(item.machine?'buy':upgradeStatus(upgrades,item,getProfit()));
   sectionItems.sort((a,b)=>Number(!!isOwned(b))-Number(!!isOwned(a)));
   for(const item of sectionItems){
@@ -74,7 +74,7 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
    // A failed preview must never prevent purchases or the next round.
    try{img.src=upgradePortrait(item.machine?{id:item.art,...(item.art.startsWith('sink')?{level:(item.currentLevel??1)-1}:{})}:item)}catch(error){img.hidden=true;console.error('Could not render upgrade preview:',item.id,error)}
    const stars=card.querySelector('.shop-stars');stars.hidden=!item.currentLevel&&!item.key&&!item.tree;
-   if(item.currentLevel){stars.classList.add('shop-level');stars.setAttribute('aria-label','Level '+item.currentLevel+' of 5');stars.title='Level '+item.currentLevel+' of 5';for(let i=1;i<=5;i++){const star=document.createElement('span');star.innerHTML=STAR_SVG;star.className=i<=item.currentLevel?'earned':'';star.setAttribute('aria-hidden','true');stars.append(star)}}
+   if(item.currentLevel){stars.classList.add('shop-level');stars.setAttribute('aria-label','Level '+item.currentLevel+' of '+(item.maxLevel??5));stars.title='Level '+item.currentLevel+' of '+(item.maxLevel??5);for(let i=1;i<=(item.maxLevel??5);i++){const star=document.createElement('span');star.innerHTML=STAR_SVG;star.className=i<=item.currentLevel?'earned':'';star.setAttribute('aria-hidden','true');stars.append(star)}}
       if(item.key||item.tree){const total=item.tree==='matcha'?3:Math.max(...UPGRADES.filter(x=>x.key===item.key).map(x=>x.level)),level=item.tree==='matcha'?(upgrades.matchaSpeed?3:upgrades.matchaAuto?2:upgrades.matcha?1:0):Math.min(total,upgrades[item.key]);stars.setAttribute('aria-label',level+' of '+total+' upgrades purchased');for(let i=0;i<total;i++){const star=document.createElement('span');star.textContent='★';star.className=i<level?'earned':'';star.setAttribute('aria-hidden','true');stars.append(star)}}
    card.querySelector('.shop-description').textContent=item.description;
    const button=card.querySelector('button');button.textContent=item.maxed?(!item.currentLevel?'Owned':'Fully upgraded'):item.ownedMachine?'Upgrade $'+item.price:status==='owned'||status==='equipped'?'✓':status==='equip'?'Equip':'$'+item.price;

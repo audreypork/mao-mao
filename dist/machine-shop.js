@@ -15,7 +15,7 @@ export function machineCatalogue(kitchen,roundNumber=null,bestProfit=0,layout=[]
  }
  const benefits={1:'Makes drinks automatically',2:'Works 50% faster',3:'Adds a second slot',4:'Adds a third slot',5:'Fully upgraded'};
  for(const m of kitchen.stations.filter(m=>m.slots))items.push({id:'machine:upgrade:'+m.id,title:{coffee:'Coffee',sink:'Sink'}[m.type]??names[m.type],description:m.type==='sink'&&m.level===1?'Washes cups automatically':benefits[m.level],currentLevel:m.level,ownedMachine:true,sellId:m.id,sellPrice:resaleValue(m),maxed:m.level===5,price:m.type==='matcha'&&m.level===1?40:[0,25,75,100,150][m.level],tab:'Stations',art:m.type==='matcha'?(m.level===1?'matcha':'matcha-auto'):m.type+Math.min(3,m.level-1),machine:true});
- for(const p of kitchen.stations.filter(m=>m.id==='cups'))items.push({id:'machine:owned:'+p.id,title:'Cups',description:about.cups,ownedMachine:true,maxed:true,sellId:p.id,sellPrice:resaleValue(p),tab:'Stations',art:'cups',machine:true});
+ for(const p of kitchen.stations.filter(m=>m.id==='cups')){const five=kitchen.upgrades?.cups===5;items.push({id:five?'machine:owned:'+p.id:'cups',title:'Cups',description:(five?5:3)+' clean cups',currentLevel:five?2:1,maxLevel:2,ownedMachine:true,maxed:five,price:30,sellId:p.id,sellPrice:resaleValue(p),tab:'Stations',art:'cups',machine:true});}
  for(const p of layout.filter(p=>!p.fixed&&fixtures.includes(p.kind)&&p.kind!=='counter'))items.push({id:'machine:owned:'+p.id,title:names[p.kind],description:about[p.kind],ownedMachine:true,maxed:true,sellId:p.id,sellPrice:resaleValue(p),tab:'Stations',art:p.kind,machine:true});
  const counters=layout.filter(p=>!p.fixed&&p.kind==='counter');
  if(counters.length){
