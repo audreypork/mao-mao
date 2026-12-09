@@ -171,3 +171,8 @@
 .simple-catalogue .shop-portrait>.shop-stars.shop-level{top:10px;right:10px;padding:5px 8px;border-radius:16px;background:#fffaf0e6;gap:2px}
 .shop-level span{width:18px;height:18px}
 .shop-level svg{fill:#d6dccb;stroke:#d6dccb}
+/* Level stars sit beside the name again; the window is a little wider to fit them. */
+.simple-catalogue .shop-card-heading{flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:flex-start;column-gap:10px}
+.simple-catalogue .shop-card-heading .shop-stars.shop-level{display:flex;gap:2px;padding:0;background:none;font-size:0}
+.shop-card-heading .shop-level span{width:20px;height:20px}
+@media(min-width:1100px){.upgrade-shop.simple-catalogue{width:min(1240px,calc(100vw - 48px))}}
