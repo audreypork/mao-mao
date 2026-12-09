@@ -14,13 +14,14 @@ export function createEmotes(rig){
   const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
   const strength=smooth(elapsed/.3)*smooth((duration-elapsed)/.45);
   if(kind==='cheer'){
-   // A one-paw wave on the side away from the tail: the shoulder shifts out a little so the raised paw clears the big head.
+   // A one-paw wave on the side away from the tail: the arm pivots from deeper inside the shirt and stretches straight, so the sleeve stays joined while the paw clears the big head.
    const wave=Math.sin(elapsed*11)*smooth((elapsed-.2)/.25)*strength;
-   limbs.leftArm.userData?.straighten?.(strength);if(shoulder)limbs.leftArm.position.set(shoulder.x-.11*strength,shoulder.y+.03*strength,limbs.leftArm.position.z);limbs.leftArm.rotation.z=-(1.7+wave*.2)*strength;limbs.leftArm.rotation.x=.15*strength;
+   limbs.leftArm.userData?.straighten?.(strength);if(shoulder)limbs.leftArm.position.set(shoulder.x+.07*strength,shoulder.y-.14*strength,limbs.leftArm.position.z);limbs.leftArm.rotation.z=-(1.7+wave*.2)*strength;limbs.leftArm.rotation.x=.15*strength;
    limbs.rightArm.rotation.z=.1*strength;
-   body.position.y=Math.abs(Math.sin(elapsed*5.5))*.035*strength;body.rotation.z=-.09*strength;head.rotation.z=-(.12+wave*.025)*strength;
+   body.position.y=Math.abs(Math.sin(elapsed*5.5))*.035*strength;body.rotation.z=-.05*strength;head.rotation.z=-.03*strength;
    rig.setExpression?.(strength>.4?'happy':'sparkle')}
-  else if(kind==='wink'){rig.setExpression?.(strength>.35?'wink':'sparkle');head.rotation.z=-.16*strength;}
+  else if(kind==='wink'){rig.setExpression?.(strength>.35?'wink':'sparkle');// Tilt the whole cat, not just the head, so the neck stays tucked into the collar.
+   body.rotation.z=-.07*strength;head.rotation.z=-.05*strength;}
   else{body.rotation.x=-Math.PI/2*strength;body.position.y=.40*strength;limbs.leftArm.rotation.z=-1.1*strength;limbs.rightArm.rotation.z=1.1*strength;limbs.leftLeg.rotation.z=.18*strength;limbs.rightLeg.rotation.z=-.18*strength;head.rotation.z=.2*strength}
   return true;
  }};
