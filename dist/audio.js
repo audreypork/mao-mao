@@ -2,10 +2,14 @@ import {addIngredient,containsIngredient,addColdMilk} from './recipes.js?v=baris
 import {phoneRingtoneSamples} from './phone-ringtone.js?v=barista-handoff1';
 // Original rhythmic café music and synthesized Foley. The title screen also plays one licensed track:
 // "Funk Funky Music" by GR0ZA, Pixabay Content License (https://pixabay.com/music/funk-funky-music-637364/).
+// Shifts play "Jazz Background" by AtlasAudio, Pixabay Content License (https://pixabay.com/music/beats-jazz-background-621578/).
 export function createCafeAudio(button){
  let ctx,master,music,fx,noise,muted=false,timer,nextBeat=0,beat=0,previous=null,lastStep=0;
  // Title screen: a licensed music track over a synthesized café ambience, instead of the in-game loop.
  let title=false,titleTrack,titleBus,titleSource,ambience,ambienceLoop,murmurBuffer,nextAmbience=0,titleFade,titleGrind;
+ // Shift music: a licensed jazz track while a shift is running, sped up over the final 15 seconds.
+ let shift=false,shiftTrack,shiftBus,shiftFade;
+ const SPEEDUP_SECONDS=15,TOP_SPEED=1.25;
  // Balance sustained textures below brief cues; equal gain does not mean equal loudness.
  const levels={wash:.035,brew:.42,milk:.07,item:.24,voice:.18,slurp:.22,ready:.18,returned:.16,step:.14};
  const loops=new Map();
@@ -165,6 +169,7 @@ export function createCafeAudio(button){
  }
  function schedule(){if(!ctx||ctx.state!=='running'||muted||document.hidden)return;
   if(title){scheduleAmbience();return}
+  if(shift)return;
   // Rebase after suspension so stale beats never pile up in a burst.
   if(nextBeat<ctx.currentTime)nextBeat=ctx.currentTime+.03;
   while(nextBeat<ctx.currentTime+.15){const bar=Math.floor(beat/8)%4,step=beat%8,chord=chords[bar];
@@ -218,7 +223,7 @@ export function createCafeAudio(button){
   if(!title||titleSource)return;
   if(!titleBus){titleBus=ctx.createGain();titleBus.connect(master);const distance=ctx.createBiquadFilter();distance.type='lowpass';distance.frequency.value=3200;ambience=ctx.createGain();ambience.gain.value=.55;ambience.connect(distance);distance.connect(titleBus)}
   titleBus.gain.cancelScheduledValues(ctx.currentTime);titleBus.gain.setValueAtTime(0,ctx.currentTime);titleBus.gain.linearRampToValueAtTime(1,ctx.currentTime+1.2);
-  if(!titleTrack&&typeof window.Audio==='function'){titleTrack=new window.Audio(new URL('./music/title-funk-gr0za.mp3',import.meta.url).href);titleTrack.loop=true;titleTrack.preload='auto';const gain=ctx.createGain();gain.gain.value=.55;ctx.createMediaElementSource(titleTrack).connect(gain);gain.connect(titleBus)}
+  titleTrack??=mediaTrack('title-funk-gr0za.mp3',.55,titleBus);
   titleTrack?.play().catch(()=>{});
   titleSource=ctx.createBufferSource();titleSource.buffer=murmur();titleSource.loop=true;const bed=ctx.createGain();bed.gain.value=.5;titleSource.connect(bed);bed.connect(ambience);titleSource.start();
   nextAmbience=ctx.currentTime+2;
@@ -232,13 +237,43 @@ export function createCafeAudio(button){
   const at=ctx.currentTime;titleBus.gain.cancelScheduledValues(at);titleBus.gain.setValueAtTime(titleBus.gain.value,at);titleBus.gain.linearRampToValueAtTime(0,at+1.8);
   nextBeat=at+2.4;titleFade=setTimeout(()=>{if(!title)pauseTitle()},1900);
  }
+ // Streams a music file through the mixer so the master volume and mute apply to it.
+ function mediaTrack(file,volume,bus){
+  if(typeof window.Audio!=='function')return null;
+  const track=new window.Audio(new URL('./music/'+file,import.meta.url).href);track.loop=true;track.preload='auto';
+  const gain=ctx.createGain();gain.gain.value=volume;ctx.createMediaElementSource(track).connect(gain);gain.connect(bus);return track;
+ }
+ function fadeBus(bus,to,seconds){const at=ctx.currentTime;bus.gain.cancelScheduledValues(at);bus.gain.setValueAtTime(bus.gain.value,at);bus.gain.linearRampToValueAtTime(to,at+seconds)}
+ function pauseShift(){shiftTrack?.pause()}
+ // Called every frame: plays the jazz track during a running shift, pausing with the game.
+ function shiftMusic(playing,remaining=Infinity,paused=false){
+  if(!ctx)return;
+  if(playing&&!shift){
+   shift=true;clearTimeout(shiftFade);
+   if(!shiftBus){shiftBus=ctx.createGain();shiftBus.connect(master)}
+   shiftTrack??=mediaTrack('shift-jazz-atlasaudio.mp3',.5,shiftBus);
+   if(shiftTrack){shiftTrack.currentTime=0;shiftTrack.playbackRate=1}
+   shiftBus.gain.cancelScheduledValues(ctx.currentTime);shiftBus.gain.setValueAtTime(0,ctx.currentTime);fadeBus(shiftBus,1,.6);
+  }else if(!playing&&shift){
+   // Ease out after the shift, then the café's own loop returns.
+   shift=false;fadeBus(shiftBus,0,1.2);nextBeat=ctx.currentTime+1.6;
+   shiftFade=setTimeout(()=>{if(!shift){pauseShift();if(shiftTrack)shiftTrack.playbackRate=1}},1300);return;
+  }
+  if(!shift||!shiftTrack)return;
+  const audible=ctx.state==='running'&&!muted&&!document.hidden&&!paused;
+  if(!audible){if(!shiftTrack.paused)shiftTrack.pause();return}
+  // Gradual tempo rise over the final seconds (pitch is preserved by the browser).
+  const rate=1+(TOP_SPEED-1)*Math.max(0,Math.min(1,1-remaining/SPEEDUP_SECONDS));
+  if(Math.abs(shiftTrack.playbackRate-rate)>.004)shiftTrack.playbackRate=rate;
+  if(shiftTrack.paused)shiftTrack.play().catch(()=>{});
+ }
  function renderButton(){button.classList.toggle('is-muted',muted);button.setAttribute('aria-label',muted?'Turn sound on':'Mute music and sound effects');button.setAttribute('aria-pressed',String(!muted));button.removeAttribute('title');button.setAttribute('aria-keyshortcuts','M')}
  async function start(){try{if(muted||document.hidden)return;if(!ctx){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio){button.hidden=true;return}ctx=new Audio();master=ctx.createGain();master.gain.value=.5;master.connect(ctx.destination);music=ctx.createGain();music.gain.value=1.5;music.connect(master);fx=ctx.createGain();fx.gain.value=.55;fx.connect(master);noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;timer=setInterval(schedule,80)}startTitle();if(ctx.state!=='running'){await ctx.resume();nextBeat=Math.max(nextBeat,ctx.currentTime+.08)}schedule()}catch{/* Audio must never interrupt play. */}}
- function toggleSound(){muted=!muted;try{localStorage.setItem('cafe-muted',String(muted))}catch{}renderButton();if(muted){stopPhoneRing();stopMachines();pauseTitle();ctx?.suspend().catch(()=>{})}else start()}
+ function toggleSound(){muted=!muted;try{localStorage.setItem('cafe-muted',String(muted))}catch{}renderButton();if(muted){stopPhoneRing();stopMachines();pauseTitle();pauseShift();ctx?.suspend().catch(()=>{})}else start()}
  button.addEventListener('click',()=>{toggleSound();document.getElementById('world').focus()});
  window.addEventListener('pointerdown',e=>{if(!button.contains(e.target))start()});window.addEventListener('keydown',e=>{if(e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])')||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.toLowerCase()==='m'){if(!e.repeat){e.preventDefault();toggleSound()}return}if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','f','F'].includes(e.key))start()});
- document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPhoneRing();stopMachines();pauseTitle();ctx?.suspend().catch(()=>{})}else start()});window.addEventListener('pagehide',()=>{clearInterval(timer);ctx?.close().catch(()=>{})});renderButton();
- return {get muted(){return muted},toggleSound,setTitleScreen,start,stopCoffeeSounds,stopCloverSpeech,async cloverSpeak(syllable=0){
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPhoneRing();stopMachines();pauseTitle();pauseShift();ctx?.suspend().catch(()=>{})}else start()});window.addEventListener('pagehide',()=>{clearInterval(timer);ctx?.close().catch(()=>{})});renderButton();
+ return {get muted(){return muted},toggleSound,setTitleScreen,start,shiftMusic,stopCoffeeSounds,stopCloverSpeech,async cloverSpeak(syllable=0){
   // Original short vowel-like dog chatter, pitched per syllable; no sampled voices.
   const generation=cloverGeneration;try{await start();if(generation!==cloverGeneration||!ctx||ctx.state!=='running'||muted||document.hidden)return;
    const at=ctx.currentTime,osc=ctx.createOscillator(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
