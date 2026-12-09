@@ -130,7 +130,7 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
   card.querySelector('.shop-qty')?.remove();
   const row=document.createElement('div');row.className='shop-stepper';
   const less=document.createElement('button');less.className='shop-step shop-step-less';less.textContent='−';
-  const canSell=!!(item.sellId&&item.sellPrice>0);less.disabled=!canSell;
+  const canSell=!!(item.sellId&&item.sellPrice>0);less.disabled=!canSell;less.hidden=!canSell;row.classList.toggle('cannot-sell',!canSell);
   less.title=canSell?'Sell one for $'+item.sellPrice:'None you can sell right now';less.setAttribute('aria-label',(canSell?'Sell one '+item.title.toLowerCase()+' for $'+item.sellPrice:'Nothing to sell'));
   less.onclick=event=>{const result=onBuy('machine:sell:'+item.sellId,event);render();message.textContent=result.ok?'':result.message};
   const count=document.createElement('span');count.className='shop-step-count';count.textContent=item.count;count.setAttribute('aria-label',item.count+' owned');

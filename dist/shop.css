@@ -272,3 +272,6 @@
 .shop-picker-items{gap:12px}
 .simple-catalogue .shop-card .shop-actions .shop-sell{box-shadow:var(--btn-shadow)!important}
 .simple-catalogue .shop-card .shop-actions .shop-sell:active{box-shadow:var(--btn-shadow-press)!important}
+/* auds: never show a greyed-out − ; when nothing can be sold it simply isn't there */
+.simple-catalogue .shop-card .shop-step-less[hidden]{display:none}
+.simple-catalogue .shop-stepper.cannot-sell .shop-step-count{min-width:44px}
