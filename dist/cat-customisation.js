@@ -1,6 +1,6 @@
 import {createEmotes} from './emotes.js?v=wave-fix1';
 import * as THREE from 'three';
-import {createCatBarista} from './character-art.js?v=wave-fix1';
+import {createCatBarista} from './character-art.js?v=cat-customiser4';
 export const CAT_COLOURS=[['ginger','Ginger',['#eea34b','#cd8038','#f8cf8c']],['cream','Cream',['#e7d6b5','#c4aa83','#faf0d9']],['grey','Grey',['#9aadb7','#6c7c88','#d8dfe0']],['chocolate','Chocolate',['#976e59','#67483c','#d6b69c']],['black','Black',['#454951','#30333b','#92949b']],['white','White',['#eeeae0','#c9c5bd','#fff8e9']]];
 export const COLOURS=[['charcoal','Charcoal','#414242'],['cream','Cream','#e9d8b8'],['sage','Sage','#77966d'],['blue','Blue','#647f9b'],['denim','Denim','#416c91'],['berry','Berry','#a55473'],['terracotta','Terracotta','#ac604b'],['mustard','Mustard','#caa35c'],['lavender','Lavender','#a78bbb']];
 export const ACCESSORIES=[['none','None'],['bow','Bow'],['spinner','Rainbow spinner'],['frog','Frog ears'],['beanie','Beanie · ears out'],['cap','Cat cap'],['kitten','Cat on a cat'],['fishing','Fish cork hat']];
@@ -28,9 +28,9 @@ export function createCatCustomisation({barista,button,onOpen,onClose,onChange,i
   if(key==='bodySize'){
    row.className='cat-body-size';
    const input=document.createElement('input');input.type='range';input.min='0';input.max='100';input.step='1';input.value=look.bodySize;input.style.setProperty('--fill',look.bodySize+'%');input.setAttribute('aria-label','Body size');
-   const labels=document.createElement('div');labels.className='cat-size-labels';labels.innerHTML='<span>Slimmer</span><span>Rounder</span>';
+   
    input.oninput=()=>{look={...look,bodySize:Number(input.value)};apply()};
-   row.append(input,labels);options.append(field);continue;
+   row.append(input);options.append(field);continue;
   }
   if(key==='accessory'){const label=document.createElement('span');label.className='cat-accessory-name';label.setAttribute('aria-live','polite');label.textContent=ACCESSORIES.find(c=>c[0]===look.accessory)[1];for(const direction of [-1,1]){const arrow=document.createElement('button');arrow.type='button';arrow.className='cat-accessory-arrow';arrow.textContent=direction<0?'‹':'›';arrow.setAttribute('aria-label',direction<0?'Previous accessory':'Next accessory');arrow.onclick=()=>{const i=ACCESSORIES.findIndex(c=>c[0]===look.accessory);look={...look,accessory:ACCESSORIES[(i+direction+ACCESSORIES.length)%ACCESSORIES.length][0]};apply()};row.append(arrow);if(direction<0)row.append(label)}options.append(field);continue}
   for(const [id,name,color] of choices){const b=document.createElement('button');b.type='button';b.dataset.key=key;b.dataset.value=id;b.setAttribute('aria-label',name+(key==='accessory'?'':' '+title.toLowerCase()));b.title=name;b.setAttribute('aria-pressed',String(look[key]===id));if(key==='accessory')b.textContent=name;else{b.className='cat-swatch';b.style.setProperty('--swatch',Array.isArray(color)?color[0]:key==='apron'?new THREE.Color(color).multiplyScalar(.72).getStyle():color)}b.onclick=()=>{look={...look,[key]:id};apply();};row.append(b)}options.append(field);
