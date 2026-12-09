@@ -33,7 +33,7 @@ let saveMenu=null,gameStarted=false,changingGame=false;
 import {isDrink,isHotDrink,drinkColor,drinkName} from './drinks.js?v=barista-handoff1';
 import {tickAutoMatcha} from './matcha.js?v=barista-handoff1';
 import {milkLessonHint,milkLessonPaused} from './milk-onboarding.js?v=barista-handoff1';
-import {createPauseMenu} from './pause-menu.js?v=nohead1';
+import {createPauseMenu} from './pause-menu.js?v=clipboard2';
 let pauseMenu=null;
 import {deliverFriendFridge} from './friend-gift.js?v=gift-check1';
 import {needsGuidance,finishGuidance,guidanceSnapshot,restoreGuidance} from './station-guidance.js?v=barista-handoff1';
