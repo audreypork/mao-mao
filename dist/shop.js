@@ -1,5 +1,5 @@
 import {machineCatalogue} from './machine-shop.js?v=counter-profit1';
-import {upgradeVoters} from './cooperation.js?v=place-sell1';
+import {upgradeVoters} from './cooperation.js?v=counter-front1';
 import {catPortrait} from './cat-portrait.js?v=cat-customiser4';
 import {UPGRADES,upgradeStatus,catalogueItems,SHOP_SECTIONS,LOCKED_SHOP_SECTIONS,kitchenUnlocked,KITCHEN_LOCK_MESSAGE,upgradeLockReason} from './upgrades.js?v=tray-cups1';
 import {upgradePortrait} from './shop-art.js?v=tray-cups1';
