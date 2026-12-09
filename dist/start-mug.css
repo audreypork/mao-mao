@@ -11,7 +11,7 @@
 #roundPanel #startRound:not(:disabled):hover,#roundPanel #startRound:focus-visible{transform:rotate(0deg) translateY(-6px);background:none;box-shadow:none}
 #roundPanel #startRound:not(:disabled):active{transform:rotate(0deg) translateY(2px) scale(1.04,.92);transition-duration:.08s}
 #roundPanel #startRound:disabled{opacity:.45;cursor:default}
-.start-mug-cup{position:absolute;inset:0;z-index:1;display:grid;place-items:center;padding-bottom:12px;border-radius:18px 18px 50px 50px;background:var(--mug);box-shadow:inset 0 -10px 0 var(--mug-shade);transition:background .2s}
+.start-mug-cup{position:absolute;inset:0;z-index:1;display:grid;place-items:center;padding-bottom:12px;border-radius:18px 18px 50px 50px;background:var(--mug);filter:drop-shadow(14px -4px 16px #4b3a2a38);transition:background .2s,filter .3s}
 #startRound:not(:disabled):hover .start-mug-cup,#startRound:focus-visible .start-mug-cup{background:var(--mug-hover)}
 .start-mug-label{font:var(--weight-heading) 44px/1 var(--font-heading);--tracking:var(--tracking-heading);letter-spacing:-.05em}
 .start-mug-handle{position:absolute;right:-38px;top:20px;width:40px;height:56px;box-sizing:border-box;border:13px solid var(--mug);border-left:0;border-radius:0 26px 26px 0;transition:border-color .2s}
