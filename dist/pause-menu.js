@@ -1,12 +1,30 @@
-export function createPauseMenu({canOpen,onPause,onResume,onChange,onSave=()=>{},canSave=()=>true,canRestart=()=>false,onRestart=()=>false,getMode=()=>'setup',isMuted=()=>false,onToggleAudio=()=>{},multiplayer=true,onMultiplayer=()=>{},onExit=()=>{}}){
+// Music and SFX volume sliders, shared by the pause menu and the title screen's settings.
+export function createAudioSliders({getVolume=()=>1,setVolume=()=>{},preview=()=>{}}={}){
+ const box=document.createElement('div');box.className='audio-sliders';box.inputs=[];
+ for(const [kind,label] of [['music','Music'],['sfx','SFX']]){
+  const row=document.createElement('label');row.className='audio-slider';
+  row.innerHTML='<span class="audio-slider-name"></span><input type="range" min="0" max="100" step="5"><span class="audio-slider-value" aria-hidden="true"></span>';
+  row.querySelector('.audio-slider-name').textContent=label;
+  const input=row.querySelector('input'),value=row.querySelector('.audio-slider-value');input.dataset.kind=kind;
+  const show=()=>{input.style.setProperty('--fill',input.value+'%');value.textContent=input.value+'%';input.setAttribute('aria-valuetext',input.value+'%')};
+  input.addEventListener('input',()=>{setVolume(kind,input.value/100);show()});
+  input.addEventListener('change',()=>{if(kind==='sfx')preview()});
+  input.sync=()=>{input.value=String(Math.round(getVolume(kind)*100));show()};
+  input.addEventListener('keydown',event=>event.stopPropagation());
+  box.inputs.push(input);box.append(row);
+ }
+ box.sync=()=>box.inputs.forEach(input=>input.sync());box.sync();
+ return box;
+}
+export function createPauseMenu({canOpen,onPause,onResume,onChange,onSave=()=>{},canSave=()=>true,canRestart=()=>false,onRestart=()=>false,getMode=()=>'setup',isMuted=()=>false,onToggleAudio=()=>{},getVolume=()=>1,setVolume=()=>{},previewSfx=()=>{},multiplayer=true,onMultiplayer=()=>{},onExit=()=>{}}){
  let local=false,remote=false,previousFocus=null,audioOpen=false;
  const dialog=document.createElement('dialog');dialog.className='pause-settings';dialog.setAttribute('aria-label','Paused');
- dialog.innerHTML='<div class="pause-board" aria-hidden="true"></div><div class="pause-clip" aria-hidden="true"></div><div class="pause-card"><div class="pause-main"><button type="button" class="pause-resume">Resume</button><button type="button" class="pause-audio">Audio</button><button type="button" class="pause-restart" hidden>Restart shift</button><button type="button" class="pause-multiplayer">Multiplayer</button><button type="button" class="pause-save">Save Game</button><button type="button" class="pause-exit">Exit to main menu</button></div><div class="pause-audio-panel" hidden><button type="button" class="audio-toggle"></button><button type="button" class="audio-back">Back</button></div></div>';
+ dialog.innerHTML='<div class="pause-board" aria-hidden="true"></div><div class="pause-clip" aria-hidden="true"></div><div class="pause-card"><div class="pause-main"><button type="button" class="pause-resume">Resume</button><button type="button" class="pause-audio">Audio</button><button type="button" class="pause-restart" hidden>Restart shift</button><button type="button" class="pause-multiplayer">Multiplayer</button><button type="button" class="pause-save">Save Game</button><button type="button" class="pause-exit">Exit to main menu</button></div><div class="pause-audio-panel" hidden><button type="button" class="audio-back">Back</button></div></div>';
  document.body.append(dialog);const button=dialog.querySelector('.pause-resume'),saveButton=dialog.querySelector('.pause-save'),main=dialog.querySelector('.pause-main');
- const restartButton=dialog.querySelector('.pause-restart'),multiplayerButton=dialog.querySelector('.pause-multiplayer'),audioPanel=dialog.querySelector('.pause-audio-panel'),audioToggle=dialog.querySelector('.audio-toggle');
- function syncAudio(){audioToggle.textContent='Sound: '+(isMuted()?'Off':'On');audioToggle.setAttribute('aria-pressed',String(!isMuted()))}
- dialog.querySelector('.pause-audio').onclick=()=>{audioOpen=true;main.hidden=true;audioPanel.hidden=false;dialog.setAttribute('aria-label','Audio');syncAudio();audioToggle.focus()};
- audioToggle.onclick=()=>{onToggleAudio();syncAudio()};
+ const restartButton=dialog.querySelector('.pause-restart'),multiplayerButton=dialog.querySelector('.pause-multiplayer'),audioPanel=dialog.querySelector('.pause-audio-panel');
+ const sliders=createAudioSliders({getVolume,setVolume,preview:previewSfx});audioPanel.prepend(sliders);
+ function syncAudio(){sliders.sync()}
+ dialog.querySelector('.pause-audio').onclick=()=>{audioOpen=true;main.hidden=true;audioPanel.hidden=false;dialog.setAttribute('aria-label','Audio');syncAudio();sliders.inputs[0].focus()};
  dialog.querySelector('.audio-back').onclick=()=>{showMain();dialog.querySelector('.pause-audio').focus()};
  multiplayerButton.onclick=()=>{if(!multiplayer||!local||remote||getMode()!=='setup')return;setLocal(false);onMultiplayer()};
  dialog.querySelector('.pause-exit').onclick=()=>onExit();
