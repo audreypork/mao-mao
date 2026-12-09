@@ -197,3 +197,72 @@
 @media(max-height:650px){.hiring-redesign .phone-call,.hiring-redesign .phone-intro{padding-top:24px}.hiring-redesign .friend-avatar{width:160px;height:160px}}
 @media(max-height:520px){.hiring-redesign .phone-page{padding-top:12px}.hiring-redesign .phone-close,.hiring-redesign[data-screen="sheet"] .phone-close{top:46.48px}.hiring-redesign .phone-call,.hiring-redesign .phone-intro{padding-top:12px}.hiring-redesign .friend-avatar{height:110px}.hiring-redesign .friend-avatar img{transform:scale(.6875)}}
 @media(prefers-reduced-motion:reduce){.hiring-redesign .candidate-card:hover:not(:disabled){transform:none}}
+
+/* Dec 2026 Figma pass ("Hiring phone · editable current UI"): Grandstander headings, Fredoka text and buttons. */
+@font-face{font-family:'Fredoka';src:url('./fonts/Fredoka-latin.woff2') format('woff2');font-weight:300 700;font-style:normal;font-display:swap}
+@font-face{font-family:'Grandstander';src:url('./fonts/Grandstander-latin.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+.hiring-redesign .staffing-phone{font-family:var(--font-body,'Fredoka'),sans-serif;font-weight:500}
+.hiring-redesign h2,.hiring-redesign h3,.hiring-redesign .phone-page h2,.hiring-redesign .recruit-page h2,.hiring-redesign .profile-name{font-family:var(--font-heading,'Grandstander'),var(--font-body,'Fredoka'),sans-serif;font-weight:var(--weight-heading,600);color:#46614f}
+.hiring-redesign .phone-page h2,.hiring-redesign .recruit-page h2{width:auto;font-size:32px;line-height:30px;letter-spacing:var(--tracking-heading,-.05em);min-height:36px;display:flex;align-items:flex-end;margin:0 44px 0 0}
+.hiring-redesign .primary,.hiring-redesign .secondary{font-family:var(--font-body,'Fredoka'),sans-serif;font-weight:600;font-size:18px;letter-spacing:.54px}
+.hiring-redesign .phone-page{padding-top:40px}
+.hiring-redesign .phone-close,.hiring-redesign[data-screen="sheet"] .phone-close{top:76px;right:26px}
+/* 01 call and 02/03 introduction */
+.hiring-redesign .phone-call h2{font:600 40px/1.2 var(--font-heading,'Grandstander'),var(--font-body,'Fredoka'),sans-serif;letter-spacing:var(--tracking-heading,-.05em);margin:20px 0 0}
+.hiring-redesign .phone-call p{font:500 18px/1.25 var(--font-body,'Fredoka'),sans-serif;letter-spacing:var(--tracking-body,-.03em);margin:0 0 24px}
+.hiring-redesign .phone-intro .friend-message{font:500 18px/1.25 var(--font-body,'Fredoka'),sans-serif;letter-spacing:var(--tracking-body,-.03em);margin:20px 0 28px;padding-inline:16px}
+/* 04 candidate cards */
+.hiring-redesign .recruit-list{padding-top:10.5px}
+.hiring-redesign .candidate-card{min-height:70px;padding:12px 16px 12px 12px;gap:8px}
+.hiring-redesign .candidate-heading h3{font:600 20px/1.2 var(--font-heading,'Grandstander'),var(--font-body,'Fredoka'),sans-serif;letter-spacing:var(--tracking-heading,-.05em)}
+.hiring-redesign .candidate-details{row-gap:2px}
+.hiring-redesign .candidate-card .candidate-perks{gap:2px}
+.hiring-redesign .candidate-card .candidate-perks>span{width:21px;height:21px;border-radius:100px;background:#fffaf0;border:.5px solid #f6f0e4;box-shadow:2px 2px 2px #0000000d;box-sizing:border-box}
+.hiring-redesign .candidate-card .candidate-perks svg,.hiring-redesign .candidate-card .candidate-perks .perk-speed{width:12px;height:12px}
+.hiring-redesign .candidate-cost{display:flex;align-items:flex-end;font-family:var(--font-body,'Fredoka'),sans-serif}
+.hiring-redesign .candidate-cost strong{font-size:18px;line-height:22px;font-weight:500;letter-spacing:var(--tracking-body,-.03em)}
+.hiring-redesign .candidate-cost small{display:inline;font-size:12px;line-height:15px;font-weight:400;letter-spacing:var(--tracking-body,-.03em);padding-bottom:2px}
+.hiring-redesign .recruit-skip{background:#b7c3b6;color:#fff9e8}
+/* 05 profile: name as page heading, full-body model, description pill, Traits list */
+.hiring-redesign .candidate-profile{gap:16px}
+.hiring-redesign .candidate-profile .back-link{position:absolute;top:56px;left:26px;min-height:20px;font-size:14px;z-index:2}
+.hiring-redesign .profile-title{display:flex}
+.hiring-redesign .profile-name{display:none}
+.hiring-redesign .profile-scroll{display:flex;flex-direction:column;align-items:center;gap:24px;padding:8px 0 12px}
+.hiring-redesign .profile-model{height:220px;flex:none;margin:0}
+.hiring-redesign .profile-about{width:100%;box-sizing:border-box;margin:0;padding:8px 24px;border-radius:12px;background:#dce7c7;font-size:18px;line-height:1.2;letter-spacing:var(--tracking-body,-.03em);text-align:center}
+.hiring-redesign .profile-traits-heading{font:600 20px/1.2 var(--font-heading,'Grandstander'),var(--font-body,'Fredoka'),sans-serif;letter-spacing:var(--tracking-heading,-.05em);margin:0 0 -8px}
+.hiring-redesign .profile-perks{display:flex;flex-direction:column;align-items:center;gap:8px;width:auto}
+.hiring-redesign .profile-perks>div{display:flex;align-items:center;gap:8px;font-size:18px;line-height:22px;letter-spacing:var(--tracking-body,-.03em);min-height:22px}
+.hiring-redesign .trait-bullet{width:14px;height:14px;margin:3px;border-radius:4px;background:#dce7c7;transform:rotate(-45deg);flex:none}
+.hiring-redesign .profile-wage{display:none}
+/* 06 next shift (hiring) and the team sheet share one row layout */
+.hiring-redesign .hire-assignment{gap:32px}
+.hiring-redesign .hire-assignment .back-link{position:absolute;top:56px;left:26px;min-height:20px;font-size:14px;z-index:2}
+.hiring-redesign .assignment-row{grid-template-columns:46px minmax(0,1fr) auto;gap:16px;align-items:start;margin:0}
+.hiring-redesign .assignment-summary,.hiring-redesign .staff-row-heading{display:flex;flex-direction:column;align-items:center;width:46px;gap:0}
+.hiring-redesign .assignment-summary h3,.hiring-redesign .staff-row-heading h3{font:600 16px/24px var(--font-heading,'Grandstander'),var(--font-body,'Fredoka'),sans-serif;letter-spacing:var(--tracking-heading,-.05em);margin:0;white-space:nowrap}
+.hiring-redesign .assignment-row .candidate-avatar,.hiring-redesign .staff-row .candidate-avatar{width:46px;height:46px}
+.hiring-redesign .hire-station,.hiring-redesign .staff-row-controls select{align-self:start;margin-top:2px;min-height:42px;font:500 14px var(--font-body,'Fredoka'),sans-serif;letter-spacing:var(--tracking-body,-.03em);color:#304834;padding:0 28px 0 8px}
+.hiring-redesign .assignment-wage,.hiring-redesign .staff-row-wage{font-size:18px;line-height:46px;letter-spacing:var(--tracking-body,-.03em)}
+.hiring-redesign .staff-row{grid-template-columns:46px minmax(0,1fr) auto 18px;gap:16px;align-items:start;border-bottom:0;padding:0;margin:0 0 16px}
+.hiring-redesign .staff-row-heading{grid-column:1;padding:0}
+.hiring-redesign .staff-row-controls select{grid-column:2}
+.hiring-redesign .staff-row-wage{grid-column:3}
+.hiring-redesign .staff-remove{grid-column:4;height:46px}
+.hiring-redesign .staff-sheet{gap:32px}
+.hiring-redesign .staff-sheet-heading{margin-right:44px}
+.hiring-redesign .wage-total{justify-content:center;gap:5px;margin:0 20px;padding:8px 12px;border-radius:16px 16px 0 0;background:#dce7c7;font-size:18px;line-height:22px;letter-spacing:var(--tracking-body,-.03em)}
+.hiring-redesign .wage-total strong{font-weight:500}
+.hiring-redesign .assignment-footer,.hiring-redesign .staff-footer{display:flex;flex-direction:column}
+/* 07 welcome keeps the full-body hire */
+.hiring-redesign .hire-success .success-title{font:600 32px/1.1 var(--font-heading,'Grandstander'),var(--font-body,'Fredoka'),sans-serif;letter-spacing:var(--tracking-heading,-.05em)}
+@media(max-height:650px){.hiring-redesign .profile-model{height:170px}.hiring-redesign .profile-scroll{gap:14px}}
+/* Fit the full-body model and every trait without scrolling on a 360 × 720 handset. */
+.hiring-redesign .candidate-profile,.hiring-redesign .hire-assignment{padding-top:16px}
+.hiring-redesign .candidate-profile .back-link,.hiring-redesign .hire-assignment .back-link{position:static;margin-bottom:-8px}
+.hiring-redesign .candidate-profile .phone-close,.hiring-redesign[data-screen="profile"] .phone-close,.hiring-redesign[data-screen="assignment"] .phone-close{top:76px}
+.hiring-redesign .profile-scroll{gap:16px;padding-top:0}
+.hiring-redesign .profile-model{height:190px}
+.hiring-redesign .profile-traits-heading{margin:0 0 -4px}
+@media(max-height:650px){.hiring-redesign .profile-model{height:150px}.hiring-redesign .profile-scroll{gap:10px}}

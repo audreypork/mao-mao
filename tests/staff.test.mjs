@@ -88,9 +88,9 @@ test('Clover types approved dialogue with speech sounds, then the second page op
 test('timesheet assigns, totals and removes existing hires; Done confirms presence',()=>{
  const h=phoneHarness(createPhone),k=kitchen();let confirmed=0;hireBarista(k,round,100);hireBarista(k,{...round,shiftsCompleted:1},100);
  try{const ui=h.make({savedState:{staffCallComplete:true},getState:()=>({round,money:100,members:staffMembers(k),stations:staffStations(k),busy:false}),onHire:()=>hireBarista(k,{...round,shiftsCompleted:staffMembers(k).length},100),onJob:(id,m)=>assignStaff(k,round,id,m),onRemove:id=>removeStaff(k,round,id),onDone:()=>{confirmed++;return confirmStaff(k,round,100)}});
- ui.button.onclick();assert.equal(ui.nodes.get('.staff-total').textContent,'$50 / shift');assert.equal(ui.nodes.get('.staff-roster').children.length,2);
+ ui.button.onclick();assert.equal(ui.nodes.get('.staff-total').textContent,'$50');assert.equal(ui.nodes.get('.staff-roster').children.length,2);
  const select=ui.nodes.get('.staff-roster').children[0].children[0].children[0];select.value='matcha';select.onchange();assert.equal(staffMembers(k)[0].machineId,'matcha');
- ui.nodes.get('.staff-roster').children[1].children[0].children[1].onclick();assert.equal(ui.nodes.get('.staff-total').textContent,'$25 / shift');ui.nodes.get('.staff-done').onclick();assert.equal(confirmed,1);assert.equal(staffMembers(k)[0].present,true);assert.equal(ui.phone.active,false);
+ ui.nodes.get('.staff-roster').children[1].children[0].children[1].onclick();assert.equal(ui.nodes.get('.staff-total').textContent,'$25');ui.nodes.get('.staff-done').onclick();assert.equal(confirmed,1);assert.equal(staffMembers(k)[0].present,true);assert.equal(ui.phone.active,false);
  }finally{h.restore()}
 });
 
