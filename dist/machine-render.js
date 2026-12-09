@@ -25,7 +25,7 @@ export function createMachineTimers({kitchen,place,outputArt,hidden}){
    el.hidden=hidden()||!m.counter||!active;if(el.hidden)continue;
    const visual=output==='clean'?null:output;el.classList.toggle('station-output',!!visual);el.classList.toggle('complete',output==='clean');el.classList.toggle('dual-output',m.slots.length>1);
    if(el.dataset.output!==(visual??'')){el.dataset.output=visual??'';el.innerHTML=visual?outputArt(visual):''}
-   el.style.setProperty('--progress',Math.max(0,Math.min(1,progress))*100+'%');el.setAttribute('aria-label',m.id+' slot '+(slot.index+1)+': '+(output?'Ready':p?.milkRemaining>0?'Steaming milk · '+Math.round(p.milkTemperature)+'°C':'Preparing'));
+   el.style.setProperty('--progress',Math.max(0,Math.min(1,progress))*100+'%');el.setAttribute('aria-label',m.id+' slot '+(slot.index+1)+': '+(output?'Ready':p?.milkRemaining>0?'Steaming milk to '+Math.round(p.milkTemperature)+'°C':'Preparing'));
    place(el,m.id,slot.index,m.slots.length+(m.milk?1:0),1.1);
   }
  }for(const [key,el] of elements)if(!alive.has(key)){el.remove();elements.delete(key)}}
