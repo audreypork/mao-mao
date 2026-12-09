@@ -82,3 +82,8 @@
 .cat-body-size input::-moz-range-progress{height:8px;border-radius:8px;background:#536d56}
 .cat-body-size input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-7px;border:0;border-radius:50%;background:#536d56;box-shadow:0 3px 8px #52634e44}
 .cat-body-size input::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#536d56;box-shadow:0 3px 8px #52634e44}
+
+/* Five colours per row, a touch bigger, with more breathing room. */
+.cat-options{width:340px}
+.cat-swatches{display:grid;grid-template-columns:repeat(5,44px);gap:16px 18px}
+.cat-swatch:before{width:44px;height:44px}
