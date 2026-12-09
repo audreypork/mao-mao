@@ -192,14 +192,17 @@ function createBarista(dog,business=null){const fur='#eea34b',stripe='#cd8038',a
 
   const arm=r.limbs[side<0?'leftArm':'rightArm'];arm.position.set(side*.22,.74,0);arm.clear();
   // One continuous arm surface. The sleeve is a colour region, not a shoulder ball.
-  const vertices=[],indices=[],rows=64,cols=40;
+  const vertices=[],straight=[],indices=[],rows=64,cols=40;
   for(let j=0;j<=rows;j++){
    const t=j/rows,radius=.092*Math.pow(Math.sin(Math.PI*t),.40)*(1+.08*Math.exp(-(((t-.23)/.14)**2))),cx=side*.20*Math.pow(Math.sin(t*Math.PI/2),.90),cy=-.39*t,cz=.025*t;
-   for(let i=0;i<=cols;i++){const a=i/cols*Math.PI*2;vertices.push(cx+Math.cos(a)*(radius+(j<=32?.012:0)),cy,cz+Math.sin(a)*(radius+(j<=32?.015:0)));if(j&&i){const n=j*(cols+1)+i;indices.push(n,n-1,n-cols-1,n-1,n-cols-2,n-cols-1)}}
+   for(let i=0;i<=cols;i++){const a=i/cols*Math.PI*2,rx=Math.cos(a)*(radius+(j<=32?.012:0)),rz=Math.sin(a)*(radius+(j<=32?.015:0));vertices.push(cx+rx,cy,cz+rz);straight.push(side*.36*t+rx,-.50*t,cz+rz);if(j&&i){const n=j*(cols+1)+i;indices.push(n,n-1,n-cols-1,n-1,n-cols-2,n-cols-1)}}
   }
   const armGeometry=new THREE.BufferGeometry();armGeometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));armGeometry.setIndex(indices);armGeometry.computeVertexNormals();
+  // A straightened, outstretched copy of the same arm for raised poses, so a lifted paw does not droop at the elbow.
+  const straightGeometry=new THREE.BufferGeometry();straightGeometry.setAttribute('position',new THREE.Float32BufferAttribute(straight,3));straightGeometry.setIndex(indices);straightGeometry.computeVertexNormals();
+  armGeometry.morphAttributes.position=[straightGeometry.attributes.position];armGeometry.morphAttributes.normal=[straightGeometry.attributes.normal];
   const cuff=32*cols*6;armGeometry.addGroup(0,cuff,0);armGeometry.addGroup(cuff,indices.length-cuff,1);
-  const armMesh=new THREE.Mesh(armGeometry,[material('#414242'),material(fur)]);armMesh.castShadow=true;arm.add(armMesh);
+  const armMesh=new THREE.Mesh(armGeometry,[material('#414242'),material(fur)]);armMesh.castShadow=true;arm.add(armMesh);arm.userData.straighten=amount=>{armMesh.morphTargetInfluences[0]=amount};
  }
  const jeans=group(body),trousers=new THREE.Mesh(continuousTrouserGeometry(),material('#416c91'));trousers.castShadow=true;jeans.add(trousers);const updateTrousers=animateTrousers(trousers,r.limbs);
  const shirtDetails=group(body);

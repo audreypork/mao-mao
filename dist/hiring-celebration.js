@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {staffSpecies} from './staff-roles.js?v=dog-staff1';
-import {createCatBarista,createDogBarista} from './character-art.js?v=barista-handoff1';
+import {createCatBarista,createDogBarista} from './character-art.js?v=wave-fix1';
 import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser2';
 
 const DURATION=900;
@@ -9,7 +9,7 @@ const clamp=t=>Math.max(0,Math.min(1,t));
 const star='<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M100 13 Q105 13 109 23 L130 64 176 71 Q188 73 180 83 L147 117 154 163 Q156 176 144 170 L100 149 56 170 Q44 176 46 163 L53 117 20 83 Q12 73 24 71 L70 64 91 23 Q95 13 100 13Z"/></svg>';
 
 /** A contained hire celebration. The caller owns the surrounding dialog and Continue action. */
-export function createHiringCelebration({parent,getLook=person=>person.look,portrait,profile=false}={}){
+export function createHiringCelebration({parent,getLook=person=>person.look,getSpecies=staffSpecies,portrait,profile=false}={}){
  if(!parent)throw new Error('A celebration parent element is required.');
  const href=new URL('./hiring-celebration.css?v=dog-staff2',import.meta.url).href;
  if(![...document.querySelectorAll('link[rel="stylesheet"]')].some(link=>link.href===href)){
@@ -49,7 +49,7 @@ export function createHiringCelebration({parent,getLook=person=>person.look,port
   const key=new THREE.DirectionalLight('#fff4e6',3);key.position.set(-3,5,6);scene.add(key);
   const fill=new THREE.DirectionalLight('#dbe8ff',.8);fill.position.set(4,3,-2);scene.add(fill);
   camera=new THREE.PerspectiveCamera(31,1,.1,20);
-  rig=staffSpecies(person)==='dog'?createDogBarista():createCatBarista();applyCatLook(rig,cleanLook(getLook(person)||{}));rig.setExpression('happy');
+  rig=getSpecies(person)==='dog'?createDogBarista():createCatBarista();applyCatLook(rig,cleanLook(getLook(person)||{}));rig.setExpression('happy');
   // Character art shares resources with the game. Isolate everything uploaded by this renderer
   // so stopping the celebration cannot dispose materials or geometry in the main scene.
   const geometryCopies=new Map(),materialCopies=new Map();

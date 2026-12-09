@@ -68,7 +68,7 @@ test('a full café is reported instead of holding an item that cannot go anywher
 });
 
 test('game: shift end celebrates first, then places, then returns to Upgrades',()=>{
- assert.match(source,/createShiftSummary\(\{onOK:\(\)=>\{if\(!matchaUnlock\?\.show\(round\)\)openUpgradeShop\(\)\}\}\)/);
+ assert.match(source,/createShiftSummary\(\{onOK:\(\)=>\{if\(!matchaUnlock\?\.show\(round\)\)openUpgradeShop\(\)\}[,}]/);
  assert.match(source,/onDone:\(\)=>afterUnlock\(/);
  assert.match(source,/placementReturn\.start\(\);openPurchasedInventory/);
  assert.match(source,/busy:[^,]*placementReturn\.pending/,'Clover waits until the item is placed');

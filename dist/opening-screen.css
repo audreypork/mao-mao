@@ -41,3 +41,54 @@
 #loading.is-loaded .opening-village{display:none}
 @media(max-width:600px){#loading{padding:20px}.opening-village{height:68dvh;margin-bottom:20px}}
 @media(max-height:450px){#loading{padding:20px}.opening-village{height:75dvh;margin-bottom:10px}}
+
+/* Title screen (Dec 2026): plain pale yellow, menu on the left so the right side is free for art,
+   coffee-mug buttons (Start = matcha, Load = coffee), a cat that peeks out of Start, and a gear for Settings. */
+.opening-wordmark{display:none}
+#loading.is-loaded{flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;padding:48px clamp(56px,9vw,160px);background:#fbf3d4;background-image:none}
+#loading.is-loaded::backdrop{background:#fbf3d4}
+#loading.is-loaded .opening-content{width:auto;padding:0}
+#loading.is-loaded .opening-controls{margin:0;width:auto;max-width:none;display:flex;flex-direction:column;align-items:flex-start;gap:40px}
+#loading.is-loaded .opening-wordmark{display:block;margin:0 0 6px;font-family:var(--font-heading);font-weight:600;font-size:clamp(72px,8vw,112px);line-height:1;--tracking:var(--tracking-heading);color:#684833}
+#loading.is-loaded .opening-menu:not([hidden]){display:flex;flex-direction:column;align-items:flex-start;gap:60px;margin:10px 0 0}
+
+#loading.is-loaded button.mug{position:relative;width:204px;min-height:0;height:112px;margin:0 40px 0 6px;padding:0;border:0;border-radius:16px 16px 46px 46px;background:#754631;color:#fff8e6;font-family:var(--font-heading);font-weight:700;font-size:38px;line-height:1;--tracking:var(--tracking-heading);box-shadow:0 8px 0 #513323;cursor:pointer;transition:transform .35s cubic-bezier(.34,1.8,.5,1),box-shadow .12s,opacity .25s}
+#loading.is-loaded #openingPlay.mug{width:250px;height:136px;font-size:50px;background:#5f9a4e;border:0;box-shadow:0 9px 0 #3c6a31}
+.mug-handle{position:absolute;right:-32px;top:18px;width:30px;height:44px;box-sizing:border-box;border:11px solid #754631;border-left:0;border-radius:0 22px 22px 0;pointer-events:none}
+#openingPlay .mug-handle{right:-38px;top:22px;width:38px;height:54px;border-width:13px;border-color:#5f9a4e}
+/* Saucer under each mug, painted behind it. */
+#loading.is-loaded button.mug::after{content:'';position:absolute;z-index:-1;left:-32px;right:-32px;bottom:-26px;height:17px;border-radius:50%;background:#e9d9b0}
+#loading.is-loaded #openingPlay.mug::after{bottom:-29px;height:20px}
+/* Steam on Load: one soft wisp that curls up on hover. */
+#loading.is-loaded #openingSaved.mug::before{content:'';position:absolute;left:44%;bottom:100%;width:12px;height:36px;border-radius:12px;background:#e3d6b8;opacity:0;pointer-events:none}
+#loading.is-loaded #openingSaved.mug:not(:disabled):hover::before{animation:mug-steam 1.4s ease-in infinite}
+/* The barista cat hides inside the Start mug (behind it), peeks out on hover and smiles when pressed. */
+.mug-stage{position:relative}
+#loading.is-loaded button.mug{z-index:1}
+.mug-cat{display:none}
+#loading.is-loaded .mug-cat{display:block;position:absolute;z-index:0;left:51px;top:-65px;width:160px;height:111px;background:url('./title-assets/cat-peek.png') center/contain no-repeat;transform:translateY(95px);transition:transform .4s cubic-bezier(.34,1.8,.5,1);pointer-events:none}
+#loading.is-loaded #openingPlay:not(:disabled):hover + .mug-cat{transform:translateY(0) rotate(-4deg)}
+#loading.is-loaded #openingPlay:not(:disabled):active + .mug-cat{background-image:url('./title-assets/cat-peek-happy.png');transform:translateY(-14px) rotate(4deg) scale(1.06);transition-duration:.12s}
+#loading.is-loaded button.mug:not(:disabled):hover{background:#85543c;transform:translateY(-4px) rotate(-2deg)}
+#loading.is-loaded #openingPlay.mug:not(:disabled):hover{background:#6aa858;transform:translateY(-2px)}
+#loading.is-loaded button.mug:not(:disabled):active,#loading.is-loaded #openingPlay.mug:not(:disabled):active{transform:translateY(4px) scale(1.06,.9);box-shadow:0 1px 0 #3c6a31;transition-duration:.07s}
+#loading.is-loaded button.mug:focus-visible{outline:3px solid #91a077;outline-offset:10px}
+#loading.is-loaded button.mug:disabled{opacity:.45;cursor:default;box-shadow:0 8px 0 #513323}
+@keyframes mug-steam{0%{opacity:0;transform:translateY(8px) scaleY(.6)}30%{opacity:.9}100%{opacity:0;transform:translate(6px,-28px) scaleY(1.1) rotate(10deg)}}
+
+/* Settings: a plain gear in the top right that spins on hover. */
+#loading .opening-gear{position:absolute;top:28px;right:32px;width:64px;min-height:0;height:64px;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:#684833;cursor:pointer}
+#loading .opening-gear[hidden]{display:none}
+#loading .opening-gear svg{display:block;width:52px;height:52px;margin:auto;filter:drop-shadow(0 3px 0 #4a3222);transition:transform .5s cubic-bezier(.34,1.8,.5,1),color .2s}
+#loading .opening-gear:not(:disabled):hover{background:none;transform:none}
+#loading .opening-gear:hover svg{transform:rotate(67.5deg) scale(1.06);color:#7a5640}
+#loading .opening-gear:active svg{transform:rotate(100deg) scale(.88);transition-duration:.1s}
+#loading .opening-gear:focus-visible{outline:3px solid #f0b36b;outline-offset:2px}
+
+/* Live garden scene behind the menu (title-scene.js). The left side fades to cream so the menu stays readable. */
+.title-scene{display:none}
+#loading.is-loaded .title-scene{display:block;position:absolute;inset:0;z-index:0;pointer-events:none}
+#loading.is-loaded .title-scene canvas{display:block;width:100%;height:100%}
+#loading.is-loaded .title-scene::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#fbf3d4 0%,rgba(251,243,212,.92) 22%,rgba(251,243,212,.55) 38%,rgba(251,243,212,0) 56%)}
+#loading.is-loaded .opening-content{position:relative;z-index:1}
+#loading.is-loaded .opening-gear{z-index:2}
