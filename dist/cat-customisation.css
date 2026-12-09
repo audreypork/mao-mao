@@ -87,3 +87,8 @@
 .cat-options{width:340px}
 .cat-swatches{display:grid;grid-template-columns:repeat(5,44px);gap:16px 18px}
 .cat-swatch:before{width:44px;height:44px}
+
+/* Accessory names large enough to read at a glance. */
+.cat-accessory-name{font-size:18px;font-weight:var(--weight-body);color:#493e34;line-height:1.25}
+.cat-options .cat-accessories{padding:16px 8px 20px}
+.cat-accessory-arrow{border:0}

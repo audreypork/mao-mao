@@ -1,3 +1,19 @@
+// Title music starts as early as the browser allows: it tries to play straight away (allowed for sites the
+// player visits often) and otherwise on the very first click, tap or key press, even before the game finishes
+// loading. The file is buffered from the moment the page opens. audio.js adopts this track once the game loads.
+const titleMusic=(()=>{
+  let muted=false;try{muted=localStorage.getItem('cafe-muted')==='true'}catch{}
+  if(typeof Audio!=='function')return null;
+  const track=new Audio('music/title-funk-gr0za.mp3');
+  track.loop=true;track.preload='auto';track.base=.2;track.level=1;track.volume=track.base;track.load();
+  const events=['pointerdown','pointerup','touchend','click','keydown'];
+  const stop=()=>events.forEach(name=>window.removeEventListener(name,begin,true));
+  function begin(){if(muted||track.adopted||!track.paused)return stop();track.play().then(stop,()=>{})}
+  events.forEach(name=>window.addEventListener(name,begin,true));
+  begin();
+  return track;
+})();
+window.maoTitleTrack=titleMusic;
 const screen=document.getElementById('loading');
 const play=document.getElementById('openingPlay');
 play.hidden=true;play.disabled=true;play.className='mug mug-start';
@@ -51,7 +67,7 @@ play.addEventListener('click',()=>{
   },matchMedia('(prefers-reduced-motion: reduce)').matches?0:350);
 });
 retry.addEventListener('click',()=>location.reload());
-import('./game.js?v=cash-bar4').catch(error=>{
+import('./game.js?v=cash-bar5').catch(error=>{
   console.error('Unable to open the café',error);
   failed=true;stopVillage();progress.hidden=true;play.hidden=true;retry.hidden=false;
   status.classList.remove('sr-only');
