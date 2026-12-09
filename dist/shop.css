@@ -89,3 +89,56 @@
 .simple-catalogue .shop-card .shop-sell{background:transparent;border:1px solid #7f9d70;color:#416342}
 @media(min-width:1100px){.upgrade-shop.simple-catalogue{width:min(1100px,calc(100vw - 24px))}.simple-catalogue .shop-items{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.simple-catalogue .shop-items{grid-template-columns:1fr}}
+
+/* Dec 2026: on brand with the Clover phone. Soft cream cards with no outlines, green text,
+   green pill buttons, quiet "Owned" pill, small stars beside the name, calmer nav. */
+.upgrade-shop.simple-catalogue{border:0;border-radius:28px;background:linear-gradient(137deg,#f9f4df 8%,#e7eedc 92%);color:#46614f;box-shadow:0 25px 90px #231a2840}
+.simple-catalogue>header{padding:30px 32px 18px}
+.upgrade-shop.simple-catalogue h2,.simple-catalogue .shop-card h3{color:#46614f}
+.upgrade-shop.simple-catalogue h2#shop-title{font-size:36px;line-height:1.1}
+.upgrade-shop .money-badge{min-width:0;min-height:44px;padding:6px 16px 6px 8px;gap:8px;border:0;border-radius:22px;background:#fffaf0;box-shadow:4px 4px 20px #0000000d;color:#46614f;font-size:20px}
+.upgrade-shop .money-badge .coin-icon{width:28px;height:28px;border:0;font-size:15px}
+/* Section list: plain words, the current one in a soft green pill. */
+.simple-catalogue nav{flex-basis:168px;gap:4px;padding:4px 12px 12px 20px}
+.simple-catalogue nav button{min-height:44px;padding:10px 14px;border-radius:22px;color:#5d7259;font-size:16px;background:transparent}
+.simple-catalogue nav button[aria-current=location]{background:#dce7c7;color:#46614f}
+.simple-catalogue nav button.is-locked{color:#9aa893}
+.simple-catalogue nav button:hover:not([aria-current=location]){background:#ffffff80;color:#46614f}
+.simple-catalogue nav button:focus-visible{outline:none;box-shadow:none;border-radius:22px}
+.simple-catalogue nav button:focus:not(:focus-visible){outline:none}
+.simple-catalogue .section-lock{display:grid;place-items:center;width:16px;height:16px}
+.simple-catalogue .section-lock[hidden]{display:none}
+.simple-catalogue .section-lock svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+/* Sections and cards. */
+.simple-catalogue .shop-section{padding:4px 28px 28px 12px}
+.simple-catalogue .shop-section+.shop-section{padding-top:12px}
+.simple-catalogue .shop-section>h2{font-size:26px;margin:0 0 14px}
+.simple-catalogue .shop-items{gap:16px}
+.simple-catalogue .shop-card,.simple-catalogue .shop-card.is-owned{border:0;border-radius:20px;background:#fffaf0;box-shadow:4px 4px 20px #0000000d}
+.simple-catalogue .shop-portrait,.simple-catalogue .shop-card.is-owned .shop-portrait{margin:8px 8px 0;border-radius:14px;background:radial-gradient(ellipse at 50% 70%,#e4ecd5 0,#eef2e2 55%,#f5f3e6 100%)}
+.simple-catalogue .shop-card[data-status=locked] .shop-portrait{background:#f2efe4}
+.simple-catalogue .shop-card-content{gap:4px;padding:14px 18px 18px}
+.simple-catalogue .shop-card h3{font-size:22px;line-height:1.2}
+.simple-catalogue .shop-description{margin:0 0 12px;font-size:15px;line-height:1.35;color:#5d7259}
+.simple-catalogue .shop-card-heading{gap:8px}.simple-catalogue .shop-card-heading h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.simple-catalogue .shop-card-heading .shop-stars{gap:0;font-size:14px;color:#d5d9c6}
+.simple-catalogue .shop-card-heading .shop-stars .earned{color:#d9a63f}
+/* Buttons: green pill, faded green when you can't afford it, quiet pill once owned. */
+.simple-catalogue .shop-card button,.simple-catalogue .shop-continue{min-height:44px;border:0;border-radius:22px;padding:10px 18px;background:#557854;color:#fff9e8;font:600 17px var(--font-body);letter-spacing:.02em;align-self:stretch;width:100%}
+.simple-catalogue .shop-card button:hover:not(:disabled),.simple-catalogue .shop-continue:hover{background:#456543}
+.simple-catalogue .shop-card button:active:not(:disabled),.simple-catalogue .shop-continue:active{background:#3c5b3b}
+.simple-catalogue .shop-card button:disabled{background:#b7c3b6;color:#fff9e8}
+.simple-catalogue .shop-card button.shop-owned-label:disabled{background:#dce7c7;color:#46614f}
+.simple-catalogue .shop-card .shop-sell{margin-top:4px;min-height:36px;background:transparent;border:0;color:#5d7259;font-size:15px}
+.simple-catalogue .shop-card .shop-sell:hover:not(:disabled){background:#dce7c7;color:#46614f}
+.simple-catalogue .shop-continue{width:auto;min-width:140px}
+.simple-catalogue>footer{padding:14px 32px 22px;background:transparent;backdrop-filter:none}
+.simple-catalogue .shop-message{color:#46614f}
+/* Locks: no outlines anywhere. */
+.simple-catalogue .shop-lock{background:#fffaf0b3;color:#5d7259}
+.simple-catalogue .shop-lock svg{fill:none;stroke:currentColor}
+.shop-locked-section{border:0;border-radius:20px;background:#fffaf099;color:#8a9a83;box-shadow:none}
+.shop-locked-section svg{fill:none}
+.simple-catalogue .shop-section-notice{background:#dce7c7;color:#46614f;border-radius:14px}
+.shop-voter{border:0}
+@media(prefers-reduced-motion:no-preference){.simple-catalogue .shop-card{transition:transform .18s}}
+.simple-catalogue .shop-scroll{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),#0000);mask-image:linear-gradient(#000 calc(100% - 28px),#0000)}
