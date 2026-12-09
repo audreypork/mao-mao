@@ -15,7 +15,12 @@ export function machineCatalogue(kitchen,roundNumber=null,bestProfit=0,layout=[]
  const benefits={1:'Makes drinks automatically',2:'Works 50% faster',3:'Adds a second slot',4:'Adds a third slot',5:'Fully upgraded'};
  for(const m of kitchen.stations.filter(m=>m.slots))items.push({id:'machine:upgrade:'+m.id,title:names[m.type]+' '+(kitchen.stations.filter(s=>s.type===m.type).indexOf(m)+1),description:m.type==='sink'&&m.level===1?'Washes cups automatically':benefits[m.level],currentLevel:m.level,ownedMachine:true,sellId:m.id,sellPrice:resaleValue(m),maxed:m.level===5,price:m.type==='matcha'&&m.level===1?40:[0,25,75,100,150][m.level],tab:'Stations',art:m.type==='matcha'?(m.level===1?'matcha':'matcha-auto'):m.type+Math.min(3,m.level-1),machine:true});
  for(const p of kitchen.stations.filter(m=>m.id==='cups'))items.push({id:'machine:owned:'+p.id,title:'Cup station',description:'Clean cups',ownedMachine:true,maxed:true,sellId:p.id,sellPrice:resaleValue(p),tab:'Stations',art:'cups',machine:true});
- for(const p of layout.filter(p=>!p.fixed&&fixtures.includes(p.kind)))items.push({id:'machine:owned:'+p.id,title:names[p.kind],description:p.stored?'In inventory':'Placed in café',ownedMachine:true,maxed:true,sellId:p.id,sellPrice:resaleValue(p),tab:'Stations',art:p.kind,machine:true});
+ for(const p of layout.filter(p=>!p.fixed&&fixtures.includes(p.kind)&&p.kind!=='counter'))items.push({id:'machine:owned:'+p.id,title:names[p.kind],description:p.stored?'In inventory':'Placed in café',ownedMachine:true,maxed:true,sellId:p.id,sellPrice:resaleValue(p),tab:'Stations',art:p.kind,machine:true});
+ const counters=layout.filter(p=>!p.fixed&&p.kind==='counter');
+ if(counters.length){
+  const sellable=counters.find(p=>resaleValue(p)>0&&!kitchen.stations.some(m=>m.counter===p.id)&&!kitchen.loose?.[p.id]);
+  items.push({id:'machine:owned:counters',title:counters.length>1?counters.length+'× Counters':'Counter',description:'Work surfaces',ownedMachine:true,maxed:true,sellId:sellable?.id,sellPrice:sellable?resaleValue(sellable):0,count:counters.length,tab:'Stations',art:'counter',machine:true});
+ }
  items.sort((a,b)=>Number(!!b.ownedMachine)-Number(!!a.ownedMachine));
  return items;
 }
@@ -38,6 +43,7 @@ export function canAddMachine(kitchen,layout){return layout.filter(p=>p.kind==='
 export function sellMachine(kitchen,wallet,id,layout=[]){
  const machine=kitchen.stations.find(m=>m.id===id&&(m.slots||m.id==='cups')),piece=layout?.find(p=>p.id===id&&!p.fixed&&fixtures.includes(p.kind)),owned=machine??piece;
  if(!owned)return{ok:false,message:'Machine not owned.'};
+ if(resaleValue(owned)<=0)return{ok:false,message:'Free items cannot be sold.'};
  if(piece&&(kitchen.stations.some(s=>s.counter===id)||kitchen.loose[id]))return{ok:false,message:'Move or sell the item on this counter first.'};
  if(machine?.slots?.some(s=>s.production)||machine?.milkSupply)return{ok:false,message:'Empty this machine before selling it.'};
  const type=machine?(machine.type??machine.id):piece.kind;(kitchen.machineUnlocks??={})[type]=true;

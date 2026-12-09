@@ -1,7 +1,7 @@
 .touch-controls{position:fixed;inset:0;z-index:8;pointer-events:none;display:block;user-select:none;-webkit-user-select:none}
 .thumb-pad{position:absolute;left:max(22px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));width:116px;height:116px;border-radius:50%;background:#fff8e862;border:2px solid #fffaf0aa;box-shadow:0 3px 15px #453d3518;display:grid;place-items:center;pointer-events:auto;touch-action:none}
 .thumb-knob{width:50px;height:50px;border-radius:50%;background:#648269d9;border:2px solid #eff4df;box-shadow:0 3px 8px #30452d33;pointer-events:none}
-.touch-action{position:absolute;right:max(28px,env(safe-area-inset-right));bottom:max(32px,env(safe-area-inset-bottom));width:80px;height:80px;border-radius:50%;background:#557854e8;color:#fffaf0;border:3px solid #f5edd8;box-shadow:0 4px 14px #453d3533;pointer-events:auto;touch-action:manipulation;font:700 18px 'DM Sans',sans-serif}
+.touch-action{position:absolute;right:max(28px,env(safe-area-inset-right));bottom:max(32px,env(safe-area-inset-bottom));width:80px;height:80px;border-radius:50%;background:#557854e8;color:#fffaf0;border:3px solid #f5edd8;box-shadow:0 4px 14px #453d3533;pointer-events:auto;touch-action:manipulation;font:var(--weight-body) 18px var(--font-body);--tracking:var(--tracking-body)}
 .touch-action:active{transform:scale(.94);background:#426441}
 .landscape-hint{display:none}
 @media(any-pointer:coarse),(max-width:900px){

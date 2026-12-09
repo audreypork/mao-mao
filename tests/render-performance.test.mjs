@@ -1,3 +1,4 @@
+import {settleTray} from '../dist/tray.js';
 import {bindMachineAliases,migrateMachines} from '../dist/machines.js';
 import {renderMachineContents} from '../dist/machine-render.js';
 import test from 'node:test';
@@ -17,7 +18,9 @@ function counter(x=0,z=0){
 const source=fs.readFileSync(new URL('../dist/game.js',import.meta.url),'utf8');
 test('counter joins update for drag, rotation, storage and replacement, but skip idle frames',()=>{
  const sync=createCountertopSync(),a=counter(),b=counter(1.55),models=[a,b];
+ a.userData.top.position.y=.895;a.userData.cabinet.position.y=.4675;
  assert.equal(sync(models,1.55),true);
+ assert.equal(a.userData.top.position.y,.895);assert.equal(a.userData.cabinet.position.y,.4675);
  assert.equal(a.userData.top.scale.x,(.745+.775)/1.49);
  assert.equal(sync(models,1.55),false);
  b.position.y=.13;assert.equal(sync(models,1.55),true);
@@ -32,7 +35,7 @@ test('cup refresh preserves meshes during prep and rebuilds visible transitions 
  const state=initialStations();state.upgrades={coffee:0,sink:0};bindMachineAliases(migrateMachines(state));
  const models=[],stationModels=new Map(state.stations.map(s=>[s.id,new THREE.Group()]));
  let creations=0,disposals=0;
- const context=vm.createContext({renderMachineContents,milkJug:()=>new THREE.Group(),countertops:state,cupModels:models,stationModels,mats:{},cupVisualKey,
+ const context=vm.createContext({settleTray,traySwap:{setAttribute(){}},drinkName:()=>'',renderMachineContents,milkJug:()=>new THREE.Group(),countertops:state,cupModels:models,stationModels,mats:{},cupVisualKey,
   disposeModel(m){disposals++;m.removeFromParent()},
   art:{cup(){creations++;return new THREE.Group()}},coffeeSlots:()=>['brew'],sinkSlots:()=>[],
   actor:new THREE.Group(),upgrades:state.upgrades,

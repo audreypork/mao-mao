@@ -1,47 +1,72 @@
-import {syncStaffOrders,canWorkDrink} from './staff-orders.js?v=drink-owner2';
+import {createRouteCache} from './performance-budget.js?v=performance1';
+import {staffRole} from './staff-roles.js';
+import {tickServer,tickWasher} from './staff-service.js?v=washer-bin1';
+import {preparationCustomers} from './order-queue.js';
+import {workerAreaSize,rollWorkerArea,squareWorkArea,inWorkArea} from './staff-area.js?v=worker-area1';
+import {canPassActors} from './player-movement.js?v=worker-counter-wages1';
+import {syncStaffOrders,canWorkDrink} from './staff-orders.js?v=dirty-handoff2';
 import {startAutoMilk} from './milk.js?v=ready-milk1';
 import {addMatchaMilk} from './matcha.js?v=barista-handoff1';
 import {GRID,centerOf,occupied,tileAt} from './layout.js?v=barista-handoff1';
 import {bestShiftProfit} from './progression.js?v=barista-handoff1';
 import {ingredients,RECIPES,addIngredient,isColdMilkCup} from './recipes.js?v=barista-handoff1';
 import {machineSlotState,machineView} from './machines.js?v=machine-rewards1';
-export const BARISTA_WAGE=20;
+export const BARISTA_WAGE=15;
+export function baristaWage(person){const size=workerAreaSize(person),role=staffRole(person);return role==='washer'?5+(size-3)*2:role==='server'?10+(size-5)*5:size*5}
+export function totalStaffWages(team){return team.reduce((total,person)=>total+baristaWage(person),0)}
 export const HIRING_TARGET=100;
 export function bestShiftEarnings(round){return bestShiftProfit(round)}
 const NAMES=['Mochi','Miso','Maple','Bean','Coco','Peach','Sesame','Olive'];
 // The saved shortlist belongs to a completed-shift count, including retries.
-export function recruitCandidates(kitchen,round){
+export function recruitCandidates(kitchen,round,random=Math.random){
  const key=Math.max(0,round.shiftsCompleted??round.number??0),staff=kitchen.staff??={};
  if(staff.shortlistRound!==key||!Array.isArray(staff.shortlist)){
-  staff.shortlistRound=key;staff.shortlist=Array.from({length:3},(_,i)=>({candidateId:'candidate-'+key+'-'+i,name:NAMES[(key*3+i)%NAMES.length],face:(key*3+i)%NAMES.length,speed:[1.8,2.3,2.8][i],maxRadius:[6,5,4][i],specialty:(key+i)%2?'matcha':'coffee'}));
- }return staff.shortlist;
+  const pool=Array.from({length:3},(_,i)=>({candidateId:'candidate-'+key+'-'+i,name:NAMES[(key*3+i)%NAMES.length],face:(key*3+i)%NAMES.length,speed:[1.8,2.3,2.8][i],workAreaSize:rollWorkerArea(random),specialty:(key+i)%2?'matcha':'coffee'}));
+  for(const [i,role] of ['server','washer'].entries())pool.push({candidateId:'candidate-'+key+'-'+role,name:NAMES[(key*3+3+i)%NAMES.length],face:(key*3+3+i)%NAMES.length,role,speed:role==='server'?2.8:2.3,workAreaSize:workerAreaSize(pool[i])+(role==='server'?2:0)});
+  const remaining=[0,1,2,3,4],chosen=[];
+  for(let i=0;i<3;i++){const roll=random(),at=Math.floor(Math.max(0,Math.min(.999999,Number.isFinite(roll)?roll:0))*remaining.length);chosen.push(remaining.splice(at,1)[0])}
+  staff.shortlistRound=key;staff.shortlist=chosen.sort((a,b)=>a-b).map(i=>pool[i]);
+ }
+ // Older saves offered five friends. Keep their rolled traits and any already hired friend
+ // while reducing that saved offer to three. Never reroll by reopening the phone.
+ if(staff.shortlist.length>3){
+  const hired=new Set((staff.members??[]).map(p=>p.candidateId));
+  const ranked=staff.shortlist.map((person,i)=>({person,i,rank:(i+key)%staff.shortlist.length})).sort((a,b)=>Number(hired.has(b.person.candidateId))-Number(hired.has(a.person.candidateId))||a.rank-b.rank).slice(0,3).sort((a,b)=>a.i-b.i);
+  staff.shortlist=ranked.map(x=>x.person);
+ }
+ for(const candidate of staff.shortlist)candidate.workAreaSize=workerAreaSize(candidate);return staff.shortlist;
 }
 export function closeRecruitment(kitchen,round){if(round.phase==='playing')return{ok:false};recruitCandidates(kitchen,round);kitchen.staff.selectionRound=kitchen.staff.shortlistRound;return{ok:true}}
 // One specialty tip per served drink; multiple matching hires do not stack.
 export function specialtyTip(kitchen,drink){return staffMembers(kitchen).some(p=>p.onDuty&&p.specialty===p.job&&ingredients(drink)?.includes(p.specialty)&&kitchen.stations.some(m=>m.id===p.machineId&&m.counter))?1:0}
-export function staffStations(kitchen){const counts={coffee:0,matcha:0};return kitchen.stations.filter(m=>['coffee','matcha'].includes(m.type??m.id)).map(m=>({id:m.id,type:m.type??m.id,placed:!!m.counter,label:((m.type??m.id)==='coffee'?'Coffee':'Matcha')+' '+(++counts[m.type??m.id])})).filter(m=>m.placed)}
+export function staffStations(kitchen,role='barista'){
+ if(role==='server')return[{id:'order-counter',type:'server',role,counter:'order-counter',rotation:1,placed:true,label:'Serving counter'}];
+ const types=role==='washer'?['sink']:['coffee','matcha'],counts={coffee:0,matcha:0,sink:0};
+ return kitchen.stations.filter(m=>types.includes(m.type??m.id)).map(m=>({...m,type:m.type??m.id,role,placed:!!m.counter,label:({coffee:'Coffee',matcha:'Matcha',sink:'Sink'})[m.type??m.id]+' '+(++counts[m.type??m.id])})).filter(m=>m.placed);
+}
 export function staffMembers(kitchen){
  const team=kitchen.staff?.members??(kitchen.staff?.hired?[kitchen.staff]:[]);
- for(const [i,person] of team.entries()){person.id??='staff-'+(i+1);person.name??=NAMES[i%NAMES.length];person.face??=i%NAMES.length;person.present??=true;person.speed??=2.3;person.maxRadius??=8;
-  if(person.machineId===undefined)person.machineId=staffStations(kitchen).find(m=>m.type===(person.job??'coffee'))?.id??null;
+ for(const [i,person] of team.entries()){person.id??='staff-'+(i+1);person.name??=NAMES[i%NAMES.length];person.face??=i%NAMES.length;if(person.hired)person.present=true;else person.present??=true;person.speed??=2.3;person.role=staffRole(person);person.workAreaSize=workerAreaSize(person);
+  if(person.machineId===undefined)person.machineId=staffStations(kitchen,staffRole(person)).find(m=>m.type===(person.job??(staffRole(person)==='washer'?'sink':staffRole(person)==='server'?'server':'coffee')))?.id??null;
  }
  return team;
 }
-export function hireBarista(kitchen,round,money=Infinity,candidateId=null){
+export function hireBarista(kitchen,round,money=Infinity,candidateId=null,machineId=null){
  if(round.phase==='playing')return{ok:false,message:'Hire between shifts.'};
  if(bestShiftEarnings(round)<HIRING_TARGET)return{ok:false,message:'Hiring unlocks at $100 profit.'};
- const members=staffMembers(kitchen),stations=staffStations(kitchen),machine=stations.find(m=>!members.some(p=>p.machineId===m.id));
- if(!machine)return{ok:false,message:'All stations are staffed.'};
- if(money<(members.length+1)*BARISTA_WAGE)return{ok:false,message:'Not enough for this shift’s wages.'};
- const candidates=recruitCandidates(kitchen,round);if((kitchen.staff.hiredRound===kitchen.staff.shortlistRound||kitchen.staff.selectionRound===kitchen.staff.shortlistRound))return{ok:false,message:'One new hire per shift.'};const candidate=candidates.find(c=>candidateId?c.candidateId===candidateId:!members.some(p=>p.candidateId===c.candidateId));
+ const members=staffMembers(kitchen);
+ const candidates=recruitCandidates(kitchen,round);if((kitchen.staff.hiredRound===kitchen.staff.shortlistRound))return{ok:false,message:'One new hire per shift.'};const candidate=candidates.find(c=>candidateId?c.candidateId===candidateId:!members.some(p=>p.candidateId===c.candidateId));
  if(!candidate||members.some(p=>p.candidateId===candidate.candidateId))return{ok:false,message:'Choose an available candidate.'};
+ const role=staffRole(candidate),stations=staffStations(kitchen,role),machine=stations.find(m=>(!machineId||m.id===machineId)&&(role==='server'||!members.some(p=>p.machineId===m.id)));
+ if(!machine)return{ok:false,message:role==='washer'?'Place an unstaffed sink first.':'All stations are staffed.'};
+ if(money<totalStaffWages(members)+baristaWage(candidate))return{ok:false,message:'Not enough for this shift’s wages.'};
  const serial=kitchen.staff?.nextId??members.length+1;
- const person={id:'staff-'+serial,name:NAMES[(serial-1)%NAMES.length],face:(serial-1)%NAMES.length,...candidate,hired:true,role:'barista',machineId:machine.id,job:machine.type,onDuty:false,present:false};
+ const person={id:'staff-'+serial,name:NAMES[(serial-1)%NAMES.length],face:(serial-1)%NAMES.length,...candidate,hired:true,role,machineId:machine.id,job:machine.type,onDuty:false,present:true};
  kitchen.staff={...kitchen.staff,hiredRound:kitchen.staff.shortlistRound,members:[...members,person],nextId:serial+1};return{ok:true};
 }
 export function confirmStaff(kitchen,round,money){
  if(round.phase==='playing')return{ok:true};
- const members=staffMembers(kitchen);if(members.length*BARISTA_WAGE>money||members.some(p=>!staffStations(kitchen).some(m=>m.id===p.machineId)))return{ok:false};
+ const members=staffMembers(kitchen);if(totalStaffWages(members)>money||members.some(p=>!staffStations(kitchen,staffRole(p)).some(m=>m.id===p.machineId)))return{ok:false};
  for(const person of members){person.present=true;person.displayMachineId=person.machineId;person.scheduled=true;delete person.motion;delete person.task;person.held=null}return{ok:true};
 }
 export function removeStaff(kitchen,round,id){
@@ -50,17 +75,17 @@ export function removeStaff(kitchen,round,id){
  kitchen.staff={...kitchen.staff,members:members.filter(p=>p.id!==id),nextId:kitchen.staff?.nextId??members.length+1};return{ok:true};
 }
 export function assignStaff(kitchen,round,id,machineId){
- const members=staffMembers(kitchen),person=members.find(p=>p.id===id),machine=staffStations(kitchen).find(m=>m.id===machineId);
+ const members=staffMembers(kitchen),person=members.find(p=>p.id===id),machine=staffStations(kitchen,staffRole(person)).find(m=>m.id===machineId);
  if(!person||!machine)return{ok:false};
- const other=members.find(p=>p.id!==id&&p.machineId===machineId);
- if(other){releaseAssignment(kitchen,other);other.machineId=person.machineId;other.job=staffStations(kitchen).find(m=>m.id===other.machineId)?.type??other.job}
+ const other=staffRole(person)==='server'?null:members.find(p=>p.id!==id&&p.machineId===machineId);
+ if(other){releaseAssignment(kitchen,other);other.machineId=person.machineId;other.job=staffStations(kitchen,staffRole(other)).find(m=>m.id===other.machineId)?.type??other.job}
  releaseAssignment(kitchen,person);person.machineId=machine.id;person.job=machine.type;person.scheduled=true;
  for(const p of [person,other].filter(Boolean))if(p.task&&p.held&&!RECIPES[p.task.recipe]?.includes(p.job))p.task.phase='return';return{ok:true};
 }
 function releaseAssignment(k,p){for(const m of k.stations)for(const slot of m.slots??[]){if(slot.production?.staffOwner===p.id){delete slot.production.staffOwner;delete slot.production.staffToken}}if(p.held&&p.task){p.task.phase=p.held==='milk'?'return':'deliver';delete p.task.slot;delete p.task.token}else p.task=null;p.blocked=null}
 // Choose clear floor inside the kitchen, even after stations are rearranged.
 export function staffPosition(kitchen,layout,person=staffMembers(kitchen)[0],used=[]){
- const machine=kitchen.stations.find(m=>m.id===person?.machineId&&m.counter);
+ const machine=staffStations(kitchen,staffRole(person)).find(m=>m.id===person?.machineId&&m.counter);
  const counter=layout.find(p=>p.id===machine?.counter&&!p.stored),tiles=[];
  for(let row=0;row<GRID.rows;row++)for(let column=0;column<GRID.columns;column++)if(!occupied(layout,column,row)&&!used.some(p=>p.column===column&&p.row===row))tiles.push({column,row});
  const front=counter?[[0,1],[1,0],[0,-1],[-1,0]][machine?.rotation??0]:[0,0];
@@ -68,14 +93,33 @@ export function staffPosition(kitchen,layout,person=staffMembers(kitchen)[0],use
  if(!tiles.length)return null;const at=centerOf(tiles[0].column,tiles[0].row),target=counter?centerOf(counter.column,counter.row):at;
  return{...at,column:tiles[0].column,row:tiles[0].row,angle:Math.atan2(target.x-at.x,target.z-at.z)};
 }
+export function staffWorkArea(kitchen,layout,person){
+ const machine=staffStations(kitchen,staffRole(person)).find(m=>m.id===person.machineId&&m.counter),piece=layout.find(p=>p.id===machine?.counter&&!p.stored);
+ if(!piece)return null;const [dx,dz]=directions[machine.rotation??0];
+ return squareWorkArea({column:piece.column+dx,row:piece.row+dz},workerAreaSize(person));
+}
+export function staffMachineFront(kitchen,layout,person,at){
+ if(!person.onDuty||person.moving||staffRole(person)!=='barista')return [];
+ const machine=kitchen.stations.find(m=>m.id===person.machineId),piece=layout.find(p=>!p.stored&&p.id===machine?.counter);
+ if(!piece)return [];
+ const c=centerOf(piece.column,piece.row),dx=c.x-at.x,dz=c.z-at.z,d=Math.hypot(dx,dz);
+ if(d<.75||d>1.65||(dx*Math.sin(at.angle??0)+dz*Math.cos(at.angle??0))/d<.8)return [];
+ const front=[];for(let reach=.15;reach<d-.70;reach+=.15)front.push({x:at.x+dx/d*reach,z:at.z+dz/d*reach,id:person.id+'-machine-front'});
+ return front;
+}
+export function staffWorldPositions(kitchen,layout,playing){
+ const positions=[],used=[];
+ for(const person of staffMembers(kitchen)){if(!person.present)continue;const at=playing&&person.motion?person.motion:staffPosition(kitchen,layout,{...person,machineId:person.displayMachineId??person.machineId},used);if(at){positions.push({...at,id:person.id});used.push(at)}}return positions;
+}
+export function staffCollisionPositions(kitchen,layout,playing){const positions=staffWorldPositions(kitchen,layout,playing);return positions.flatMap(at=>[at,...(playing?staffMachineFront(kitchen,layout,staffMembers(kitchen).find(p=>p.id===at.id),at):[])])}
 export function startStaffShift(kitchen,wallet,layout=[]){
- let wages=0;
+ let wages=0;const used=[];
  if(kitchen.staff)kitchen.staff.drinks=[];
  for(const person of staffMembers(kitchen)){
-  person.task=null;person.blocked=null;person.held=null;person.moving=false;person.motion=layout.length?staffPosition(kitchen,layout,person):null;
-  const placed=staffStations(kitchen).some(m=>m.id===person.machineId);
-  person.onDuty=placed&&person.scheduled!==false&&wallet.money-wages>=BARISTA_WAGE;
-  if(person.onDuty)wages+=BARISTA_WAGE;
+  person.task=null;person.blocked=null;person.held=null;person.moving=false;person.motion=layout.length?staffPosition(kitchen,layout,person,used):null;if(person.motion)used.push(person.motion);
+  const placed=staffStations(kitchen,staffRole(person)).some(m=>m.id===person.machineId);
+  person.onDuty=placed&&person.scheduled!==false&&wallet.money-wages>=baristaWage(person);
+  if(person.onDuty)wages+=baristaWage(person);
  }
  if(kitchen.staff)kitchen.staff.wagesDue=wages;
  return wages;
@@ -90,34 +134,38 @@ const openTile=(layout,p)=>p.column>=0&&p.column<GRID.columns&&p.row>=0&&p.row<G
 function approach(layout,piece,rotation){
  if(!piece||piece.stored)return null;const [dx,dz]=directions[rotation??piece.rotation??0];const p={column:piece.column+dx,row:piece.row+dz};return openTile(layout,p)?p:null;
 }
-export function staffPath(layout,position,destination,bounds=null){
- const within=p=>!bounds||Math.hypot(p.column-bounds.column,p.row-bounds.row)<=bounds.radius+1e-8;
+export function staffPath(layout,position,destination,bounds=null,avoid=[]){
+ const within=p=>inWorkArea(bounds,p);
  if(!within(destination??{}))return null;
  if(!position||!destination||!openTile(layout,destination))return null;
  const start=tileAt(position.x,position.z);if(!openTile(layout,start))return null;
  const queue=[start],seen=new Map([[cellKey(start),null]]);let found=false;
  for(let i=0;i<queue.length;i++){const p=queue[i];if(cellKey(p)===cellKey(destination)){found=true;break}
-  for(const [dx,dz] of directions){const next={column:p.column+dx,row:p.row+dz},key=cellKey(next);if(openTile(layout,next)&&within(next)&&!seen.has(key)){seen.set(key,p);queue.push(next)}}
+  for(const [dx,dz] of directions){const next={column:p.column+dx,row:p.row+dz},key=cellKey(next);if(openTile(layout,next)&&(cellKey(next)===cellKey(destination)||avoid.every(actor=>{const c=centerOf(next.column,next.row);return Math.hypot(c.x-actor.x,c.z-actor.z)>.5}))&&(within(next)||(!within(start)&&!within(p)))&&!seen.has(key)){seen.set(key,p);queue.push(next)}}
  }
  if(!found)return null;const path=[];let at=destination;while(at){path.unshift(centerOf(at.column,at.row));at=seen.get(cellKey(at))}return path;
 }
-function workerPath(person,layout,target){return staffPath(layout,person.motion,target,person.workArea)}
-function walk(person,layout,target,dt,players){
- const path=workerPath(person,layout,target);if(!path){person.blocked='Path blocked';return false}
+const routeCaches=new WeakMap();
+function prepareRoutes(layout){let cache=routeCaches.get(layout);if(!cache){cache=createRouteCache();routeCaches.set(layout,cache)}cache.prepare(layout,GRID.columns,GRID.rows);return cache}
+function workerPath(person,layout,target){if(!person.motion||!target)return null;const cache=routeCaches.get(layout)??prepareRoutes(layout);return cache.get(tileAt(person.motion.x,person.motion.z),target,person.workArea,()=>staffPath(layout,person.motion,target,person.workArea))}
+function unreachableTask(person){if(staffRole(person)!=='barista')return person.task?.destinationLabel??'Cannot reach work area';const phase=person.task?.phase;return phase==='fetch'||phase==='plan'?'Cannot reach cup':phase==='milk-fetch'?'Cannot reach milk fridge':phase==='return'?'No reachable space to put this down':'Cannot reach machine'}
+function walk(person,layout,target,dt,players,reach=0){
+ const path=(reach?staffPath(layout,person.motion,target,person.workArea,players):null)??workerPath(person,layout,target);if(!path){person.blocked=unreachableTask(person);return false}
+ const destination=centerOf(target.column,target.row);if(reach&&Math.hypot(person.motion.x-destination.x,person.motion.z-destination.z)<=reach)return true;
  // Recenter only along the current corridor, never cut diagonally through a corner.
  if(path.length>1){const next=path[1];if((Math.abs(next.x-person.motion.x)<.001||Math.abs(next.z-person.motion.z)<.001)&&Math.hypot(next.x-person.motion.x,next.z-person.motion.z)<=GRID.size+.001)path.shift()}
  let budget=Math.max(0,dt)*(person.speed??WALK_SPEED);
  for(const point of path){const dx=point.x-person.motion.x,dz=point.z-person.motion.z,distance=Math.hypot(dx,dz);if(distance<.001)continue;if(budget<=0)return false;
-  const amount=Math.min(distance,budget),x=person.motion.x+dx/distance*amount,z=person.motion.z+dz/distance*amount;
-  if(players.some(p=>Math.hypot(x-p.x,z-p.z)<.55&&Math.hypot(x-p.x,z-p.z)<Math.hypot(person.motion.x-p.x,person.motion.z-p.z))){person.blocked='Path blocked';return false}
+  const amount=Math.min(Math.max(0,distance-(point===path[path.length-1]?reach:0)),budget),x=person.motion.x+dx/distance*amount,z=person.motion.z+dz/distance*amount;
+  if(!canPassActors(person.motion,{x,z},players)){person.blocked=unreachableTask(person)+' — someone is in the way';return false}
   person.motion.angle=Math.atan2(dx,dz);person.motion.x=x;person.motion.z=z;person.moving=true;budget-=amount;if(amount<distance)return false;
  }
  return true;
 }
 function facePiece(person,piece){if(!piece)return;const at=centerOf(piece.column,piece.row);person.motion.angle=Math.atan2(at.x-person.motion.x,at.z-person.motion.z)}
-function waitingOrders(customers){return customers.people.filter(p=>p.phase==='waiting').flatMap(p=>p.items??[p.order]).filter(r=>RECIPES[r])}
+function waitingOrders(customers){return preparationCustomers(customers).flatMap(({customer:p})=>p.items??[p.order]).filter(r=>RECIPES[r])}
 function sources(kitchen,recipe,job,lockedIds,ticket=null){
- const list=[],valid=cup=>{const parts=ingredients(cup);return parts&&(!isColdMilkCup(cup)||RECIPES[recipe].includes('ice'))&&!parts.includes(job)&&parts.every(i=>RECIPES[recipe].includes(i))&&!(job==='coffee'&&RECIPES[recipe].includes('matcha')&&!parts.includes('matcha')&&staffMembers(kitchen).some(p=>p.onDuty&&p.job==='matcha'))};
+ const list=[],valid=cup=>{const parts=ingredients(cup);return parts&&(!isColdMilkCup(cup)||RECIPES[recipe].includes('ice'))&&!parts.includes(job)&&parts.every(i=>RECIPES[recipe].includes(i))};
  for(const machine of kitchen.stations){if(!machine.counter||lockedIds.includes(machine.id))continue;
   if((machine.type??machine.id)==='cups'&&machine.cups>0&&valid('clean'))list.push({kind:'holder',id:machine.id,counter:machine.counter,rotation:machine.rotation,cup:'clean'});
   for(let index=0;index<(machine.slots?.length??0);index++){const p=machine.slots[index].production,resume=!!ticket&&p?.drinkId===ticket.id&&ingredients(p.drink)?.includes(job),cup=resume?p.drink:machineSlotState(machine,index).output;if(cup&&(resume||valid(cup)))list.push({kind:'machine',id:machine.id,counter:machine.counter,rotation:machine.rotation,index,cup,resume})}
@@ -149,13 +197,18 @@ function claimProduction(person,machine,index,recipe,drinkId){
  if(machine.type==='matcha'&&!p.poured&&!p.automatic){p.automatic=true;p.remaining=p.ready?0:4*(1-(p.progress??0))}
 }
 function prepDirtyMilk(kitchen,machine,recipe,drink){
- return machine.type==='coffee'&&recipe==='dirty-matcha-latte'&&ingredients(drink)?.includes('coffee')&&!ingredients(drink).includes('matcha')&&!ingredients(drink).includes('milk')&&!(machine.milk?.amount>0)&&!staffMembers(kitchen).some(p=>p.onDuty&&p.job==='matcha');
+ return machine.type==='coffee'&&recipe==='dirty-matcha-latte'&&ingredients(drink)?.includes('coffee')&&!ingredients(drink).includes('matcha')&&!ingredients(drink).includes('milk');
 }
 function hotMilkNeeded(recipe,drink){const target=RECIPES[recipe],parts=ingredients(drink);return target?.includes('milk')&&!target.includes('ice')&&parts&&!parts.includes('milk')&&target.filter(i=>i!=='milk').every(i=>parts.includes(i))}
 export function tickStaff(kitchen,customers,dt,lockedIds=[],extraHeld=null,layout=[],players=[]){
- if(!layout.length||dt<=0)return false;let changed=false;const team=staffMembers(kitchen),drinks=syncStaffOrders(kitchen,customers,team,extraHeld);
+ if(!layout.length||dt<=0)return false;prepareRoutes(layout);let changed=false;const team=staffMembers(kitchen),drinks=syncStaffOrders(kitchen,customers,team,extraHeld);
  for(const person of team){person.moving=false;person.blocked=null;if(!person.onDuty)continue;
   person.motion??=staffPosition(kitchen,layout,person);if(!person.motion)continue;
+  if(staffRole(person)!=='barista'){
+   person.workArea=staffWorkArea(kitchen,layout,person);
+   const context={kitchen,customers,person,dt,lockedIds,layout,drinks,team,approach,workerPath,facePiece,walk:(target)=>walk(person,layout,target,dt,[...players,...team.filter(p=>p!==person&&p.present&&p.motion).map(p=>p.motion)],.55)};
+   changed=(staffRole(person)==='server'?tickServer(context):tickWasher(context))||changed;continue;
+  }
   let ticket=drinks.find(d=>d.id===person.task?.drinkId);
   if(person.task&&!ticket&&person.task.phase!=='return'){if(person.held)person.task.phase='return';else person.task=null}
   if(!person.task){ticket=drinks.find(d=>canWorkDrink(d,person,kitchen));if(ticket){ticket.owner=person.id;person.task={recipe:ticket.recipe,drinkId:ticket.id,job:person.job,phase:'plan'}}}
@@ -167,7 +220,7 @@ export function tickStaff(kitchen,customers,dt,lockedIds=[],extraHeld=null,layou
 }
 function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,players,ticket){
  const machine=kitchen.stations.find(m=>m.id===person.machineId&&m.counter),piece=layout.find(p=>p.id===machine?.counter),home=approach(layout,piece,machine?.rotation);
- person.workArea=home?{...home,radius:person.maxRadius??8}:null;
+ person.workArea=staffWorkArea(kitchen,layout,person);
  const liveOrders=waitingOrders(customers);let task=person.task;
  // A player may supply the order while the worker is fetching its cup.
  if(task&&['fetch','deliver'].includes(task.phase)&&machine?.slots.some(s=>{const p=s.production,parts=ingredients(p?.drink??(p?machine.type:null));return p&&p.drinkId===task.drinkId&&!p.staffOwner&&parts&&(!isColdMilkCup(p.drink)||RECIPES[task.recipe].includes('ice'))&&parts.every(i=>RECIPES[task.recipe].includes(i))})){
@@ -180,13 +233,13 @@ function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,play
  task=person.task;if(!task)return false;
  if(task?.phase==='return'){
   const target=returnTargets(kitchen,layout,person,lockedIds).find(s=>workerPath(person,layout,approach(layout,layout.find(p=>p.id===s.counter),s.rotation)));
-  if(!target){person.blocked='Path blocked';return false}if(!walk(person,layout,approach(layout,layout.find(p=>p.id===target.counter),target.rotation),dt,players))return false;
+  if(!target){person.blocked=unreachableTask(person);return false}if(!walk(person,layout,approach(layout,layout.find(p=>p.id===target.counter),target.rotation),dt,players))return false;
   if(target.kind==='resume'){const m=kitchen.stations.find(m=>m.id===target.id);m.slots[target.index].production={...task.resume,drinkId:task.drinkId};delete m.slots[target.index].production.staffOwner;delete m.slots[target.index].production.staffToken;m.slots[target.index].input=task.resume.inputCup??person.held}
   else if(target.kind==='holder'){const holder=kitchen.stations.find(m=>m.id===target.id);if(holder.cups>=(kitchen.upgrades?.cups??3))return false;holder.cups++}
   else if(target.kind==='loose'){if(kitchen.loose[target.counter])return false;kitchen.loose[target.counter]=person.held}
   person.held=null;finishTask(person,machine);return true;
  }
- if(!machine||!home){person.blocked='Path blocked';return false}
+ if(!machine||!home){person.blocked='Cannot reach machine';return false}
  if(task?.phase==='plan'){
   if(lockedIds.includes(machine.id)){person.blocked='Station busy';return false;}
   for(let index=0;index<machine.slots.length;index++){
@@ -199,11 +252,11 @@ function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,play
   const orders=ticket?[ticket.recipe]:[];
   for(const recipe of orders){const source=sources(kitchen,recipe,machine.type,lockedIds,ticket).find(s=>workerPath(person,layout,approach(layout,layout.find(p=>p.id===s.counter),s.rotation)));
    if(source&&workerPath(person,layout,home)){person.task={recipe,drinkId:ticket.id,job:machine.type,phase:'fetch',source};break}}
-  if(person.task.phase==='plan'){person.blocked=kitchen.stations.some(m=>m.type==='sink'&&m.slots?.some(s=>s.production==='dirty'))?'Waiting for clean cups':'Path blocked'}
+  if(person.task.phase==='plan'){person.blocked=kitchen.stations.some(m=>m.type==='sink'&&m.slots?.some(s=>s.production==='dirty'))?'Waiting for clean cups':'Cannot reach cup'}
   return false;
  }
  if(task.phase==='fetch'){
-  const source=task.source,target=approach(layout,layout.find(p=>p.id===source.counter),source.rotation);if(!target||!workerPath(person,layout,target)){person.blocked='Path blocked';return false}
+  const source=task.source,target=approach(layout,layout.find(p=>p.id===source.counter),source.rotation);if(!target||!workerPath(person,layout,target)){person.blocked=unreachableTask(person);return false}
   if(!walk(person,layout,target,dt,players))return false;
   facePiece(person,layout.find(p=>p.id===source.counter));
   const original=source.kind==='machine'?kitchen.stations.find(m=>m.id===source.id)?.slots[source.index]?.production:null;
@@ -222,7 +275,7 @@ function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,play
   if(!earlyMilk&&!machineSlotState(machine,task.slot).output)return false;
   if(!liveOrders.includes(task.recipe)||(!earlyMilk&&!hotMilkNeeded(task.recipe,p.drink))){finishTask(person,machine);return false}
   if(machine.type==='coffee'&&machine.milk?.amount>0&&(!machine.milk.targetRecipe||machine.milk.targetRecipe===task.recipe)&&(!machine.milk.targetToken||!machine.slots.some(s=>s.production?.staffToken===machine.milk.targetToken))){machine.milk.targetToken=task.token;task.phase='steam';return true}
-  const fridge=layout.find(p=>p.kind==='fridge'&&!p.stored&&workerPath(person,layout,approach(layout,p)));if(!fridge){person.blocked='Path blocked';return false;}
+  const fridge=layout.find(p=>p.kind==='fridge'&&!p.stored&&workerPath(person,layout,approach(layout,p)));if(!fridge){const placed=layout.filter(p=>p.kind==='fridge'&&!p.stored);person.blocked=!placed.length?'Place a milk fridge':placed.every(p=>!inWorkArea(person.workArea,approach(layout,p)??{}))?'Milk fridge outside my work area':'Cannot reach milk fridge';return false;}
   task.prepMilk=earlyMilk;task.fridge=fridge.id;task.phase='milk-fetch';return false;
  }
  if(task.phase==='milk-fetch'){

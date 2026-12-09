@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {COUNTER_TOP,COUNTER_CUP_Y} from '../dist/counter-dimensions.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -14,10 +15,10 @@ test('inventory stations land on the counter under the cursor at different camer
   const target=layout.find(p=>p.id==='counter-1'),c=centerOf(target.column,target.row);
   const camera=new THREE.PerspectiveCamera(45,1.5,.1,100);
   camera.position.set(Math.sin(yaw)*15,15,Math.cos(yaw)*15);camera.lookAt(c.x,0,c.z);camera.updateMatrixWorld();
-  const pointer=new THREE.Vector3(c.x,1.145,c.z).project(camera),raycaster=new THREE.Raycaster();
+  const pointer=new THREE.Vector3(c.x,COUNTER_CUP_Y,c.z).project(camera),raycaster=new THREE.Raycaster();
   const floorPoint=(x,y)=>{raycaster.setFromCamera(new THREE.Vector2(x,y),camera);return raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-.1),new THREE.Vector3())};
   const edit={station:'coffee',candidate:null},model=new THREE.Group();
-  const context=vm.createContext({THREE,layout,countertops,edit,raycaster,floorPoint,kitchenTileAt,clampedTileAt,centerOf,stationPlacement,
+  const context=vm.createContext({COUNTER_TOP,COUNTER_CUP_Y,THREE,layout,countertops,edit,raycaster,floorPoint,kitchenTileAt,clampedTileAt,centerOf,stationPlacement,
    inventoryDrag:true,freeInventoryPosition:null,purchasePlacement:true,stationModels:new Map([['coffee',model]]),
    clearPlacementConflicts(){},editMessage(){},selectionOutline:new THREE.Group(),
    tileHighlight:{visible:false,position:new THREE.Vector3(),material:new THREE.MeshBasicMaterial()},

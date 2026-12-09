@@ -1,3 +1,4 @@
+import {createFrameGate} from './performance-budget.js?v=performance1';
 import * as THREE from 'three';
 
 // A self-contained miniature: none of these rooms change the playable kitchen.
@@ -69,10 +70,10 @@ export function createOpeningVillage(host){
   room.userData.fadeMaterials=[...local.values()];
  }
  materials.forEach(material=>material.dispose());
- const start=performance.now();let frame,disposed=false;
- function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);const aspect=w/h;const halfWidth=Math.max(13,10.5*aspect);camera.left=-halfWidth;camera.right=halfWidth;camera.top=halfWidth/aspect;camera.bottom=-halfWidth/aspect;camera.updateProjectionMatrix()}
+ const start=performance.now(),frameDue=createFrameGate(30);let frame,disposed=false,settled=false;
+ function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);const aspect=w/h;const halfWidth=Math.max(13,10.5*aspect);camera.left=-halfWidth;camera.right=halfWidth;camera.top=halfWidth/aspect;camera.bottom=-halfWidth/aspect;camera.updateProjectionMatrix();if(settled)renderer.render(scene,camera)}
  const observer=new ResizeObserver(resize);observer.observe(host);resize();
- function tick(now){if(disposed)return;const t=(now-start)/1000;
+ function tick(now){if(disposed)return;if(document.hidden||!frameDue(now)){frame=requestAnimationFrame(tick);return}const t=(now-start)/1000;
   rooms.forEach((g,i)=>{
    const p=reduced?1:Math.max(0,Math.min(1,(t-i*.28)/.35));
    g.visible=p>0;g.position.y=-2*(1-p)**3;g.scale.setScalar(Math.max(.001,1-(1-p)**3));
@@ -82,7 +83,7 @@ export function createOpeningVillage(host){
     if(p===1&&material.transparent){material.transparent=false;material.needsUpdate=true}
    }
   });
-  renderer.render(scene,camera);frame=requestAnimationFrame(tick);
+  renderer.render(scene,camera);settled=reduced||t>=(rooms.length-1)*.28+.35;if(!settled)frame=requestAnimationFrame(tick);
  }
  frame=requestAnimationFrame(tick);
  return {dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(frame);observer.disconnect();const geometry=new Set(),material=new Set();scene.traverse(o=>{if(o.geometry)geometry.add(o.geometry);if(o.material)material.add(o.material)});geometry.forEach(g=>g.dispose());material.forEach(m=>{m.map?.dispose();m.dispose()});renderer.dispose();renderer.domElement.remove()}};

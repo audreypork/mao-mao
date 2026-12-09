@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {hireBarista,assignStaff,removeStaff,confirmStaff,staffMembers,staffStations,startStaffShift,endStaffShift,tickStaff,staffPosition,staffPath} from '../dist/staff.js';
+import {hireBarista as hireBase,recruitCandidates,assignStaff,removeStaff,confirmStaff,staffMembers,staffStations,startStaffShift,endStaffShift,tickStaff,staffPosition,staffPath} from '../dist/staff.js';
 import {initialStations,tickCoffee,interactCup} from '../dist/stations.js';
 import {migrateMachines,createMachine,machineView,forMachines} from '../dist/machines.js';
 import {tickAutoMilk} from '../dist/milk.js';
@@ -12,8 +12,8 @@ const round={phase:'finished',earned:100};
 function kitchen(){const k=initialStations();migrateMachines(k);k.stations.push(createMachine('coffee','coffee-2',{counter:'counter-2'}),createMachine('matcha','matcha',{counter:'counter-4'}));return k}
 test('one hire per shift respects wages and assigned machine capacity',()=>{
  const k=kitchen(),r={...round,shiftsCompleted:0};assert.equal(hireBarista(k,{phase:'finished',earned:99},100).ok,false);assert.equal(hireBarista(k,{...r,phase:'playing'},100).ok,false);
- assert.equal(hireBarista(k,r,20).ok,true);assert.equal(hireBarista(k,r,100).ok,false);r.shiftsCompleted++;assert.equal(hireBarista(k,r,39).ok,false);assert.equal(hireBarista(k,r,60).ok,true);r.shiftsCompleted++;assert.equal(hireBarista(k,r,60).ok,true);r.shiftsCompleted++;assert.equal(hireBarista(k,r,100).ok,false);
- const team=staffMembers(k);assert.equal(new Set(team.map(p=>p.id)).size,3);assert.equal(confirmStaff(k,r,60).ok,true);const wallet={money:60};assert.equal(startStaffShift(k,wallet),60);assert.equal(wallet.money,60);assert.ok(team.every(p=>p.onDuty));endStaffShift(k,wallet);assert.equal(wallet.money,0);endStaffShift(k,wallet);assert.equal(wallet.money,0);assert.ok(team.every(p=>!p.onDuty));
+ assert.equal(hireBarista(k,r,25).ok,true);assert.equal(hireBarista(k,r,100).ok,false);r.shiftsCompleted++;assert.equal(hireBarista(k,r,49).ok,false);assert.equal(hireBarista(k,r,75).ok,true);r.shiftsCompleted++;assert.equal(hireBarista(k,r,75).ok,true);r.shiftsCompleted++;assert.equal(hireBarista(k,r,100).ok,false);
+ const team=staffMembers(k);assert.equal(new Set(team.map(p=>p.id)).size,3);assert.equal(confirmStaff(k,r,75).ok,true);const wallet={money:75};assert.equal(startStaffShift(k,wallet),75);assert.equal(wallet.money,75);assert.ok(team.every(p=>p.onDuty));endStaffShift(k,wallet);assert.equal(wallet.money,0);endStaffShift(k,wallet);assert.equal(wallet.money,0);assert.ok(team.every(p=>!p.onDuty));
 });
 function scene(){const k=kitchen(),layout=initialLayout();layout.push({id:'fridge',kind:'fridge',column:5,row:3,rotation:3});k.fridgePlaced=true;return{k,layout}}
 function advance(k,layout,customers,seconds,{locks=[],extra=null,players=[]}={}){for(let t=0;t<seconds-1e-8;t+=.1){forMachines(k,'coffee',v=>{tickCoffee(v,.1);tickAutoMilk(v,.1)},locks[0]);forMachines(k,'matcha',v=>tickAutoMatcha(v,.1),locks[0]);tickStaff(k,customers,.1,locks,extra,layout,players)}}
@@ -79,23 +79,23 @@ test('staff stand at the operating side and use distinct clear floor tiles',()=>
 test('station labels distinguish individual machines and remain stable when one is stored',()=>{
  const k=kitchen();assert.deepEqual(staffStations(k).map(m=>m.label),['Coffee 1','Coffee 2','Matcha 1']);k.stations[0].counter=null;assert.equal(staffStations(k)[0].label,'Coffee 2');
 });
-test('Clover types approved dialogue with speech sounds, then Start opens the minimal timesheet',()=>{
+test('Clover types approved dialogue with speech sounds, then the second page opens candidates',()=>{
  const h=phoneHarness(createPhone),k=kitchen();let voices=0;const state={round,money:100,members:[],stations:staffStations(k),busy:false};
  try{const ui=h.make({getState:()=>state,onSpeak:()=>voices++,onHire:()=>({ok:true})});assert.equal(ui.phone.active,true);ui.nodes.get('.phone-answer').onclick();assert.equal(ui.nodes.get('.friend-message').textContent,'H');h.advance(12000);assert.equal(ui.nodes.get('.friend-message').textContent,HIRING_LINE);assert.ok(voices>0);
- ui.nodes.get('.phone-next').onclick();assert.equal(ui.phone.snapshot.staffCallComplete,true);assert.equal(ui.nodes.get('.staff-sheet').hidden,false);assert.match(ui.dialog.innerHTML,/clover-mouth/);assert.doesNotMatch(ui.dialog.innerHTML,/Hire & assign|normal brewing|Give barista|Start shift/);
+ ui.nodes.get('.phone-next').onclick();h.advance(12000);ui.nodes.get('.phone-next').onclick();assert.equal(ui.phone.snapshot.staffCallComplete,true);assert.equal(ui.nodes.get('.recruit-page').hidden,false);assert.match(ui.dialog.innerHTML,/hiring-assets\/clover\.svg/);assert.doesNotMatch(ui.dialog.innerHTML,/Hire & assign|normal brewing|Give barista|Start shift/);
  }finally{h.restore()}
 });
 test('timesheet assigns, totals and removes existing hires; Done confirms presence',()=>{
  const h=phoneHarness(createPhone),k=kitchen();let confirmed=0;hireBarista(k,round,100);hireBarista(k,{...round,shiftsCompleted:1},100);
  try{const ui=h.make({savedState:{staffCallComplete:true},getState:()=>({round,money:100,members:staffMembers(k),stations:staffStations(k),busy:false}),onHire:()=>hireBarista(k,{...round,shiftsCompleted:staffMembers(k).length},100),onJob:(id,m)=>assignStaff(k,round,id,m),onRemove:id=>removeStaff(k,round,id),onDone:()=>{confirmed++;return confirmStaff(k,round,100)}});
- ui.button.onclick();assert.equal(ui.nodes.get('.staff-total').textContent,'$40');assert.equal(ui.nodes.get('tbody').children.length,2);
- const select=ui.nodes.get('tbody').children[0].children[1].children[0];select.value='matcha';select.onchange();assert.equal(staffMembers(k)[0].machineId,'matcha');
- ui.nodes.get('tbody').children[1].children[3].children[0].onclick();assert.equal(ui.nodes.get('.staff-total').textContent,'$20');ui.nodes.get('.staff-done').onclick();assert.equal(confirmed,1);assert.equal(staffMembers(k)[0].present,true);assert.equal(ui.phone.active,false);
+ ui.button.onclick();assert.equal(ui.nodes.get('.staff-total').textContent,'$50 / shift');assert.equal(ui.nodes.get('.staff-roster').children.length,2);
+ const select=ui.nodes.get('.staff-roster').children[0].children[0].children[0];select.value='matcha';select.onchange();assert.equal(staffMembers(k)[0].machineId,'matcha');
+ ui.nodes.get('.staff-roster').children[1].children[0].children[1].onclick();assert.equal(ui.nodes.get('.staff-total').textContent,'$25 / shift');ui.nodes.get('.staff-done').onclick();assert.equal(confirmed,1);assert.equal(staffMembers(k)[0].present,true);assert.equal(ui.phone.active,false);
  }finally{h.restore()}
 });
 
-test('dirty hot matcha transfers one cup between the two stations, then adds hot milk',()=>{
- const {k,layout}=scene();hireBarista(k,round,100);hireBarista(k,{...round,shiftsCompleted:1},100);assignStaff(k,round,staffMembers(k)[1].id,'matcha');startStaffShift(k,{money:100},layout);
+test('matcha-first dirty latte transfers one cup to coffee, then adds hot milk',()=>{
+ const {k,layout}=scene();hireBarista(k,round,100);hireBarista(k,{...round,shiftsCompleted:1},100);assignStaff(k,round,staffMembers(k)[1].id,'matcha');k.staff.members.reverse();startStaffShift(k,{money:100},layout);
  const customers={people:[{phase:'waiting',order:'dirty-matcha-latte'}]};advance(k,layout,customers,50);
  assert.equal(k.brew.drink,'dirty-matcha-latte');assert.equal(machineView(k,'matcha').matcha,null);assert.equal(k.stations.find(m=>m.id==='cups').cups,2);
 });
@@ -149,15 +149,18 @@ test('lone coffee staff prepare milk while the shot is away and keep it separate
  // Prepared milk follows the returned cup, even before matcha is added.
  interactCup(k,'counter-1');assert.equal(k.held,'latte');assert.equal(k.milk,null);assert.equal(k.stations.find(m=>m.id==='cups').cups,2);
 });
-test('the second base station steams milk in either dirty-drink handoff direction',()=>{
+test('coffee steams milk before or after matcha depending on which base starts',()=>{
  for(const first of ['coffee','matcha']){
   const {k,layout}=scene();hireBarista(k,round,100);hireBarista(k,{...round,shiftsCompleted:1},100);assignStaff(k,round,staffMembers(k)[1].id,'matcha');startStaffShift(k,{money:100},layout);
   const second=first==='coffee'?'matcha':'coffee',customers={people:[{phase:'waiting',order:'dirty-matcha-latte'}]};k.held='clean';interactCup(k,k.stations.find(m=>m.id===first).counter);
   const milkWorkers=new Set();for(let i=0;i<500;i++){advance(k,layout,customers,.1);for(const p of staffMembers(k))if(p.held==='milk'||p.task?.phase==='steam')milkWorkers.add(p.job)}
-  assert.deepEqual([...milkWorkers],[second]);assert.equal(k.stations.find(m=>m.id===second).slots[0].production.drink,'dirty-matcha-latte');assert.equal(k.stations.find(m=>m.id==='cups').cups,3);
+  assert.deepEqual([...milkWorkers],['coffee']);assert.equal(k.stations.find(m=>m.id===second).slots[0].production.drink,'dirty-matcha-latte');assert.equal(k.stations.find(m=>m.id==='cups').cups,3);
  }
 });
 test('lone coffee staff never pre-steam milk for iced dirty matcha',()=>{
  const {k,layout}=scene();hireBarista(k,round,100);startStaffShift(k,{money:100},layout);advance(k,layout,{people:[{phase:'waiting',order:'dirty-iced-matcha-latte'}]},35);
  assert.equal(k.brew.drink,'coffee');assert.equal(k.milk,null);assert.equal(staffMembers(k)[0].held,null);
 });
+
+// Production scenarios use the rare broad area; ordinary 3×3 limits have dedicated coverage.
+function hireBarista(k,round,money,id){recruitCandidates(k,round,()=>.999);return hireBase(k,round,money,id)}

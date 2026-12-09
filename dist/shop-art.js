@@ -1,3 +1,4 @@
+import {applyCanvasFont} from './fonts.js?v=fonts1';
 import {iceDispenserArt} from './ice-dispenser.js?v=machine-rewards1';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
@@ -22,7 +23,7 @@ export function upgradePortrait(item){
  const pipe=(points,r,m,p)=>mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(v=>new THREE.Vector3(...v))),24,r,12,false),m,0,0,0,p);
  function label(text,width){
   const canvas=document.createElement('canvas');canvas.width=768;canvas.height=192;
-  const ctx=canvas.getContext('2d');ctx.font='bold 100px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#34403d';ctx.fillText(text,384,96);
+  const ctx=canvas.getContext('2d');applyCanvasFont(ctx,'heading',100);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#34403d';ctx.fillText(text,384,96);
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;textures.add(texture);
   const material=new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide});materials.add(material);
   return new THREE.Mesh(new THREE.PlaneGeometry(width,width/4),material);
@@ -44,6 +45,8 @@ export function upgradePortrait(item){
   for(const x of [-.66,.66])box(.20,.10,1.25,M.cream,x,.43,0,model);
   for(const z of [-.63,.63])box(1.12,.10,.14,M.cream,0,.43,z,model);
   const slots=level>=4?3:level>=3?2:1;for(let i=0;i<slots;i++)cup((i-(slots-1)/2)*.32,.23,.07);
+ }else if(item.id==='tray'){
+  box(1.25,.07,.75,M.wood,0,.08,0,model);for(const z of [-.36,.36])box(1.25,.10,.05,M.olive,0,.15,z,model);for(const x of [-.60,.60])box(.05,.10,.75,M.olive,x,.15,0,model);cup(-.28,.13,0);cup(.28,.13,0);
  }else if(item.id==='cups'){
   box(1.18,.06,.82,M.wood,0,.04,0,model);for(const [x,z] of [[-.38,.21],[0,.21],[.38,.21],[-.19,-.21],[.19,-.21]])cup(x,.08,z);
  }else if(item.id==='fridge'){box(1.05,1.8,.94,M.cream,0,.9,0,model);box(.99,1.7,.035,M.cream,0,.9,.49,model);box(.05,.54,.06,M.brass,-.36,.9,.53,model)}

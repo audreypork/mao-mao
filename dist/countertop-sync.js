@@ -20,11 +20,11 @@ export function createCountertopSync() {
    }
    const top=model.userData.top;
    top.scale.set((left+right)/1.49,1,(back+front)/1.49);
-   top.position.set((right-left)/2,1.075,(front-back)/2);
+   top.position.set((right-left)/2,top.position.y,(front-back)/2);
    const l=left>.745?left:.73,r=right>.745?right:.73,b=back>.745?back:.70,f=front>.745?front:.70;
    const cabinet=model.userData.cabinet;
    cabinet.scale.set((l+r)/1.46,1,(b+f)/1.40);
-   cabinet.position.set((r-l)/2,.56,(f-b)/2);
+   cabinet.position.set((r-l)/2,cabinet.position.y,(f-b)/2);
   }
   return true;
  };

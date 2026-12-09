@@ -1,3 +1,4 @@
+import {applyCanvasFont} from './fonts.js?v=fonts1';
 import {createCupContents,visibleCup} from './cup-contents.js?v=barista-handoff1';
 import {createSteam,animateSteam} from './drink-steam.js?v=barista-handoff1';
 import {cupGlass} from './cup-glass.js?v=barista-handoff1';
@@ -31,7 +32,7 @@ export function createMatchaCloseup({state,refresh,clearInput,focusGame}){
   kettleMesh(new THREE.TubeGeometry(spoutPath,24,.034,12,false),cream,0,0,0);
   const handlePath=new THREE.CatmullRomCurve3([new THREE.Vector3(1.08,.45,-.4),new THREE.Vector3(1.28,.43,-.4),new THREE.Vector3(1.30,.20,-.4),new THREE.Vector3(1.10,.15,-.4)]);
   kettleMesh(new THREE.TubeGeometry(handlePath,24,.035,12,false),charcoal,0,0,0);
-  const displayCanvas=document.createElement('canvas');displayCanvas.width=128;displayCanvas.height=64;const ctx=displayCanvas.getContext('2d');ctx.fillStyle='#23332d';ctx.fillRect(0,0,128,64);ctx.fillStyle='#bfe8ad';ctx.font='bold 40px monospace';ctx.textAlign='center';ctx.fillText('80°',64,46);
+  const displayCanvas=document.createElement('canvas');displayCanvas.width=128;displayCanvas.height=64;const ctx=displayCanvas.getContext('2d');ctx.fillStyle='#23332d';ctx.fillRect(0,0,128,64);ctx.fillStyle='#bfe8ad';applyCanvasFont(ctx,'body',40);ctx.textAlign='center';ctx.fillText('80°',64,46);
   const screen=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(displayCanvas)});
   kettleMesh(new THREE.PlaneGeometry(.16,.08),screen,.90,.31,-.163);
   kettleMesh(new THREE.SphereGeometry(.025,16,12),charcoal,.90,.20,-.153);

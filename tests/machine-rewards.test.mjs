@@ -25,9 +25,9 @@ test('older cafe with an existing machine does not receive a second free one',()
  const g=cafe();grantMachineRewards(g.kitchen,g.layout,g.round);delete g.kitchen.machineUnlocks;delete g.round.fridgeGiftClaimed;delete g.round.iceGiftClaimed;
  const n=count(g);assert.equal(grantMachineRewards(g.kitchen,g.layout,g.round),false);assert.equal(count(g),n);
 });
-for(const type of ['coffee','sink','matcha','fridge','ice-dispenser'])test('selling last '+type+' preserves unlock through reload and permits a paid replacement',()=>{
+for(const type of ['coffee','sink','matcha','fridge','ice-dispenser'])test('free '+type+' cannot be sold, while paid units can be refunded',()=>{
  let g=cafe();grantMachineRewards(g.kitchen,g.layout,g.round);const id=['fridge','ice-dispenser'].includes(type)?g.layout.find(p=>p.kind===type).id:g.kitchen.stations.find(m=>m.type===type).id;
- const money=g.customers.money;assert.equal(purchaseMachine(g.kitchen,g.customers,'machine:sell:'+id,g.layout).ok,true);assert.equal(g.customers.money,money);
+ const money=g.customers.money,before=JSON.stringify({kitchen:g.kitchen,layout:g.layout});assert.equal(purchaseMachine(g.kitchen,g.customers,'machine:sell:'+id,g.layout).ok,false);assert.equal(g.customers.money,money);assert.equal(JSON.stringify({kitchen:g.kitchen,layout:g.layout}),before);
  g=reload(g);const n=count(g);assert.equal(grantMachineRewards(g.kitchen,g.layout,g.round),false);assert.equal(count(g),n);
  assert.ok(machineCatalogue(g.kitchen,2,80,g.layout).some(m=>m.id==='machine:new:'+type));g.customers.money=100;
  const purchase=purchaseMachine(g.kitchen,g.customers,'machine:new:'+type,g.layout);assert.equal(purchase.ok,true);assert.equal(g.customers.money,70);

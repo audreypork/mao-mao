@@ -1,0 +1,157 @@
+import {GRID,occupied} from './layout.js?v=barista-handoff1';
+import {ingredients,RECIPES,recipeForCup,missingIngredients,addColdMilk,addIngredient,containsIngredient,isColdMilkCup} from './recipes.js?v=barista-handoff1';
+import {machineSlotState} from './machines.js?v=machine-rewards1';
+import {inWorkArea} from './staff-area.js?v=worker-area1';
+
+function stationType(s){return s.type??s.id}
+function route(ctx,counter,rotation){
+ const piece=ctx.layout.find(p=>p.id===counter&&!p.stored);if(!piece)return null;
+ // The open-top bin is usable from every side, unlike a machine's working face.
+ const rotations=piece.kind==='bin'?[0,1,2,3]:[rotation];let best=null;
+ for(const side of rotations){const target=ctx.approach(ctx.layout,piece,side),path=target&&ctx.workerPath(ctx.person,ctx.layout,target);if(path&&(!best||path.length<best.length))best={piece,target,length:path.length}}
+ if(best)return best;
+ // Reach around an exposed front corner without walking through furniture.
+ // A closed corner (both adjoining squares occupied or outside) blocks the reach.
+ for(const target of serviceCornerTargets(ctx.layout,piece,rotation)){
+  const path=ctx.workerPath(ctx.person,ctx.layout,target);
+  if(path&&(!best||path.length<best.length))best={piece,target,length:path.length};
+ }
+ return best;
+}
+export function serviceCornerTargets(layout,piece,rotation){
+ if(!piece||piece.stored||piece.kind==='fridge')return [];
+ const directions=[[0,1],[1,0],[0,-1],[-1,0]],sides=piece.kind==='bin'?[0,1,2,3]:[rotation??piece.rotation??0],targets=[];
+ const open=(column,row)=>column>=0&&column<GRID.columns&&row>=0&&row<GRID.rows&&!occupied(layout,column,row);
+ for(const side of sides){const [dx,dz]=directions[side];for(const sign of [-1,1]){
+  const sx=dz*sign,sz=-dx*sign,column=piece.column+dx+sx,row=piece.row+dz+sz;
+  if(open(column,row)&&(open(piece.column+dx,piece.row+dz)||open(piece.column+sx,piece.row+sz))&&!targets.some(t=>t.column===column&&t.row===row))targets.push({column,row});
+ }}return targets;
+}
+function go(ctx,counter,rotation,label){
+ const {person}=ctx;person.task??={phase:'plan'};person.task.destinationLabel=label;
+ const path=route(ctx,counter,rotation);if(!path){const piece=ctx.layout.find(p=>p.id===counter&&!p.stored),at=ctx.approach(ctx.layout,piece,rotation);person.blocked=at&&!inWorkArea(person.workArea,at)?label+' — outside my work area':label;return false}
+ if(!ctx.walk(path.target))return false;ctx.facePiece(person,path.piece);return true;
+}
+function clearTask(ctx){const ticket=ctx.drinks.find(d=>d.id===ctx.person.task?.drinkId);if(ticket?.owner===ctx.person.id)ticket.owner=null;ctx.person.task=null}
+function freeCounter(ctx){return ctx.layout.find(p=>p.kind==='counter'&&!p.stored&&!ctx.kitchen.loose[p.id]&&!ctx.kitchen.stations.some(s=>s.counter===p.id)&&route(ctx,p.id,p.rotation))}
+function recoverDrink(ctx){
+ const {person,kitchen}=ctx;if(!person.held){clearTask(ctx);return false}
+ const counter=freeCounter(ctx);if(!counter){person.blocked='Need bench';return false}
+ if(!go(ctx,counter.id,counter.rotation,'Cannot put this drink down'))return false;
+ if(kitchen.loose[counter.id])return false;kitchen.loose[counter.id]=person.held;const ticket=ctx.drinks.find(d=>d.id===person.task?.drinkId);if(ticket){ticket.location='loose:'+counter.id;ticket.cup=person.held;ticket.machineId=null}person.held=null;clearTask(ctx);return true;
+}
+function serverCanFinish(cup,recipe){
+ const missing=missingIngredients(cup,recipe);if(!missing||!ingredients(cup)?.length)return false;
+ if(isColdMilkCup(cup)&&!RECIPES[recipe]?.includes('ice'))return false;
+ return missing.length===0||RECIPES[recipe]?.includes('ice')&&missing.every(i=>['milk','ice'].includes(i))&&!(missing.includes('ice')&&containsIngredient(cup,'milk')&&!isColdMilkCup(cup));
+}
+function drinkSource(ctx,ticket){
+ if(!ticket.ready||!serverCanFinish(ticket.cup,ticket.recipe))return null;
+ for(const machine of ctx.kitchen.stations){if(!machine.slots||!machine.counter||ctx.lockedIds.includes(machine.id))continue;
+  for(let index=0;index<machine.slots.length;index++){const slot=machine.slots[index],cup=machineSlotState(machine,index).output;
+   if(ticket.location!==machine.id+':'+index||slot.production?.staffOwner||!cup||!serverCanFinish(cup,ticket.recipe))continue;
+   return{kind:'machine',id:machine.id,counter:machine.counter,rotation:machine.rotation,index,cup};
+  }
+ }
+ for(const [counter,cup] of Object.entries(ctx.kitchen.loose))if(!['order-counter','return-counter'].includes(counter)&&ticket.location==='loose:'+counter&&serverCanFinish(cup,ticket.recipe))return{kind:'loose',counter,cup};
+ return null;
+}
+function takeDrink(ctx,source,ticket){
+ const {kitchen,person}=ctx;
+ if(source.kind==='loose'){if(kitchen.loose[source.counter]!==source.cup)return false;delete kitchen.loose[source.counter]}
+ else{const m=kitchen.stations.find(m=>m.id===source.id&&m.counter===source.counter),p=m?.slots[source.index]?.production;
+  if(!m||ctx.lockedIds.includes(m.id)||p?.staffOwner||p?.drinkId!==ticket.id||machineSlotState(m,source.index).output!==source.cup)return false;
+  m.slots[source.index].production=null;m.slots[source.index].input=null;
+ }
+ person.held=source.cup;ticket.location='staff:'+person.id;ticket.machineId=null;return true;
+}
+function ingredientFixture(ctx,kind){return ctx.layout.find(p=>p.kind===kind&&!p.stored&&route(ctx,p.id,p.rotation))}
+
+export function tickServer(ctx){
+ const {person,kitchen,customers,drinks}=ctx;
+ let ticket=drinks.find(d=>d.id===person.task?.drinkId);
+ if(person.task&&!ticket)return recoverDrink(ctx);
+ if(!person.task){
+  if(person.held)return recoverDrink(ctx);
+  let found=false;
+  for(const d of [...drinks].sort((a,b)=>Number(customers.people[b.customerIndex]?.phase==='waiting')-Number(customers.people[a.customerIndex]?.phase==='waiting'))){if(d.owner&&d.owner!==person.id)continue;const source=drinkSource(ctx,d);if(!source)continue;if(customers.people[d.customerIndex]?.phase!=='waiting'&&source.kind==='loose'&&missingIngredients(source.cup,d.recipe)?.length===0)continue;found=true;
+   if(!route(ctx,source.counter,source.rotation))continue;
+   // Reserve the ticket, not a copy of its cup. Revalidate after walking.
+   ticket=d;d.owner=person.id;person.task={phase:'fetch',drinkId:d.id,recipe:d.recipe,source};break;
+  }
+  if(!person.task){if(found)person.blocked='Cannot reach finished drink';return false}
+ }
+ const task=person.task;
+ if(task.phase==='fetch'){
+  const source=drinkSource(ctx,ticket);if(!source){clearTask(ctx);return false}task.source=source;
+  if(!go(ctx,source.counter,source.rotation,'Cannot reach finished drink'))return false;
+  if(!takeDrink(ctx,source,ticket)){clearTask(ctx);return false}task.phase='finish';return true;
+ }
+ if(!person.held){clearTask(ctx);return false}
+ if(!serverCanFinish(person.held,ticket.recipe)){person.blocked='Drink still needs a barista';return false}
+ const missing=missingIngredients(person.held,ticket.recipe);
+ if(missing.includes('milk')){
+  const fridge=ingredientFixture(ctx,'fridge');if(!fridge){person.blocked='Cannot reach milk fridge';return false}
+  if(ctx.lockedIds.includes('fridge')){person.blocked='Milk fridge busy';return false}
+  if(!go(ctx,fridge.id,fridge.rotation,'Cannot reach milk fridge'))return false;
+  const drink=addColdMilk(person.held);if(!drink)return false;person.held=drink;return true;
+ }
+ if(missing.includes('ice')){
+  const ice=ingredientFixture(ctx,'ice-dispenser');if(!ice){person.blocked='Cannot reach ice dispenser';return false}
+  if(!go(ctx,ice.id,ice.rotation,'Cannot reach ice dispenser'))return false;
+  const drink=addIngredient(person.held,'ice');if(!drink)return false;person.held=drink;return true;
+ }
+ const customer=customers.people[ticket.customerIndex];
+ if(!customer||customer.phase!=='waiting')return recoverDrink(ctx);
+ if(!(customer.items??[customer.order]).includes(recipeForCup(person.held))){return recoverDrink(ctx)}
+ if(kitchen.loose['order-counter']){person.blocked='Serving counter occupied';return false}
+ if(!go(ctx,'order-counter',1,'Cannot reach serving counter'))return false;
+ if(kitchen.servingBusy)return false;
+ kitchen.loose['order-counter']=person.held;ticket.location='loose:order-counter';ticket.cup=person.held;person.held=null;clearTask(ctx);return true;
+}
+
+function cupTray(ctx){return ctx.kitchen.stations.find(s=>stationType(s)==='cups'&&s.counter&&s.cups<(ctx.kitchen.upgrades?.cups??3)&&!ctx.lockedIds.includes(s.id)&&route(ctx,s.counter,s.rotation))}
+function sinkSource(ctx,kind){return ctx.kitchen.stations.flatMap(m=>stationType(m)==='sink'&&m.counter&&!ctx.lockedIds.includes(m.id)&&route(ctx,m.counter,m.rotation)?(m.slots??[]).map((slot,index)=>({m,slot,index})):[]).find(({slot})=>slot.production===kind)}
+function washAtSink(ctx,m,index){
+ const {person}=ctx,slot=m.slots[index];if(ctx.lockedIds.includes(m.id)){person.blocked='Sink busy';return false}
+ if(!go(ctx,m.counter,m.rotation,'Cannot reach sink'))return false;
+ if(slot.production==='dirty'){
+  // Automatic sinks already advance in the world tick. Manual washing needs the cat here.
+  if(m.level===1){slot.remaining=Math.max(0,slot.remaining-ctx.dt);if(slot.remaining<=1e-9){slot.production='clean';slot.remaining=2;return true}}
+  return false;
+ }
+ if(slot.production==='clean'&&!person.held){person.held='clean';slot.production=null;slot.input=null;clearTask(ctx);return true}
+ clearTask(ctx);return false;
+}
+export function tickWasher(ctx){
+ const {person,kitchen}=ctx;
+ if(person.held==='clean'){
+  const tray=cupTray(ctx);if(!tray){person.blocked='Cup tray full or outside my work area';return false}
+  if(!go(ctx,tray.counter,tray.rotation,'Cannot reach cup tray'))return false;
+  if(tray.cups>=(kitchen.upgrades?.cups??3))return false;tray.cups++;person.held=null;clearTask(ctx);return true;
+ }
+ if(person.held&&person.held!=='dirty'){
+  const bin=ingredientFixture(ctx,'bin');if(!bin){person.blocked='Cannot reach bin';return false}
+  if(!go(ctx,bin.id,bin.rotation,'Cannot reach bin'))return false;
+  person.held='dirty';return true;
+ }
+ if(person.held==='dirty'){
+  const empty=sinkSource(ctx,null);if(!empty){person.blocked='No reachable empty sink';return false}
+  if(!go(ctx,empty.m.counter,empty.m.rotation,'Cannot reach sink'))return false;
+  if(empty.slot.production)return false;empty.slot.production='dirty';empty.slot.input='dirty';empty.slot.remaining=2;person.held=null;person.task={phase:'wash',sinkId:empty.m.id,index:empty.index};return true;
+ }
+ if(person.task?.phase==='wash'){
+  const m=kitchen.stations.find(m=>m.id===person.task.sinkId&&m.counter);if(!m){clearTask(ctx);return false}
+  return washAtSink(ctx,m,person.task.index);
+ }
+ const ready=sinkSource(ctx,'clean')??sinkSource(ctx,'dirty');
+ if(ready){person.task={phase:'wash',sinkId:ready.m.id,index:ready.index};return washAtSink(ctx,ready.m,ready.index)}
+ if(kitchen.returns.length){
+  if(!go(ctx,'return-counter',1,'Cannot reach used cups'))return false;
+  person.held=kitchen.returns.pop();clearTask(ctx);return true;
+ }
+ const loose=Object.entries(kitchen.loose).find(([id,cup])=>['dirty','clean'].includes(cup)&&route(ctx,id));
+ if(loose){if(!go(ctx,loose[0],undefined,'Cannot reach used cups'))return false;
+  if(kitchen.loose[loose[0]]!==loose[1])return false;person.held=loose[1];delete kitchen.loose[loose[0]];clearTask(ctx);return true}
+ clearTask(ctx);return false;
+}

@@ -10,7 +10,7 @@ function opening(resume){
  const source=fs.readFileSync(new URL('../dist/opening-screen.js',import.meta.url),'utf8');
  vm.runInContext(source.slice(0,source.indexOf("import('./game.js")),context);
  window.maoOpening.resume=resume;window.maoOpening.onPlay=()=>launches++;window.maoOpening.hasSaves=()=>true;
- window.maoOpening.ready();timers.shift()();
+ window.maoOpening.ready();
  return{node,window,get launches(){return launches},timers};
 }
 test('saved game goes directly from loader to game without revealing or focusing the menu',()=>{
@@ -20,8 +20,10 @@ test('saved game goes directly from loader to game without revealing or focusing
  assert.equal(screen.node('openingPlay').focused,undefined);
  assert.equal(screen.timers.length,0);
 });
-test('ordinary startup still presents the main menu',()=>{
+test('fast startup presents the main menu immediately without waiting for all nine rooms',()=>{
  const screen=opening(false);
  assert.equal(screen.launches,0);assert.equal(screen.node('loading').classes.has('is-loaded'),true);
  assert.equal(screen.node('openingPlay').focused,true);
+ assert.equal(screen.node('openingPlay').disabled,false);
+ assert.equal(screen.timers.length,0);
 });

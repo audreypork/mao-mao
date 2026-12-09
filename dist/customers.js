@@ -1,6 +1,6 @@
-import {completeStaffDrink} from './staff-orders.js?v=drink-owner2';
-import {specialtyTip} from './staff.js?v=end-wages1';
-import {recordDrinkSale} from './shift-summary.js?v=barista-handoff1';
+import {completeStaffDrink} from './staff-orders.js?v=dirty-handoff2';
+import {specialtyTip} from './staff.js?v=dirty-handoff2';
+import {recordDrinkSale} from './shift-summary.js?v=counter-profit1';
 import {availableRecipes,recipeForCup,containsIngredient} from './recipes.js?v=barista-handoff1';
 import {fridgeAvailable} from './fridge.js?v=machine-rewards1';
 import {firstIceOrder} from './ice-onboarding.js?v=barista-handoff1';
@@ -42,7 +42,7 @@ export function nextCustomer(customers,kitchen={},extraHeld=null,random=Math.ran
  return{phase:first?'arriving':'queued',elapsed:0,order:first,...(size>1?{items}:{}),totalItems:size,delivered:0,patience:CUSTOMER_PATIENCE};
 }
 export function initialCustomers(kitchen={},roundNumber=1){
- const customers={active:0,nextOrder:0,roundNumber,doubleIssued:false,tripleIssued:false,paidBy:0,served:0,money:0,drinkSales:{},people:[]};
+ const customers={active:0,nextOrder:0,roundNumber,doubleIssued:false,tripleIssued:false,paidBy:0,served:0,money:0,drinkSales:{},people:[],upcoming:null};
  customers.people=Array.from({length:4},(_,i)=>i===0?nextCustomer(customers,kitchen):{phase:'queued',elapsed:0,order:'coffee'});return customers;
 }
 export function tickCustomers(customers,kitchen,dt,extraHeld=null,freezePatience=false){let changed=false;dt=Math.max(0,dt);
@@ -61,6 +61,7 @@ export function tickCustomers(customers,kitchen,dt,extraHeld=null,freezePatience
   else if(p.phase==='angry'&&(p.returned??0)<(p.delivered??0)){if(kitchen.returns.length<RETURN_CAPACITY){kitchen.returns.push('dirty');p.returned=(p.returned??0)+1;changed=true}}
   else if((p.phase==='leaving'||p.phase==='angry')&&p.elapsed>=1.7){p.phase='queued';p.elapsed=0}
  }
- if(customers.active<0){const next=customers.people.findIndex(p=>p.phase==='queued');if(next>=0){customers.active=next;customers.people[next]=nextCustomer(customers,kitchen,extraHeld)}}
+ if(customers.active<0){const next=customers.people.findIndex(p=>p.phase==='queued');if(next>=0){customers.active=next;customers.people[next]=customers.upcoming??nextCustomer(customers,kitchen,extraHeld);customers.people[next].phase='arriving';customers.people[next].elapsed=0;customers.upcoming=null}}
+ if(!customers.upcoming&&customers.active>=0){customers.upcoming=nextCustomer(customers,kitchen,extraHeld);customers.upcoming.phase='queued';customers.upcoming.elapsed=0}
  return changed;
 }
