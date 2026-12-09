@@ -149,3 +149,11 @@
   --tracking:-0.03em;letter-spacing:-0.03em;
 }
 .cat-customiser .cat-done{font-size:18px!important}
+
+/* Saved games: Save is a secondary (brown) button, Overwrite is a tertiary text button */
+.save-menu .save-actions button.save-save{--btn-tilt:1.2deg;border-radius:var(--btn-shape-mirror)}
+.save-menu .save-actions button.save-overwrite,
+.save-menu .save-actions button.save-overwrite:not(:disabled):hover,
+.save-menu .save-actions button.save-overwrite:not(:disabled):active,
+.save-menu .save-actions button.save-overwrite:focus-visible{box-shadow:none}
+.save-menu .save-actions button.save-overwrite{padding-left:14px;padding-right:14px}
