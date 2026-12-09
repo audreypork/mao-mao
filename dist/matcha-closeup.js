@@ -1,5 +1,6 @@
 import {applyCanvasFont} from './fonts.js?v=fonts1';
-import {createCupContents,visibleCup} from './cup-contents.js?v=barista-handoff1';
+import {createCupContents,visibleCup} from './cup-contents.js?v=round-cup1';
+import {createCupShell} from './cup-model.js?v=round-cup1';
 import {createSteam,animateSteam} from './drink-steam.js?v=barista-handoff1';
 import {cupGlass} from './cup-glass.js?v=barista-handoff1';
 import {drinkColor,isHotDrink} from './drinks.js?v=barista-handoff1';
@@ -39,12 +40,12 @@ export function createMatchaCloseup({state,refresh,clearInput,focusGame}){
   // Compact milk steamer built into the matcha station.
   const steel=mat('#aab8b5');mesh(new THREE.BoxGeometry(.28,.48,.26),cream,1.45,.29,-.30);mesh(new THREE.CylinderGeometry(.07,.07,.04,24),charcoal,1.45,.56,-.30);
   const wandPath=new THREE.CatmullRomCurve3([new THREE.Vector3(1.45,.48,-.14),new THREE.Vector3(1.45,.48,.08),new THREE.Vector3(1.38,.26,.16)]);mesh(new THREE.TubeGeometry(wandPath,20,.024,12,false),steel);mesh(new THREE.CylinderGeometry(.12,.09,.19,32),steel,1.38,.15,.16);
-  const cupProfile=[[0,.02],[.13,.02],[.17,.32],[.15,.33],[.12,.05],[0,.05]].map(([x,y])=>new THREE.Vector2(x,y));const cupMesh=mesh(new THREE.LatheGeometry(cupProfile,40),cupGlass(THREE),.90,.06,.48);cupFill=createCupContents(THREE,{bottom:.05,top:.28,radiusBottom:.12,radiusTop:.14});cupFill.position.set(.9,.06,.48);scene.add(cupFill);const handle=mesh(new THREE.TorusGeometry(.085,.019,12,24),cupGlass(THREE),1.09,.23,.48);
+  const cupMesh=createCupShell(THREE,cupGlass(THREE));cupMesh.scale.setScalar(1.8);cupMesh.position.set(.9,.08,.48);scene.add(cupMesh);cupFill=createCupContents(THREE);cupFill.scale.setScalar(1.8);cupFill.position.set(.9,.08,.48);scene.add(cupFill);
   whisk=new THREE.Group();scene.add(whisk);mesh(new THREE.CylinderGeometry(.047,.055,.37,16),bamboo,0,.45,0,whisk);
   for(let i=0;i<20;i++){const a=i/20*Math.PI*2,points=[[.04,.28],[.15,.17],[.17,.05],[.10,.02]].map(([r,y])=>new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r));mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),16,.008,6,false),bamboo,0,0,0,whisk)}
 
   function regroup(objects,position){const g=new THREE.Group();g.position.copy(position);scene.add(g);scene.updateMatrixWorld(true);objects.forEach(o=>g.attach(o));return g}
-  bowlGroup=regroup([bowlMesh,tea,powder],new THREE.Vector3(-.25,.36,.16));cupGroup=regroup([cupMesh,cupFill,handle],new THREE.Vector3(.9,.20,.48));jug=regroup(kettleParts,new THREE.Vector3(.9,.26,-.4));
+  bowlGroup=regroup([bowlMesh,tea,powder],new THREE.Vector3(-.25,.36,.16));cupGroup=regroup([cupMesh,cupFill],new THREE.Vector3(.9,.20,.48));jug=regroup(kettleParts,new THREE.Vector3(.9,.26,-.4));
   bowlSteam=createSteam(THREE,{height:.5,width:.3});bowlSteam.position.y=.06;bowlGroup.add(bowlSteam);cupSteam=createSteam(THREE);cupSteam.position.y=.18;cupGroup.add(cupSteam);
   scoop=new THREE.Group();scoop.position.set(-1,.54,-.18);scene.add(scoop);const stem=mesh(new THREE.CapsuleGeometry(.018,.29,4,12),bamboo,0,.09,0,scoop);stem.rotation.z=-.45;const spoon=mesh(new THREE.SphereGeometry(1,24,12),bamboo,.075,-.06,0,scoop);spoon.scale.set(.072,.026,.047);const load=mesh(new THREE.SphereGeometry(1,20,12),green,.075,-.038,0,scoop);load.scale.set(.050,.023,.033);scoop.userData.load=load;
   for(const obj of [scoop,jug,whisk,bowlGroup,cupGroup])obj.userData.home=obj.position.clone();whisk.userData.home.set(-.90,.10,.48);whisk.position.copy(whisk.userData.home);
