@@ -629,7 +629,9 @@ function updateRoundGoal(){
  $('roundGoal').hidden=!playing;
  $('roundGoal').classList.toggle('goal-met',met);
  $('roundGoal').setAttribute('aria-label','$'+earned+' in sales; $'+goal+' profit goal. Wages deducted at the end of the day.');
- setText('roundGoalCount','$'+earned+' / $'+goal);
+ setText('roundGoalCount','$'+earned.toLocaleString('en-AU'));
+ setText('roundGoalTarget','Goal $'+goal.toLocaleString('en-AU'));
+ const fill=Math.round(Math.max(0,Math.min(1,goal>0?earned/goal:1))*1000)/10+'%';if($('roundGoalBar').style.width!==fill)$('roundGoalBar').style.width=fill;
  setText('roundGoalSummary','Shift '+(completedShifts(round)+1)+' · Profit target $'+earningsTarget(nextRoundNumber(round)));
  document.body.classList.toggle('round-playing',playing);
 }

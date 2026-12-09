@@ -208,3 +208,14 @@ body .round-goal{left:max(84px,calc(env(safe-area-inset-left) + 64px))}@media(ma
 @media(max-width:650px){.placement-prompt{flex-wrap:wrap;gap:8px;bottom:12px}.placement-prompt span{font-size:14px}}
 
 #swapTray{position:fixed;z-index:7;right:max(24px,env(safe-area-inset-right));bottom:max(100px,env(safe-area-inset-bottom));border:1px solid #fffdf3;border-radius:24px;background:#557854;color:#fffaf0;padding:13px 20px;font:var(--weight-body) 15px var(--font-body);box-shadow:0 4px 18px #453d3520;--tracking:var(--tracking-body)}#swapTray:hover{background:#446644}.shift-summary[open]~#swapTray{display:none}
+
+/* Shift cash counter: current total over a slim progress bar toward the goal. */
+body .round-goal{gap:12px;min-width:224px;padding:10px 18px 10px 10px}
+.round-goal .goal-body{display:grid;gap:7px;flex:1}
+.round-goal .goal-row{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
+.round-goal strong{font-size:26px;line-height:1;letter-spacing:0}
+.round-goal .goal-target{font-size:14px;line-height:1;color:#8a8f74;white-space:nowrap}
+.round-goal .goal-bar{display:block;height:10px;border-radius:99px;background:#efe5cf;overflow:hidden}
+.round-goal .goal-bar i{display:block;width:0;height:100%;border-radius:99px;background:#7ea468;transition:width .5s ease-out}
+.round-goal.goal-met .goal-bar{background:#cfe0c2}.round-goal.goal-met .goal-target{color:#5f7d55}
+@media(prefers-reduced-motion:reduce){.round-goal .goal-bar i{transition:none}}
