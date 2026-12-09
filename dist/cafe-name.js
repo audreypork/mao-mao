@@ -16,7 +16,7 @@ function createSign(host){
  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
  host.append(renderer.domElement);
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(26,2,.1,50);
  camera.position.set(0,.15,9.4);camera.lookAt(0,.1,0);
@@ -60,7 +60,7 @@ function createSign(host){
   if(caret){const w=text?ctx.measureText(text).width:0;ctx.fillStyle='#4e2f1f';ctx.fillRect(canvas.width/2+w/2+8,y-px*.42,8,px*.8)}
   texture.needsUpdate=true;
  }
- let frame=0,start=performance.now(),size='';
+ let frame=0,start=performance.now(),size='',nudgeAt=-1;
  function render(now){
   const width=host.clientWidth,height=host.clientHeight,key=width+'x'+height;
   if(key!==size&&width&&height){size=key;renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix()}
@@ -68,15 +68,17 @@ function createSign(host){
   // A gentle sway, as if the sign has just been hung.
   sign.rotation.z=reduced?0:Math.sin(t*1.4)*.018*Math.max(.35,Math.exp(-t*.35));
   sign.rotation.x=reduced?0:Math.sin(t*1.1+.6)*.03;
+  // A quick wiggle when Start is pressed before the sign has a name.
+  const n=nudgeAt<0?1:(now-nudgeAt)/600;if(n<1)sign.rotation.z+=Math.sin(n*Math.PI*6)*.06*(1-n);
   renderer.render(scene,camera);frame=requestAnimationFrame(render);
  }
  frame=requestAnimationFrame(render);
- return{draw,dispose(){cancelAnimationFrame(frame);renderer.dispose();texture.dispose();for(const m of Object.values(mats))m.dispose();renderer.domElement.remove()}};
+ return{draw,nudge(){nudgeAt=performance.now()},dispose(){cancelAnimationFrame(frame);renderer.dispose();texture.dispose();for(const m of Object.values(mats))m.dispose();renderer.domElement.remove()}};
 }
 
 export function createCafeNaming(){
  const dialog=document.createElement('dialog');dialog.className='cafe-naming';dialog.setAttribute('aria-labelledby','cafe-naming-title');
- dialog.innerHTML='<h2 id="cafe-naming-title">Name your café</h2><label class="cafe-naming-sign"><span class="sr-only">Café name</span><div class="cafe-naming-scene" aria-hidden="true"></div><input type="text" autocomplete="off" spellcheck="false" maxlength="'+CAFE_NAME_LIMIT+'"></label><button type="button" class="cafe-naming-start" disabled>Start</button>';
+ dialog.innerHTML='<h2 id="cafe-naming-title">Name your café</h2><label class="cafe-naming-sign"><span class="sr-only">Café name</span><div class="cafe-naming-scene" aria-hidden="true"></div><input type="text" autocomplete="off" spellcheck="false" maxlength="'+CAFE_NAME_LIMIT+'"></label><button type="button" class="cafe-naming-start">Start</button>';
  const input=dialog.querySelector('input'),start=dialog.querySelector('.cafe-naming-start'),host=dialog.querySelector('.cafe-naming-scene');
  dialog.addEventListener('keydown',event=>event.stopPropagation());
  dialog.addEventListener('cancel',event=>event.preventDefault());
@@ -87,12 +89,15 @@ export function createCafeNaming(){
     document.body.append(dialog);dialog.showModal();
     let sign=null,blink=0;
     try{sign=createSign(host)}catch(error){console.warn('3D sign unavailable',error);dialog.classList.add('no-3d')}
-    const refresh=()=>{const value=cleanCafeName(input.value);if(value!==input.value)input.value=value;start.disabled=!validCafeName(value);sign?.draw(value,{placeholder:'Type a name',caret:document.activeElement===input&&blink%2===0})};
+    const refresh=()=>{const value=cleanCafeName(input.value);if(value!==input.value)input.value=value;start.classList.toggle('is-waiting',!validCafeName(value));sign?.draw(value,{placeholder:'Type a name',caret:document.activeElement===input&&blink%2===0})};
     input.value=cleanCafeName(initial);
     const timer=setInterval(()=>{blink++;refresh()},530);
-    input.oninput=()=>{blink=0;refresh()};input.onfocus=input.onblur=refresh;
+    input.oninput=()=>{blink=0;refresh()};input.onfocus=refresh;
+    // The sign is the only thing to type into, so typing always goes to it, wherever the player clicked.
+    input.onblur=()=>{refresh();requestAnimationFrame(()=>{if(dialog.open&&document.activeElement!==start)input.focus({preventScroll:true})})};
+    dialog.onpointerup=()=>{if(dialog.open&&document.activeElement!==input)input.focus({preventScroll:true})};
     fontsReady.then(refresh);refresh();input.focus();
-    const finish=()=>{if(start.disabled)return;const name=cleanCafeName(input.value).trim();clearInterval(timer);sign?.dispose();dialog.close();dialog.remove();resolve(name)};
+    const finish=()=>{if(!validCafeName(input.value)){sign?.nudge();input.focus({preventScroll:true});return}const name=cleanCafeName(input.value).trim();clearInterval(timer);sign?.dispose();dialog.close();dialog.remove();resolve(name)};
     start.onclick=finish;
     // preventDefault stops this Enter from also pressing the next screen's focused button.
     input.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();finish()}};
