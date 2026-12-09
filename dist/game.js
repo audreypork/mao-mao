@@ -25,7 +25,7 @@ import {startCoffeeLesson,coffeeLessonPaused,coffeeLessonHint} from './coffee-on
 import {createCountertopSync} from './countertop-sync.js?v=worker-counter-wages1';
 import {disposeModel} from './scene-resources.js?v=barista-handoff1';
 import {createSaveStore,consumeGameLaunch,queueGameLaunch} from './save-games.js?v=barista-handoff1';
-import {createSaveMenu} from './save-menu.js?v=barista-handoff1';
+import {createSaveMenu} from './save-menu.js?v=cafe-name1';
 const saveStore=createSaveStore({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)});
 const launchRequest=consumeGameLaunch({getItem:key=>sessionStorage.getItem(key),removeItem:key=>sessionStorage.removeItem(key)},saveStore);
 const savedGame=launchRequest?.game??null;
@@ -70,6 +70,8 @@ import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,s
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=tray-cups1';
 import {createShop} from './shop.js?v=tray-cups1';
 import {createCatCustomisation} from './cat-customisation.js?v=barista-handoff1';
+import {createCafeNaming,cleanCafeName} from './cafe-name.js?v=cafe-name1';
+let cafeName=cleanCafeName(savedGame?.cafeName).trim();const cafeNaming=createCafeNaming();
 let catCustomisation=null,touchControls=null;
 const upgrades={...initialUpgrades(),...savedGame?.upgrades};let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
 const round=savedGame?.round??initialRound();round.target=earningsTarget(round.number||1);round.remaining=Math.min(90,round.remaining);
@@ -836,7 +838,7 @@ $('openSettings').onclick=()=>pauseMenu.open();
 initialiseMultiplayer();
 function gameSnapshot(){
  const kitchen=clone(countertops);delete kitchen.upgrades;
- return{round:clone(round),upgrades:clone(upgrades),layout:clone(layout),kitchen,customers:clone(customers),player:{x:player.x,z:player.z,angle:player.angle},camera:{...firstPerson},look:catCustomisation.look,doneRound:planning.doneRound,phone:phone.snapshot,learned:guidanceSnapshot()};
+ return{round:clone(round),upgrades:clone(upgrades),layout:clone(layout),kitchen,customers:clone(customers),player:{x:player.x,z:player.z,angle:player.angle},camera:{...firstPerson},look:catCustomisation.look,...(cafeName?{cafeName}:{}),doneRound:planning.doneRound,phone:phone.snapshot,learned:guidanceSnapshot()};
 }
 function canSaveGame(){return gameStarted&&round.phase!=='playing'&&!changingGame&&!multiplayer?.connected&&multiplayer?.role!=='guest'&&!catCustomisation?.active}
 function openSavedGames(){
@@ -858,7 +860,7 @@ window.maoOpening.onPlay=()=>{
  if(multiplayer.invited){gameStarted=true;multiplayer.initialise();return}
  gameStarted=true;
  if(savedGame){deliverFridgeWithoutCall();restoreGuidance(savedGame.learned);ensureNetworkModels();syncFurniture();syncStations();refreshCups();setArrange(round.phase!=='playing');displayedMoney=customers.money;$('moneyAmount').textContent='$'+customers.money;updateRoundUI();renderScene()}
- else catCustomisation.open({firstLaunch:true});
+ else cafeNaming.open(cafeName).then(name=>{cafeName=name;clearInput();catCustomisation.open({firstLaunch:true})});
 };
 
 window.maoOpening.resume=!!launchRequest;

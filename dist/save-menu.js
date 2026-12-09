@@ -17,7 +17,8 @@ export function createSaveMenu({store,getGame,canSave,canLoad=()=>true,onLaunch,
   slots.replaceChildren();
   for(const {id,entry,error} of store.list()){
    const card=document.createElement('section');card.className='save-slot';
-   const title=document.createElement('h3');title.textContent=entry||error?'Game '+(id+1):'Empty slot';
+   const title=document.createElement('h3');const named=typeof entry?.game?.cafeName==='string'&&entry.game.cafeName.trim();title.textContent=named||(entry||error?'Game '+(id+1):'Empty slot');
+   if(named){const slotLabel=document.createElement('small');slotLabel.className='save-slot-number';slotLabel.textContent='Game '+(id+1);card.append(slotLabel)}
    const detail=document.createElement('p');detail.textContent=error?'Save unavailable':entry?savedGameLabel(entry.game):'';
    card.append(title,detail);const actions=document.createElement('div');actions.className='save-actions';
    const add=(label,fn,disabled=false)=>{const button=document.createElement('button');button.textContent=label;button.disabled=disabled;button.onclick=fn;actions.append(button)};
