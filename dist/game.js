@@ -126,7 +126,7 @@ scene.add(new THREE.HemisphereLight('#fff5da','#9d7960',2.4));const sun=new THRE
 // A cutaway room built from actual 3D surfaces. All counters share collision bounds.
 // The floor slab runs under the left and back walls and stops flush with the tiles at the front and right.
 const WALL=.18,ROOM_W=GRID.columns*GRID.size,ROOM_D=GRID.rows*GRID.size,OUTER_W=ROOM_W+2*WALL,OUTER_D=ROOM_D+2*WALL,FRAME_W=ROOM_W+WALL,FRAME_D=ROOM_D+WALL,FRAME_X=GRID.minX-WALL+FRAME_W/2,FRAME_Z=GRID.minZ-WALL+FRAME_D/2,LEFT_WALL_X=GRID.minX-WALL/2,BACK_WALL_Z=GRID.minZ-WALL/2,FRONT_WALL_Z=GRID.minZ+ROOM_D+WALL/2,RIGHT_WALL_X=GRID.minX+ROOM_W+WALL/2,WALK_EDGE=.07;
-box(200,.1,200,mat('ground','#e6d3ba'),0,-.67,0);const floorSlab=box(FRAME_W,.2,FRAME_D,M.wood,FRAME_X,-.07,FRAME_Z),floorBase=box(ROOM_W-.02,.1,ROOM_D-.02,M.cream,0,.02,0);
+box(200,.1,200,mat('ground','#e6d3ba'),0,-.67,0);const SLAB_BOTTOM=-.17,floorSlab=box(ROOM_W,.2,ROOM_D,M.wood,0,-.07,0),floorBase=box(ROOM_W-.02,.1,ROOM_D-.02,M.cream,0,.02,0);
 for(let column=0;column<GRID.columns;column++)for(let row=0;row<GRID.rows;row++){const c=centerOf(column,row);box(GRID.size,.022,GRID.size,(column+row)%2?M.tile:M.tile2,c.x,.082,c.z)}
 const tileHighlight=new THREE.Mesh(new THREE.PlaneGeometry(GRID.size-.04,GRID.size-.04),new THREE.MeshBasicMaterial({color:'#718f67',transparent:true,opacity:.45,side:THREE.DoubleSide,depthTest:false,depthWrite:false}));tileHighlight.rotation.x=-Math.PI/2;tileHighlight.renderOrder=3;tileHighlight.visible=false;scene.add(tileHighlight);
 // Real geometry gives the selection a reliable thickness on every browser.
@@ -148,8 +148,8 @@ const WALL_H=2.85,WINDOW_OPENING={x0:-1.3,x1:1.3,y0:1.55,y1:2.55},HATCH_TOP=2.05
 const wallMaterials=[M.wall,WALL_STYLE.rim==='wall'?M.wall:M[WALL_STYLE.rim]];
 function roundedWallGeometry(length,openings){
  const {radius,bevel:b}=WALL_STYLE,r=Math.min(radius,length/2,WALL_H/2),shape=new THREE.Shape();
- shape.moveTo(b,-b);shape.lineTo(length-b,-b);shape.lineTo(length-b,WALL_H-r);
- shape.absarc(length-r,WALL_H-r,r-b,0,Math.PI/2,false);shape.lineTo(b,WALL_H-b);shape.lineTo(b,-b);
+ shape.moveTo(b,SLAB_BOTTOM+b);shape.lineTo(length-b,SLAB_BOTTOM+b);shape.lineTo(length-b,WALL_H-r);
+ shape.absarc(length-r,WALL_H-r,r-b,0,Math.PI/2,false);shape.lineTo(b,WALL_H-b);shape.lineTo(b,SLAB_BOTTOM+b);
  for(const o of openings){const hole=new THREE.Path();hole.moveTo(o.u0-b,o.v0-b);hole.lineTo(o.u0-b,o.v1+b);hole.lineTo(o.u1+b,o.v1+b);hole.lineTo(o.u1+b,o.v0-b);hole.lineTo(o.u0-b,o.v0-b);shape.holes.push(hole)}
  return new THREE.ExtrudeGeometry(shape,{depth:WALL-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:4,curveSegments:24});
 }
@@ -226,7 +226,7 @@ rebuildGarden();
 function expandKitchen(){
  if(GRID.columns===8)return;setKitchenExpanded(true);resizeEnclosure();const extra=2*GRID.size;
  for(const [mesh,width] of [[floorBase,ROOM_W-.02]]){mesh.scale.x=(width+extra)/width;mesh.position.x=extra/2}
- floorSlab.scale.x=(FRAME_W+extra)/FRAME_W;floorSlab.position.x=FRAME_X+extra/2;
+ floorSlab.scale.x=(ROOM_W+extra)/ROOM_W;floorSlab.position.x=extra/2;
  backWall.geometry.dispose();backWall.geometry=backWallGeometry();
  for(let column=6;column<GRID.columns;column++)for(let row=0;row<GRID.rows;row++){const c=centerOf(column,row);box(GRID.size,.022,GRID.size,(column+row)%2?M.tile:M.tile2,c.x,.082,c.z)}
 }
