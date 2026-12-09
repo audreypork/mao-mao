@@ -22,3 +22,14 @@
 .lesson-marker[hidden]{display:none!important}
 @keyframes lesson-marker-bob{from{translate:0 -4px}to{translate:0 4px}}
 @media(prefers-reduced-motion:reduce){.lesson-marker{animation:none}}
+
+/* Lesson step card under the cash bar (replaces the old centre hint). Soft fills, no outlines. */
+.lesson-card{position:fixed;top:calc(max(20px,env(safe-area-inset-top)) + 80px);left:max(24px,env(safe-area-inset-left));z-index:6;display:flex;align-items:center;gap:14px;width:310px;box-sizing:border-box;padding:12px 18px 12px 12px;border-radius:18px;background:#fffaf0;box-shadow:0 6px 24px #493e3426;color:#3f5c48;font:var(--weight-body) 16px/1.35 var(--font-body);--tracking:var(--tracking-body);pointer-events:none;text-wrap:pretty}
+.lesson-card-art{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:14px;background:#f3e8d2;overflow:hidden}
+.lesson-card-art img{width:135%;height:135%;object-fit:contain}
+.lesson-card-art svg{width:48px;height:48px}
+.lesson-card.no-art{padding-left:18px}.lesson-card.no-art .lesson-card-art{display:none}
+.lesson-card strong{display:block;margin-bottom:2px;font:var(--weight-heading) 20px/1.2 var(--font-heading);--tracking:var(--tracking-heading)}
+.lesson-card strong[hidden]{display:none}
+.lesson-card[hidden]{display:none!important}
+#milkLessonHint{display:none!important}

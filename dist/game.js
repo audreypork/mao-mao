@@ -41,6 +41,7 @@ import {deliverFriendFridge} from './friend-gift.js?v=gift-check1';
 import {needsGuidance,finishGuidance,guidanceSnapshot,restoreGuidance} from './station-guidance.js?v=barista-handoff1';
 import {createPatienceTip,PATIENCE_TIP_KIND} from './patience-tip.js?v=2';
 import {createLessonMarker} from './lesson-marker.js?v=1';
+import {createLessonCard,lessonGoal} from './lesson-card.js?v=1';
 import {customerOrderArt} from './customer-order-art.js?v=barista-handoff1';
 import {outputArt} from './station-output.js?v=barista-handoff1';
 import {createPhone} from './phone.js?v=figma-fonts1';
@@ -89,7 +90,7 @@ const $=id=>document.getElementById(id), canvas=$('world');
 const cafeAudio=createCafeAudio($('soundBtn'));
 // Title music plays until the player leaves the opening screen; a resumed launch skips straight to the café.
 if(!launchRequest){cafeAudio.setTitleScreen(true);$('loading')?.addEventListener('keydown',()=>cafeAudio.start())}
-const lessonMarker=createLessonMarker();
+const lessonMarker=createLessonMarker(),lessonCard=createLessonCard();
 const patienceTip=createPatienceTip({isSeen:()=>!needsGuidance(PATIENCE_TIP_KIND),markSeen:()=>finishGuidance(PATIENCE_TIP_KIND)});
 const onboardingCompletion=createOnboardingCompletion({notice:$('onboardingComplete'),clock:$('roundClock'),isSeen:()=>!needsGuidance('onboarding-complete'),markSeen:()=>finishGuidance('onboarding-complete')});
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'default'});
@@ -316,7 +317,10 @@ function updateMilkLessonHint(){
  hint.hidden=!step||round.phase!=='playing'||edit.active||stationCloseups.active||!!phone?.active||!!shop?.active||!!catCustomisation?.active||!!pauseMenu?.active;
  if(!hint.hidden&&hint.textContent!==step.text)hint.textContent=step.text;
  updateLessonMarker(hint.hidden?null:step,context.near);
+ if(hint.hidden)lessonCard.hide();else lessonCard.show({goal:lessonGoal(countertops),text:step.text,picture:lessonPicture(step.target)});
 }
+// Shop portraits for stations; the serving windows show the drink from the order card.
+function lessonPicture(target){if(!target||target==='counter')return null;if(target==='order-counter'||target==='return-counter')return{html:customerOrderArt(isDrink(countertops.held)?countertops.held:'coffee')};const machine=countertops.stations.find(m=>m.id===target||m.type===target);const id=machine?(machine.slots?(machine.type==='matcha'?'matcha':machine.type+(machine.level-1)):machine.id):target;try{return{src:upgradePortrait({id})}}catch{return null}}
 // Points at the station the lesson hint names until the player is standing at it.
 function lessonTargetPoint(target){if(!target||target==='counter')return null;const station=countertops.stations.find(s=>s.id===target||s.type===target);const piece=station?layout.find(p=>p.id===station.counter&&!p.stored):layout.find(p=>!p.stored&&p.id===target)??layout.find(p=>!p.stored&&p.kind===target);if(!piece)return null;const c=centerOf(piece.column,piece.row);if(piece.kind==='order-counter')c.x-=.375;return new THREE.Vector3(c.x,inFirstPerson()?1.85:2.1,c.z)}
 function updateLessonMarker(step,near){const point=step&&step.target!==near?lessonTargetPoint(step.target):null;if(!point){lessonMarker.hide();return}point.project(camera);lessonMarker.show(point,canvas.getBoundingClientRect())}
