@@ -5,7 +5,9 @@ const titleMusic=(()=>{
   let muted=false;try{muted=localStorage.getItem('cafe-muted')==='true'}catch{}
   if(typeof Audio!=='function')return null;
   const track=new Audio('music/title-funk-gr0za.mp3');
-  track.loop=true;track.preload='none';track.base=.2;track.level=1;track.volume=track.base;
+  track.loop=true;track.preload='none';track.base=.2;track.level=1;
+  let music=1;try{const v=parseFloat(localStorage.getItem('cafe-music-volume'));if(Number.isFinite(v))music=Math.max(0,Math.min(1,v))}catch{}
+  track.volume=track.base*music;
   const events=['pointerdown','pointerup','touchend','click','keydown'];
   const stop=()=>events.forEach(name=>window.removeEventListener(name,begin,true));
   function begin(){if(muted||track.adopted||!track.paused)return stop();track.play().then(stop,()=>{})}

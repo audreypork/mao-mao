@@ -28,6 +28,11 @@ export function createCafeAudio(button){
  let washNoise,brewNoise,milkNoise,ringBuffer,ringSource,ringGain,ringGeneration=0;
  function stopPhoneRing(){ringGeneration++;if(!ringSource)return;const source=ringSource,gain=ringGain;ringSource=ringGain=null;gain.gain.setTargetAtTime(0,ctx.currentTime,.005);source.stop(ctx.currentTime+.025)}
  try{muted=localStorage.getItem('cafe-muted')==='true'}catch{}
+ // Player volume settings (0-1) from the Audio sliders: music scales the music tracks, sfx scales every synthesized sound.
+ const storedVolume=key=>{try{const v=parseFloat(localStorage.getItem(key));return Number.isFinite(v)?Math.max(0,Math.min(1,v)):1}catch{return 1}};
+ let musicVolume=storedVolume('cafe-music-volume'),sfxVolume=storedVolume('cafe-sfx-volume');
+ const trackVolume=track=>Math.max(0,Math.min(1,track.base*track.level*musicVolume));
+ function applyMusicVolume(){for(const track of [titleTrack,shiftTrack])if(track)try{track.volume=trackVolume(track)}catch{}}
  function tone(note,at,duration,volume,bus=music,type='sine'){
   const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=type;osc.frequency.value=440*2**((note-69)/12);
   gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(volume,at+.018);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
@@ -245,7 +250,7 @@ export function createCafeAudio(button){
  }
  function fadeTrack(track,to,seconds){
   if(!track)return;clearInterval(track.fading);const from=track.level,started=Date.now();
-  const step=()=>{const k=Math.min(1,(Date.now()-started)/(seconds*1000));track.level=from+(to-from)*k;try{track.volume=Math.max(0,Math.min(1,track.base*track.level))}catch{}if(k>=1)clearInterval(track.fading)};
+  const step=()=>{const k=Math.min(1,(Date.now()-started)/(seconds*1000));track.level=from+(to-from)*k;try{track.volume=trackVolume(track)}catch{}if(k>=1)clearInterval(track.fading)};
   step();track.fading=setInterval(step,40);
  }
  // Called every frame: swaps to the jazz track while a shift runs, pausing with the game.
@@ -272,12 +277,18 @@ export function createCafeAudio(button){
   if(shiftTrack.paused)shiftTrack.play().catch(()=>{});
  }
  function renderButton(){button.classList.toggle('is-muted',muted);button.setAttribute('aria-label',muted?'Turn sound on':'Mute music and sound effects');button.setAttribute('aria-pressed',String(!muted));button.removeAttribute('title');button.setAttribute('aria-keyshortcuts','M')}
- async function start(){try{if(muted||document.hidden)return;if(!ctx){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio){button.hidden=true;return}ctx=new Audio();master=ctx.createGain();master.gain.value=.5;master.connect(ctx.destination);music=ctx.createGain();music.gain.value=1.5;music.connect(master);fx=ctx.createGain();fx.gain.value=.55;fx.connect(master);noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;timer=setInterval(schedule,80)}playHome();startAmbience();if(ctx.state!=='running')await ctx.resume();startAmbience();schedule()}catch{/* Audio must never interrupt play. */}}
+ async function start(){try{if(muted||document.hidden)return;if(!ctx){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio){button.hidden=true;return}ctx=new Audio();master=ctx.createGain();master.gain.value=.5*sfxVolume;master.connect(ctx.destination);music=ctx.createGain();music.gain.value=1.5;music.connect(master);fx=ctx.createGain();fx.gain.value=.55;fx.connect(master);noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;timer=setInterval(schedule,80)}playHome();startAmbience();if(ctx.state!=='running')await ctx.resume();startAmbience();schedule()}catch{/* Audio must never interrupt play. */}}
  function toggleSound(){muted=!muted;try{localStorage.setItem('cafe-muted',String(muted))}catch{}renderButton();if(muted){stopPhoneRing();stopMachines();pauseMusic();ctx?.suspend().catch(()=>{})}else start()}
  button.addEventListener('click',()=>{toggleSound();document.getElementById('world').focus()});
  window.addEventListener('pointerdown',e=>{if(!button.contains(e.target))start()});window.addEventListener('keydown',e=>{if(e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])')||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.toLowerCase()==='m'){if(!e.repeat){e.preventDefault();toggleSound()}return}if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','f','F'].includes(e.key))start()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPhoneRing();stopMachines();pauseMusic();ctx?.suspend().catch(()=>{})}else start()});window.addEventListener('pagehide',()=>{clearInterval(timer);ctx?.close().catch(()=>{})});renderButton();
- return {get muted(){return muted},toggleSound,setTitleScreen,start,shiftMusic,stopCoffeeSounds,stopCloverSpeech,async cloverSpeak(syllable=0){
+ function setVolume(kind,value){
+  value=Math.max(0,Math.min(1,+value||0));
+  if(kind==='music'){musicVolume=value;applyMusicVolume()}else{sfxVolume=value;if(master)master.gain.setTargetAtTime(.5*sfxVolume,ctx.currentTime,.02)}
+  try{localStorage.setItem(kind==='music'?'cafe-music-volume':'cafe-sfx-volume',String(value))}catch{}
+  if(muted&&value>0)toggleSound();
+ }
+ return {get muted(){return muted},get musicVolume(){return musicVolume},get sfxVolume(){return sfxVolume},setVolume,toggleSound,setTitleScreen,start,shiftMusic,stopCoffeeSounds,stopCloverSpeech,async cloverSpeak(syllable=0){
   // Original short vowel-like dog chatter, pitched per syllable; no sampled voices.
   const generation=cloverGeneration;try{await start();if(generation!==cloverGeneration||!ctx||ctx.state!=='running'||muted||document.hidden)return;
    const at=ctx.currentTime,osc=ctx.createOscillator(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();

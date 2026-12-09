@@ -35,7 +35,7 @@ let saveMenu=null,gameStarted=false,changingGame=false;
 import {isDrink,isHotDrink,drinkColor,drinkName} from './drinks.js?v=barista-handoff1';
 import {tickAutoMatcha} from './matcha.js?v=barista-handoff1';
 import {milkLessonHint,milkLessonPaused} from './milk-onboarding.js?v=barista-handoff1';
-import {createPauseMenu} from './pause-menu.js?v=clipboard2';
+import {createPauseMenu,createAudioSliders} from './pause-menu.js?v=audio-sliders1';
 let pauseMenu=null;
 import {deliverFriendFridge} from './friend-gift.js?v=gift-check1';
 import {needsGuidance,finishGuidance,guidanceSnapshot,restoreGuidance} from './station-guidance.js?v=barista-handoff1';
@@ -866,6 +866,9 @@ pauseMenu=createPauseMenu({
  getMode:()=>round.phase==='playing'?'playing':'setup',
  isMuted:()=>cafeAudio.muted,
  onToggleAudio:()=>cafeAudio.toggleSound(),
+ getVolume:kind=>kind==='music'?cafeAudio.musicVolume:cafeAudio.sfxVolume,
+ setVolume:(kind,value)=>cafeAudio.setVolume(kind,value),
+ previewSfx:()=>cafeAudio.kitchenPlace(),
  multiplayer:MULTIPLAYER_ENABLED,
  onMultiplayer:()=>multiplayer.open(),
  onExit:()=>{changingGame=true;sessionStorage.removeItem('purr-game-launch');location.assign(location.pathname)},
@@ -913,10 +916,11 @@ window.maoOpening.onSaved=()=>saveMenu.open({initial:true});
 window.maoOpening.onMultiplayer=()=>{multiplayer.open()};
 if(!MULTIPLAYER_ENABLED)document.getElementById('openingMultiplayer')?.remove();
 window.maoOpening.onAudio=()=>{
- const audio=document.createElement('dialog');audio.className='pause-settings';
- audio.innerHTML='<div class="pause-card"><button class="audio-toggle"></button><button class="audio-back">Back</button></div>';
- const toggle=audio.querySelector('.audio-toggle');const sync=()=>{toggle.textContent=$('soundBtn').getAttribute('aria-pressed')==='true'?'Audio: on':'Audio: off'};
- toggle.onclick=()=>{$('soundBtn').click();sync()};audio.querySelector('.audio-back').onclick=()=>audio.close();audio.onclose=()=>audio.remove();document.body.append(audio);sync();audio.showModal();
+ const audio=document.createElement('dialog');audio.className='pause-settings';audio.setAttribute('aria-label','Audio');
+ audio.innerHTML='<div class="pause-card"><div class="pause-audio-panel"><button class="audio-back">Back</button></div></div>';
+ const sliders=createAudioSliders({getVolume:kind=>kind==='music'?cafeAudio.musicVolume:cafeAudio.sfxVolume,setVolume:(kind,value)=>{cafeAudio.start();cafeAudio.setVolume(kind,value)},preview:()=>cafeAudio.kitchenPlace()});
+ audio.querySelector('.pause-audio-panel').prepend(sliders);
+ audio.querySelector('.audio-back').onclick=()=>audio.close();audio.onclose=()=>audio.remove();document.body.append(audio);audio.showModal();sliders.inputs[0].focus();
 };
 function tickWorld(dt){
  if(pauseMenu?.active||phone?.active||onboardingPaused())return;
