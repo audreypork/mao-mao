@@ -19,7 +19,7 @@ test('stations can move to empty counters, but cannot replace another station',(
  const layout=initialLayout(),kitchen=initialStations();
  assert.equal(applyKitchenEdit(layout,kitchen,{type:'station',id:'coffee',counter:'counter-3',rotation:1}).ok,false);
  assert.equal(applyKitchenEdit(layout,kitchen,{type:'station',id:'coffee',counter:'counter-2',rotation:2}).ok,true);
- assert.equal(kitchen.stations[0].counter,'counter-2');assert.equal(kitchen.stations[0].rotation,2);
+ assert.equal(kitchen.stations[0].counter,'counter-2');assert.equal(kitchen.stations[0].rotation,0,'stations snap to the counter front instead of taking a requested rotation');
 });
 
 test('moving a stamp preserves the other player’s choice and buys only on agreement',async()=>{

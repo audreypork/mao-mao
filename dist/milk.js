@@ -1,7 +1,7 @@
 import {RECIPES,ingredients,canAddIngredient,addIngredient,containsIngredient,addColdMilk} from './recipes.js?v=barista-handoff1';
 import {fridgeAvailable} from './fridge.js?v=machine-rewards1';
 import {forMachines,machineSpeed} from './machines.js?v=machine-rewards1';
-import {coffeeSlots} from './stations.js?v=ready-milk1';
+import {coffeeSlots} from './stations.js?v=counter-front1';
 const milkSpeed=state=>state.machine?machineSpeed(state.machine):state.upgrades?.coffee>=3?2:1;
 // Milk preparation is stored separately so leaving the station preserves your work.
 export function freshMilk(){return{type:'regular',amount:0,temperature:20,texture:0,steamed:false,poured:0}}

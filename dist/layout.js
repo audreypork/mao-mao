@@ -18,6 +18,9 @@ export function initialLayout({unplaced=false}={}){return[
  {id:'return-counter',kind:'order-counter',column:0,row:3,rotation:1,fixed:true}
 ]}
 export function occupied(layout,column,row,exceptId){return layout.find(p=>!p.stored&&p.id!==exceptId&&p.column===column&&p.row===row)}
+// Every piece has a front: rotation 0 faces +row (the counter drawers, the fridge door), then turns clockwise.
+export const FRONT_DIRECTIONS=[[0,1],[1,0],[0,-1],[-1,0]];
+export function pieceFront(piece){const [dx,dy]=FRONT_DIRECTIONS[((piece.rotation??0)%4+4)%4];return{column:piece.column+dx,row:piece.row+dy,direction:[dx,dy],rotation:((piece.rotation??0)%4+4)%4}}
 export function fridgeFront(piece){const [dx,dy]=[[0,1],[1,0],[0,-1],[-1,0]][piece.rotation];return{column:piece.column+dx,row:piece.row+dy}}
 export function fridgeBlockers(layout){return [...new Set(layout.filter(p=>p.kind==='fridge'&&!p.stored).map(fridge=>{const front=fridgeFront(fridge);return occupied(layout,front.column,front.row)?.id}).filter(Boolean))]}
 export function validateFridgeClearance(layout){for(const fridge of layout.filter(p=>p.kind==='fridge'&&!p.stored)){const front=fridgeFront(fridge);if(front.column<0||front.column>=GRID.columns||front.row<0||front.row>=GRID.rows)return 'The fridge door needs a clear square inside the kitchen.';if(occupied(layout,front.column,front.row))return 'Keep the square in front of the fridge clear.'}return null}

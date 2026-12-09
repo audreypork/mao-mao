@@ -1,6 +1,6 @@
 import {createRouteCache} from './performance-budget.js?v=performance1';
 import {staffRole} from './staff-roles.js';
-import {tickServer,tickWasher} from './staff-service.js?v=washer-bin1';
+import {tickServer,tickWasher} from './staff-service.js?v=counter-front1';
 import {preparationCustomers} from './order-queue.js';
 import {workerAreaSize,rollWorkerArea,squareWorkArea,inWorkArea} from './staff-area.js?v=recruit-rarity1';
 import {rollSpeed,rollSpecialty} from './recruit-rarity.js';
@@ -8,7 +8,7 @@ import {canPassActors} from './player-movement.js?v=worker-counter-wages1';
 import {syncStaffOrders,canWorkDrink} from './staff-orders.js?v=dirty-handoff2';
 import {startAutoMilk} from './milk.js?v=ready-milk1';
 import {addMatchaMilk} from './matcha.js?v=barista-handoff1';
-import {GRID,centerOf,occupied,tileAt} from './layout.js?v=barista-handoff1';
+import {GRID,centerOf,occupied,tileAt} from './layout.js?v=counter-front1';
 import {bestShiftProfit} from './progression.js?v=barista-handoff1';
 import {ingredients,RECIPES,addIngredient,isColdMilkCup} from './recipes.js?v=barista-handoff1';
 import {machineSlotState,machineView} from './machines.js?v=machine-rewards1';
@@ -97,14 +97,14 @@ export function staffPosition(kitchen,layout,person=staffMembers(kitchen)[0],use
  const machine=staffStations(kitchen,staffRole(person)).find(m=>m.id===person?.machineId&&m.counter);
  const counter=layout.find(p=>p.id===machine?.counter&&!p.stored),tiles=[];
  for(let row=0;row<GRID.rows;row++)for(let column=0;column<GRID.columns;column++)if(!occupied(layout,column,row)&&!used.some(p=>p.column===column&&p.row===row))tiles.push({column,row});
- const front=counter?[[0,1],[1,0],[0,-1],[-1,0]][machine?.rotation??0]:[0,0];
+ const front=counter?[[0,1],[1,0],[0,-1],[-1,0]][counter.rotation??machine?.rotation??0]:[0,0];
  tiles.sort((a,b)=>Math.hypot(a.column-((counter?.column??2)+front[0]),a.row-((counter?.row??2)+front[1]))-Math.hypot(b.column-((counter?.column??2)+front[0]),b.row-((counter?.row??2)+front[1])));
  if(!tiles.length)return null;const at=centerOf(tiles[0].column,tiles[0].row),target=counter?centerOf(counter.column,counter.row):at;
  return{...at,column:tiles[0].column,row:tiles[0].row,angle:Math.atan2(target.x-at.x,target.z-at.z)};
 }
 export function staffWorkArea(kitchen,layout,person){
  const machine=staffStations(kitchen,staffRole(person)).find(m=>m.id===person.machineId&&m.counter),piece=layout.find(p=>p.id===machine?.counter&&!p.stored);
- if(!piece)return null;const [dx,dz]=directions[machine.rotation??0];
+ if(!piece)return null;const [dx,dz]=directions[piece.kind==='counter'?piece.rotation??0:machine.rotation??0];
  return squareWorkArea({column:piece.column+dx,row:piece.row+dz},workerAreaSize(person));
 }
 export function staffMachineFront(kitchen,layout,person,at){
@@ -141,7 +141,7 @@ const directions=[[0,1],[1,0],[0,-1],[-1,0]];
 const cellKey=p=>p.column+','+p.row;
 const openTile=(layout,p)=>p.column>=0&&p.column<GRID.columns&&p.row>=0&&p.row<GRID.rows&&!occupied(layout,p.column,p.row);
 function approach(layout,piece,rotation){
- if(!piece||piece.stored)return null;const [dx,dz]=directions[rotation??piece.rotation??0];const p={column:piece.column+dx,row:piece.row+dz};return openTile(layout,p)?p:null;
+ if(!piece||piece.stored)return null;const [dx,dz]=directions[piece.kind==='counter'?piece.rotation??0:rotation??piece.rotation??0];const p={column:piece.column+dx,row:piece.row+dz};return openTile(layout,p)?p:null;
 }
 export function staffPath(layout,position,destination,bounds=null,avoid=[]){
  const within=p=>inWorkArea(bounds,p);
