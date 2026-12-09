@@ -44,7 +44,7 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
   if(current){tab=current.dataset.section;updateNav()}
  });
  function render(){const scrollTop=scroller.scrollTop,focusedSlot=document.activeElement?.closest('.shop-card')?.dataset.slot;
-  root.querySelector('.shop-wallet-amount').textContent=wallet.money.toLocaleString('en-AU');updateNav();scroller.replaceChildren();
+  root.querySelector('.shop-wallet-amount').textContent='$'+wallet.money.toLocaleString('en-AU');updateNav();scroller.replaceChildren();
   for(const name of SHOP_SECTIONS){
    const section=document.createElement('section');section.className='shop-section';section.id=sectionId(name);section.dataset.section=name;section.setAttribute('aria-labelledby',section.id+'-title');
    const heading=document.createElement('h2');heading.id=section.id+'-title';heading.textContent=name;section.append(heading);

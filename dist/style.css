@@ -279,3 +279,4 @@ body.inventory-open{--inventory-space:0px}
 /* auds: keep the card anchored top right. */
 .starter-inventory{inset:var(--inventory-gap) var(--inventory-gap) auto auto;margin:0}
 .round-target-pill .target-icon{display:block;width:30px;height:30px;flex:none}
+.round-target-pill{gap:6px;padding:5px 12px 5px 5px}
