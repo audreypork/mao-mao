@@ -1,5 +1,5 @@
 import {cupGlass} from './cup-glass.js?v=barista-handoff1';
-import {createCupDirt,createCupShell,CUP} from './cup-model.js?v=round-cup1';
+import {createCupDirt,createCupShell,CUP} from './cup-model.js?v=mystery-cup1';
 import {createContextGuidance} from './station-guidance.js?v=barista-handoff1';
 import * as THREE from 'three';
 export function createSinkCloseup({state,refresh,clearInput,focusGame}){
@@ -55,7 +55,7 @@ export function createSinkCloseup({state,refresh,clearInput,focusGame}){
   if(rinsing&&!auto&&!document.hidden){state.washDetail.rinse=Math.min(1,state.washDetail.rinse+dt);state.washRemaining=.4*(1-state.washDetail.rinse);if(state.washDetail.rinse===1){state.sinkCup='clean';state.washRemaining=2;refresh()}}
   if(rinsing){const t=state.washDetail.rinse;cup.position.copy(home).lerp(new THREE.Vector3(.35,-.58,.35),Math.min(1,t*5));cup.rotation.x=-Math.min(1,t*5)*.9}
   if(state.sinkCup==='clean'){guidance.complete();cleanTime+=dt;cup.position.lerp(home,Math.min(1,dt*10));cup.rotation.x*=Math.max(0,1-dt*10);if(cleanTime>.5){close();return}}
-  cup.visible=!!state.sinkCup;const residue=dirty?(state.washDetail?.marks[0]??1):0;dirtyInside.setResidue(residue);dirtyLiquid.position.y=CUP.base+.002+Math.sin(now*.003)*.001;
+  cup.visible=!!state.sinkCup;const residue=dirty?(state.washDetail?.marks[0]??1):0;dirtyInside.setResidue(residue);dirtyLiquid.position.y=CUP.base+.004+Math.sin(now*.003)*.001;
   stream.visible=true;stream.scale.x=1+Math.sin(now*.025)*.12;ripples.children.forEach((r,i)=>{const t=(now*.001+i/3)%1;r.scale.setScalar(.4+t*2);r.material.transparent=true;r.material.opacity=(1-t)*.6});
   bubbles.visible=dirty&&!!state.washDetail&&state.washDetail.marks[0]<1;bubbles.children.forEach((b,i)=>{b.position.y=.42+Math.sin(now*.003+i)*.07;b.scale.setScalar((1-(state.washDetail?.rinse??0))*(.85+Math.sin(now*.005+i)*.15))});
   const target=!state.washDetail?.soaped?soapSpot:ready?rinseSpot:cup.position.clone().add(new THREE.Vector3(0,.4,0));ring.hidden=!dirty||plunging||soapTime>0||(ready&&auto);const at=project(target);ring.style.left=at.x+'px';ring.style.top=at.y+'px';if(dirty&&!plunging&&soapTime<=0){const soaped=!!state.washDetail?.soaped;const source=ready?cup.position.clone().add(new THREE.Vector3(0,.3,0)):sponge.position;

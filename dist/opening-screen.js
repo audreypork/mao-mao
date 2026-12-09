@@ -5,7 +5,9 @@ const titleMusic=(()=>{
   let muted=false;try{muted=localStorage.getItem('cafe-muted')==='true'}catch{}
   if(typeof Audio!=='function')return null;
   const track=new Audio('music/title-funk-gr0za.mp3');
-  track.loop=true;track.preload='none';track.base=.2;track.level=1;track.volume=track.base;
+  track.loop=true;track.preload='none';track.base=.2;track.level=1;
+  let music=1;try{const v=parseFloat(localStorage.getItem('cafe-music-volume'));if(Number.isFinite(v))music=Math.max(0,Math.min(1,v))}catch{}
+  track.volume=track.base*music;
   const events=['pointerdown','pointerup','touchend','click','keydown'];
   const stop=()=>events.forEach(name=>window.removeEventListener(name,begin,true));
   function begin(){if(muted||track.adopted||!track.paused)return stop();track.play().then(stop,()=>{})}
@@ -90,16 +92,16 @@ window.maoOpening.stopScene=()=>{titleScene?.dispose();titleScene=null};
 // Browser-only from here.
 // The scurrying cat is decoration: it must never prevent the actual game from opening.
 // It loads first so it is already running while the much bigger game downloads; the game never waits more than 1.5s for it.
-const walkReady=import('./loading-walk.js?v=round-cup1-run5').then(({createLoadingWalk})=>{
+const walkReady=import('./loading-walk.js?v=mystery-cup1').then(({createLoadingWalk})=>{
   if(failed||leaving||screen.classList.contains('is-loaded'))return;
   walk=createLoadingWalk(document.getElementById('openingWalk'),{reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});
   walkShownAt=performance.now();
 }).catch(error=>console.warn('Loading walk unavailable',error));
 Promise.race([walkReady,new Promise(resolve=>setTimeout(resolve,1500))]).then(()=>{
   if(titleMusic&&titleMusic.paused&&titleMusic.readyState===0){titleMusic.preload='auto';titleMusic.load();titleMusic.tryPlay()}
-  return import('./game.js?v=cat-customiser7').catch(error=>{
+  return import('./game.js?v=music-mix2').catch(error=>{
   console.error('Unable to open the café',error);
-  failed=true;stopWalk();progress.hidden=true;play.hidden=true;retry.hidden=false;
+  failed=true;stopWalk();screen.classList.add('has-error');progress.hidden=true;play.hidden=true;retry.hidden=false;
   status.classList.remove('sr-only');
   status.textContent='The kitchen couldn’t open. Please reload, or try a browser with 3D graphics enabled.';
   retry.focus();
