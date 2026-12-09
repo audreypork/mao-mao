@@ -1,7 +1,7 @@
 /* Start shift = a green coffee mug in the bottom right (auds, Dec 2026), like the title screen's Start mug.
    It sits low so the screen edge cuts it off, leans left, and straightens when hovered while
    the player's own cat peeks out. The steam is the café's hot-drink steam (start-mug.js). */
-#roundPanel{right:max(64px,env(safe-area-inset-right));bottom:0;align-items:flex-end;gap:22px}
+#roundPanel{right:max(64px,env(safe-area-inset-right));bottom:0;align-items:flex-end;gap:48px}
 #roundPanel #roundGoalSummary{flex-direction:column;align-items:center;gap:6px;padding:0;margin:0 0 30px}
 #roundPanel #startRound{
  --mug:#5f9a4e;--mug-hover:#6aa858;--mug-shade:#3c6a31;
