@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import {createCatBarista} from './character-art.js?v=cat-customiser6';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
-import {stationArt} from './station-art.js?v=round-cup1';
+import {stationArt} from './station-art.js?v=mystery-cup1';
 
 export function createLoadingWalk(host,{reducedMotion=false}={}){
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});

@@ -1,5 +1,5 @@
-import {createCupContents} from './cup-contents.js?v=round-cup1';
-import {createCupShell} from './cup-model.js?v=round-cup1';
+import {createCupContents} from './cup-contents.js?v=mystery-cup1';
+import {createCupShell} from './cup-model.js?v=mystery-cup1';
 import {addIngredient} from './recipes.js?v=barista-handoff1';
 import {cupGlass} from './cup-glass.js?v=barista-handoff1';
 import {createContextGuidance} from './station-guidance.js?v=barista-handoff1';
