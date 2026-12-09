@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createCafeAudio} from '../dist/audio.js';
+
+test('title screen plays the title track and café ambience, then fades out for the café loop',async()=>{
+ const saved=Object.fromEntries(['window','document','localStorage','setInterval','clearInterval','setTimeout','clearTimeout'].map(key=>[key,globalThis[key]]));
+ const sources=[],oscillators=[],tracks=[],handlers={},timeouts=[];let interval;
+ const param=()=>({value:1,setValueAtTime(v){this.value=v},linearRampToValueAtTime(v){this.value=v},exponentialRampToValueAtTime(){},setTargetAtTime(){},cancelScheduledValues(){}});
+ const node=()=>({gain:param(),frequency:param(),Q:param(),connect(){},disconnect(){},start(){this.started=true},stop(){this.stopped=true}});
+ class AudioContext{
+  state='running';currentTime=0;sampleRate=8000;destination={};
+  createGain(){return node()}createBiquadFilter(){return node()}
+  createOscillator(){const n=node();oscillators.push(n);return n}
+  createBufferSource(){const n=node();sources.push(n);return n}
+  createMediaElementSource(){return node()}
+  createBuffer(channels,length){const samples=new Float32Array(length);return{getChannelData:()=>samples}}
+  async resume(){}async suspend(){this.state='suspended'}async close(){}
+ }
+ class Audio{constructor(src){this.src=src;this.playing=false;tracks.push(this)}play(){this.playing=true;return Promise.resolve()}pause(){this.playing=false}}
+ globalThis.window={AudioContext,Audio,addEventListener:(name,fn)=>handlers[name]=fn};
+ globalThis.document={hidden:false,addEventListener(){},getElementById:()=>({focus(){}})};
+ globalThis.localStorage={getItem:()=>null,setItem(){}};
+ globalThis.setInterval=fn=>{interval=fn;return 1};globalThis.clearInterval=()=>{};
+ globalThis.setTimeout=fn=>{timeouts.push(fn);return timeouts.length};globalThis.clearTimeout=()=>{};
+ try{
+  const audio=createCafeAudio({classList:{toggle(){}},setAttribute(){},removeAttribute(){},addEventListener(){},contains:()=>false});
+  audio.setTitleScreen(true);
+  assert.equal(tracks.length,0,'nothing plays before the first interaction');
+  await audio.start();
+  assert.equal(tracks.length,1);assert.match(tracks[0].src,/music\/title-funk-gr0za\.mp3$/);assert.ok(tracks[0].playing);
+  const murmur=sources.find(s=>s.loop&&s.started);assert.ok(murmur,'café murmur bed loops under the music');
+  const beforeBeats=oscillators.length;for(let i=0;i<40;i++){interval()}
+  assert.ok(oscillators.every((o,i)=>i<beforeBeats||o.frequency.value>2000),'only ambience clinks, no in-game music beats, on the title screen');
+  audio.toggleSound();assert.equal(tracks[0].playing,false,'muting pauses the title track');
+  audio.toggleSound();assert.equal(tracks[0].playing,true);
+  audio.setTitleScreen(false);timeouts.forEach(fn=>fn());
+  assert.equal(tracks[0].playing,false,'title track stops after fading out');
+ }finally{Object.assign(globalThis,saved)}
+});
