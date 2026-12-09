@@ -1,0 +1,159 @@
+/* Shared "hand-cut" buttons (picked by auds, Dec 2026).
+   Uneven corners like shapes cut from card, a small tilt, a soft offset shadow.
+   Hover straightens and grows; press shrinks. No outlines.
+   Load this after every other stylesheet. New buttons: use .btn plus
+   .btn-primary (green), .btn-secondary (brown) or .btn-tertiary (plain text).
+   Existing screens are mapped onto the same shape in the lists below, so their
+   own stylesheets keep colours, sizes and fonts. */
+:root{
+  --btn-green:#557854;--btn-green-hover:#648963;--btn-green-ink:#fffaf0;
+  --btn-brown:#754631;--btn-brown-hover:#85543c;--btn-brown-ink:#fff3dc;
+  --btn-tertiary-ink:#4b6045;--btn-tertiary-hover:#efe3cc;--btn-tertiary-press:#e6d6b9;
+  --btn-shape:10px 22px 12px 26px/18px 8px 22px 10px;
+  --btn-shape-mirror:22px 10px 26px 12px/8px 18px 10px 22px;
+  --btn-shadow:2px 5px 0 #4b3a2a26;
+  --btn-shadow-hover:3px 7px 0 #4b3a2a24;
+  --btn-shadow-press:1px 2px 0 #4b3a2a26;
+  --btn-shape-third:14px 18px 8px 24px/10px 20px 16px 12px;
+  --btn-spring:cubic-bezier(.34,1.56,.64,1);
+}
+
+/* Shared class for new buttons */
+.btn{min-height:48px;padding:0 26px;border:0;cursor:pointer;font:var(--weight-body) 17px var(--font-body);--tracking:var(--tracking-body)}
+.btn-primary{background:var(--btn-green);color:var(--btn-green-ink)}
+.btn-primary:not(:disabled):hover{background:var(--btn-green-hover)}
+.btn-secondary{background:var(--btn-brown);color:var(--btn-brown-ink)}
+.btn-secondary:not(:disabled):hover{background:var(--btn-brown-hover)}
+.btn-tertiary{background:transparent;color:var(--btn-tertiary-ink);padding:0 18px}
+.btn-tertiary:not(:disabled):hover{background:var(--btn-tertiary-hover)}
+.btn-tertiary:not(:disabled):active{background:var(--btn-tertiary-press)}
+
+/* Shape: primary buttons lean left */
+:is(.btn-primary,.btn-tertiary,
+  .hiring-redesign .primary,
+  .shift-summary button,
+  .shop-continue,.shop-card button,
+  .save-menu .save-actions button,.save-menu .save-confirm-yes,
+  .round-panel button,.placement-prompt button,
+  .cafe-naming-start,.cat-customiser .cat-done,
+  .matcha-unlock button,
+  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button){
+  --btn-tilt:-1.4deg;--btn-grow:1.05;
+  border-radius:var(--btn-shape);
+  transform:rotate(calc(var(--btn-tilt) * var(--btn-flip,1)));
+  transition:transform .28s var(--btn-spring),box-shadow .2s,background .2s,opacity .2s;
+}
+/* Shape: secondary buttons lean the other way, with mirrored corners */
+:is(.btn-secondary,
+  .hiring-redesign .secondary,
+  .save-menu .save-confirm-no,
+  .pause-settings .pause-exit,.pause-settings .audio-back){
+  --btn-tilt:1.2deg;--btn-grow:1.05;
+  border-radius:var(--btn-shape-mirror);
+  transform:rotate(calc(var(--btn-tilt) * var(--btn-flip,1)));
+  transition:transform .28s var(--btn-spring),box-shadow .2s,background .2s,opacity .2s;
+}
+/* Wide (full-width) buttons sit straight and grow less; only their corners are uneven */
+:is(.hiring-redesign .primary,.hiring-redesign .secondary,.shift-summary button,
+  .shop-continue,.shop-card button,.pause-settings button):is(button){--btn-tilt:0deg;--btn-grow:1.025}
+/* Small buttons that happen to share those selectors keep their tilt */
+.simple-catalogue .shop-continue:is(button){--btn-tilt:-1.4deg;--btn-grow:1.05}
+.hiring-redesign .staff-hire.secondary:is(button){--btn-tilt:1.2deg;--btn-grow:1.05}
+
+/* Filled buttons get the soft cut-card shadow */
+:is(.btn-primary,.btn-secondary,
+  .hiring-redesign .primary,.hiring-redesign .secondary,
+  .shift-summary button,.shop-continue,.shop-card button,
+  .save-menu .save-actions button,.save-menu .save-confirm-yes,.save-menu .save-confirm-no,
+  .round-panel button,.placement-prompt button,
+  .cafe-naming-start,.cat-customiser .cat-done,.matcha-unlock button,
+  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button){
+  border:0;box-shadow:var(--btn-shadow);
+}
+
+/* Hover: straighten and grow. Press: shrink. */
+:is(.btn,
+  .hiring-redesign .primary,.hiring-redesign .secondary,
+  .shift-summary button,.shop-continue,.shop-card button,
+  .save-menu .save-actions button,.save-menu .save-confirm-yes,.save-menu .save-confirm-no,
+  .round-panel button,.placement-prompt button,
+  .cafe-naming-start,.cat-customiser .cat-done,.matcha-unlock button,
+  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button):not(:disabled):hover{
+  transform:rotate(0) scale(var(--btn-grow,1.05));
+}
+:is(.btn:not(.btn-tertiary),
+  .hiring-redesign .primary,.hiring-redesign .secondary,
+  .shift-summary button,.shop-continue,.shop-card button,
+  .save-menu .save-actions button,.save-menu .save-confirm-yes,.save-menu .save-confirm-no,
+  .round-panel button,.placement-prompt button,
+  .cafe-naming-start,.cat-customiser .cat-done,.matcha-unlock button,
+  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button):not(:disabled):hover{
+  box-shadow:var(--btn-shadow-hover);
+}
+:is(.btn,
+  .hiring-redesign .primary,.hiring-redesign .secondary,
+  .shift-summary button,.shop-continue,.shop-card button,
+  .save-menu .save-actions button,.save-menu .save-confirm-yes,.save-menu .save-confirm-no,
+  .round-panel button,.placement-prompt button,
+  .cafe-naming-start,.cat-customiser .cat-done,.matcha-unlock button,
+  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button):not(:disabled):active{
+  transform:rotate(0) scale(.95);box-shadow:var(--btn-shadow-press);
+}
+/* Disabled buttons stay flat and still */
+:is(.btn,.hiring-redesign .primary,.hiring-redesign .secondary,.shop-card button,
+  .save-menu .save-actions button,.cafe-naming-start):disabled{box-shadow:none}
+
+@media (prefers-reduced-motion:reduce){
+  :is(.btn,.hiring-redesign .primary,.hiring-redesign .secondary,.shift-summary button,
+    .shop-continue,.shop-card button,.save-menu button,.round-panel button,.placement-prompt button,
+    .cafe-naming-start,.cat-customiser .cat-done,.matcha-unlock button,.pause-settings button){transition:background .2s,box-shadow .2s}
+}
+
+/* Keyboard focus: no ring around the uneven shape; the button straightens and lifts like hover */
+:is(.btn,
+  .hiring-redesign .primary,.hiring-redesign .secondary,
+  .shift-summary button,.shop-continue,.shop-card button,
+  .save-menu .save-actions button,.save-menu .save-confirm-yes,.save-menu .save-confirm-no,
+  .round-panel button,.placement-prompt button,
+  .cafe-naming-start,.cat-customiser .cat-done,.matcha-unlock button,
+  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button):focus-visible{
+  outline:none;box-shadow:var(--btn-shadow-hover);filter:brightness(1.08);
+}
+
+/* Buttons next to or stacked on each other never match: every second one
+   leans the other way with mirrored corners, every third has its own cut. */
+:is(.btn,
+  .hiring-redesign .primary,.hiring-redesign .secondary,
+  .shop-card button,
+  .save-menu .save-actions button,.save-menu .save-confirm-yes,.save-menu .save-confirm-no,
+  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button):nth-child(3n+2){
+  --btn-flip:-1;border-radius:var(--btn-shape-mirror);
+}
+:is(.btn,
+  .hiring-redesign .primary,.hiring-redesign .secondary,
+  .shop-card button,
+  .save-menu .save-actions button,.save-menu .save-confirm-yes,.save-menu .save-confirm-no,
+  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button):nth-child(3n){
+  --btn-flip:.4;border-radius:var(--btn-shape-third);
+}
+
+/* Button labels everywhere: Fredoka Medium 18px, line height auto, -3% letter spacing (auds, Dec 2026) */
+:is(.btn,
+  .hiring-redesign .primary,.hiring-redesign .secondary,
+  .shift-summary button,.shop-continue,.shop-card button,
+  .save-menu .save-actions button,.save-menu .save-confirm-yes,.save-menu .save-confirm-no,
+  .round-panel button,.placement-prompt button,
+  .cafe-naming-start,.cat-customiser .cat-done,.matcha-unlock button,
+  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button):is(button){
+  font-family:var(--font-body);font-weight:500;font-size:18px;line-height:normal;
+  --tracking:-0.03em;letter-spacing:-0.03em;
+}
+.cat-customiser .cat-done{font-size:18px!important}
+
+/* Saved games: Save is a secondary (brown) button, Overwrite is a tertiary text button */
+.save-menu .save-actions button.save-save{--btn-tilt:1.2deg;border-radius:var(--btn-shape-mirror)}
+.save-menu .save-actions button.save-overwrite,
+.save-menu .save-actions button.save-overwrite:not(:disabled):hover,
+.save-menu .save-actions button.save-overwrite:not(:disabled):active,
+.save-menu .save-actions button.save-overwrite:focus-visible{box-shadow:none}
+.save-menu .save-actions button.save-overwrite{padding-left:14px;padding-right:14px}

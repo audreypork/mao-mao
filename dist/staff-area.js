@@ -1,5 +1,5 @@
 import {staffRole} from './staff-roles.js';
-import {GRID} from './layout.js?v=barista-handoff1';
+import {GRID} from './layout.js?v=counter-front1';
 import {recruitOdds,pickWeighted} from './recruit-rarity.js';
 export function workerAreaSize(person){const sizes=staffRole(person)==='server'?[5,6,7]:[3,4,5];return sizes.includes(person?.workAreaSize)?person.workAreaSize:sizes[0]}
 // Roll once per saved candidate; reopening Clover never rerolls the shortlist.

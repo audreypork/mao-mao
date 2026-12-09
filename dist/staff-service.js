@@ -1,4 +1,4 @@
-import {GRID,occupied} from './layout.js?v=barista-handoff1';
+import {GRID,occupied} from './layout.js?v=counter-front1';
 import {ingredients,RECIPES,recipeForCup,missingIngredients,addColdMilk,addIngredient,containsIngredient,isColdMilkCup} from './recipes.js?v=barista-handoff1';
 import {machineSlotState} from './machines.js?v=machine-rewards1';
 import {inWorkArea} from './staff-area.js?v=worker-area1';
@@ -20,7 +20,7 @@ function route(ctx,counter,rotation){
 }
 export function serviceCornerTargets(layout,piece,rotation){
  if(!piece||piece.stored||piece.kind==='fridge')return [];
- const directions=[[0,1],[1,0],[0,-1],[-1,0]],sides=piece.kind==='bin'?[0,1,2,3]:[rotation??piece.rotation??0],targets=[];
+ const directions=[[0,1],[1,0],[0,-1],[-1,0]],sides=piece.kind==='bin'?[0,1,2,3]:[piece.kind==='counter'?piece.rotation??0:rotation??piece.rotation??0],targets=[];
  const open=(column,row)=>column>=0&&column<GRID.columns&&row>=0&&row<GRID.rows&&!occupied(layout,column,row);
  for(const side of sides){const [dx,dz]=directions[side];for(const sign of [-1,1]){
   const sx=dz*sign,sz=-dx*sign,column=piece.column+dx+sx,row=piece.row+dz+sz;

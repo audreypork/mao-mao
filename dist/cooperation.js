@@ -1,13 +1,13 @@
 import {syncFridgeState} from './fridge.js?v=machine-rewards1';
 import {storeInventoryItem} from './inventory.js?v=place-sell1';
-import {movePiece} from './layout.js?v=barista-handoff1';
-import {moveStation,rotateCounterContents} from './stations.js?v=ready-milk1';
+import {movePiece} from './layout.js?v=counter-front1';
+import {moveStation,rotateCounterContents} from './stations.js?v=counter-front1';
 export function applyKitchenEdit(layout,kitchen,edit){
  if(edit?.type==='store')return storeInventoryItem(layout,kitchen,edit.itemType,edit.id);
  if(!edit||!Number.isInteger(edit.rotation)||edit.rotation<0||edit.rotation>3)return{ok:false,reason:'Invalid placement.'};
  if(edit.type==='station'){
   const station=kitchen.stations.find(s=>s.id===edit.id);if(!station||!moveStation(kitchen,layout,edit.id,edit.counter))return{ok:false,reason:'That counter is unavailable.'};
-  station.rotation=edit.rotation;return{ok:true};
+  return{ok:true};
  }
  if(edit.type!=='piece')return{ok:false,reason:'Invalid placement.'};
  const piece=layout.find(p=>p.id===edit.id);if(!piece||piece.fixed)return{ok:false,reason:'This fixture stays in place.'};

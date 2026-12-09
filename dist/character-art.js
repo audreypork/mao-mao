@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {indexTrousers} from './index-trousers.js';
 import {createTrouserAnimation} from './trouser-animation.js';
-import {createCatAccessories} from './cat-accessories.js?v=barista-handoff1';
+import {createCatAccessories} from './cat-accessories.js?v=cat-customiser6';
 
 // Shared rounded silhouettes and tiny facial features, sized for the existing kitchen.
 const geometry=new THREE.SphereGeometry(1,40,28),materials=new Map();
@@ -29,15 +29,17 @@ function rig(skin,shirt,trousers,shoes){
  return{model,body,limbs};
 }
 const ink='#302720';
-export const CAT_EXPRESSIONS=['relaxed','happy','curious','sleepy','button','sparkle','wink','googly','blep','gremlin'];
+export const CAT_EXPRESSIONS=['relaxed','happy','curious','sleepy','button','sparkle','wink','googly','blep','gremlin','dead'];
 function face(head,skin,cat=false,customMuzzle=false){
  if(!cat){for(const side of [-1,1]){oval(head,ink,side*.15,.018,.34,.052,.068,.021);oval(head,'#f7e4cd',side*.15-.011,.041,.36,.009,.012,.004);oval(head,'#da9987',side*.24,-.075,.286,.036,.018,.008)}oval(head,skin,0,-.075,.364,.027,.018,.016);curve(head,ink,[[-.024,-.125,.344],[0,-.136,.342],[.024,-.125,.344]],.0045);return}
  for(const side of [-1,1])furPatch(head,'#e99389',side*.25,-.085,.040,.018);
  if(!customMuzzle)oval(head,'#9e634f',0,-.108,headSurface(0,-.108)+.006,.022,.018,.010);
  const expressions=new Map();
  for(const name of CAT_EXPRESSIONS){const root=group(head);expressions.set(name,root);
-  if(['button','sparkle','wink','googly','blep','gremlin'].includes(name)){
+  if(['button','sparkle','wink','googly','blep','gremlin','dead'].includes(name)){
    for(const side of [-1,1]){
+    // Cartoon "out cold" eyes: two crossed strokes hugging the face.
+    if(name==='dead'){const cx=side*.16,cy=.035,r=.045;for(const d of [-1,1])curve(root,ink,[0,.5,1].map(t=>{const x=cx-r+2*r*t,y=cy+d*(r-2*r*t);return[x,y,headSurface(x,y)+.012]}),.011);continue}
     const cute=['button','sparkle','wink'].includes(name),x=side*(name==='button'?.19:name==='blep'?.205:.15);
     if(name==='wink'&&side>0){curve(root,ink,[[x-.06,.045,.365],[x,.006,.386],[x+.065,.035,.355]],.012);continue}
     if(name==='gremlin'){
@@ -59,7 +61,7 @@ function face(head,skin,cat=false,customMuzzle=false){
     }
    }
    if(customMuzzle)continue;
-   if(name==='googly'||name==='blep'){
+   if(name==='googly'||name==='blep'||name==='dead'){
     curve(root,ink,[[-.047,-.116,.364],[0,-.139,.381],[.049,-.115,.364]],.007);
     oval(root,'#e68f99',name==='googly'?.018:0,-.151,.385,.024,.036,.007);
    }else if(name==='gremlin'){
@@ -192,21 +194,33 @@ function createBarista(dog,business=null){const fur='#eea34b',stripe='#cd8038',a
 
   const arm=r.limbs[side<0?'leftArm':'rightArm'];arm.position.set(side*.22,.74,0);arm.clear();
   // One continuous arm surface. The sleeve is a colour region, not a shoulder ball.
-  const vertices=[],indices=[],rows=64,cols=40;
+  const vertices=[],straight=[],indices=[],rows=64,cols=40;
   for(let j=0;j<=rows;j++){
    const t=j/rows,radius=.092*Math.pow(Math.sin(Math.PI*t),.40)*(1+.08*Math.exp(-(((t-.23)/.14)**2))),cx=side*.20*Math.pow(Math.sin(t*Math.PI/2),.90),cy=-.39*t,cz=.025*t;
-   for(let i=0;i<=cols;i++){const a=i/cols*Math.PI*2;vertices.push(cx+Math.cos(a)*(radius+(j<=32?.012:0)),cy,cz+Math.sin(a)*(radius+(j<=32?.015:0)));if(j&&i){const n=j*(cols+1)+i;indices.push(n,n-1,n-cols-1,n-1,n-cols-2,n-cols-1)}}
+   for(let i=0;i<=cols;i++){const a=i/cols*Math.PI*2,rx=Math.cos(a)*(radius+(j<=32?.012:0)),rz=Math.sin(a)*(radius+(j<=32?.015:0));vertices.push(cx+rx,cy,cz+rz);straight.push(side*.36*t+rx,-.50*t,cz+rz);if(j&&i){const n=j*(cols+1)+i;indices.push(n,n-1,n-cols-1,n-1,n-cols-2,n-cols-1)}}
   }
   const armGeometry=new THREE.BufferGeometry();armGeometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));armGeometry.setIndex(indices);armGeometry.computeVertexNormals();
+  // A straightened, outstretched copy of the same arm for raised poses, so a lifted paw does not droop at the elbow.
+  const straightGeometry=new THREE.BufferGeometry();straightGeometry.setAttribute('position',new THREE.Float32BufferAttribute(straight,3));straightGeometry.setIndex(indices);straightGeometry.computeVertexNormals();
+  armGeometry.morphAttributes.position=[straightGeometry.attributes.position];armGeometry.morphAttributes.normal=[straightGeometry.attributes.normal];
   const cuff=32*cols*6;armGeometry.addGroup(0,cuff,0);armGeometry.addGroup(cuff,indices.length-cuff,1);
-  const armMesh=new THREE.Mesh(armGeometry,[material('#414242'),material(fur)]);armMesh.castShadow=true;arm.add(armMesh);
+  const armMesh=new THREE.Mesh(armGeometry,[material('#414242'),material(fur)]);armMesh.castShadow=true;arm.add(armMesh);arm.userData.straighten=amount=>{armMesh.morphTargetInfluences[0]=amount};
  }
  const jeans=group(body),trousers=new THREE.Mesh(continuousTrouserGeometry(),material('#416c91'));trousers.castShadow=true;jeans.add(trousers);const updateTrousers=animateTrousers(trousers,r.limbs);
  const shirtDetails=group(body);
 
  if(!business){
  const apronWidth=()=>1.02;
- clothPanel(garment,apron,.35,.96,apronWidth,.008,.075);
+ const apronPanel=clothPanel(garment,apron,.35,.96,apronWidth,.008,.075);
+ // A draped copy for lying down: the skirt below the shirt hem settles onto the trousers instead of standing off like a lid.
+ {const a=apronPanel.geometry.attributes.position,draped=a.clone();for(let i=0;i<a.count;i++){const fall=THREE.MathUtils.smoothstep(.45-a.getY(i),0,.09);draped.setXYZ(i,a.getX(i)*(1-.12*fall),a.getY(i),a.getZ(i)*(1-.42*fall))}
+  const settled=apronPanel.geometry.clone();settled.setAttribute('position',draped);settled.computeVertexNormals();
+  apronPanel.geometry.morphAttributes.position=[draped];apronPanel.geometry.morphAttributes.normal=[settled.attributes.normal];apronPanel.updateMorphTargets();
+  // The loose shirt hem tucks in the same way, so its open edge doesn't ring the trousers.
+  const t=torso.geometry.attributes.position,tucked=t.clone();for(let i=0;i<t.count;i++){const tuck=1-.16*THREE.MathUtils.smoothstep(-.25-t.getY(i),0,.3);tucked.setXYZ(i,t.getX(i)*tuck,t.getY(i),t.getZ(i)*tuck)}
+  const tuckedShirt=torso.geometry.clone();tuckedShirt.setAttribute('position',tucked);tuckedShirt.computeVertexNormals();
+  torso.geometry.morphAttributes.position=[tucked];torso.geometry.morphAttributes.normal=[tuckedShirt.attributes.normal];torso.updateMorphTargets();
+  r.setApronDrape=amount=>{apronPanel.morphTargetInfluences[0]=amount;torso.morphTargetInfluences[0]=amount}}
  clothPanel(garment,'#b96c52',.47,.635,()=>.40,.012,.035);
  // One quiet pocket lip; no decorative hem or extra shoulder pieces.
  curve(garment,'#cc8a6b',Array.from({length:25},(_,i)=>clothPoint(.636,-.40+i*.80/24,.014)),.0025);
@@ -322,7 +336,7 @@ function createBarista(dog,business=null){const fur='#eea34b',stripe='#cd8038',a
  for(const part of [...body.children])if(part!==head&&part!==physique)physique.add(part);
  r.setBodySize=value=>{const size=typeof value==='number'&&Number.isFinite(value)?THREE.MathUtils.clamp(value,0,100):50,amount=(size-50)/50;physique.scale.set(1+amount*.20,1,1+amount*.14)};
  r.setBodySize(50);
- r.update=dt=>{r.setExpression.update(dt);updateTrousers()};r.accessory=createCatAccessories(head,ears);r.tail=tail;r.head=head;return r}
+ r.update=dt=>{r.setExpression.update(dt);updateTrousers()};r.accessory=createCatAccessories(head,ears);r.tail=tail;r.head=head;r.ears=ears;return r}
 const people=[{skin:'#ebbd99',hair:'#624032',shirt:'#7b936c',pants:'#454843',style:0},{skin:'#a56f50',hair:'#352b29',shirt:'#d8ae63',pants:'#56506b',style:1},{skin:'#f0ceae',hair:'#ae7350',shirt:'#879cba',pants:'#4c565e',style:2},{skin:'#cd987a',hair:'#494044',shirt:'#bc7d79',pants:'#5a4d46',style:3}];
 export function createHumanCustomer(index=0){const p=people[index%people.length],r=rig(p.skin,p.shirt,p.pants,'#f2dfbf'),head=group(r.body,0,1.27,0);
  oval(head,p.skin,0,0,0,.407,.365,.365);for(const side of [-1,1])oval(head,p.skin,side*.385,-.005,0,.059,.077,.064);
