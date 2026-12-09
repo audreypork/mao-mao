@@ -1,3 +1,4 @@
+import {applyCanvasFont} from './fonts.js?v=fonts1';
 import {iceDispenserArt} from './ice-dispenser.js?v=machine-rewards1';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
@@ -22,7 +23,7 @@ export function upgradePortrait(item){
  const pipe=(points,r,m,p)=>mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(v=>new THREE.Vector3(...v))),24,r,12,false),m,0,0,0,p);
  function label(text,width){
   const canvas=document.createElement('canvas');canvas.width=768;canvas.height=192;
-  const ctx=canvas.getContext('2d');ctx.font='bold 100px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#34403d';ctx.fillText(text,384,96);
+  const ctx=canvas.getContext('2d');applyCanvasFont(ctx,'heading',100);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#34403d';ctx.fillText(text,384,96);
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;textures.add(texture);
   const material=new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide});materials.add(material);
   return new THREE.Mesh(new THREE.PlaneGeometry(width,width/4),material);
