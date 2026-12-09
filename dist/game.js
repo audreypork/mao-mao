@@ -59,6 +59,7 @@ import {useStation} from './station-actions.js?v=tray-cups1';
 import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser4';
 let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
 import {createEmotes} from './emotes.js?v=wave-fix1';
+import {createIdle} from './idle.js?v=idle1';
 import {milkCarton,milkJug} from './milk-art.js?v=barista-handoff1';
 import {tickAutoMilk,takeFridgeMilk} from './milk.js?v=ready-milk1';
 import * as THREE from 'three';
@@ -248,7 +249,7 @@ for(const x of [-.646,.646]){const pane=new THREE.Mesh(new THREE.BoxGeometry(1.2
 box(.055,.15,.05,M.brass,.07,-.08,.19,windowFrame);
 // Rounded character rigs share proportions while keeping humans distinct from the cat.
 const barista=createCatBarista(),actor=barista.model,body=barista.body,limbs=barista.limbs,catTail=barista.tail;
-emotes=createEmotes(barista);
+emotes=createEmotes(barista);const idle=createIdle(barista);
 actor.position.set(-.9,.10,2.53);scene.add(actor);
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.29,32),new THREE.MeshBasicMaterial({color:'#443724',transparent:true,opacity:.11,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.105;scene.add(shadow);
 
@@ -399,7 +400,7 @@ function updatePlayer(dt){
   dx=steering.dx;dz=steering.dz;firstPerson.yaw=steering.yaw;
  }
  if(dashRemaining>0){dx=dashX;dz=dashZ;}
- const smooth=1-Math.exp(-dt*(len>0?10.5:12));player.vx=THREE.MathUtils.lerp(player.vx,dx*speed,smooth);player.vz=THREE.MathUtils.lerp(player.vz,dz*speed,smooth);const ox=player.x,oz=player.z;move(player.vx*dt,player.vz*dt);const moved=Math.hypot(player.x-ox,player.z-oz)/Math.max(dt,.001);if(moved>.03){const targetAngle=Math.atan2(player.vx,player.vz);const difference=Math.atan2(Math.sin(targetAngle-player.angle),Math.cos(targetAngle-player.angle));player.angle+=difference*(1-Math.exp(-dt*15));walkTime+=dt*14.5}if(inFirstPerson())player.angle=firstPerson.yaw+Math.PI;actor.position.set(player.x,.10,player.z);actor.rotation.y=player.angle;const intensity=Math.min(1,moved/2);catTail.rotation.y=Math.sin(time*3)*.16+Math.sin(walkTime)*intensity*.12;body.position.y=Math.abs(Math.sin(walkTime))*intensity*.055+Math.sin(time*2.4)*.007*(1-intensity);body.rotation.z=Math.sin(walkTime)*intensity*.025;limbs.leftLeg.rotation.x=Math.sin(walkTime)*.55*intensity;limbs.rightLeg.rotation.x=-Math.sin(walkTime)*.55*intensity;limbs.leftArm.rotation.x=-Math.sin(walkTime)*.46*intensity;limbs.rightArm.rotation.x=Math.sin(walkTime)*.46*intensity;shadow.position.set(player.x,.11,player.z);shadow.scale.setScalar(1+Math.abs(Math.sin(walkTime))*.06*intensity)}
+ const smooth=1-Math.exp(-dt*(len>0?10.5:12));player.vx=THREE.MathUtils.lerp(player.vx,dx*speed,smooth);player.vz=THREE.MathUtils.lerp(player.vz,dz*speed,smooth);const ox=player.x,oz=player.z;move(player.vx*dt,player.vz*dt);const moved=Math.hypot(player.x-ox,player.z-oz)/Math.max(dt,.001);if(moved>.03){const targetAngle=Math.atan2(player.vx,player.vz);const difference=Math.atan2(Math.sin(targetAngle-player.angle),Math.cos(targetAngle-player.angle));player.angle+=difference*(1-Math.exp(-dt*15));walkTime+=dt*14.5}if(inFirstPerson())player.angle=firstPerson.yaw+Math.PI;actor.position.set(player.x,.10,player.z);actor.rotation.y=player.angle;const intensity=Math.min(1,moved/2);const breath=idle.update(dt,1-intensity);catTail.rotation.y+=Math.sin(walkTime)*intensity*.12;body.position.y=Math.abs(Math.sin(walkTime))*intensity*.055+breath;body.rotation.z=Math.sin(walkTime)*intensity*.025;limbs.leftLeg.rotation.x=Math.sin(walkTime)*.55*intensity;limbs.rightLeg.rotation.x=-Math.sin(walkTime)*.55*intensity;limbs.leftArm.rotation.x=-Math.sin(walkTime)*.46*intensity;limbs.rightArm.rotation.x=Math.sin(walkTime)*.46*intensity;shadow.position.set(player.x,.11,player.z);shadow.scale.setScalar(1+Math.abs(Math.sin(walkTime))*.06*intensity)}
 
 // Countertop contents are independent of the furniture placement model.
 const countertops=savedGame?.kitchen??initialStations({unplaced:true}),stationModels=new Map(),cupModels=[];countertops.upgrades=upgrades;bindMachineAliases(migrateMachines(countertops,upgrades));syncFridgeState(countertops,layout);
