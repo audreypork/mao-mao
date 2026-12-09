@@ -1,0 +1,16 @@
+/* One-time "Uh oh!" tip under the first rat's order card. Soft fill, no outline. */
+.patience-tip{position:fixed;z-index:6;width:280px;box-sizing:border-box;transform:translateX(-50%);padding:14px 18px 15px;border-radius:18px;background:#fffaf0;box-shadow:0 6px 24px #493e3426;color:#3f5c48;font:var(--weight-body) 15px/1.4 var(--font-body);--tracking:var(--tracking-body);text-align:center;pointer-events:none;text-wrap:pretty;animation:patience-tip-in .28s ease-out}
+.patience-tip strong{display:block;margin-bottom:4px;font:var(--weight-heading) 20px/1.2 var(--font-heading);--tracking:var(--tracking-heading)}
+.patience-tip span{display:block}
+.patience-tip::before{content:'';position:absolute;left:50%;top:-8px;width:18px;height:18px;margin-left:-9px;background:#fffaf0;border-radius:3px;transform:rotate(45deg)}
+.patience-tip[hidden]{display:none!important}
+@keyframes patience-tip-in{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(prefers-reduced-motion:reduce){.patience-tip{animation:none}}
+
+/* Big centre moment when the first-shift training ends and the clock starts. */
+.shift-go-banner{position:fixed;left:50%;top:46%;z-index:7;transform:translate(-50%,-50%);text-align:center;color:#3f5c48;pointer-events:none;animation:shift-go-in .45s ease-out both}
+.shift-go-banner strong{display:block;font:var(--weight-heading) 72px/1 var(--font-heading);--tracking:var(--tracking-heading);color:#3f5c48;text-shadow:0 0 24px #fffaf0,0 0 48px #fffaf0}
+.shift-go-banner span{display:inline-block;margin-top:18px;padding:10px 22px;border-radius:999px;background:#fffaf0;box-shadow:0 6px 24px #493e3426;font:var(--weight-body) 20px/1.3 var(--font-body)}
+.shift-go-banner[hidden]{display:none!important}
+@keyframes shift-go-in{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}60%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@media(prefers-reduced-motion:reduce){.shift-go-banner{animation:none}}

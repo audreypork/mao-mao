@@ -38,6 +38,7 @@ import {createPauseMenu} from './pause-menu.js?v=clipboard2';
 let pauseMenu=null;
 import {deliverFriendFridge} from './friend-gift.js?v=gift-check1';
 import {needsGuidance,finishGuidance,guidanceSnapshot,restoreGuidance} from './station-guidance.js?v=barista-handoff1';
+import {createPatienceTip,PATIENCE_TIP_KIND} from './patience-tip.js?v=1';
 import {customerOrderArt} from './customer-order-art.js?v=barista-handoff1';
 import {outputArt} from './station-output.js?v=barista-handoff1';
 import {createPhone} from './phone.js?v=figma-fonts1';
@@ -85,6 +86,7 @@ const $=id=>document.getElementById(id), canvas=$('world');
 const cafeAudio=createCafeAudio($('soundBtn'));
 // Title music plays until the player leaves the opening screen; a resumed launch skips straight to the café.
 if(!launchRequest){cafeAudio.setTitleScreen(true);$('loading')?.addEventListener('keydown',()=>cafeAudio.start())}
+const patienceTip=createPatienceTip({isSeen:()=>!needsGuidance(PATIENCE_TIP_KIND),markSeen:()=>finishGuidance(PATIENCE_TIP_KIND)});
 const onboardingCompletion=createOnboardingCompletion({notice:$('onboardingComplete'),clock:$('roundClock'),isSeen:()=>!needsGuidance('onboarding-complete'),markSeen:()=>finishGuidance('onboarding-complete')});
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'default'});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.25));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
@@ -727,7 +729,13 @@ function updateCustomers(dt){if(round.phase!=='playing'){nextOrderBubble.hidden=
  customer.model.position.set(THREE.MathUtils.lerp(from[0],to[0],t),.10,THREE.MathUtils.lerp(from[1],to[1],t));customer.model.rotation.y=moving?Math.atan2(to[0]-from[0],to[1]-from[1]):Math.PI/2;customer.model.children[0].position.y=moving?Math.abs(Math.sin(time*11))*.035:0;const seated=upgrades.gardenSeating&&p.phase==='drinking';customer.limbs.leftLeg.rotation.x=seated?-Math.PI/2:moving?Math.sin(time*11)*.40:0;customer.limbs.rightLeg.rotation.x=seated?-Math.PI/2:moving?-Math.sin(time*11)*.40:0;customer.model.position.y=seated?.164:.10;const holding=['walking','drinking','returning'].includes(p.phase);customer.drink.visible=holding;customer.drink.userData.cupContents?.setCup(p.order);customer.drink.traverse(m=>{if(m.userData.steam)m.visible=isHotDrink(p.order)});customer.drink.position.y=.68+(p.phase==='drinking'?Math.sin(p.elapsed*7)*.035:0);customer.limbs.leftArm.rotation.x=holding?-1.1:0;customer.limbs.rightArm.rotation.x=holding?-1.1:0;customer.update(dt);}
  updateOrderBubble(nextOrderBubble,customers.upcoming,customerModels[customers.people.findIndex(p=>p.phase==='queued')]?.model,{next:true,hidden:edit.active||stationCloseups.active||!!phone?.active||!!shop?.active||catCustomisation.active});
  for(let i=0;i<angryBadges.length;i++){const el=angryBadges[i];el.hidden=edit.active||customers.people[i].phase!=='angry';if(!el.hidden){const model=customerModels[i].model,v=new THREE.Vector3(model.position.x,inFirstPerson()?2.05:2.68,model.position.z).project(camera);el.hidden=inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1);el.style.left=((v.x+1)*viewport.width/2)+'px';el.style.top=((1-v.y)*innerHeight/2)+'px'}}
- updateOrderBubble(orderBadge,customers.people[customers.active],customerModels[customers.active]?.model,{hidden:edit.active||customers.active<0});}
+ updateOrderBubble(orderBadge,customers.people[customers.active],customerModels[customers.active]?.model,{hidden:edit.active||customers.active<0});
+ updatePatienceTip();}
+// Points at the first rat whose patience is really ticking, once per saved game.
+let patienceTipTime=0;
+function updatePatienceTip(){const now=performance.now(),dt=patienceTipTime?Math.min(.5,(now-patienceTipTime)/1000):0;patienceTipTime=now;const person=customers.people[customers.active],waiting=round.phase==='playing'&&person?.phase==='waiting';
+ const eligible=waiting&&!orderBadge.hidden&&$('onboardingComplete').hidden&&!recipeTrainingPaused()&&!edit.active&&!stationCloseups.active&&!phone?.active&&!shop?.active&&!pauseMenu?.active&&!catCustomisation.active&&!document.hidden;
+ patienceTip.update({eligible,personKey:waiting?customers.active+':'+customers.served:null,anchor:eligible?orderBadge.querySelector('.patience-meter').getBoundingClientRect():null,dt})}
 
 // The host owns all shared state. The guest owns only movement and a leased close-up.
 const remotePlayer={x:.65,z:2.53,angle:0,held:null,trayDrink:null,look:null,moving:false};
