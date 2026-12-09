@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {hireBarista as hireBase,recruitCandidates,assignStaff,removeStaff,confirmStaff,staffMembers,staffStations,startStaffShift,endStaffShift,tickStaff,staffPosition,staffPath} from '../dist/staff.js';
+import {hireBarista as hireBase,recruitCandidates,assignStaff,removeStaff,sitOutStaff,confirmStaff,staffMembers,staffStations,startStaffShift,endStaffShift,tickStaff,staffPosition,staffPath} from '../dist/staff.js';
 import {initialStations,tickCoffee,interactCup} from '../dist/stations.js';
 import {migrateMachines,createMachine,machineView,forMachines} from '../dist/machines.js';
 import {tickAutoMilk} from '../dist/milk.js';
@@ -85,12 +85,12 @@ test('Clover types approved dialogue with speech sounds, then the second page op
  ui.nodes.get('.phone-next').onclick();h.advance(12000);ui.nodes.get('.phone-next').onclick();assert.equal(ui.phone.snapshot.staffCallComplete,true);assert.equal(ui.nodes.get('.recruit-page').hidden,false);assert.match(ui.dialog.innerHTML,/hiring-assets\/clover\.svg/);assert.doesNotMatch(ui.dialog.innerHTML,/Hire & assign|normal brewing|Give barista|Start shift/);
  }finally{h.restore()}
 });
-test('timesheet assigns, totals and removes existing hires; Done confirms presence',()=>{
+test('timesheet assigns, totals and sits out existing hires; Done confirms presence',()=>{
  const h=phoneHarness(createPhone),k=kitchen();let confirmed=0;hireBarista(k,round,100);hireBarista(k,{...round,shiftsCompleted:1},100);
- try{const ui=h.make({savedState:{staffCallComplete:true},getState:()=>({round,money:100,members:staffMembers(k),stations:staffStations(k),busy:false}),onHire:()=>hireBarista(k,{...round,shiftsCompleted:staffMembers(k).length},100),onJob:(id,m)=>assignStaff(k,round,id,m),onRemove:id=>removeStaff(k,round,id),onDone:()=>{confirmed++;return confirmStaff(k,round,100)}});
+ try{const ui=h.make({savedState:{staffCallComplete:true},getState:()=>({round,money:100,members:staffMembers(k),stations:staffStations(k),busy:false}),onHire:()=>hireBarista(k,{...round,shiftsCompleted:staffMembers(k).length},100),onJob:(id,m)=>assignStaff(k,round,id,m),onRemove:id=>removeStaff(k,round,id),onSitOut:(id,off)=>sitOutStaff(k,round,id,off),onDone:()=>{confirmed++;return confirmStaff(k,round,100)}});
  ui.button.onclick();assert.equal(ui.nodes.get('.staff-total').textContent,'$50');assert.equal(ui.nodes.get('.staff-roster').children.length,2);
  const select=ui.nodes.get('.staff-roster').children[0].children[0].children[0];select.value='matcha';select.onchange();assert.equal(staffMembers(k)[0].machineId,'matcha');
- ui.nodes.get('.staff-roster').children[1].children[0].children[1].onclick();assert.equal(ui.nodes.get('.staff-total').textContent,'$25');ui.nodes.get('.staff-done').onclick();assert.equal(confirmed,1);assert.equal(staffMembers(k)[0].present,true);assert.equal(ui.phone.active,false);
+ ui.nodes.get('.staff-roster').children[1].children[0].children[1].onclick();assert.equal(ui.nodes.get('.staff-total').textContent,'$25');assert.equal(staffMembers(k).length,2);assert.equal(staffMembers(k)[1].sittingOut,true);ui.nodes.get('.staff-done').onclick();assert.equal(confirmed,1);assert.equal(staffMembers(k)[0].present,true);assert.equal(ui.phone.active,false);
  }finally{h.restore()}
 });
 
@@ -164,3 +164,11 @@ test('lone coffee staff never pre-steam milk for iced dirty matcha',()=>{
 
 // Production scenarios use the rare broad area; ordinary 3×3 limits have dedicated coverage.
 function hireBarista(k,round,money,id){recruitCandidates(k,round,()=>.999);return hireBase(k,round,money,id)}
+
+test('a hire sitting out costs nothing, stays off duty for one shift, then returns',()=>{
+ const k=kitchen();hireBarista(k,round,100);const [person]=staffMembers(k);
+ assert.equal(sitOutStaff(k,round,person.id).ok,true);assert.equal(confirmStaff(k,round,0).ok,true);
+ const wallet={money:100};assert.equal(startStaffShift(k,wallet),0);assert.equal(person.onDuty,false);
+ endStaffShift(k,wallet);assert.equal(person.sittingOut,undefined);assert.equal(staffMembers(k).length,1);
+ assert.equal(sitOutStaff(k,{...round,phase:'playing'},person.id).ok,false);
+});

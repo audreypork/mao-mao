@@ -327,3 +327,29 @@
 .hiring-redesign .staff-sheet-heading .staff-hire{padding:0 12px}
 .hiring-redesign select:focus-visible{filter:none;box-shadow:0 0 0 2px #b7c9ab}
 .hiring-redesign select:focus,.hiring-redesign select:focus-visible{outline:none;border:0;box-shadow:2px 2px 8px #0000000a;filter:none}
+/* Round 3: smaller hire on Welcome; green Hire pill level with ×; sit-out button level with the wage. */
+.hiring-redesign .hire-success .hiring-stage{max-height:300px;transform:scale(.86)}
+.hiring-redesign .staff-sheet-heading .staff-hire{background:#dce7c7;color:#46614f;margin-top:0}
+@media(hover:hover){.hiring-redesign .staff-sheet-heading .staff-hire:hover:not(:disabled){background:#c5d4b5}}
+.hiring-redesign .staff-remove{height:46px;line-height:46px;padding:0;display:grid;place-items:center;align-self:start}
+.hiring-redesign .staff-row.sitting-out .staff-row-heading,.hiring-redesign .staff-row.sitting-out select{opacity:.45}
+.hiring-redesign .staff-row.sitting-out .staff-row-wage{font-size:15px;color:#8a9a83}
+.hiring-redesign .staff-sheet-heading{margin-top:2px}
+.hiring-redesign .profile-about{white-space:pre-line}
+/* Icons-only perk pills: each pill grows to fit its icon at a readable size. */
+.hiring-redesign .candidate-card .perk-chips{flex-wrap:nowrap;gap:4px}
+.hiring-redesign .candidate-card .perk-chips>.perk-chip{height:24px;padding:0 7px;gap:0}
+.hiring-redesign .candidate-card .perk-chips svg{width:16px;height:16px}
+.hiring-redesign .candidate-card .perk-chips .perk-speed{width:calc(var(--icon-width,24px)*.62);height:15px}
+.hiring-redesign .candidate-card .perk-chips .perk-icon{stroke-width:1.4}
+.hiring-redesign .staff-roster{overflow-x:hidden}
+.hiring-redesign .staff-row{grid-template-columns:46px minmax(0,1fr) auto 22px;gap:12px}
+.hiring-redesign .staff-row-controls select{min-width:0;width:100%}
+.hiring-redesign .hire-success .success-title{font-size:30px}
+.hiring-redesign .staff-row{grid-template-columns:auto minmax(0,1fr) auto 22px}
+.hiring-redesign .staff-row-heading,.hiring-redesign .assignment-summary{width:auto;min-width:46px;overflow:visible}
+.hiring-redesign .staff-roster{overflow-x:clip}.hiring-redesign .staff-remove{width:22px;min-width:0}
+.hiring-redesign .hire-success .hiring-stage{transform:none}
+.hiring-redesign .hire-success .hiring-celebration{overflow:visible}
+.hiring-redesign .hire-success .hiring-celebration__canvas{transform:scale(.84);transform-origin:50% 55%}
+.hiring-redesign .hire-success .hiring-celebration__star{width:112%}
