@@ -78,7 +78,7 @@ const upgrades={...initialUpgrades(),...savedGame?.upgrades};let shop=null,dashR
 const round=savedGame?.round??initialRound();round.target=earningsTarget(round.number||1);round.remaining=Math.min(90,round.remaining);
 import {coffeeSlots,sinkSlots,washTimerKey,initialStations,rotateCounterContents,availableStationCounters,stationAt,stationPlacement,moveStation,tickCoffee,tickAutoSink} from './stations.js?v=ready-milk1';
 import {stationArt} from './station-art.js?v=barista-handoff1';
-import {setKitchenExpanded,GRID,FOOTPRINT,CUSTOMER_ENTRY,centerOf,clampedTileAt,kitchenTileAt,initialLayout,validatePlacement,movePiece,rotatePiece,fridgeBlockers,collisionBounds} from './layout.js?v=barista-handoff1';
+import {setKitchenExpanded,GRID,FOOTPRINT,CUSTOMER_ENTRY,clearDoorway,centerOf,clampedTileAt,kitchenTileAt,initialLayout,validatePlacement,movePiece,rotatePiece,fridgeBlockers,collisionBounds} from './layout.js?v=barista-handoff1';
 const $=id=>document.getElementById(id), canvas=$('world');
 const cafeAudio=createCafeAudio($('soundBtn'));
 // Title music plays until the player leaves the opening screen; a resumed launch skips straight to the café.
@@ -110,7 +110,7 @@ function mat(name,color,roughness=.8,metalness=0){return mats[name]??=(new THREE
 const M={cream:mat('cream','#f5e9cb'),wall:mat('wall','#edcc9f'),trim:mat('trim','#bf885d'),wood:mat('wood','#bc794d'),woodDark:mat('woodDark','#79513b'),olive:mat('olive','#668571'),oliveDark:mat('oliveDark','#466859'),oliveLight:mat('oliveLight','#89a08a'),brass:mat('brass','#cba66a',.3,.65),red:mat('red','#953f38',.37),redDark:mat('redDark','#622e2c'),chrome:mat('chrome','#babdb3',.24,.72),black:mat('black','#333f3b'),tile:mat('tile','#f6ead3'),tile2:mat('tile2','#e5c9a6'),green:mat('green','#809c43'),leaf:mat('leaf','#466943'),terracotta:mat('terracotta','#b9674b'),white:mat('white','#ffefcf'),glass:mat('glass','#b4d9d1',.25),coffee:mat('coffee','#563321'),skin:mat('skin','#e6aa7f'),hair:mat('hair','#63402f'),shirt:mat('shirt','#f9e8c8'),apron:mat('apron','#647f9b'),shoe:mat('shoe','#654f3e')};
 const counterPaint={main:M.olive.clone(),dark:M.oliveDark.clone()};
 const colliders=[];
-const layout=savedGame?.layout??initialLayout({unplaced:true}),furniture=new Map();
+const layout=savedGame?.layout??initialLayout({unplaced:true}),furniture=new Map();clearDoorway(layout);
 if(!savedGame)layout.find(p=>p.id==='counter-2').stored=true;
 let inventoryDrag=false,freeInventoryPosition=null;
 let purchasePlacement=false,inventoryPointer=null;
@@ -144,7 +144,7 @@ selectionEdges.dispose();
 // and real openings cut for the window and the order hatches. Faces use the wall
 // colour; the rounded rim (top, ends, bevels) uses the rim colour.
 const WALL_STYLE={radius:.4,bevel:.05,rim:'trim'};
-const WALL_H=2.85,WINDOW_OPENING={x0:-1.3,x1:1.3,y0:1.55,y1:2.55},HATCH_TOP=2.05,HATCH_OPENING={z0:-.72,z1:2.32,y0:COUNTER_TOP-.105,y1:HATCH_TOP};
+const WALL_H=2.85,WINDOW_OPENING={x0:-1.3,x1:1.3,y0:1.55,y1:2.55},HATCH_TOP=2.05,HATCH_HALF=.5,HATCH_CENTERS=[centerOf(CUSTOMER_ENTRY.column,CUSTOMER_ENTRY.row).z,1.55];
 const wallMaterials=[M.wall,WALL_STYLE.rim==='wall'?M.wall:M[WALL_STYLE.rim]];
 function roundedWallGeometry(length,openings){
  const {radius,bevel:b}=WALL_STYLE,r=Math.min(radius,length/2,WALL_H/2),shape=new THREE.Shape();
@@ -163,8 +163,8 @@ const backWall=wallMesh(backWallGeometry());backWall.position.set(backWallStart,
 // Left wall: from the back wall's outer face to the front edge of the tiles; C1 serving opening.
 const leftWallStart=GRID.minZ-WALL;
 // The garden door sits between the returns hatch and the front corner.
-const GARDEN_DOOR={z0:2.58,z1:3.44,top:1.95,floor:.093};
-const leftWall=wallMesh(roundedWallGeometry(GRID.minZ+ROOM_D-leftWallStart,[{u0:HATCH_OPENING.z0-leftWallStart,u1:HATCH_OPENING.z1-leftWallStart,v0:HATCH_OPENING.y0,v1:HATCH_OPENING.y1},{u0:GARDEN_DOOR.z0-leftWallStart,u1:GARDEN_DOOR.z1-leftWallStart,v0:GARDEN_DOOR.floor+WALL_STYLE.bevel,v1:GARDEN_DOOR.top,arch:true}]));
+const GARDEN_DOOR={z0:2.33,z1:3.5,top:2.2,floor:.093};
+const leftWall=wallMesh(roundedWallGeometry(GRID.minZ+ROOM_D-leftWallStart,[...HATCH_CENTERS.map(z=>({u0:z-HATCH_HALF-leftWallStart,u1:z+HATCH_HALF-leftWallStart,v0:COUNTER_TOP-.105,v1:HATCH_TOP})),{u0:GARDEN_DOOR.z0-leftWallStart,u1:GARDEN_DOOR.z1-leftWallStart,v0:GARDEN_DOOR.floor+WALL_STYLE.bevel,v1:GARDEN_DOOR.top,arch:true}]));
 leftWall.rotation.y=-Math.PI/2;leftWall.position.set(LEFT_WALL_X+WALL/2-WALL_STYLE.bevel,0,leftWallStart);
 // Arched garden door, hinged at its front edge. Locked (closed, padlock) until a Garden upgrade is bought.
 const gardenDoor=group(LEFT_WALL_X,GARDEN_DOOR.floor,GARDEN_DOOR.z1);
@@ -213,10 +213,10 @@ function resizeEnclosure(){const extra=(GRID.columns-6)*GRID.size;
 // The C1 service hatch faces the customer side of the left wall.
 const orderZ=centerOf(CUSTOMER_ENTRY.column,CUSTOMER_ENTRY.row).z;
 const hatch=group(LEFT_WALL_X,0,orderZ);hatch.rotation.y=Math.PI/2;
-for(const x of [-.715,.715])box(.085,HATCH_TOP+.06-COUNTER_TOP,.27,M.wood,x,(HATCH_TOP-.06+COUNTER_TOP)/2,0,hatch);
-box(1.515,.09,.27,M.wood,0,HATCH_TOP,0,hatch);
-box(1.55,.46,.08,M.cream,0,HATCH_TOP+.1,.22,hatch);const orderSign=label('ORDER',1.48,'#294635','heading',160);orderSign.position.set(0,HATCH_TOP+.1,.265);orderSign.material.toneMapped=false;hatch.add(orderSign);
-box(1.60,.12,.62,M.cream,0,COUNTER_TOP-.06,0,hatch);
+for(const x of [-HATCH_HALF+.0425,HATCH_HALF-.0425])box(.085,HATCH_TOP+.06-COUNTER_TOP,.27,M.wood,x,(HATCH_TOP-.06+COUNTER_TOP)/2,0,hatch);
+box(2*HATCH_HALF+.04,.09,.27,M.wood,0,HATCH_TOP,0,hatch);
+box(2*HATCH_HALF+.08,.40,.08,M.cream,0,HATCH_TOP+.1,.22,hatch);const orderSign=label('ORDER',2*HATCH_HALF+.02,'#294635','heading',160);orderSign.position.set(0,HATCH_TOP+.1,.265);orderSign.material.toneMapped=false;hatch.add(orderSign);
+box(2*HATCH_HALF+.1,.12,.62,M.cream,0,COUNTER_TOP-.06,0,hatch);
 // A five-row, two-column lawn, reserved for future outdoor upgrades.
 const outdoor={rows:5,columns:2,size:GRID.size,minX:GRID.minX-WALL-2*GRID.size,minZ:GRID.minZ};
 const gardenModels=group();
@@ -244,8 +244,8 @@ function expandKitchen(){
  for(let column=6;column<GRID.columns;column++)for(let row=0;row<GRID.rows;row++){const c=centerOf(column,row);box(GRID.size,.022,GRID.size,(column+row)%2?M.tile:M.tile2,c.x,.082,c.z)}
 }
 const returnsHatch=group(LEFT_WALL_X,0,1.55);returnsHatch.rotation.y=Math.PI/2;
-for(const x of [-.715,.715])box(.085,HATCH_TOP+.06-COUNTER_TOP,.27,M.wood,x,(HATCH_TOP-.06+COUNTER_TOP)/2,0,returnsHatch);
-box(1.515,.09,.27,M.wood,0,HATCH_TOP,0,returnsHatch);box(1.60,.12,.62,M.cream,0,COUNTER_TOP-.06,0,returnsHatch);
+for(const x of [-HATCH_HALF+.0425,HATCH_HALF-.0425])box(.085,HATCH_TOP+.06-COUNTER_TOP,.27,M.wood,x,(HATCH_TOP-.06+COUNTER_TOP)/2,0,returnsHatch);
+box(2*HATCH_HALF+.04,.09,.27,M.wood,0,HATCH_TOP,0,returnsHatch);box(2*HATCH_HALF+.1,.12,.62,M.cream,0,COUNTER_TOP-.06,0,returnsHatch);
 
 // Shorter recessed window centered on the two middle grid columns.
 const windowFrame=group(0,2.05,BACK_WALL_Z);
