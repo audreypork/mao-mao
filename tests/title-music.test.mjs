@@ -27,7 +27,8 @@ test('title track plays with café ambience on the menus and keeps playing into 
   audio.setTitleScreen(true);
   assert.equal(tracks.length,0,'nothing plays before the first interaction');
   await audio.start();
-  assert.equal(tracks.length,1);assert.match(tracks[0].src,/music\/title-funk-gr0za\.mp3$/);assert.ok(tracks[0].playing);
+  assert.equal(tracks.length,2);assert.match(tracks[0].src,/music\/title-funk-gr0za\.mp3$/);assert.ok(tracks[0].playing);
+  const chatter=tracks.find(t=>/cafe-ambience\.mp3$/.test(t.src));assert.ok(chatter?.playing,'recorded café chatter loops on the menus');
   const murmur=sources.find(s=>s.loop&&s.started);assert.ok(murmur,'café murmur bed loops under the music');
   const beforeBeats=oscillators.length;for(let i=0;i<40;i++){interval()}
   assert.ok(oscillators.every((o,i)=>i<beforeBeats||o.frequency.value>2000),'only ambience clinks, no in-game music beats, on the title screen');
@@ -35,6 +36,7 @@ test('title track plays with café ambience on the menus and keeps playing into 
   audio.toggleSound();assert.equal(tracks[0].playing,true);
   audio.setTitleScreen(false);timeouts.forEach(fn=>fn());
   assert.equal(tracks[0].playing,true,'the title track carries on into the café');
+  assert.equal(chatter.playing,false,'café chatter stops after the menus');
   assert.equal(murmur.stopped,true,'the ambience bed stops after the menus');
   const beforeCafe=oscillators.length;for(let i=0;i<40;i++)interval();
   assert.equal(oscillators.length,beforeCafe,'no synthesized music in the café');
@@ -65,6 +67,6 @@ test('shift music plays during a shift, speeds up over the last 15 seconds and p
   audio.shiftMusic(true,5,false);assert.equal(jazz.paused,false);
   audio.shiftMusic(true,0,false,true);assert.equal(jazz.playbackRate,1,'summary plays at normal speed');assert.equal(jazz.paused,false,'jazz carries on under the shift summary');
   audio.shiftMusic(false);timeouts.splice(0).forEach(fn=>fn());assert.equal(jazz.paused,true);assert.equal(jazz.playbackRate,1);assert.equal(home.paused,false,'title track returns after the shift');
-  audio.shiftMusic(true,120,false);assert.equal(tracks.length,2,'the next shift reuses the track');assert.equal(jazz.currentTime,0);assert.equal(jazz.paused,false);
+  audio.shiftMusic(true,120,false);assert.equal(tracks.filter(t=>/shift-jazz/.test(t.src)).length,1,'the next shift reuses the track');assert.equal(jazz.currentTime,0);assert.equal(jazz.paused,false);
  }finally{Object.assign(globalThis,saved)}
 });
