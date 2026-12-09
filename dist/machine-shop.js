@@ -10,7 +10,7 @@ export function machineCatalogue(kitchen,roundNumber=null,bestProfit=0,layout=[]
   if(type==='matcha'&&!kitchen.upgrades?.matcha&&!kitchen.machineUnlocks?.matcha)continue;
   if(type==='cups'&&kitchen.stations.some(m=>m.id==='cups'))continue;
   if(['fridge','ice-dispenser'].includes(type)&&!kitchen.machineUnlocks?.[type]&&!layout.some(p=>p.kind===type))continue;
-  items.push({id:'machine:new:'+type,title:names[type],description:fixtures.includes(type)?'Additional unit':'Manual · 1 slot',price:type==='counter'?100:30,tab:'Stations',art:artFor(type),machine:true});
+  items.push({id:'machine:new:'+type,title:names[type],description:fixtures.includes(type)?'Additional unit':'Manual, one slot',price:type==='counter'?100:30,tab:'Stations',art:artFor(type),machine:true});
  }
  const benefits={1:'Makes drinks automatically',2:'Works 50% faster',3:'Adds a second slot',4:'Adds a third slot',5:'Fully upgraded'};
  for(const m of kitchen.stations.filter(m=>m.slots))items.push({id:'machine:upgrade:'+m.id,title:names[m.type]+' '+(kitchen.stations.filter(s=>s.type===m.type).indexOf(m)+1),description:m.type==='sink'&&m.level===1?'Washes cups automatically':benefits[m.level],currentLevel:m.level,ownedMachine:true,sellId:m.id,sellPrice:resaleValue(m),maxed:m.level===5,price:m.type==='matcha'&&m.level===1?40:[0,25,75,100,150][m.level],tab:'Stations',art:m.type==='matcha'?(m.level===1?'matcha':'matcha-auto'):m.type+Math.min(3,m.level-1),machine:true});

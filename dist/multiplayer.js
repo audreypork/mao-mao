@@ -16,14 +16,14 @@ export function createMultiplayer(hooks){
  function send(data){if(shouldSkipRealtime(data.type,connection))return;if(connection?.open)try{connection.send(data)}catch{lost()}}
  function stop(){attempt++;clearTimeout(timer);joined=false;connection?.close();connection=null;peer?.destroy();peer=null}
  function leave(){stop();location.href=location.pathname}
- function lost(){if(!joined)return;joined=false;const dropped=connection;connection=null;dropped?.close();hooks.disconnected(role);if(role==='host'){connection=null;tell('Your friend left · invite someone again')}else{tell('Connection lost. Ask the host to keep their tab open, then rejoin.');form.hidden=false;submit.disabled=false;submit.textContent='Rejoin';open()}}
+ function lost(){if(!joined)return;joined=false;const dropped=connection;connection=null;dropped?.close();hooks.disconnected(role);if(role==='host'){connection=null;tell('Your friend left. Invite someone again')}else{tell('Connection lost. Ask the host to keep their tab open, then rejoin.');form.hidden=false;submit.disabled=false;submit.textContent='Rejoin';open()}}
  function wire(conn,isHost,run){
   let approved=false;const deadline=setTimeout(()=>{if(!approved)conn.close()},15000);
   conn.on('open',()=>{if(!isHost)conn.send({type:'hello',version:SESSION_VERSION,code:roomCode})});
   conn.on('data',data=>{
    if(run!==attempt||!data||typeof data!=='object'||(approved&&conn!==connection))return;
    if(!approved){
-    if(isHost){if(data.type!=='hello')return;if(data.version!==SESSION_VERSION||data.code!==roomCode){conn.send({type:'reject',reason:data.version!==SESSION_VERSION?'Refresh the game so both players use the same version.':'That game code is incorrect.'});setTimeout(()=>conn.close(),200);return}if(connection?.open){conn.send({type:'reject',reason:'This café already has two players.'});setTimeout(()=>conn.close(),200);return}approved=true;connection=conn;joined=true;lastMessage=performance.now();clearTimeout(deadline);hooks.connected('host');conn.send({type:'welcome',version:SESSION_VERSION});send({type:'snapshot',state:hooks.snapshot()});tell('2 / 2 players · room open');return}
+    if(isHost){if(data.type!=='hello')return;if(data.version!==SESSION_VERSION||data.code!==roomCode){conn.send({type:'reject',reason:data.version!==SESSION_VERSION?'Refresh the game so both players use the same version.':'That game code is incorrect.'});setTimeout(()=>conn.close(),200);return}if(connection?.open){conn.send({type:'reject',reason:'This café already has two players.'});setTimeout(()=>conn.close(),200);return}approved=true;connection=conn;joined=true;lastMessage=performance.now();clearTimeout(deadline);hooks.connected('host');conn.send({type:'welcome',version:SESSION_VERSION});send({type:'snapshot',state:hooks.snapshot()});tell('Your friend joined');return}
     if(data.type==='reject'){clearTimeout(deadline);clearTimeout(timer);tell(data.reason);submit.disabled=false;conn.close();return}
     if(data.type!=='welcome')return;approved=true;joined=true;clearTimeout(timer);clearTimeout(deadline);lastMessage=performance.now();form.hidden=true;dialog.close();hooks.connected('guest');tell('2 / 2 players');return;
    }
@@ -38,7 +38,7 @@ export function createMultiplayer(hooks){
   stop();const run=attempt;roomCode=nextCode;role=isHost?'host':'guest';hooks.preparing(role);submit.disabled=true;tell(isHost?'Opening your café…':'Joining the café…');q('.mp-leave').hidden=false;
   try{await peerLibrary();if(run!==attempt)return;peer=new window.Peer('mao-'+crypto.randomUUID(),{debug:0});
    timer=setTimeout(()=>{if(run!==attempt)return;tell('Could not connect. Try again, or try another network.');form.hidden=false;share.hidden=true;submit.disabled=false;peer?.destroy()},25000);
-   peer.on('open',id=>{if(run!==attempt)return;if(isHost){roomID=id;clearTimeout(timer);form.hidden=true;share.hidden=false;q('#mp-link').value=new URL('?room='+id,location.href).href;q('.mp-code-display').textContent=roomCode;tell('1 / 2 players · waiting for your friend');submit.disabled=false}else{connection=peer.connect(invite,{reliable:true,serialization:'json'});wire(connection,false,run)}});
+   peer.on('open',id=>{if(run!==attempt)return;if(isHost){roomID=id;clearTimeout(timer);form.hidden=true;share.hidden=false;q('#mp-link').value=new URL('?room='+id,location.href).href;q('.mp-code-display').textContent=roomCode;tell('Waiting for your friend to join');submit.disabled=false}else{connection=peer.connect(invite,{reliable:true,serialization:'json'});wire(connection,false,run)}});
    peer.on('connection',conn=>{if(role!=='host'){conn.close();return}wire(conn,true,run)});
    peer.on('error',error=>{if(run!==attempt)return;clearTimeout(timer);if(joined&&error.type==='network')return;tell(error.type==='peer-unavailable'?'This room is closed. Ask your friend for a new invite.':'Could not connect. Try again, or try another network.');if(!joined){form.hidden=false;share.hidden=true}submit.disabled=false});
    peer.on('disconnected',()=>{if(peer&&!peer.destroyed)peer.reconnect()});

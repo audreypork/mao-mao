@@ -81,7 +81,7 @@ play.addEventListener('click',()=>{
   },matchMedia('(prefers-reduced-motion: reduce)').matches?0:350);
 });
 retry.addEventListener('click',()=>location.reload());
-import('./game.js?v=cat-customiser6').catch(error=>{
+import('./game.js?v=money4').catch(error=>{
   console.error('Unable to open the café',error);
   failed=true;stopWalk();prompt.hidden=true;progress.hidden=true;play.hidden=true;retry.hidden=false;
   status.classList.remove('sr-only');

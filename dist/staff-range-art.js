@@ -27,7 +27,7 @@ export function createStaffRangeArt({scene,canvas,getCamera,getWorkers,getArea,g
    const hit=ray.intersectObjects(meshes,false)[0];if(hit&&hit.distance<nearest){nearest=hit.distance;selected=worker.id}
   }
   if(!selected)return;const obstruction=ray.intersectObjects(getOccluders(),true)[0];if(obstruction&&obstruction.distance<nearest)return;const area=getArea(selected),tiles=areaTiles(area),layout=getLayout();root.visible=tiles.length>0;
-  if(root.visible){caption.hidden=false;caption.textContent=(workers.find(w=>w.id===selected)?.name??'Barista')+' · '+area.size+'×'+area.size+' movement area';caption.style.left=Math.max(8,Math.min(innerWidth-250,(document.pointerLockElement===canvas?rect.left+rect.width/2:cursor.x)+16))+'px';caption.style.top=Math.max(8,Math.min(innerHeight-50,(document.pointerLockElement===canvas?rect.top+rect.height/2:cursor.y)+16))+'px'}
+  if(root.visible){caption.hidden=false;caption.textContent=(workers.find(w=>w.id===selected)?.name??'Barista')+'’s '+area.size+'×'+area.size+' movement area';caption.style.left=Math.max(8,Math.min(innerWidth-250,(document.pointerLockElement===canvas?rect.left+rect.width/2:cursor.x)+16))+'px';caption.style.top=Math.max(8,Math.min(innerHeight-50,(document.pointerLockElement===canvas?rect.top+rect.height/2:cursor.y)+16))+'px'}
   cells.forEach(({cell,mesh},i)=>{const tile=tiles[i];cell.visible=!!tile;if(!tile)return;const at=centerOf(tile.column,tile.row);cell.position.set(at.x,.113,at.z);mesh.material=occupied(layout,tile.column,tile.row)?blocked:fill});
  }};
 }
