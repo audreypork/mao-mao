@@ -91,7 +91,7 @@ window.maoOpening.showScene=()=>{
 window.maoOpening.stopScene=()=>{titleScene?.dispose();titleScene=null};
 
 // The scurrying cat is decoration: it must never prevent the actual game from opening.
-import('./loading-walk.js?v=loading-run2').then(({createLoadingWalk})=>{
+import('./loading-walk.js?v=loading-run3').then(({createLoadingWalk})=>{
   if(failed||leaving||screen.classList.contains('is-loaded'))return;
   walk=createLoadingWalk(document.getElementById('openingWalk'),{reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});
 }).catch(error=>console.warn('Loading walk unavailable',error));
