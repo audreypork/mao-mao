@@ -44,6 +44,8 @@ screen.addEventListener('keydown',event=>event.stopPropagation());
 window.maoOpening={
   onPlay:null,
   dismiss(){stopWalk();stopScene();screen.close();screen.hidden=true},
+  // Back from a screen that comes before the café (e.g. Esc while naming it): the main menu again, no reload.
+  show(){leaving=false;screen.classList.remove('is-leaving');screen.hidden=false;if(!screen.open)screen.showModal();window.maoOpening.showScene?.();document.activeElement?.blur?.()},
   ready(){
       if(failed||leaving||holding||screen.classList.contains('is-loaded'))return;
       if(window.maoOpening.resume&&window.maoOpening.onPlay){
