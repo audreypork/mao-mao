@@ -124,9 +124,9 @@ function pipe(points,r,m,parent=scene){const curve=new THREE.CatmullRomCurve3(po
 function label(text,size,color='#79513b',kind='heading',px=70){const c=document.createElement('canvas');c.width=768;c.height=192;const g=c.getContext('2d');g.fillStyle=color;applyCanvasFont(g,kind,px);g.textAlign='center';g.textBaseline='middle';g.fillText(text,384,98);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const mesh=new THREE.Mesh(new THREE.PlaneGeometry(size,size/4),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));return mesh}
 scene.add(new THREE.HemisphereLight('#fff5da','#9d7960',2.4));const sun=new THREE.DirectionalLight('#fff2cf',4);sun.position.set(-3,12,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:.1,far:35});sun.shadow.normalBias=.035;sun.shadow.bias=-.0001;sun.shadow.radius=4;scene.add(sun);const fill=new THREE.DirectionalLight('#d5e5dc',1.2);fill.position.set(7,6,-2);scene.add(fill);
 // A cutaway room built from actual 3D surfaces. All counters share collision bounds.
-// The room frame hugs the tile area evenly: one wall's thickness on every side.
-const WALL=.18,ROOM_W=GRID.columns*GRID.size,ROOM_D=GRID.rows*GRID.size,FRAME_W=ROOM_W+2*WALL,FRAME_D=ROOM_D+2*WALL,LEFT_WALL_X=GRID.minX-WALL/2,BACK_WALL_Z=GRID.minZ-WALL/2,FRONT_WALL_Z=GRID.minZ+ROOM_D+WALL/2,RIGHT_WALL_X=GRID.minX+ROOM_W+WALL/2,SKIRTING_IN=.1;
-box(200,.1,200,mat('ground','#e6d3ba'),0,-.67,0);const foundation=box(FRAME_W-.03,.5,FRAME_D-.03,M.woodDark,0,-.36,0),floorTrim=box(FRAME_W,.3,FRAME_D,M.trim,0,-.12,0),floorBase=box(ROOM_W,.1,ROOM_D,M.cream,0,.02,0);
+// The floor slab runs under the left and back walls and stops flush with the tiles at the front and right.
+const WALL=.18,ROOM_W=GRID.columns*GRID.size,ROOM_D=GRID.rows*GRID.size,OUTER_W=ROOM_W+2*WALL,OUTER_D=ROOM_D+2*WALL,FRAME_W=ROOM_W+WALL,FRAME_D=ROOM_D+WALL,FRAME_X=GRID.minX-WALL+FRAME_W/2,FRAME_Z=GRID.minZ-WALL+FRAME_D/2,LEFT_WALL_X=GRID.minX-WALL/2,BACK_WALL_Z=GRID.minZ-WALL/2,FRONT_WALL_Z=GRID.minZ+ROOM_D+WALL/2,RIGHT_WALL_X=GRID.minX+ROOM_W+WALL/2,SKIRTING_IN=.1;
+box(200,.1,200,mat('ground','#e6d3ba'),0,-.67,0);const floorSlab=box(FRAME_W,.3,FRAME_D,M.woodDark,FRAME_X,-.12,FRAME_Z),floorBase=box(ROOM_W-.02,.1,ROOM_D-.02,M.cream,0,.02,0);
 for(let column=0;column<GRID.columns;column++)for(let row=0;row<GRID.rows;row++){const c=centerOf(column,row);box(GRID.size,.022,GRID.size,(column+row)%2?M.tile:M.tile2,c.x,.082,c.z)}
 const tileHighlight=new THREE.Mesh(new THREE.PlaneGeometry(GRID.size-.04,GRID.size-.04),new THREE.MeshBasicMaterial({color:'#718f67',transparent:true,opacity:.45,side:THREE.DoubleSide,depthTest:false,depthWrite:false}));tileHighlight.rotation.x=-Math.PI/2;tileHighlight.renderOrder=3;tileHighlight.visible=false;scene.add(tileHighlight);
 // Real geometry gives the selection a reliable thickness on every browser.
@@ -142,18 +142,20 @@ selectionEdges.dispose();
 
 // Back wall is built around a real opening, not behind a painted-on window.
 // Centered above columns 3 and 4, with clear plaster above and below.
-const BACK_SIDE_W=FRAME_W/2-1.3;
-box(BACK_SIDE_W,2.85,WALL,M.wall,-1.3-BACK_SIDE_W/2,1.47,BACK_WALL_Z);
+// Back wall runs from the left wall's outer face to the right edge of the tiles.
+const BACK_LEFT_W=-1.3-(GRID.minX-WALL),BACK_SIDE_W=GRID.minX+ROOM_W-1.3;
+box(BACK_LEFT_W,2.85,WALL,M.wall,-1.3-BACK_LEFT_W/2,1.47,BACK_WALL_Z);
 const rightBackWall=box(BACK_SIDE_W,2.85,WALL,M.wall,1.3+BACK_SIDE_W/2,1.47,BACK_WALL_Z);
 box(2.6,1.505,WALL,M.wall,0,.7975,BACK_WALL_Z);
 box(2.6,.345,WALL,M.wall,0,2.7225,BACK_WALL_Z);
 // All counters share one character-friendly worktop height.
 // C1 has a serving opening in the left wall.
-const leftBack=-.72+FRAME_D/2,leftFront=FRAME_D/2-2.32;
-box(WALL,2.85,leftBack,M.wall,LEFT_WALL_X,1.47,-FRAME_D/2+leftBack/2);box(WALL,2.85,leftFront,M.wall,LEFT_WALL_X,1.47,FRAME_D/2-leftFront/2);
+// Left wall runs from the back wall's outer face to the front edge of the tiles.
+const leftBack=-.72-(GRID.minZ-WALL),leftFront=GRID.minZ+ROOM_D-2.32;
+box(WALL,2.85,leftBack,M.wall,LEFT_WALL_X,1.47,-.72-leftBack/2);box(WALL,2.85,leftFront,M.wall,LEFT_WALL_X,1.47,2.32+leftFront/2);
 box(WALL,COUNTER_TOP-.105,3.04,M.wall,LEFT_WALL_X,(COUNTER_TOP-.015)/2,.80);
 box(WALL,.345,3.04,M.wall,LEFT_WALL_X,2.7225,.80);
-const backCornice=box(FRAME_W,.16,.25,M.trim,0,2.91,BACK_WALL_Z);box(.25,.16,FRAME_D,M.trim,LEFT_WALL_X,2.91,0);
+const backCornice=box(FRAME_W,.16,.25,M.trim,FRAME_X,2.91,BACK_WALL_Z);box(.25,.16,FRAME_D,M.trim,LEFT_WALL_X,2.91,FRAME_Z);
 const backSkirting=box(ROOM_W,.13,.13,M.wood,0,.2,GRID.minZ+SKIRTING_IN-.065);box(.13,.13,ROOM_D,M.wood,GRID.minX+SKIRTING_IN-.065,.2,0);
 // Every furniture piece occupies one square. Two drawers identify a counter module.
 function buildCounter(){const g=group();g.userData.cabinet=box(1.46,CABINET_HEIGHT,1.40,counterPaint.main,0,CABINET_CENTER,0,g);g.userData.top=box(1.49,.13,1.49,M.cream,0,COUNTER_TOP-.065,0,g);box(1.32,.12,1.32,counterPaint.dark,0,.16,0,g);
@@ -178,17 +180,17 @@ function updateSelection(){const p=layout.find(p=>p.id===edit.selected);selectio
 syncFurniture();
 // Complete the room at eye level; keep the cutaway when viewing the layout overhead.
 const roomEnclosure=group();roomEnclosure.visible=false;
-const frontRoomWall=box(FRAME_W,2.85,WALL,M.wall,0,1.47,FRONT_WALL_Z,roomEnclosure);
-const rightRoomWall=box(WALL,2.85,FRAME_D,M.wall,RIGHT_WALL_X,1.47,0,roomEnclosure);
-const frontRoomCornice=box(FRAME_W,.16,.25,M.trim,0,2.91,FRONT_WALL_Z,roomEnclosure);
-const rightRoomCornice=box(.25,.16,FRAME_D,M.trim,RIGHT_WALL_X,2.91,0,roomEnclosure);
+const frontRoomWall=box(OUTER_W,2.85,WALL,M.wall,0,1.47,FRONT_WALL_Z,roomEnclosure);
+const rightRoomWall=box(WALL,2.85,OUTER_D,M.wall,RIGHT_WALL_X,1.47,0,roomEnclosure);
+const frontRoomCornice=box(OUTER_W,.16,.25,M.trim,0,2.91,FRONT_WALL_Z,roomEnclosure);
+const rightRoomCornice=box(.25,.16,OUTER_D,M.trim,RIGHT_WALL_X,2.91,0,roomEnclosure);
 const frontRoomSkirting=box(ROOM_W,.13,.13,M.wood,0,.2,FRONT_WALL_Z-WALL/2-SKIRTING_IN+.065,roomEnclosure);
 const rightRoomSkirting=box(.13,.13,ROOM_D,M.wood,RIGHT_WALL_X-WALL/2-SKIRTING_IN+.065,.2,0,roomEnclosure);
-const roomCeiling=box(FRAME_W,.12,FRAME_D,new THREE.MeshBasicMaterial({color:'#e6d6b8'}),0,3.05,0,roomEnclosure);
+const roomCeiling=box(OUTER_W,.12,OUTER_D,new THREE.MeshBasicMaterial({color:'#e6d6b8'}),0,3.05,0,roomEnclosure);
 // Preserve the soft café lighting rather than blocking the scene's sun with the ceiling.
 roomCeiling.castShadow=false;
 function resizeEnclosure(){const extra=(GRID.columns-6)*GRID.size;
- for(const [mesh,width] of [[frontRoomWall,FRAME_W],[frontRoomCornice,FRAME_W],[frontRoomSkirting,ROOM_W],[roomCeiling,FRAME_W]]){mesh.scale.x=(width+extra)/width;mesh.position.x=extra/2}
+ for(const [mesh,width] of [[frontRoomWall,OUTER_W],[frontRoomCornice,OUTER_W],[frontRoomSkirting,ROOM_W],[roomCeiling,OUTER_W]]){mesh.scale.x=(width+extra)/width;mesh.position.x=extra/2}
  rightRoomWall.position.x=rightRoomCornice.position.x=RIGHT_WALL_X+extra;rightRoomSkirting.position.x=RIGHT_WALL_X-WALL/2-SKIRTING_IN+.065+extra;
 }
 
@@ -211,15 +213,17 @@ function rebuildGarden(){
  for(const child of [...gardenModels.children])disposeModel(child,sharedMaterials);
  outdoor.columns=upgrades.gardenExpansion?4:2;outdoor.minX=GRID.minX-WALL-outdoor.columns*GRID.size;
  const width=outdoor.columns*GRID.size,cx=outdoor.minX+width/2;
- box(width,.5,7.75,M.woodDark,cx,-.36,0,gardenModels);box(width,.20,7.75,mat('grassEdge','#6d854a'),cx,-.06,0,gardenModels);
- for(let r=0;r<5;r++)for(let c=0;c<outdoor.columns;c++)box(1.55,.045,1.55,mat('lawn'+((r+c)%2),(r+c)%2?'#a2b877':'#9db372'),outdoor.minX+(c+.5)*1.55,.065,GRID.minZ+(r+.5)*1.55,gardenModels);
+ // Same thickness as the room slab and the same depth as the left wall, so both ends line up.
+ box(width,.3,FRAME_D,mat('grassEdge','#6d854a'),cx,-.12,FRAME_Z,gardenModels);
+ for(let r=0;r<5;r++)for(let c=0;c<outdoor.columns;c++)box(1.55,.045,FRAME_D/5,mat('lawn'+((r+c)%2),(r+c)%2?'#a2b877':'#9db372'),outdoor.minX+(c+.5)*1.55,.065,GRID.minZ-WALL+(r+.5)*FRAME_D/5,gardenModels);
  for(const [x,z] of (upgrades.gardenTrees?[[.7,-2.95],[.7,2.95],[2,-2.95],[2,2.95]]:[[.7,-2.95],[.7,2.95]])){const tree=gardenTree();tree.position.set(outdoor.minX+x,0,z);gardenModels.add(tree)}
  if(upgrades.gardenSeating)for(let i=0;i<4;i++){const chair=gardenChair();chair.position.set(outdoor.minX+.70,0,-1.8+i*.95);chair.rotation.y=Math.PI/2;gardenModels.add(chair)}
 }
 rebuildGarden();
 function expandKitchen(){
  if(GRID.columns===8)return;setKitchenExpanded(true);resizeEnclosure();const extra=2*GRID.size;
- for(const [mesh,width] of [[foundation,FRAME_W-.03],[floorTrim,FRAME_W],[floorBase,ROOM_W],[backCornice,FRAME_W],[backSkirting,ROOM_W]]){mesh.scale.x=(width+extra)/width;mesh.position.x=extra/2}
+ for(const [mesh,width] of [[floorBase,ROOM_W-.02],[backSkirting,ROOM_W]]){mesh.scale.x=(width+extra)/width;mesh.position.x=extra/2}
+ for(const mesh of [floorSlab,backCornice]){mesh.scale.x=(FRAME_W+extra)/FRAME_W;mesh.position.x=FRAME_X+extra/2}
  rightBackWall.scale.x=(BACK_SIDE_W+extra)/BACK_SIDE_W;rightBackWall.position.x=1.3+BACK_SIDE_W/2+extra/2;
  for(let column=6;column<GRID.columns;column++)for(let row=0;row<GRID.rows;row++){const c=centerOf(column,row);box(GRID.size,.022,GRID.size,(column+row)%2?M.tile:M.tile2,c.x,.082,c.z)}
 }
