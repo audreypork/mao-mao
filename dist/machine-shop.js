@@ -2,6 +2,7 @@ import {syncFridgeState} from './fridge.js?v=machine-rewards1';
 import {createMachine,slotCount,bindMachineAliases} from './machines.js?v=machine-rewards1';
 const names={coffee:'Coffee machine',matcha:'Matcha station',sink:'Sink',cups:'Cup station',counter:'Counter',bin:'Bin',fridge:'Fridge','ice-dispenser':'Ice dispenser'};
 const fixtures=['fridge','ice-dispenser','counter','bin'];
+const about={bin:'Throw away waste',fridge:'Keeps milk cold','ice-dispenser':'Ice for cold drinks',counter:'Work surface',cups:'5 clean cups'};
 export const resaleValue=m=>m.purchaseValue??((m.id==='coffee'||m.id==='sink'||fixtures.includes(m.kind)||m.id==='cups')?0:30);
 const artFor=type=>type==='matcha'||type==='cups'||fixtures.includes(type)?type:type+'0';
 export function machineCatalogue(kitchen,roundNumber=null,bestProfit=0,layout=[]){
@@ -10,12 +11,12 @@ export function machineCatalogue(kitchen,roundNumber=null,bestProfit=0,layout=[]
   if(type==='matcha'&&!kitchen.upgrades?.matcha&&!kitchen.machineUnlocks?.matcha)continue;
   if(type==='cups'&&kitchen.stations.some(m=>m.id==='cups'))continue;
   if(['fridge','ice-dispenser'].includes(type)&&!kitchen.machineUnlocks?.[type]&&!layout.some(p=>p.kind===type))continue;
-  items.push({id:'machine:new:'+type,title:names[type],description:fixtures.includes(type)?'Additional unit':'Manual · 1 slot',price:type==='counter'?100:30,tab:'Stations',art:artFor(type),machine:true});
+  items.push({id:'machine:new:'+type,title:names[type],description:about[type]??'Manual · 1 slot',price:type==='counter'?100:30,tab:'Stations',art:artFor(type),machine:true});
  }
  const benefits={1:'Makes drinks automatically',2:'Works 50% faster',3:'Adds a second slot',4:'Adds a third slot',5:'Fully upgraded'};
  for(const m of kitchen.stations.filter(m=>m.slots))items.push({id:'machine:upgrade:'+m.id,title:names[m.type]+' '+(kitchen.stations.filter(s=>s.type===m.type).indexOf(m)+1),description:m.type==='sink'&&m.level===1?'Washes cups automatically':benefits[m.level],currentLevel:m.level,ownedMachine:true,sellId:m.id,sellPrice:resaleValue(m),maxed:m.level===5,price:m.type==='matcha'&&m.level===1?40:[0,25,75,100,150][m.level],tab:'Stations',art:m.type==='matcha'?(m.level===1?'matcha':'matcha-auto'):m.type+Math.min(3,m.level-1),machine:true});
- for(const p of kitchen.stations.filter(m=>m.id==='cups'))items.push({id:'machine:owned:'+p.id,title:'Cup station',description:'Clean cups',ownedMachine:true,maxed:true,sellId:p.id,sellPrice:resaleValue(p),tab:'Stations',art:'cups',machine:true});
- for(const p of layout.filter(p=>!p.fixed&&fixtures.includes(p.kind)&&p.kind!=='counter'))items.push({id:'machine:owned:'+p.id,title:names[p.kind],description:p.stored?'In inventory':'Placed in café',ownedMachine:true,maxed:true,sellId:p.id,sellPrice:resaleValue(p),tab:'Stations',art:p.kind,machine:true});
+ for(const p of kitchen.stations.filter(m=>m.id==='cups'))items.push({id:'machine:owned:'+p.id,title:'Cup station',description:about.cups,ownedMachine:true,maxed:true,sellId:p.id,sellPrice:resaleValue(p),tab:'Stations',art:'cups',machine:true});
+ for(const p of layout.filter(p=>!p.fixed&&fixtures.includes(p.kind)&&p.kind!=='counter'))items.push({id:'machine:owned:'+p.id,title:names[p.kind],description:about[p.kind],ownedMachine:true,maxed:true,sellId:p.id,sellPrice:resaleValue(p),tab:'Stations',art:p.kind,machine:true});
  const counters=layout.filter(p=>!p.fixed&&p.kind==='counter');
  if(counters.length){
   const sellable=counters.find(p=>resaleValue(p)>0&&!kitchen.stations.some(m=>m.counter===p.id)&&!kitchen.loose?.[p.id]);

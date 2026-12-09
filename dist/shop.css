@@ -142,3 +142,19 @@
 .shop-voter{border:0}
 @media(prefers-reduced-motion:no-preference){.simple-catalogue .shop-card{transition:transform .18s}}
 .simple-catalogue .shop-scroll{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),#0000);mask-image:linear-gradient(#000 calc(100% - 28px),#0000)}
+/* The side tabs already name each section, so the section titles are for screen readers only. */
+.simple-catalogue .shop-section>h2{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.simple-catalogue .shop-section{padding-top:8px}
+.simple-catalogue .shop-section+.shop-section{padding-top:20px}
+.simple-catalogue nav{flex-basis:200px;padding-top:8px}
+.simple-catalogue nav button{min-height:52px;padding:10px 18px;border-radius:26px;font:var(--weight-heading) 22px var(--font-heading);--tracking:var(--tracking-heading)}
+.simple-catalogue nav button:focus-visible{border-radius:26px}
+.simple-catalogue .section-lock,.simple-catalogue .section-lock svg{width:16px;height:16px}
+.simple-catalogue .shop-card-heading{flex-wrap:wrap;justify-content:flex-start;column-gap:10px;row-gap:0}
+.simple-catalogue .shop-card-heading h3{overflow:visible;text-overflow:clip}
+.simple-catalogue nav{flex-basis:214px}
+.simple-catalogue nav button{gap:12px}
+.upgrade-shop .money-badge{min-height:52px;padding:6px 20px 6px 8px;gap:10px;border-radius:26px;font:var(--weight-heading) 26px var(--font-heading);--tracking:var(--tracking-heading)}
+.upgrade-shop .money-badge .coin-icon{width:36px;height:36px;font:var(--weight-body) 18px var(--font-body)}
+.simple-catalogue .shop-card-heading .shop-stars{font-size:21px;gap:1px}
+.simple-catalogue .shop-card-heading{flex-direction:column;align-items:flex-start;row-gap:2px}
