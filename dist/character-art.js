@@ -29,15 +29,17 @@ function rig(skin,shirt,trousers,shoes){
  return{model,body,limbs};
 }
 const ink='#302720';
-export const CAT_EXPRESSIONS=['relaxed','happy','curious','sleepy','button','sparkle','wink','googly','blep','gremlin'];
+export const CAT_EXPRESSIONS=['relaxed','happy','curious','sleepy','button','sparkle','wink','googly','blep','gremlin','dead'];
 function face(head,skin,cat=false,customMuzzle=false){
  if(!cat){for(const side of [-1,1]){oval(head,ink,side*.15,.018,.34,.052,.068,.021);oval(head,'#f7e4cd',side*.15-.011,.041,.36,.009,.012,.004);oval(head,'#da9987',side*.24,-.075,.286,.036,.018,.008)}oval(head,skin,0,-.075,.364,.027,.018,.016);curve(head,ink,[[-.024,-.125,.344],[0,-.136,.342],[.024,-.125,.344]],.0045);return}
  for(const side of [-1,1])furPatch(head,'#e99389',side*.25,-.085,.040,.018);
  if(!customMuzzle)oval(head,'#9e634f',0,-.108,headSurface(0,-.108)+.006,.022,.018,.010);
  const expressions=new Map();
  for(const name of CAT_EXPRESSIONS){const root=group(head);expressions.set(name,root);
-  if(['button','sparkle','wink','googly','blep','gremlin'].includes(name)){
+  if(['button','sparkle','wink','googly','blep','gremlin','dead'].includes(name)){
    for(const side of [-1,1]){
+    // Cartoon "out cold" eyes: two crossed strokes hugging the face.
+    if(name==='dead'){const cx=side*.16,cy=.035,r=.045;for(const d of [-1,1])curve(root,ink,[0,.5,1].map(t=>{const x=cx-r+2*r*t,y=cy+d*(r-2*r*t);return[x,y,headSurface(x,y)+.012]}),.011);continue}
     const cute=['button','sparkle','wink'].includes(name),x=side*(name==='button'?.19:name==='blep'?.205:.15);
     if(name==='wink'&&side>0){curve(root,ink,[[x-.06,.045,.365],[x,.006,.386],[x+.065,.035,.355]],.012);continue}
     if(name==='gremlin'){
@@ -59,7 +61,7 @@ function face(head,skin,cat=false,customMuzzle=false){
     }
    }
    if(customMuzzle)continue;
-   if(name==='googly'||name==='blep'){
+   if(name==='googly'||name==='blep'||name==='dead'){
     curve(root,ink,[[-.047,-.116,.364],[0,-.139,.381],[.049,-.115,.364]],.007);
     oval(root,'#e68f99',name==='googly'?.018:0,-.151,.385,.024,.036,.007);
    }else if(name==='gremlin'){

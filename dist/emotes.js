@@ -23,15 +23,15 @@ export function createEmotes(rig){
   else if(kind==='wink'){rig.setExpression?.(strength>.35?'wink':'sparkle');// Tilt the whole cat, not just the head, so the neck stays tucked into the collar.
    body.rotation.z=-.07*strength;head.rotation.z=-.05*strength;}
   else{
-   // Play dead: flop onto the back with arms flung out, tail laid flat to one side instead of through the floor.
+   // Play dead: flop onto the back with arms flung out, lying flat on the floor (no floating) with the tail curled along its side, X X eyes.
    const land=smooth(elapsed/.35),twitch=elapsed>1.05&&elapsed<1.35?Math.sin((elapsed-1.05)*Math.PI/.3)*.25:0;
-   body.rotation.x=-Math.PI/2*land*strength;body.position.y=(.40+Math.sin(Math.min(1,elapsed/.35)*Math.PI)*.08)*strength;
-   limbs.leftArm.rotation.set(-.35*strength,0,-1.05*strength);limbs.rightArm.rotation.set(-.35*strength,0,1.05*strength);
+   body.rotation.x=-(Math.PI/2-.2)*land*strength;body.position.y=(.185+Math.sin(Math.min(1,elapsed/.35)*Math.PI)*.08)*strength;
+   limbs.leftArm.rotation.set(.7*strength,0,-.9*strength);limbs.rightArm.rotation.set(.7*strength,0,.9*strength);
    limbs.leftLeg.rotation.set(-twitch*strength,0,.16*strength);limbs.rightLeg.rotation.set(0,0,-.16*strength);
    head.rotation.z=.12*strength;
-   if(rig.tail)rig.tail.rotation.set(0,-.35*strength,0);
+   if(rig.tail)rig.tail.rotation.set(0,-1.2*strength,0);
    rig.setApronDrape?.(land*strength);
-   rig.setExpression?.(strength>.4?'blep':'sparkle')}
+   rig.setExpression?.(strength>.4?'dead':'sparkle')}
   return true;
  }};
 }
