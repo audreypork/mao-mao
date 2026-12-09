@@ -326,3 +326,4 @@
 .hiring-redesign .staff-sheet-heading h2{white-space:nowrap}
 .hiring-redesign .staff-sheet-heading .staff-hire{padding:0 12px}
 .hiring-redesign select:focus-visible{filter:none;box-shadow:0 0 0 2px #b7c9ab}
+.hiring-redesign select:focus,.hiring-redesign select:focus-visible{outline:none;border:0;box-shadow:2px 2px 8px #0000000a;filter:none}
