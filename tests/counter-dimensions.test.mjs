@@ -19,5 +19,5 @@ test('player movement and worker paths keep body clearance from counters',()=>{
  const layout=initialLayout(),bounds=collisionBounds(layout),free=(x,z)=>dimensions.clearOfFurniture(x,z,bounds);
  const at=centerOf(2,1),result=moveCharacter(at,0,-5,free);assert.ok(free(result.x,result.z));assert.ok(result.z>=bounds[0].maxZ+dimensions.CHARACTER_RADIUS);
  for(let row=0;row<GRID.rows;row++)for(let column=0;column<GRID.columns;column++){if(occupied(layout,column,row))continue;const path=staffPath(layout,at,{column,row});if(!path)continue;let previous=at;for(const point of path){for(let t=0;t<=1;t+=.05)assert.ok(free(previous.x+(point.x-previous.x)*t,previous.z+(point.z-previous.z)*t));previous=point}}
- assert.ok(dimensions.CUSTOMER_LANE_X+dimensions.CHARACTER_RADIUS< -4.93-.62/2);
+ assert.ok(dimensions.CUSTOMER_LANE_X+dimensions.CHARACTER_RADIUS< dimensions.LEFT_WALL_X-.62/2);
 });

@@ -79,7 +79,7 @@ const upgrades={...initialUpgrades(),...savedGame?.upgrades};let shop=null,dashR
 const round=savedGame?.round??initialRound();round.target=earningsTarget(round.number||1);round.remaining=Math.min(90,round.remaining);
 import {coffeeSlots,sinkSlots,washTimerKey,initialStations,rotateCounterContents,availableStationCounters,stationAt,stationPlacement,moveStation,snapStationsToCounters,tickCoffee,tickAutoSink} from './stations.js?v=counter-front1';
 import {stationArt} from './station-art.js?v=barista-handoff1';
-import {setKitchenExpanded,GRID,FOOTPRINT,CUSTOMER_ENTRY,centerOf,clampedTileAt,kitchenTileAt,initialLayout,validatePlacement,movePiece,rotatePiece,fridgeBlockers,collisionBounds} from './layout.js?v=counter-front1';
+import {setKitchenExpanded,GRID,FOOTPRINT,CUSTOMER_ENTRY,clearDoorway,centerOf,clampedTileAt,kitchenTileAt,initialLayout,validatePlacement,movePiece,rotatePiece,fridgeBlockers,collisionBounds} from './layout.js?v=counter-front1';
 const $=id=>document.getElementById(id), canvas=$('world');
 const cafeAudio=createCafeAudio($('soundBtn'));
 // Title music plays until the player leaves the opening screen; a resumed launch skips straight to the café.
@@ -111,7 +111,7 @@ function mat(name,color,roughness=.8,metalness=0){return mats[name]??=(new THREE
 const M={cream:mat('cream','#f5e9cb'),wall:mat('wall','#edcc9f'),trim:mat('trim','#bf885d'),wood:mat('wood','#bc794d'),woodDark:mat('woodDark','#79513b'),olive:mat('olive','#668571'),oliveDark:mat('oliveDark','#466859'),oliveLight:mat('oliveLight','#89a08a'),brass:mat('brass','#cba66a',.3,.65),red:mat('red','#953f38',.37),redDark:mat('redDark','#622e2c'),chrome:mat('chrome','#babdb3',.24,.72),black:mat('black','#333f3b'),tile:mat('tile','#f6ead3'),tile2:mat('tile2','#e5c9a6'),green:mat('green','#809c43'),leaf:mat('leaf','#466943'),terracotta:mat('terracotta','#b9674b'),white:mat('white','#ffefcf'),glass:mat('glass','#b4d9d1',.25),coffee:mat('coffee','#563321'),skin:mat('skin','#e6aa7f'),hair:mat('hair','#63402f'),shirt:mat('shirt','#f9e8c8'),apron:mat('apron','#647f9b'),shoe:mat('shoe','#654f3e')};
 const counterPaint={main:M.olive.clone(),dark:M.oliveDark.clone()};
 const colliders=[];
-const layout=savedGame?.layout??initialLayout({unplaced:true}),furniture=new Map();
+const layout=savedGame?.layout??initialLayout({unplaced:true}),furniture=new Map();clearDoorway(layout);
 if(!savedGame)layout.find(p=>p.id==='counter-2').stored=true;
 let inventoryDrag=false,freeInventoryPosition=null;
 let purchasePlacement=false,inventoryPointer=null;
@@ -127,12 +127,10 @@ function pipe(points,r,m,parent=scene){const curve=new THREE.CatmullRomCurve3(po
 function label(text,size,color='#79513b',kind='heading',px=70){const c=document.createElement('canvas');c.width=768;c.height=192;const g=c.getContext('2d');g.fillStyle=color;applyCanvasFont(g,kind,px);g.textAlign='center';g.textBaseline='middle';g.fillText(text,384,98);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const mesh=new THREE.Mesh(new THREE.PlaneGeometry(size,size/4),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));return mesh}
 scene.add(new THREE.HemisphereLight('#fff5da','#9d7960',2.4));const sun=new THREE.DirectionalLight('#fff2cf',4);sun.position.set(-3,12,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:.1,far:35});sun.shadow.normalBias=.035;sun.shadow.bias=-.0001;sun.shadow.radius=4;scene.add(sun);const fill=new THREE.DirectionalLight('#d5e5dc',1.2);fill.position.set(7,6,-2);scene.add(fill);
 // A cutaway room built from actual 3D surfaces. All counters share collision bounds.
-box(200,.1,200,mat('ground','#e6d3ba'),0,-.67,0);const foundation=box(10.05,.5,8.25,M.woodDark,0,-.36,0),floorTrim=box(9.9,.3,8.1,M.trim,0,-.12,0),floorBase=box(9.65,.1,7.85,M.cream,0,.02,0);
-for(let column=0;column<GRID.columns;column++)for(let row=0;row<GRID.rows;row++){const c=centerOf(column,row);box(GRID.size-.012,.022,GRID.size-.012,(column+row)%2?M.tile:M.tile2,c.x,.082,c.z)}
-const gridOverlay=new THREE.Group();scene.add(gridOverlay);gridOverlay.visible=false;
-const gridMaterial=new THREE.LineBasicMaterial({color:'#897851',transparent:true,opacity:.48,depthTest:true});
-const vertices=[];for(let c=0;c<=GRID.columns;c++){const x=GRID.minX+c*GRID.size;vertices.push(x,.111,GRID.minZ,x,.111,GRID.minZ+GRID.rows*GRID.size)}for(let r=0;r<=GRID.rows;r++){const z=GRID.minZ+r*GRID.size;vertices.push(GRID.minX,.111,z,GRID.minX+GRID.columns*GRID.size,.111,z)}
-const gridLines=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(vertices,3)),gridMaterial);gridLines.renderOrder=2;gridOverlay.add(gridLines);
+// The floor slab runs under the left and back walls and stops flush with the tiles at the front and right.
+const WALL=.18,ROOM_W=GRID.columns*GRID.size,ROOM_D=GRID.rows*GRID.size,OUTER_W=ROOM_W+2*WALL,OUTER_D=ROOM_D+2*WALL,FRAME_W=ROOM_W+WALL,FRAME_D=ROOM_D+WALL,FRAME_X=GRID.minX-WALL+FRAME_W/2,FRAME_Z=GRID.minZ-WALL+FRAME_D/2,LEFT_WALL_X=GRID.minX-WALL/2,BACK_WALL_Z=GRID.minZ-WALL/2,FRONT_WALL_Z=GRID.minZ+ROOM_D+WALL/2,RIGHT_WALL_X=GRID.minX+ROOM_W+WALL/2,WALK_EDGE=.07;
+box(200,.1,200,mat('ground','#e6d3ba'),0,-.67,0);const SLAB_BOTTOM=-.17,floorSlab=box(ROOM_W,.2,ROOM_D,M.wood,0,-.07,0),floorBase=box(ROOM_W-.02,.1,ROOM_D-.02,M.cream,0,.02,0);
+for(let column=0;column<GRID.columns;column++)for(let row=0;row<GRID.rows;row++){const c=centerOf(column,row);box(GRID.size,.022,GRID.size,(column+row)%2?M.tile:M.tile2,c.x,.082,c.z)}
 const tileHighlight=new THREE.Mesh(new THREE.PlaneGeometry(GRID.size-.04,GRID.size-.04),new THREE.MeshBasicMaterial({color:'#718f67',transparent:true,opacity:.45,side:THREE.DoubleSide,depthTest:false,depthWrite:false}));tileHighlight.rotation.x=-Math.PI/2;tileHighlight.renderOrder=3;tileHighlight.visible=false;scene.add(tileHighlight);
 // Real geometry gives the selection a reliable thickness on every browser.
 const selectionOutline=new THREE.Group();selectionOutline.visible=false;scene.add(selectionOutline);
@@ -145,19 +143,42 @@ for(let i=0;i<edgePositions.count;i+=2){const a=new THREE.Vector3().fromBufferAt
 selectionEdges.dispose();
 
 
-// Back wall is built around a real opening, not behind a painted-on window.
-// Centered above columns 3 and 4, with clear plaster above and below.
-box(3.68,2.85,.18,M.wall,-3.14,1.47,-4);
-const rightBackWall=box(3.68,2.85,.18,M.wall,3.14,1.47,-4);
-box(2.6,1.505,.18,M.wall,0,.7975,-4);
-box(2.6,.345,.18,M.wall,0,2.7225,-4);
-// All counters share one character-friendly worktop height.
-// C1 has a serving opening in the left wall.
-box(.18,2.85,3.32,M.wall,-4.93,1.47,-2.38);box(.18,2.85,1.72,M.wall,-4.93,1.47,3.18);
-box(.18,COUNTER_TOP-.105,3.04,M.wall,-4.93,(COUNTER_TOP-.015)/2,.80);
-box(.18,.345,3.04,M.wall,-4.93,2.7225,.80);
-const backCornice=box(10.05,.16,.25,M.trim,0,2.91,-4);box(.25,.16,8.15,M.trim,-4.93,2.91,0);
-const backSkirting=box(9.83,.13,.13,M.wood,0,.2,-3.86);box(.13,.13,7.82,M.wood,-4.8,.2,0);
+// Rounded walls: one soft-edged piece per wall, with the free top corner curved down
+// and real openings cut for the window and the order hatches. Faces use the wall
+// colour; the rounded rim (top, ends, bevels) uses the rim colour.
+const WALL_STYLE={radius:.4,bevel:.05,rim:'#bf885d'};
+const WALL_H=2.85,WINDOW_OPENING={x0:-1.3,x1:1.3,y0:1.55,y1:2.55},HATCH_TOP=2.05,HATCH_HALF=.715,HATCH_CENTERS=[centerOf(CUSTOMER_ENTRY.column,CUSTOMER_ENTRY.row).z,1.55];
+const wallMaterials=[M.wall,mat('wallRim',WALL_STYLE.rim)];
+function roundedWallGeometry(length,openings){
+ const {radius,bevel:b}=WALL_STYLE,r=Math.min(radius,length/2,WALL_H/2),shape=new THREE.Shape();
+ shape.moveTo(b,SLAB_BOTTOM+b);shape.lineTo(length-b,SLAB_BOTTOM+b);shape.lineTo(length-b,WALL_H-r);
+ shape.absarc(length-r,WALL_H-r,r-b,0,Math.PI/2,false);shape.lineTo(b,WALL_H-b);shape.lineTo(b,SLAB_BOTTOM+b);
+ for(const o of openings){const hole=new THREE.Path(),half=(o.u1-o.u0)/2;hole.moveTo(o.u0-b,o.v0-b);
+  if(o.round){const r=o.round+b;hole.moveTo(o.u0-b+r,o.v0-b);hole.absarc(o.u0-b+r,o.v0-b+r,r,-Math.PI/2,-Math.PI,true);hole.lineTo(o.u0-b,o.v1+b-r);hole.absarc(o.u0-b+r,o.v1+b-r,r,Math.PI,Math.PI/2,true);hole.lineTo(o.u1+b-r,o.v1+b);hole.absarc(o.u1+b-r,o.v1+b-r,r,Math.PI/2,0,true);hole.lineTo(o.u1+b,o.v0-b+r);hole.absarc(o.u1+b-r,o.v0-b+r,r,0,-Math.PI/2,true);shape.holes.push(hole);continue}
+  if(o.arch){hole.lineTo(o.u0-b,o.v1-half);hole.absarc(o.u0+half,o.v1-half,half+b,Math.PI,0,true)}else{hole.lineTo(o.u0-b,o.v1+b);hole.lineTo(o.u1+b,o.v1+b)}
+  hole.lineTo(o.u1+b,o.v0-b);hole.lineTo(o.u0-b,o.v0-b);shape.holes.push(hole)}
+ return new THREE.ExtrudeGeometry(shape,{depth:WALL-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:4,curveSegments:24});
+}
+function wallMesh(geometry){const mesh=new THREE.Mesh(geometry,wallMaterials);mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh);return mesh}
+// Back wall: from the left wall's outer face to the right edge of the tiles.
+const backWallStart=GRID.minX-WALL;
+function backWallGeometry(){return roundedWallGeometry(GRID.minX+GRID.columns*GRID.size-backWallStart,[{u0:WINDOW_OPENING.x0-backWallStart,u1:WINDOW_OPENING.x1-backWallStart,v0:WINDOW_OPENING.y0,v1:WINDOW_OPENING.y1,round:.22}])}
+const backWall=wallMesh(backWallGeometry());backWall.position.set(backWallStart,0,BACK_WALL_Z-WALL/2+WALL_STYLE.bevel);
+// Left wall: from the back wall's outer face to the front edge of the tiles; C1 serving opening.
+const leftWallStart=GRID.minZ-WALL;
+// The garden door sits between the returns hatch and the front corner.
+const GARDEN_DOOR={z0:2.45,z1:3.5,top:2.2,floor:.093};
+const leftWall=wallMesh(roundedWallGeometry(GRID.minZ+ROOM_D-leftWallStart,[{u0:HATCH_CENTERS[0]-HATCH_HALF-leftWallStart,u1:HATCH_CENTERS[1]+HATCH_HALF-leftWallStart,v0:COUNTER_TOP-.105,v1:HATCH_TOP},{u0:GARDEN_DOOR.z0-leftWallStart,u1:GARDEN_DOOR.z1-leftWallStart,v0:GARDEN_DOOR.floor+WALL_STYLE.bevel,v1:GARDEN_DOOR.top,arch:true}]));
+leftWall.rotation.y=-Math.PI/2;leftWall.position.set(LEFT_WALL_X+WALL/2-WALL_STYLE.bevel,0,leftWallStart);
+// Arched garden door, hinged at its front edge. Locked (closed, padlock) until a Garden upgrade is bought.
+const gardenDoor=group(LEFT_WALL_X,GARDEN_DOOR.floor,GARDEN_DOOR.z1);
+{const w=GARDEN_DOOR.z1-GARDEN_DOOR.z0-.03,h=GARDEN_DOOR.top-GARDEN_DOOR.floor-.015,shape=new THREE.Shape();
+ shape.moveTo(0,0);shape.lineTo(w,0);shape.lineTo(w,h-w/2);shape.absarc(w/2,h-w/2,w/2,0,Math.PI,false);shape.lineTo(0,0);
+ const panel=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.04,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:3,curveSegments:24}),M.olive);
+ panel.castShadow=panel.receiveShadow=true;panel.rotation.y=Math.PI/2;panel.position.set(WALL/2-.06,0,-.015);gardenDoor.add(panel);
+ for(const x of [WALL/2+.04,-.02]){const knob=new THREE.Mesh(new THREE.SphereGeometry(.035,16,12),M.brass);knob.position.set(x,.95,-w+.11);gardenDoor.add(knob)}
+ const lock=group(WALL/2+.05,.78,-w+.11,gardenDoor);box(.03,.11,.1,M.brass,0,0,0,lock);torus(.035,.011,M.chrome,0,.07,0,lock).rotation.y=Math.PI/2;gardenDoor.userData.lock=lock}
+function syncGardenDoor(){const open=!!(upgrades.gardenExpansion||upgrades.gardenSeating||upgrades.gardenTrees);gardenDoor.rotation.y=open?1.25:0;gardenDoor.userData.lock.visible=!open}
 // Every furniture piece occupies one square. Two drawers identify a counter module.
 function buildCounter(){const g=group();g.userData.cabinet=box(1.46,CABINET_HEIGHT,1.40,counterPaint.main,0,CABINET_CENTER,0,g);g.userData.top=box(1.49,.13,1.49,M.cream,0,COUNTER_TOP-.065,0,g);box(1.32,.12,1.32,counterPaint.dark,0,.16,0,g);
  for(const oldY of [.43,.79]){const ratio=CABINET_HEIGHT/.91,y=.105+(oldY-.105)*ratio;box(1.37,.33*ratio,.025,counterPaint.dark,0,y,.709,g);box(1.31,.275*ratio,.025,counterPaint.main,0,y,.728,g);box(.34,.04,.058,M.brass,0,y+.058*ratio,.751,g)}
@@ -181,29 +202,28 @@ function updateSelection(){const p=layout.find(p=>p.id===edit.selected);selectio
 syncFurniture();
 // Complete the room at eye level; keep the cutaway when viewing the layout overhead.
 const roomEnclosure=group();roomEnclosure.visible=false;
-const frontRoomWall=box(10.05,2.85,.18,M.wall,0,1.47,4,roomEnclosure);
-const rightRoomWall=box(.18,2.85,8.15,M.wall,4.93,1.47,0,roomEnclosure);
-const frontRoomCornice=box(10.05,.16,.25,M.trim,0,2.91,4,roomEnclosure);
-const rightRoomCornice=box(.25,.16,8.15,M.trim,4.93,2.91,0,roomEnclosure);
-const frontRoomSkirting=box(9.83,.13,.13,M.wood,0,.2,3.86,roomEnclosure);
-const rightRoomSkirting=box(.13,.13,7.82,M.wood,4.8,.2,0,roomEnclosure);
-const roomCeiling=box(10.05,.12,8.15,new THREE.MeshBasicMaterial({color:'#e6d6b8'}),0,3.05,0,roomEnclosure);
+const frontRoomWall=box(OUTER_W,2.85,WALL,M.wall,0,1.47,FRONT_WALL_Z,roomEnclosure);
+const rightRoomWall=box(WALL,2.85,OUTER_D,M.wall,RIGHT_WALL_X,1.47,0,roomEnclosure);
+const frontRoomCornice=box(OUTER_W,.16,.25,M.trim,0,2.91,FRONT_WALL_Z,roomEnclosure);
+const rightRoomCornice=box(.25,.16,OUTER_D,M.trim,RIGHT_WALL_X,2.91,0,roomEnclosure);
+const roomCeiling=box(OUTER_W,.12,OUTER_D,new THREE.MeshBasicMaterial({color:'#e6d6b8'}),0,3.05,0,roomEnclosure);
 // Preserve the soft café lighting rather than blocking the scene's sun with the ceiling.
 roomCeiling.castShadow=false;
 function resizeEnclosure(){const extra=(GRID.columns-6)*GRID.size;
- for(const [mesh,width] of [[frontRoomWall,10.05],[frontRoomCornice,10.05],[frontRoomSkirting,9.83],[roomCeiling,10.05]]){mesh.scale.x=(width+extra)/width;mesh.position.x=extra/2}
- rightRoomWall.position.x=rightRoomCornice.position.x=4.93+extra;rightRoomSkirting.position.x=4.8+extra;
+ for(const [mesh,width] of [[frontRoomWall,OUTER_W],[frontRoomCornice,OUTER_W],[roomCeiling,OUTER_W]]){mesh.scale.x=(width+extra)/width;mesh.position.x=extra/2}
+ rightRoomWall.position.x=rightRoomCornice.position.x=RIGHT_WALL_X+extra;
 }
 
 // The C1 service hatch faces the customer side of the left wall.
 const orderZ=centerOf(CUSTOMER_ENTRY.column,CUSTOMER_ENTRY.row).z;
-const hatch=group(-4.93,0,orderZ);hatch.rotation.y=Math.PI/2;
-for(const x of [-.715,.715])box(.085,2.61-COUNTER_TOP,.27,M.wood,x,(2.49+COUNTER_TOP)/2,0,hatch);
-box(1.515,.09,.27,M.wood,0,2.55,0,hatch);
-box(1.55,.46,.08,M.cream,0,2.65,.22,hatch);const orderSign=label('ORDER',1.48,'#294635','heading',160);orderSign.position.set(0,2.65,.265);orderSign.material.toneMapped=false;hatch.add(orderSign);
-box(1.60,.12,.62,M.cream,0,COUNTER_TOP-.06,0,hatch);
+const hatchWood=mat('hatchWood','#d9a473');
+const hatch=group(LEFT_WALL_X,0,orderZ);hatch.rotation.y=Math.PI/2;
+for(const x of [-HATCH_HALF+.0425,HATCH_HALF-.0425])box(.085,HATCH_TOP+.06-COUNTER_TOP,.27,hatchWood,x,(HATCH_TOP-.06+COUNTER_TOP)/2,0,hatch);
+box(2*HATCH_HALF+.04,.09,.27,hatchWood,0,HATCH_TOP,0,hatch);
+box(2*HATCH_HALF+.08,.40,.08,M.cream,0,HATCH_TOP+.1,WALL/2+.04,hatch);const orderSign=label('ORDER',2*HATCH_HALF+.02,'#294635','heading',160);orderSign.position.set(0,HATCH_TOP+.1,WALL/2+.085);orderSign.material.toneMapped=false;hatch.add(orderSign);
+box(2*HATCH_HALF+.1,.12,.62,M.cream,0,COUNTER_TOP-.06,0,hatch);
 // A five-row, two-column lawn, reserved for future outdoor upgrades.
-const outdoor={rows:5,columns:2,size:GRID.size,minX:GRID.minX-2*GRID.size,minZ:GRID.minZ};
+const outdoor={rows:5,columns:2,size:GRID.size,minX:GRID.minX-WALL-2*GRID.size,minZ:GRID.minZ};
 const gardenModels=group();
 let renderedGardenShape=null;
 function rebuildGarden(){
@@ -212,31 +232,30 @@ function rebuildGarden(){
  renderedGardenShape=shape;
  const sharedMaterials=new Set(Object.values(mats));
  for(const child of [...gardenModels.children])disposeModel(child,sharedMaterials);
- outdoor.columns=upgrades.gardenExpansion?4:2;outdoor.minX=GRID.minX-outdoor.columns*GRID.size;
- const width=outdoor.columns*GRID.size,cx=GRID.minX-width/2;
- box(width,.5,7.75,M.woodDark,cx,-.36,0,gardenModels);box(width,.20,7.75,mat('grassEdge','#6d854a'),cx,-.06,0,gardenModels);
- for(let r=0;r<5;r++)for(let c=0;c<outdoor.columns;c++)box(1.55,.045,1.55,mat('lawn'+((r+c)%2),(r+c)%2?'#a2b877':'#9db372'),outdoor.minX+(c+.5)*1.55,.065,GRID.minZ+(r+.5)*1.55,gardenModels);
+ outdoor.columns=upgrades.gardenExpansion?4:2;outdoor.minX=GRID.minX-WALL-outdoor.columns*GRID.size;
+ const width=outdoor.columns*GRID.size,cx=outdoor.minX+width/2;
+ // Same thickness as the room slab and the same depth as the left wall, so both ends line up.
+ box(width,.2,FRAME_D,mat('grassEdge','#6d854a'),cx,-.07,FRAME_Z,gardenModels);
+ for(let r=0;r<5;r++)for(let c=0;c<outdoor.columns;c++)box(1.55,.045,FRAME_D/5,mat('lawn'+((r+c)%2),(r+c)%2?'#a2b877':'#9db372'),outdoor.minX+(c+.5)*1.55,.065,GRID.minZ-WALL+(r+.5)*FRAME_D/5,gardenModels);
  for(const [x,z] of (upgrades.gardenTrees?[[.7,-2.95],[.7,2.95],[2,-2.95],[2,2.95]]:[[.7,-2.95],[.7,2.95]])){const tree=gardenTree();tree.position.set(outdoor.minX+x,0,z);gardenModels.add(tree)}
  if(upgrades.gardenSeating)for(let i=0;i<4;i++){const chair=gardenChair();chair.position.set(outdoor.minX+.70,0,-1.8+i*.95);chair.rotation.y=Math.PI/2;gardenModels.add(chair)}
 }
-rebuildGarden();
+rebuildGarden();syncGardenDoor();
 function expandKitchen(){
  if(GRID.columns===8)return;setKitchenExpanded(true);resizeEnclosure();const extra=2*GRID.size;
- for(const [mesh,width] of [[foundation,10.05],[floorTrim,9.9],[floorBase,9.65],[backCornice,10.05],[backSkirting,9.83]]){mesh.scale.x=(width+extra)/width;mesh.position.x=extra/2}
- rightBackWall.scale.x=(3.68+extra)/3.68;rightBackWall.position.x=3.14+extra/2;
- for(let column=6;column<GRID.columns;column++)for(let row=0;row<GRID.rows;row++){const c=centerOf(column,row);box(GRID.size-.012,.022,GRID.size-.012,(column+row)%2?M.tile:M.tile2,c.x,.082,c.z)}
- const lines=[];for(let c=0;c<=GRID.columns;c++){const x=GRID.minX+c*GRID.size;lines.push(x,.111,GRID.minZ,x,.111,GRID.minZ+GRID.rows*GRID.size)}for(let r=0;r<=GRID.rows;r++){const z=GRID.minZ+r*GRID.size;lines.push(GRID.minX,.111,z,GRID.minX+GRID.columns*GRID.size,.111,z)}
- gridLines.geometry.dispose();gridLines.geometry=new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(lines,3));
+ for(const [mesh,width] of [[floorBase,ROOM_W-.02]]){mesh.scale.x=(width+extra)/width;mesh.position.x=extra/2}
+ floorSlab.scale.x=(ROOM_W+extra)/ROOM_W;floorSlab.position.x=extra/2;
+ backWall.geometry.dispose();backWall.geometry=backWallGeometry();
+ for(let column=6;column<GRID.columns;column++)for(let row=0;row<GRID.rows;row++){const c=centerOf(column,row);box(GRID.size,.022,GRID.size,(column+row)%2?M.tile:M.tile2,c.x,.082,c.z)}
 }
-const returnsHatch=group(-4.93,0,1.55);returnsHatch.rotation.y=Math.PI/2;
-for(const x of [-.715,.715])box(.085,2.61-COUNTER_TOP,.27,M.wood,x,(2.49+COUNTER_TOP)/2,0,returnsHatch);
-box(1.515,.09,.27,M.wood,0,2.55,0,returnsHatch);box(1.60,.12,.62,M.cream,0,COUNTER_TOP-.06,0,returnsHatch);
+const returnsHatch=group(LEFT_WALL_X,0,1.55);returnsHatch.rotation.y=Math.PI/2;
+for(const x of [-HATCH_HALF+.0425,HATCH_HALF-.0425])box(.085,HATCH_TOP+.06-COUNTER_TOP,.27,hatchWood,x,(HATCH_TOP-.06+COUNTER_TOP)/2,0,returnsHatch);
+box(2*HATCH_HALF+.04,.09,.27,hatchWood,0,HATCH_TOP,0,returnsHatch);box(2*HATCH_HALF+.1,.12,.62,M.cream,0,COUNTER_TOP-.06,0,returnsHatch);
 
 // Shorter recessed window centered on the two middle grid columns.
-const windowFrame=group(0,2.05,-4);
+const windowFrame=group(0,2.05,BACK_WALL_Z);
 const recess=mat('windowRecess','#99704e');
-for(const x of [-1.30,1.30]){box(.10,1.10,.28,recess,x,0,0,windowFrame);box(.065,1.065,.06,M.cream,x,0,.155,windowFrame)}
-for(const y of [-.50,.50]){box(2.70,.10,.28,recess,0,y,0,windowFrame);box(2.66,.065,.06,M.cream,0,y,.155,windowFrame)}
+// The rounded opening's rim frames the glass; only the middle bar and sill sit on top.
 box(.055,.96,.075,M.cream,0,0,.13,windowFrame);
 box(2.81,.08,.37,M.cream,0,-.56,.085,windowFrame);
 // A daylight gradient sits outside the opening and is visible through the glass.
@@ -256,7 +275,7 @@ actor.position.set(-.9,.10,2.53);scene.add(actor);
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.29,32),new THREE.MeshBasicMaterial({color:'#443724',transparent:true,opacity:.11,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.105;scene.add(shadow);
 
 const player={x:actor.position.x,z:actor.position.z,radius:.25,vx:0,vz:0,angle:0,...savedGame?.player};player.radius=CHARACTER_RADIUS;actor.position.set(player.x,.1,player.z);const keys=new Set();
-function free(x,z,pad=player.radius){if(x<GRID.minX+.07+pad||x>GRID.minX+GRID.columns*GRID.size-.07-pad||z<GRID.minZ+.175+pad||z>GRID.minZ+GRID.rows*GRID.size-.155-pad)return false;return clearOfFurniture(x,z,colliders,pad)}
+function free(x,z,pad=player.radius){const edge=WALK_EDGE;if(x<GRID.minX+edge+pad||x>GRID.minX+GRID.columns*GRID.size-edge-pad||z<GRID.minZ+edge+pad||z>GRID.minZ+GRID.rows*GRID.size-edge-pad)return false;return clearOfFurniture(x,z,colliders,pad)}
 function move(dx,dz){Object.assign(player,moveCharacter(player,dx,dz,free,[...(multiplayer?.connected?[remotePlayer]:[]),...staffCollisionPositions(countertops,layout,round.phase==='playing')]))}
 function resetView(){view.zoom=1;resize()}
 function updateCamera(){const camera=overheadCamera,d=20;camera.position.set(Math.sin(view.yaw)*Math.cos(view.pitch)*d,Math.sin(view.pitch)*d,Math.cos(view.yaw)*Math.cos(view.pitch)*d);camera.position.add(view.target);camera.lookAt(view.target)}
@@ -323,7 +342,7 @@ function updateItemStorageControl(){
  control.style.top=Math.max(rect.top+8,Math.min(rect.bottom-heightPx-8,rect.top+(1-anchor.y)*rect.height/2-heightPx-8))+'px';
 }
 function rotateSelected(){if(edit.station||edit.active&&edit.selectedStation){editMessage(STATION_FACING_MESSAGE);canvas.focus();return}if(freeInventoryPosition){{freeInventoryPosition.rotation=(freeInventoryPosition.rotation+1)%4;furniture.get(edit.selected).rotation.y=freeInventoryPosition.rotation*Math.PI/2}return}const p=layout.find(p=>p.id===edit.selected);if(!edit.active||edit.station||!['fridge','ice-dispenser','counter','bin'].includes(p?.kind))return;if(edit.dragging){const t=edit.candidate||{column:p.column,row:p.row,rotation:p.rotation};edit.candidate={...t,rotation:(t.rotation+1)%4};drag.moved=true;previewHeldPiece();return}if(multiplayer?.role==='guest'){submitKitchenEdit({type:'piece',id:p.id,column:p.column,row:p.row,rotation:(p.rotation+1)%4});return}const result=rotatePiece(layout,p.id);if(!result.ok){editMessage(result.reason);canvas.focus();return}rotateCounterContents(countertops,p.id,1);syncFurniture();syncStations();editMessage('Piece rotated.');canvas.focus()}
-function setArrange(active){if(active&&round.phase==='playing')return;clearInput();edit.station=null;edit.selectedStation=null;edit.active=active;edit.dragging=false;edit.candidate=null;gridOverlay.visible=active;tileHighlight.visible=false;actor.visible=shadow.visible=true;
+function setArrange(active){if(active&&round.phase==='playing')return;clearInput();edit.station=null;edit.selectedStation=null;edit.active=active;edit.dragging=false;edit.candidate=null;tileHighlight.visible=false;actor.visible=shadow.visible=true;
  $('arrangeMessage').hidden=!active;if(!active)$('kitchenDragHint').hidden=true;
  if(active){editMessage('Drag counters and stations to rearrange your kitchen.')}else{edit.selected=null;let closest=null;for(let r=0;r<GRID.rows;r++)for(let c=0;c<GRID.columns;c++){const p=centerOf(c,r);if(free(p.x,p.z)){const d=Math.hypot(p.x-player.x,p.z-player.z);if(!closest||d<closest.d)closest={...p,d}}}if(!free(player.x,player.z)&&closest){player.x=closest.x;player.z=closest.z;actor.position.set(player.x,.10,player.z)}}updateSelection();canvas.focus()}
 $('rotatePiece').onclick=rotateSelected;
@@ -459,7 +478,7 @@ const machineTimers=createMachineTimers({kitchen:countertops,place:placeStationT
 const customers=savedGame?.customers??initialCustomers();customers.roundNumber??=round.number||1;
 function performDash(){if(onboardingPaused()||emotes?.active||catCustomisation?.active||!upgrades.dash||dashCooldown>0||round.phase!=='playing'||edit.active||stationCloseups.active||phone?.active||shop?.active)return;dashX=Math.sin(player.angle);dashZ=Math.cos(player.angle);dashRemaining=.22;dashCooldown=3}
 function spareCounterTile(){const candidate={id:'counter-extra',kind:'counter',rotation:0,column:0,row:0};for(let row=1;row<GRID.rows;row++)for(let column=0;column<GRID.columns;column++){const c=centerOf(column,row);if(Math.hypot(c.x-player.x,c.z-player.z)<1.3)continue;if(!validatePlacement([...layout,candidate],candidate.id,column,row))return{column,row}}return null}
-function applyUpgrade(id){if(id==='kitchen-expand'){expandKitchen();resize()}if(id.startsWith('garden-')){rebuildGarden();resize()}if(id==='counter'){const tile=spareCounterTile(),piece={id:'counter-extra',kind:'counter',rotation:0,...tile,stored:true};layout.push(piece);const model=buildCounter();model.userData.pieceId=piece.id;model.traverse(child=>child.userData.pieceId=piece.id);furniture.set(piece.id,model);syncFurniture()}counterPaint.main.color.set(upgrades.paint==='terracotta'?'#ba765e':'#668571');counterPaint.dark.color.set(upgrades.paint==='terracotta'?'#8c513f':'#466859');if(id.startsWith('apron-'))catCustomisation.setApron(upgrades.apron);resetRoundCups(countertops);refreshCups()}
+function applyUpgrade(id){if(id==='kitchen-expand'){expandKitchen();resize()}if(id.startsWith('garden-')){rebuildGarden();syncGardenDoor();resize()}if(id==='counter'){const tile=spareCounterTile(),piece={id:'counter-extra',kind:'counter',rotation:0,...tile,stored:true};layout.push(piece);const model=buildCounter();model.userData.pieceId=piece.id;model.traverse(child=>child.userData.pieceId=piece.id);furniture.set(piece.id,model);syncFurniture()}counterPaint.main.color.set(upgrades.paint==='terracotta'?'#ba765e':'#668571');counterPaint.dark.color.set(upgrades.paint==='terracotta'?'#8c513f':'#466859');if(id.startsWith('apron-'))catCustomisation.setApron(upgrades.apron);resetRoundCups(countertops);refreshCups()}
 // Preview an inventory item before committing its placement.
 function previewPurchase(x,y){
  // Stations land on the worktop; floor projection selects a different tile
@@ -788,7 +807,7 @@ function applyWorld(s){
  const correction=s.guest.correction;
  if(correction&&correction.serial>lastCorrection){lastCorrection=correction.serial;player.x=correction.x;player.z=correction.z;player.vx=player.vz=0;actor.position.set(player.x,.1,player.z)}
  const shape=JSON.stringify([layout,countertops.stations.map(({cups,slots,milk,milkSupply,...station})=>station),upgrades]);
- if(shape!==lastWorldShape){lastWorldShape=shape;ensureNetworkModels();syncFurniture();rebuildGarden();resize()}
+ if(shape!==lastWorldShape){lastWorldShape=shape;ensureNetworkModels();syncFurniture();rebuildGarden();syncGardenDoor();resize()}
  if(changedRound||!receivedWorld){setArrange(round.phase!=='playing');if(!receivedWorld){player.x=s.guest.x;player.z=s.guest.z;actor.position.set(player.x,.1,player.z)}receivedWorld=true}
  if(lastPurchaseSerial<0)lastPurchaseSerial=s.planning?.purchase?.serial??0;applyPlanning(s.planning);
  const cupShape=cupVisualKey(countertops);

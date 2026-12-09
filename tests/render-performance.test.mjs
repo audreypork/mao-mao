@@ -64,9 +64,9 @@ test('retired models release unique GPU resources once and preserve shared mater
 test('garden ignores unrelated upgrades but updates trees, seating and expansion',()=>{
  const gardenModels=new THREE.Group();let trees=0,chairs=0;
  const upgrades={},outdoor={},GRID={minX:-4.65,minZ:-3.875,size:1.55};
- const context=vm.createContext({gardenModels,upgrades,outdoor,GRID,mats:{},M:{},
+ const context=vm.createContext({gardenModels,upgrades,outdoor,GRID,WALL:.18,FRAME_D:7.93,FRAME_Z:-.09,mats:{},M:{},
   mat(){},box(){},disposeModel(model){model.removeFromParent()},
-  gardenTree(){trees++;return new THREE.Group()},gardenChair(){chairs++;return new THREE.Group()},
+  gardenTree(){trees++;return new THREE.Group()},gardenChair(){chairs++;return new THREE.Group()},syncGardenDoor(){},
  });
  vm.runInContext(source.slice(source.indexOf('let renderedGardenShape='),source.indexOf('function expandKitchen()')),context);
  assert.equal(trees,2);
