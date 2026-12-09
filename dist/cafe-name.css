@@ -14,3 +14,7 @@
 .cafe-naming-start:not(:disabled):active{transform:translateY(3px);box-shadow:0 2px 0 #384f37}
 .cafe-naming-start.is-waiting{opacity:.55}
 .cafe-naming-start:focus-visible{outline:3px solid #91a077;outline-offset:5px}
+/* The sign's canvas overlaps the space above Start (negative margin), and as a positioned
+   element it painted over the button and swallowed clicks. Keep Start on top. */
+.cafe-naming-scene{pointer-events:none}
+.cafe-naming-start{position:relative;z-index:2}
