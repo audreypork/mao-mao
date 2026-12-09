@@ -17,12 +17,13 @@ settings.onclick=()=>window.maoOpening.onAudio?.();
 screen.append(settings);
 let failed=false,leaving=false,village=null;
 const stopVillage=()=>{village?.dispose();village=null};
+const stopScene=()=>window.maoOpening.stopScene?.();
 screen.showModal();
 screen.addEventListener('cancel',event=>event.preventDefault());
 screen.addEventListener('keydown',event=>event.stopPropagation());
 window.maoOpening={
   onPlay:null,
-  dismiss(){stopVillage();screen.close();screen.hidden=true},
+  dismiss(){stopVillage();stopScene();screen.close();screen.hidden=true},
   ready(){
       if(failed||leaving)return;
       if(window.maoOpening.resume&&window.maoOpening.onPlay){
@@ -35,6 +36,7 @@ window.maoOpening={
       screen.classList.add('is-loaded');
       progress.setAttribute('aria-valuenow','100');
       status.textContent='Your little café is ready.';
+      window.maoOpening.showScene?.();
       play.hidden=false;play.disabled=false;choices.hidden=false;settings.hidden=false;document.getElementById('openingSaved').disabled=!window.maoOpening.hasSaves?.();
       play.focus({preventScroll:true});
   }
@@ -44,7 +46,7 @@ play.addEventListener('click',()=>{
   leaving=true;
   screen.classList.add('is-leaving');
   setTimeout(()=>{
-    screen.close();screen.hidden=true;
+    stopScene();screen.close();screen.hidden=true;
     window.maoOpening.onPlay();
   },matchMedia('(prefers-reduced-motion: reduce)').matches?0:350);
 });
@@ -56,6 +58,20 @@ import('./game.js?v=shift-music1').catch(error=>{
   status.textContent='The kitchen couldn’t open. Please reload, or try a browser with 3D graphics enabled.';
   retry.focus();
 });
+
+// The garden behind the main menu is decoration: if it can't load, the menu still works.
+let titleScene=null;
+window.maoOpening.showScene=()=>{
+  if(titleScene||leaving)return;
+  const host=document.createElement('div');host.className='title-scene';host.setAttribute('aria-hidden','true');screen.prepend(host);
+  titleScene={dispose(){host.remove()}};
+  import('./title-scene.js?v=garden1').then(({createTitleScene})=>{
+    if(leaving||!titleScene)return;
+    titleScene=createTitleScene(host,{reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches}).start();
+    const dispose=titleScene.dispose;titleScene.dispose=()=>{dispose();host.remove()};
+  }).catch(error=>console.warn('Title garden unavailable',error));
+};
+window.maoOpening.stopScene=()=>{titleScene?.dispose();titleScene=null};
 
 // The decorative scene must never prevent the actual game from opening.
 import('./opening-village.js?v=performance1').then(({createOpeningVillage})=>{

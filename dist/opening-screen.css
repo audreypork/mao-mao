@@ -84,3 +84,11 @@
 #loading .opening-gear:hover svg{transform:rotate(67.5deg) scale(1.06);color:#7a5640}
 #loading .opening-gear:active svg{transform:rotate(100deg) scale(.88);transition-duration:.1s}
 #loading .opening-gear:focus-visible{outline:3px solid #f0b36b;outline-offset:2px}
+
+/* Live garden scene behind the menu (title-scene.js). The left side fades to cream so the menu stays readable. */
+.title-scene{display:none}
+#loading.is-loaded .title-scene{display:block;position:absolute;inset:0;z-index:0;pointer-events:none}
+#loading.is-loaded .title-scene canvas{display:block;width:100%;height:100%}
+#loading.is-loaded .title-scene::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#fbf3d4 0%,rgba(251,243,212,.92) 22%,rgba(251,243,212,.55) 38%,rgba(251,243,212,0) 56%)}
+#loading.is-loaded .opening-content{position:relative;z-index:1}
+#loading.is-loaded .opening-gear{z-index:2}

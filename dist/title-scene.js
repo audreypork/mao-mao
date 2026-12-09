@@ -7,10 +7,10 @@ import {applyCatLook,cleanLook,CAT_COLOURS} from './cat-customisation.js?v=baris
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
 
 export function createTitleScene(host,{look={},reducedMotion=false}={}){
- const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
  host.append(renderer.domElement);
  const scene=new THREE.Scene();
  const sky='#fbf3d4';scene.fog=new THREE.Fog(sky,11,34);
@@ -111,11 +111,11 @@ export function createTitleScene(host,{look={},reducedMotion=false}={}){
  }
  function resize(){const w=host.clientWidth||innerWidth,h=host.clientHeight||innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
   // Keep the hero on the right third whatever the window shape.
-  const q=new URLSearchParams(location.search),n=(k,d)=>+(q.get(k)??d),shift=Math.max(0,camera.aspect-1.6)*.5;
-  camera.fov=n('fov',26);camera.position.set(n('cx',-.7)-shift,n('cy',1.4),n('cz',4.6));camera.lookAt(n('lx',-.62)-shift,n('ly',1.2),n('lz',0));camera.updateProjectionMatrix()}
+  const shift=Math.max(0,camera.aspect-1.6)*.5;
+  camera.fov=26;camera.position.set(-.7-shift,1.4,4.6);camera.lookAt(-.62-shift,1.2,0);camera.updateProjectionMatrix()}
  resize();addEventListener('resize',resize);
  let frame=0,start=performance.now();
- function loop(){pose((performance.now()-start)/1000);renderer.render(scene,camera);frame=requestAnimationFrame(loop)}
+ function loop(){if(!document.hidden){pose((performance.now()-start)/1000);renderer.render(scene,camera)}frame=requestAnimationFrame(loop)}
  const api={
   canvas:renderer.domElement,
   renderAt(t){resize();pose(t);renderer.render(scene,camera)},
