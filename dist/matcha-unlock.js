@@ -1,6 +1,6 @@
 import {unlockedByProfit} from './progression.js?v=barista-handoff1';
 export function isMatchaUnlock(round){return round.phase==='finished'&&unlockedByProfit(round,'matcha')&&!round.matchaUnlockShown}
-export function createMatchaUnlock({portrait,ownsMachine=()=>false,onCelebrate=()=>{}}){
+export function createMatchaUnlock({portrait,ownsMachine=()=>false,onCelebrate=()=>{},onDone=()=>{}}){
  const dialog=document.createElement('dialog');
  dialog.className='clover-celebration matcha-unlock';
  dialog.setAttribute('aria-labelledby','matcha-unlock-title');
@@ -9,7 +9,7 @@ export function createMatchaUnlock({portrait,ownsMachine=()=>false,onCelebrate=(
  document.body.append(dialog);
  let queue=[],currentRound=null;
  function next(){
-  const item=queue.shift();if(!item){dialog.close();return}
+  const item=queue.shift();if(!item){dialog.close();onDone();return}
   currentRound[item.flag]=true;
   if(currentRound.pendingMachineGifts)delete currentRound.pendingMachineGifts[item.id];
   const img=dialog.querySelector('img');img.src=portrait(item.id);img.alt=item.title;

@@ -1,8 +1,10 @@
 import {staffRole} from './staff-roles.js';
 import {GRID} from './layout.js?v=barista-handoff1';
+import {recruitOdds,pickWeighted} from './recruit-rarity.js';
 export function workerAreaSize(person){const sizes=staffRole(person)==='server'?[5,6,7]:[3,4,5];return sizes.includes(person?.workAreaSize)?person.workAreaSize:sizes[0]}
 // Roll once per saved candidate; reopening Clover never rerolls the shortlist.
-export function rollWorkerArea(random=Math.random){const roll=random();return roll<.95?3:roll<.995?4:5}
+// Without a shift count this uses the later-shift odds.
+export function rollWorkerArea(random=Math.random,shiftsCompleted=Infinity){return pickWeighted(recruitOdds(shiftsCompleted).area,random)}
 export function squareWorkArea(home,size=3){
  if(!home)return null;
  const width=Math.min(size,GRID.columns),height=Math.min(size,GRID.rows);

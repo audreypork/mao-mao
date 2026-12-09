@@ -1,4 +1,4 @@
-import {completedShifts,shiftHistoryLabel} from './shifts.js?v=barista-handoff1';
+import {completedShifts} from './shifts.js?v=barista-handoff1';
 import {migrateFridgeSave} from './fridge.js?v=machine-rewards1';
 import {migrateMachines,validMachines} from './machines.js?v=machine-rewards1';
 import {restartRound} from './rounds.js?v=tray-cups1';
@@ -15,7 +15,7 @@ export function validGame(s){
  if(!s.layout.every(p=>p&&typeof p.id==='string'&&['counter','order-counter','return-counter','bin','fridge','ice-dispenser'].includes(p.kind)&&Number.isFinite(p.column)&&Number.isFinite(p.row)&&Number.isFinite(p.rotation)))return false;
  return validMachines(s.kitchen)&&s.kitchen.stations.every(st=>st&&typeof st.id==='string'&&['coffee','cups','sink','matcha'].includes(st.type??st.id)&&(st.counter===null||s.layout.some(p=>p.id===st.counter)));
 }
-export function savedGameLabel(game){return shiftHistoryLabel(game.round)+' • $'+game.customers.money.toLocaleString('en-AU')}
+export function savedGameLabel(game){const count=completedShifts(game.round);return count+' '+(count===1?'shift':'shifts')+' · $'+game.customers.money.toLocaleString('en-AU')}
 export function createSaveStore(storage){
  const key=id=>{if(!Number.isInteger(id)||id<0||id>=SAVE_SLOTS)throw Error('Choose one of the three save slots.');return PREFIX+id};
  function read(id){

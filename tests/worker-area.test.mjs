@@ -8,9 +8,10 @@ import {migrateMachines} from '../dist/machines.js';
 import {moveCharacter,CAT_CLEARANCE,canPassActors} from '../dist/player-movement.js';
 const round={phase:'finished',earned:100,shiftsCompleted:5};
 function setup(){const k=initialStations();migrateMachines(k);return k}
-test('rarity has exact 95%, 4.5%, 0.5% buckets and safe legacy defaults',()=>{
- const counts={3:0,4:0,5:0};for(let i=0;i<10000;i++)counts[rollWorkerArea(()=>(i+.5)/10000)]++;
- assert.deepEqual(counts,{3:9500,4:450,5:50});
+test('work area rarity: 3×3 is the norm, bigger squares are rarer in the first shifts',()=>{
+ const sweep=shifts=>{const counts={3:0,4:0,5:0};for(let i=0;i<10000;i++)counts[rollWorkerArea(()=>(i+.5)/10000,shifts)]++;return counts};
+ assert.deepEqual(sweep(1),{3:9700,4:250,5:50});assert.deepEqual(sweep(3),{3:9700,4:250,5:50});
+ assert.deepEqual(sweep(4),{3:9000,4:800,5:200});assert.deepEqual(sweep(),sweep(20));
  for(const workAreaSize of [null,undefined,8,NaN,'4'])assert.equal(workerAreaSize({workAreaSize}),3);
  const k=setup();k.staff={members:[{maxRadius:8}]};assert.equal(staffMembers(k)[0].workAreaSize,3);
 });
