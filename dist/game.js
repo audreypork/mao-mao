@@ -162,7 +162,7 @@ function roundedWallGeometry(length,openings){
 function wallMesh(geometry){const mesh=new THREE.Mesh(geometry,wallMaterials);mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh);return mesh}
 // Back wall: from the left wall's outer face to the right edge of the tiles.
 const backWallStart=GRID.minX-WALL;
-function backWallGeometry(){return roundedWallGeometry(GRID.minX+GRID.columns*GRID.size-backWallStart,[{u0:WINDOW_OPENING.x0-backWallStart,u1:WINDOW_OPENING.x1-backWallStart,v0:WINDOW_OPENING.y0,v1:WINDOW_OPENING.y1,round:.22}])}
+function backWallGeometry(){return roundedWallGeometry(GRID.minX+GRID.columns*GRID.size-backWallStart,[{u0:WINDOW_OPENING.x0-backWallStart,u1:WINDOW_OPENING.x1-backWallStart,v0:WINDOW_OPENING.y0,v1:WINDOW_OPENING.y1}])}
 const backWall=wallMesh(backWallGeometry());backWall.position.set(backWallStart,0,BACK_WALL_Z-WALL/2+WALL_STYLE.bevel);
 // Left wall: from the back wall's outer face to the front edge of the tiles; C1 serving opening.
 const leftWallStart=GRID.minZ-WALL;
@@ -255,7 +255,8 @@ box(2*HATCH_HALF+.04,.09,.27,hatchWood,0,HATCH_TOP,0,returnsHatch);box(2*HATCH_H
 // Shorter recessed window centered on the two middle grid columns.
 const windowFrame=group(0,2.05,BACK_WALL_Z);
 const recess=mat('windowRecess','#99704e');
-// The rounded opening's rim frames the glass; only the middle bar and sill sit on top.
+for(const x of [-1.30,1.30]){box(.10,1.10,.28,recess,x,0,0,windowFrame);box(.065,1.065,.06,M.cream,x,0,.155,windowFrame)}
+for(const y of [-.50,.50]){box(2.70,.10,.28,recess,0,y,0,windowFrame);box(2.66,.065,.06,M.cream,0,y,.155,windowFrame)}
 box(.055,.96,.075,M.cream,0,0,.13,windowFrame);
 box(2.81,.08,.37,M.cream,0,-.56,.085,windowFrame);
 // A daylight gradient sits outside the opening and is visible through the glass.
