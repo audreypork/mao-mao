@@ -101,7 +101,7 @@ const walkReady=import('./loading-walk.js?v=mystery-cup1').then(({createLoadingW
 }).catch(error=>console.warn('Loading walk unavailable',error));
 Promise.race([walkReady,new Promise(resolve=>setTimeout(resolve,1500))]).then(()=>{
   if(titleMusic&&titleMusic.paused&&titleMusic.readyState===0){titleMusic.preload='auto';titleMusic.load();titleMusic.tryPlay()}
-  return import('./game.js?v=coffee-sfx1').catch(error=>{
+  return import('./game.js?v=order-bubble2').catch(error=>{
   console.error('Unable to open the café',error);
   failed=true;stopWalk();screen.classList.add('has-error');progress.hidden=true;play.hidden=true;retry.hidden=false;
   status.classList.remove('sr-only');

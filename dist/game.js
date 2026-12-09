@@ -40,6 +40,7 @@ let pauseMenu=null;
 import {deliverFriendFridge} from './friend-gift.js?v=gift-check1';
 import {needsGuidance,finishGuidance,guidanceSnapshot,restoreGuidance} from './station-guidance.js?v=barista-handoff1';
 import {customerOrderArt} from './customer-order-art.js?v=barista-handoff1';
+import {orderDrinkPortrait} from './order-drink-portrait.js?v=order-bubble1';
 import {outputArt} from './station-output.js?v=barista-handoff1';
 import {createPhone} from './phone.js?v=figma-fonts1';
 import {createHiringCelebration,createStaffPose} from './hiring-celebration.js?v=cat-customiser4';
@@ -676,6 +677,8 @@ function updateRoundGoal(){
 }
 function returnToUpgradesAfterPlacement(){if(placementReturn.due({placing:!kitchenReady(layout,countertops,round)||purchasePlacement||edit.dragging,blocked:round.phase==='playing'||!!phone?.active||!!shop?.active||!!matchaUnlock?.active||!!shiftSummary?.active||!!pauseMenu?.active||!!saveMenu?.active||!!catCustomisation?.active}))openUpgradeShop()}
 function updateRoundUI(){updateRoundGoal();setMugCat($('startRound'),catCustomisation?.look);phone?.update();updateInventory();returnToUpgradesAfterPlacement();const ready=kitchenReady(layout,countertops,round);document.body.classList.toggle('first-setup',!ready&&completedShifts(round)===0&&round.phase!=='playing');$('startRound').disabled=!ready;const startLabel='Start shift '+(completedShifts(round)+1);$('startRound').title=ready?startLabel:'Place or sell your new items first';$('startRound').setAttribute('aria-label',startLabel);$('startRound').classList.toggle('ready-to-play',ready&&round.number===0&&round.phase!=='playing'&&!edit.dragging&&!catCustomisation?.active&&!phone?.active&&!shop?.active&&!planning.vote&&!multiplayer?.active&&multiplayer?.role!=='guest');const playing=round.phase==='playing';$('openShop').hidden=false;$('openShop').disabled=playing||!!phone?.active||!!shop?.active;$('openShop').title=playing?'Upgrades open between shifts':'Upgrades';$('roundPanel').hidden=playing;$('roundClock').hidden=!playing;const seconds=Math.max(0,Math.ceil(round.remaining));$('clockPie').style.setProperty('--left',Math.max(0,Math.min(1,round.remaining/roundDuration(round.number))));$('roundClockTime').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');const paused=onboardingPaused()||recipeTrainingPaused();document.body.classList.toggle('milk-training',recipeTrainingPaused());$('roundClock').setAttribute('aria-label',(paused?'Paused for station onboarding. ':'')+seconds+' seconds remaining');$('roundClock').classList.toggle('urgent',seconds<=15&&!paused);$('roundClock').classList.toggle('paused',paused);$('trainingSign').hidden=!paused;if(paused){const cat=$('trainingCat'),key=JSON.stringify(catCustomisation.look);if(cat.dataset.look!==key){cat.dataset.look=key;try{cat.src=catReadingPortrait(catCustomisation.look)}catch{}}}document.body.classList.toggle('between-rounds',!playing)}
+// The real 3D mug with the ordered drink; the flat drawing is only a fallback if WebGL can't make the picture.
+function orderDrinkArt(drink){try{return '<img src="'+orderDrinkPortrait(THREE,kind=>art.cup(false,true,kind),drink)+'" alt="">'}catch{return customerOrderArt(drink)}}
 function createOrderBubble(element=document.createElement('div')){
  element.className='customer-order';element.removeAttribute('role');element.hidden=true;
  element.innerHTML='<div class="order-items"></div><span class="patience-meter"><i></i></span>';
@@ -688,7 +691,7 @@ function updateOrderBubble(bubble,person,model,{next=false,hidden=false}={}){
  const point=new THREE.Vector3(model.position.x,inFirstPerson()?2.05:2.68,model.position.z).project(camera);
  if(point.z>1||point.z< -1||Math.abs(point.x)>1||Math.abs(point.y)>1){bubble.hidden=true;return}
  const mood=customerMood(person),items=person.items??[person.order??'coffee'],art=bubble.querySelector('.order-items'),signature=items.join(',');
- if(art.dataset.items!==signature){art.dataset.items=signature;art.innerHTML=items.map(drink=>'<span title="'+drinkName(drink)+'">'+customerOrderArt(drink)+'</span>').join('')}
+ if(art.dataset.items!==signature){art.dataset.items=signature;art.innerHTML=items.map(drink=>'<span title="'+drinkName(drink)+'">'+orderDrinkArt(drink)+'</span>').join('')}
  bubble.dataset.drink=items[0];bubble.dataset.mood=mood.range;bubble.classList.toggle('multi-order',items.length>1);bubble.style.setProperty('--order-count',items.length);
  const meter=bubble.querySelector('.patience-meter');meter.style.visibility=next?'hidden':'visible';meter.querySelector('i').style.width=(mood.remaining/mood.patience*100)+'%';
  bubble.setAttribute('aria-label',(next?'Next order: ':'')+items.map(drinkName).join(', ')+(next?'': ' remaining; '+(person.delivered??0)+' served: '+mood.range+', '+Math.ceil(mood.remaining)+' seconds remaining'));
