@@ -65,7 +65,7 @@ body .round-clock{top:max(20px,env(safe-area-inset-top));left:50%;transform:tran
 @keyframes kitchen-hint-float{0%,100%{transform:translate(-50%,-100%)}50%{transform:translate(-50%,calc(-100% - 6px))}}
 @media(prefers-reduced-motion:reduce){#kitchenDragHint,#milkLessonHint{animation:none}}
 
-body .round-clock{width:64px;height:64px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;box-shadow:0 3px 12px #453d3512}body .round-clock[hidden]{display:none}.round-clock svg{width:58px;height:58px}.clock-track{fill:none;stroke:#e4ddce;stroke-width:5}.clock-ticks{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.clock-hand{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.clock-centre{fill:currentColor}
+body .round-clock[hidden]{display:none}
 
 /* Starter items are presented as large images with simple labels. */
 /* Reserve real layout space so the kitchen stays beside the inventory. */
@@ -134,16 +134,10 @@ body .round-clock{z-index:25}
 .inventory-items button.inventory-first-step[aria-pressed=true]:before{display:none}
 @keyframes inventory-counter-pulse{0%{transform:translate(-50%,-50%) scale(.9);opacity:.9;box-shadow:0 0 0 0 #86a76a30}100%{transform:translate(-50%,-50%) scale(1.28);opacity:0;box-shadow:0 0 0 12px #86a76a00}}
 @media(prefers-reduced-motion:reduce){.inventory-items button.inventory-first-step:before{animation:none;transform:translate(-50%,-50%) scale(1.05);opacity:.65}}
-body .round-clock.paused{background:#fffaf066;box-shadow:none}
-.round-clock.paused>svg{opacity:.3}
-.clock-pause-icon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;pointer-events:none}
-.clock-pause-icon i{width:5px;height:20px;border-radius:2px;background:currentColor}
 
 #brewTimer.dual-output.station-output,#brewTimer2.dual-output.station-output{width:54px;height:54px;padding:4px;border-width:1px;border-radius:16px}
 
 /* A little hanging sign celebrates a first visit to a station. */
-.round-clock .training-sign{position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%) rotate(-3deg);display:flex;align-items:center;gap:12px;width:max-content;padding:10px 16px;border:2px solid #79906b;border-radius:12px;background:#fff4cf;color:#4b6548;box-shadow:0 4px 0 #d6bd872e,0 6px 16px #453d351c;white-space:nowrap;pointer-events:none}
-.round-clock .training-sign strong{display:block;font:var(--weight-heading) 21px/1.1 var(--font-heading);--tracking:var(--tracking-heading)}.training-sign small{display:block;margin-top:3px;font-size:12px}.round-clock .training-star{font-size:18px;color:#b68c39}
 /* Slide the inventory and reframe the kitchen together, including interrupted toggles. */
 #world{transition:width .32s cubic-bezier(.22,.68,0,1)}
 #starterInventory{transform:translateX(0);opacity:1;visibility:visible;transition:transform .32s cubic-bezier(.22,.68,0,1),opacity .24s ease,visibility 0s}
@@ -201,7 +195,6 @@ body .round-goal{left:max(84px,calc(env(safe-area-inset-left) + 64px))}@media(ma
 .onboarding-complete-hint{position:absolute;top:calc(100% + 20px);left:50%;transform:translateX(-50%);width:310px;max-width:calc(100vw - 32px);box-sizing:border-box;padding:16px 20px;border:1px solid #d9c7a8;border-radius:16px;background:#fffaf0;box-shadow:0 6px 24px #44392b25;color:#4b6045;text-align:center;pointer-events:none;font:var(--weight-body) 15px/1.45 var(--font-body);--tracking:var(--tracking-body)}
 .onboarding-complete-hint::before{content:'';position:absolute;top:-9px;left:50%;width:16px;height:16px;background:#fffaf0;border-top:1px solid #d9c7a8;border-left:1px solid #d9c7a8;transform:translateX(-50%) rotate(45deg)}
 .onboarding-complete-hint b{display:block;font:var(--weight-heading) 23px/1.25 var(--font-heading);--tracking:var(--tracking-heading)}.onboarding-complete-hint p{margin:6px 0 0}.onboarding-complete-hint[hidden]{display:none!important}
-.round-clock.onboarding-complete{outline:3px solid #a8bf85;outline-offset:5px}
 
 .placement-prompt{position:fixed;z-index:8;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:16px;padding:14px 20px;border:1px solid #d8cbb5;border-radius:16px;background:#fffaf0;color:#416342;box-shadow:0 4px 18px #453d3522;font:var(--weight-body) 16px var(--font-body);max-width:calc(100vw - 28px);--tracking:var(--tracking-body)}
 .placement-prompt[hidden]{display:none}.placement-prompt button{padding:10px 16px;border:1px solid #7f9d70;border-radius:10px;background:#557854;color:#fffaf0;white-space:nowrap;font:var(--weight-body) 16px var(--font-body);--tracking:var(--tracking-body)}
