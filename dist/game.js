@@ -144,7 +144,7 @@ selectionEdges.dispose();
 // and real openings cut for the window and the order hatches. Faces use the wall
 // colour; the rounded rim (top, ends, bevels) uses the rim colour.
 const WALL_STYLE={radius:.4,bevel:.05,rim:'trim'};
-const WALL_H=2.85,WINDOW_OPENING={x0:-1.3,x1:1.3,y0:1.55,y1:2.55},HATCH_TOP=2.05,HATCH_HALF=.5,HATCH_CENTERS=[centerOf(CUSTOMER_ENTRY.column,CUSTOMER_ENTRY.row).z,1.55];
+const WALL_H=2.85,WINDOW_OPENING={x0:-1.3,x1:1.3,y0:1.55,y1:2.55},HATCH_TOP=2.05,HATCH_HALF=.56,HATCH_CENTERS=[centerOf(CUSTOMER_ENTRY.column,CUSTOMER_ENTRY.row).z,1.55];
 const wallMaterials=[M.wall,WALL_STYLE.rim==='wall'?M.wall:M[WALL_STYLE.rim]];
 function roundedWallGeometry(length,openings){
  const {radius,bevel:b}=WALL_STYLE,r=Math.min(radius,length/2,WALL_H/2),shape=new THREE.Shape();
@@ -163,7 +163,7 @@ const backWall=wallMesh(backWallGeometry());backWall.position.set(backWallStart,
 // Left wall: from the back wall's outer face to the front edge of the tiles; C1 serving opening.
 const leftWallStart=GRID.minZ-WALL;
 // The garden door sits between the returns hatch and the front corner.
-const GARDEN_DOOR={z0:2.33,z1:3.5,top:2.2,floor:.093};
+const GARDEN_DOOR={z0:2.35,z1:3.5,top:2.2,floor:.093};
 const leftWall=wallMesh(roundedWallGeometry(GRID.minZ+ROOM_D-leftWallStart,[...HATCH_CENTERS.map(z=>({u0:z-HATCH_HALF-leftWallStart,u1:z+HATCH_HALF-leftWallStart,v0:COUNTER_TOP-.105,v1:HATCH_TOP})),{u0:GARDEN_DOOR.z0-leftWallStart,u1:GARDEN_DOOR.z1-leftWallStart,v0:GARDEN_DOOR.floor+WALL_STYLE.bevel,v1:GARDEN_DOOR.top,arch:true}]));
 leftWall.rotation.y=-Math.PI/2;leftWall.position.set(LEFT_WALL_X+WALL/2-WALL_STYLE.bevel,0,leftWallStart);
 // Arched garden door, hinged at its front edge. Locked (closed, padlock) until a Garden upgrade is bought.
@@ -215,7 +215,7 @@ const orderZ=centerOf(CUSTOMER_ENTRY.column,CUSTOMER_ENTRY.row).z;
 const hatch=group(LEFT_WALL_X,0,orderZ);hatch.rotation.y=Math.PI/2;
 for(const x of [-HATCH_HALF+.0425,HATCH_HALF-.0425])box(.085,HATCH_TOP+.06-COUNTER_TOP,.27,M.wood,x,(HATCH_TOP-.06+COUNTER_TOP)/2,0,hatch);
 box(2*HATCH_HALF+.04,.09,.27,M.wood,0,HATCH_TOP,0,hatch);
-box(2*HATCH_HALF+.08,.40,.08,M.cream,0,HATCH_TOP+.1,.22,hatch);const orderSign=label('ORDER',2*HATCH_HALF+.02,'#294635','heading',160);orderSign.position.set(0,HATCH_TOP+.1,.265);orderSign.material.toneMapped=false;hatch.add(orderSign);
+box(2*HATCH_HALF+.08,.40,.08,M.cream,0,HATCH_TOP+.1,WALL/2+.04,hatch);const orderSign=label('ORDER',2*HATCH_HALF+.02,'#294635','heading',160);orderSign.position.set(0,HATCH_TOP+.1,WALL/2+.085);orderSign.material.toneMapped=false;hatch.add(orderSign);
 box(2*HATCH_HALF+.1,.12,.62,M.cream,0,COUNTER_TOP-.06,0,hatch);
 // A five-row, two-column lawn, reserved for future outdoor upgrades.
 const outdoor={rows:5,columns:2,size:GRID.size,minX:GRID.minX-WALL-2*GRID.size,minZ:GRID.minZ};
