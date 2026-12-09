@@ -66,7 +66,7 @@ export function createPhone({savedState,getState,onPause,onRing,onStopRing=()=>{
   if(resumePending&&story.stage==='welcome'&&!state.busy&&!state.dragging&&!giftBusy&&!giftFlying&&canCall){resumePending=false;open()}
   if(!canCall&&dialog.open)close();
   button.disabled=!canCall||state.busy||giftBusy||giftFlying||story.stage==='placement';
-  button.title=story.stage==='placement'?'Place your fridge to continue Clover’s call':!canCall?'Clover · make $25 profit in one shift':'Call Clover';
+  button.title=story.stage==='placement'?'Place your fridge to continue Clover’s call':!canCall?'Make $25 profit in one shift to call Clover':'Call Clover';
   button.setAttribute('aria-label',button.title);button.classList.toggle('phone-locked',!canCall||story.stage==='placement');
   if(canCall&&!introPrompted&&!state.busy)open();
  }

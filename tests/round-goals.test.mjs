@@ -11,7 +11,7 @@ test('shifts use 90 seconds before the $100 target and 120 seconds from that tar
   assert.equal(round.target,target);assert.equal(round.served,0);assert.equal(round.result,null);
   assert.equal(tickRound(round,(target>=100?120:90)-1,10+target,false,1),false);assert.equal(round.result,null);
   assert.equal(tickRound(round,1,10+target,false,1),true);assert.equal(round.result,'passed');assert.equal(round.earned,target);
-  assert.equal(roundResultText(round),'Shift '+(i+1)+' complete · $'+target+' / $'+target+' profit · 1 customers served');
+  assert.equal(roundResultText(round),'Shift '+(i+1)+' complete. You made $'+target+' of your $'+target+' target and served 1 customers');
  }
  assert.equal(earningsTarget(99),150);
 });
