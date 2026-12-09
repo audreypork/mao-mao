@@ -280,3 +280,5 @@ body.inventory-open{--inventory-space:0px}
 .starter-inventory{inset:var(--inventory-gap) var(--inventory-gap) auto auto;margin:0}
 .round-target-pill .target-icon{display:block;width:30px;height:30px;flex:none}
 .round-target-pill{gap:6px;padding:5px 12px 5px 5px}
+/* auds (Dec 10): the between-shift buttons and wallet sit top LEFT. */
+body .money-controls,body.between-rounds .money-controls{left:max(24px,env(safe-area-inset-left));right:auto}
