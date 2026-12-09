@@ -2,8 +2,9 @@ import {shouldSkipRealtime} from './network-performance.js?v=tray-cups1';
 import {SESSION_VERSION,validCode} from './multiplayer-state.js?v=tray-cups1';
 const peerLibrary=()=>window.Peer?Promise.resolve():new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=new URL('./vendor/peerjs.min.js?v=barista-handoff1',import.meta.url);script.onload=resolve;script.onerror=()=>reject(Error('Could not load multiplayer. Please try again.'));document.head.append(script)});
 export function createMultiplayer(hooks){
+ const enabled=hooks.enabled!==false;
  let peer=null,connection=null,role='solo',joined=false,roomCode='',roomID='',lastMessage=0,timer=null,attempt=0;
- const invite=new URL(location.href).searchParams.get('room');
+ const invite=enabled?new URL(location.href).searchParams.get('room'):null;
  const status=document.createElement('div');status.className='multiplayer-status';status.hidden=true;status.setAttribute('role','status');document.body.append(status);
  const dialog=document.createElement('dialog');dialog.className='multiplayer-dialog';dialog.setAttribute('aria-labelledby','multiplayer-title');dialog.innerHTML='<button class="mp-close" aria-label="Close">×</button><h2 id="multiplayer-title">Play together</h2><p class="mp-message" role="status"></p><form><label for="mp-code">Game code</label><input id="mp-code" autocomplete="off" maxlength="12" minlength="4" pattern="[A-Za-z0-9]{4,12}" required><button class="mp-submit" type="submit">Create room</button></form><section hidden><label for="mp-link">Invite link</label><input id="mp-link" readonly><div class="mp-share"><button class="mp-copy">Copy link</button><strong class="mp-code-display"></strong></div><p class="mp-note">Share the link and code. Keep this tab open while you play.</p></section><button class="mp-leave" hidden>Leave room</button>';
  document.body.append(dialog);const q=s=>dialog.querySelector(s),form=q('form'),code=q('#mp-code'),share=q('section'),message=q('.mp-message'),submit=q('.mp-submit');
@@ -11,7 +12,7 @@ export function createMultiplayer(hooks){
  function tell(text){message.textContent=text}
  let noticeTimer=null;
  function notice(text){clearTimeout(noticeTimer);status.textContent=text;status.hidden=false;noticeTimer=setTimeout(()=>status.hidden=true,2500)}
- function open(){hooks.clearInput();if(!dialog.open)dialog.showModal();q('.mp-close').focus()}
+ function open(){if(!enabled)return;hooks.clearInput();if(!dialog.open)dialog.showModal();q('.mp-close').focus()}
  function send(data){if(shouldSkipRealtime(data.type,connection))return;if(connection?.open)try{connection.send(data)}catch{lost()}}
  function stop(){attempt++;clearTimeout(timer);joined=false;connection?.close();connection=null;peer?.destroy();peer=null}
  function leave(){stop();location.href=location.pathname}

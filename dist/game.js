@@ -33,7 +33,7 @@ let saveMenu=null,gameStarted=false,changingGame=false;
 import {isDrink,isHotDrink,drinkColor,drinkName} from './drinks.js?v=barista-handoff1';
 import {tickAutoMatcha} from './matcha.js?v=barista-handoff1';
 import {milkLessonHint,milkLessonPaused} from './milk-onboarding.js?v=barista-handoff1';
-import {createPauseMenu} from './pause-menu.js?v=barista-handoff1';
+import {createPauseMenu} from './pause-menu.js?v=solo1';
 let pauseMenu=null;
 import {deliverFriendFridge} from './friend-gift.js?v=gift-check1';
 import {needsGuidance,finishGuidance,guidanceSnapshot,restoreGuidance} from './station-guidance.js?v=barista-handoff1';
@@ -51,7 +51,8 @@ import {upgradePortrait} from './shop-art.js?v=tray-cups1';
 import {applyKitchenEdit,moveUpgradeVote,agreedUpgrade} from './cooperation.js?v=place-sell1';
 import {cupVisualKey} from './network-performance.js?v=tray-cups1';
 import {moveCharacter,clearOfPlayer,findPlayerSpawn} from './player-movement.js?v=worker-counter-wages1';
-import {createMultiplayer} from './multiplayer.js?v=tray-cups1';
+import {createMultiplayer} from './multiplayer.js?v=tray-cups1-solo1';
+import {MULTIPLAYER_ENABLED} from './features.js?v=solo1';
 import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease,recoverHeldItem} from './multiplayer-state.js?v=tray-cups1';
 import {useStation} from './station-actions.js?v=tray-cups1';
 import {applyCatLook,cleanLook} from './cat-customisation.js?v=barista-handoff1';
@@ -786,7 +787,7 @@ function updateRemoteCat(dt){
 function initialiseMultiplayer(){
  remoteRig=createCatBarista();remoteEmotes=createEmotes(remoteRig);remoteRig.model.position.set(remotePlayer.x,.1,remotePlayer.z);remoteRig.model.visible=false;scene.add(remoteRig.model);
  remoteLabel=document.createElement('div');remoteLabel.className='mp-player-label';remoteLabel.textContent='Friend';remoteLabel.hidden=true;document.body.append(remoteLabel);
- multiplayer=createMultiplayer({clearInput,focus:()=>canvas.focus(),snapshot:sharedSnapshot,
+ multiplayer=createMultiplayer({enabled:MULTIPLAYER_ENABLED,clearInput,focus:()=>canvas.focus(),snapshot:sharedSnapshot,
   preparing(role){if(!gameStarted){gameStarted=true;window.maoOpening.dismiss()}lastPlanningRevision=-1;lastPurchaseSerial=-1;receivedWorld=false;document.body.classList.toggle('multiplayer-guest',role==='guest');if(role==='guest'){clearInput();setArrange(true)}},
   connected(role){if(role==='host'){remotePoseAt=0;remotePlayer.held=null;remotePlayer.trayDrink=null;remoteLease=null;remotePlayer.x=.65;remotePlayer.z=2.53;placeRemotePlayer();}else if(!guestCustomised){catCustomisation.open({firstLaunch:true,doneLabel:'Join café'})}},
   disconnected(role){pauseMenu?.setRemote(false);planning.vote=null;refreshPlanning();if(role==='host'){recoverHeldItem(countertops,remotePlayer,recoveredItems);remoteLease=null}else{guestLease=null;stationCloseups.close();clearInput()}},
@@ -818,6 +819,7 @@ pauseMenu=createPauseMenu({
  getMode:()=>round.phase==='playing'?'playing':'setup',
  isMuted:()=>cafeAudio.muted,
  onToggleAudio:()=>cafeAudio.toggleSound(),
+ multiplayer:MULTIPLAYER_ENABLED,
  onMultiplayer:()=>multiplayer.open(),
  onExit:()=>{changingGame=true;sessionStorage.removeItem('purr-game-launch');location.assign(location.pathname)},
  canSave:()=>round.phase!=='playing'&&canSaveGame(),
@@ -860,6 +862,7 @@ window.maoOpening.resume=!!launchRequest;
 window.maoOpening.hasSaves=()=>saveStore.list().some(slot=>!!slot.entry);
 window.maoOpening.onSaved=()=>saveMenu.open({initial:true});
 window.maoOpening.onMultiplayer=()=>{multiplayer.open()};
+if(!MULTIPLAYER_ENABLED)document.getElementById('openingMultiplayer')?.remove();
 window.maoOpening.onAudio=()=>{
  const audio=document.createElement('dialog');audio.className='pause-settings';
  audio.innerHTML='<div class="pause-card"><button class="audio-toggle"></button><button class="audio-back">Back</button></div>';
