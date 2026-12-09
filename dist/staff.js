@@ -13,7 +13,8 @@ import {ingredients,RECIPES,addIngredient,isColdMilkCup} from './recipes.js?v=ba
 import {machineSlotState,machineView} from './machines.js?v=machine-rewards1';
 export const BARISTA_WAGE=15;
 export function baristaWage(person){const size=workerAreaSize(person),role=staffRole(person);return role==='washer'?5+(size-3)*2:role==='server'?10+(size-5)*5:size*5}
-export function totalStaffWages(team){return team.reduce((total,person)=>total+baristaWage(person),0)}
+// Staff sitting out the next shift stay on the team but cost nothing that shift.
+export function totalStaffWages(team){return team.filter(person=>!person.sittingOut).reduce((total,person)=>total+baristaWage(person),0)}
 export const HIRING_TARGET=100;
 export function bestShiftEarnings(round){return bestShiftProfit(round)}
 const NAMES=['Mochi','Miso','Maple','Bean','Coco','Peach','Sesame','Olive'];
@@ -66,13 +67,18 @@ export function hireBarista(kitchen,round,money=Infinity,candidateId=null,machin
 }
 export function confirmStaff(kitchen,round,money){
  if(round.phase==='playing')return{ok:true};
- const members=staffMembers(kitchen);if(totalStaffWages(members)>money||members.some(p=>!staffStations(kitchen,staffRole(p)).some(m=>m.id===p.machineId)))return{ok:false};
+ const members=staffMembers(kitchen);if(totalStaffWages(members)>money||members.some(p=>!p.sittingOut&&!staffStations(kitchen,staffRole(p)).some(m=>m.id===p.machineId)))return{ok:false};
  for(const person of members){person.present=true;person.displayMachineId=person.machineId;person.scheduled=true;delete person.motion;delete person.task;person.held=null}return{ok:true};
 }
 export function removeStaff(kitchen,round,id){
  if(round.phase==='playing')return{ok:false};
  const members=staffMembers(kitchen);if(!members.some(p=>p.id===id))return{ok:false};
  kitchen.staff={...kitchen.staff,members:members.filter(p=>p.id!==id),nextId:kitchen.staff?.nextId??members.length+1};return{ok:true};
+}
+export function sitOutStaff(kitchen,round,id,sittingOut=true){
+ if(round.phase==='playing')return{ok:false};
+ const person=staffMembers(kitchen).find(p=>p.id===id);if(!person)return{ok:false};
+ if(sittingOut)person.sittingOut=true;else delete person.sittingOut;return{ok:true};
 }
 export function assignStaff(kitchen,round,id,machineId){
  const members=staffMembers(kitchen),person=members.find(p=>p.id===id),machine=staffStations(kitchen,staffRole(person)).find(m=>m.id===machineId);
@@ -118,13 +124,13 @@ export function startStaffShift(kitchen,wallet,layout=[]){
  for(const person of staffMembers(kitchen)){
   person.task=null;person.blocked=null;person.held=null;person.moving=false;person.motion=layout.length?staffPosition(kitchen,layout,person,used):null;if(person.motion)used.push(person.motion);
   const placed=staffStations(kitchen,staffRole(person)).some(m=>m.id===person.machineId);
-  person.onDuty=placed&&person.scheduled!==false&&wallet.money-wages>=baristaWage(person);
+  person.onDuty=placed&&person.scheduled!==false&&!person.sittingOut&&wallet.money-wages>=baristaWage(person);
   if(person.onDuty)wages+=baristaWage(person);
  }
  if(kitchen.staff)kitchen.staff.wagesDue=wages;
  return wages;
 }
-export function endStaffShift(kitchen,wallet=null){const due=kitchen.staff?.wagesDue??0;if(wallet)wallet.money-=due;if(kitchen.staff)kitchen.staff.wagesDue=0;for(const person of staffMembers(kitchen)){person.onDuty=false;person.task=null;person.blocked=null;person.held=null;person.moving=false;person.motion=null}}
+export function endStaffShift(kitchen,wallet=null){const due=kitchen.staff?.wagesDue??0;if(wallet)wallet.money-=due;if(kitchen.staff)kitchen.staff.wagesDue=0;for(const person of staffMembers(kitchen)){delete person.sittingOut;person.onDuty=false;person.task=null;person.blocked=null;person.held=null;person.moving=false;person.motion=null}}
 // Movement and tasks are host-owned serialized state. No item moves until the
 // worker reaches it; the same physical inventory is shared with both players.
 const WALK_SPEED=2.3;
