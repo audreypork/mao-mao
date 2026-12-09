@@ -1,5 +1,5 @@
 // Loading screen: the barista cat scurries to the right with a serving tray (a coffee and a matcha) while the
-// café garden rushes past behind it. When the game is ready the cat skids to a stop and turns to the player.
+// café garden rushes past behind it until the game is ready.
 // Built only from the game's own models: cat rig, station cups, the carried tray, garden trees, chairs and path stones.
 import * as THREE from 'three';
 import {createCatBarista} from './character-art.js?v=cat-customiser6';
@@ -57,7 +57,7 @@ export function createLoadingWalk(host,{reducedMotion=false}={}){
   camera.position.set(0,2.1,8.4);camera.lookAt(0,1.45,0);camera.updateProjectionMatrix()}
  resize();addEventListener('resize',resize);
 
- let speed=reducedMotion?0:7.5,stopping=false,stoppedAt=0,onStop=null,phase=0,frame=0,last=performance.now();
+ let speed=reducedMotion?0:13,stopping=false,stoppedAt=0,onStop=null,phase=0,frame=0,last=performance.now();
  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
  function pose(dt){
   if(stopping)speed=Math.max(0,speed-dt*14);
@@ -65,7 +65,7 @@ export function createLoadingWalk(host,{reducedMotion=false}={}){
   for(const obj of movers)obj.position.x=wrap(obj.position.x-step);
   for(let i=0;i<blades.length;i++){const b=blades[i];b.x=wrap(b.x-step);dummy.position.set(b.x,.14*b.s,b.z);dummy.scale.set(1,b.s,1);dummy.rotation.set(0,0,.2+speed*.03);dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix)}grass.instanceMatrix.needsUpdate=true;
   for(let i=0;i<petals.length;i++){const p=petals[i];p.x=wrap(p.x-step);dummy.position.set(p.x,.1,p.z);dummy.rotation.set(0,0,0);dummy.scale.setScalar(p.s);dummy.updateMatrix();flowers.setMatrixAt(i,dummy.matrix)}flowers.instanceMatrix.needsUpdate=true;
-  const run=Math.min(1,speed/7.5);phase+=dt*18*run;
+  const run=Math.min(1,speed/13);phase+=dt*27*run;
   const gait=Math.sin(phase)*run;
   if(!stoppedAt){
    // Scurrying: quick short steps, a bouncy body, a forward lean and the tray jiggling to the beat.

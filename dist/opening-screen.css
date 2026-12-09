@@ -29,7 +29,7 @@
 #loading:not(.is-loaded) #openingPlay{display:none!important}
 
 /* Loading (Dec 2026): the barista cat scurries right with a tray of drinks while the garden rushes past (loading-walk.js),
-   then skids to a stop, turns to the player and waits for a click. That click also starts the title music. */
+   with a soft loading bar underneath; the menu opens as soon as the game is ready. */
 #loading{outline:none}
 #loading:not(.is-loaded){padding:0;background:#fbf3d4;background-image:none}
 #loading:not(.is-loaded)::backdrop{background:#fbf3d4}
@@ -38,14 +38,10 @@
 .opening-walk canvas{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%}
 #loading:not(.is-loaded) .opening-controls{position:absolute;inset:0;z-index:2;margin:0;max-width:none;pointer-events:none}
 #loading:not(.is-loaded) .opening-wordmark{display:block;position:absolute;left:0;right:0;top:12%;margin:0;font-family:var(--font-heading);font-weight:600;font-size:clamp(84px,8.5vw,128px);line-height:1;--tracking:var(--tracking-heading);color:#684833}
-#loading:not(.is-loaded) .opening-progress{display:none}
+#loading:not(.is-loaded) .opening-progress{position:absolute;left:50%;bottom:calc(5% + 40px);width:min(420px,40vw);height:14px;margin:0;transform:translateX(-50%);background:#fff6e2;border-radius:10px}
+#loading:not(.is-loaded) .opening-progress span{width:0;border-radius:10px;background:#5f9a4e;animation:none;transition:none}
 #loading .opening-status{position:absolute;left:0;right:0;bottom:5%;margin:0;font-size:20px;color:#4f6340}
-#loading.is-ready .opening-status{visibility:hidden}
-#loading .opening-prompt{position:absolute;left:0;right:0;bottom:calc(5% - 6px);margin:0;font-family:var(--font-heading);font-weight:600;font-size:32px;--tracking:var(--tracking-heading);color:#4f7a45;animation:opening-prompt 1.6s ease-in-out infinite}
-.opening-prompt[hidden]{display:none}
-#loading.is-ready{cursor:pointer}
-@keyframes opening-prompt{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.06);opacity:.7}}
-#loading.is-loaded .opening-walk,#loading.is-loaded .opening-status,#loading.is-loaded .opening-prompt{display:none}
+#loading.is-loaded .opening-walk,#loading.is-loaded .opening-status{display:none}
 
 /* Title screen (Dec 2026): plain pale yellow, menu on the left so the right side is free for art,
    coffee-mug buttons (Start = matcha, Load = coffee), a cat that peeks out of Start, and a gear for Settings. */
