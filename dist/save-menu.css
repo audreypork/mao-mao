@@ -25,3 +25,6 @@
 .save-slot.is-empty h3{opacity:.3}
 .save-menu .save-load{order:2}.save-menu .save-overwrite{padding-left:6px;padding-right:6px}.save-actions{gap:14px}
 .save-slot{border:0}
+.save-slot .save-slot-info .save-slot-detail{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:15px;color:#7d6b5b}
+.save-money{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 5px;border-radius:14px;background:#f3e8d2;color:#4b6045;font:var(--weight-heading) 17px/1 var(--font-heading);--tracking:var(--tracking-heading);letter-spacing:var(--tracking-heading)}
+.save-money .coin-icon{width:22px;height:22px;font-size:13px;padding-bottom:1px}
