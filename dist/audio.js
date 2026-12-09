@@ -21,7 +21,21 @@ export function createCafeAudio(button){
  const coffeeSources=new Set(),cloverSources=new Set();let cloverGeneration=0;
  function stopCloverSpeech(){cloverGeneration++;for(const source of cloverSources){try{source.stop()}catch{}source.disconnect()}cloverSources.clear()}
  function stopCoffeeSounds(){coffeeGeneration++;for(const source of coffeeSources){source.stop();source.disconnect()}coffeeSources.clear()}
+ // Recorded station sounds (Pixabay Content License): grinder and pouring by Dragon Studio, machine hum by
+ // alex_jauk, sink washing by freesound_community. Trimmed with fades in dist/sfx/; decoded once and played through the SFX bus. Synth versions remain as a
+ // fallback until they load.
+ const sampleFiles={grind:'coffee-grind.mp3',pour:'coffee-pour.mp3',machine:'coffee-machine-loop.mp3',wash:'sink-wash-loop.mp3'},samples={};let samplesRequested=false;
+ function loadSamples(){
+  if(samplesRequested||typeof fetch!=='function')return;samplesRequested=true;
+  for(const [name,file] of Object.entries(sampleFiles))fetch(new URL('./sfx/'+file,import.meta.url)).then(response=>response.arrayBuffer()).then(data=>ctx.decodeAudioData(data)).then(buffer=>{samples[name]=buffer}).catch(()=>{});
+ }
+ function playSample(name,volume,at=ctx.currentTime,track){
+  const buffer=samples[name];if(!buffer)return false;
+  const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;gain.gain.value=volume;source.connect(gain);gain.connect(fx);
+  track?.add(source);source.onended=()=>{track?.delete(source);source.disconnect();gain.disconnect()};source.start(at);return true;
+ }
  function grinder(){
+  if(playSample('grind',.55,ctx.currentTime,coffeeSources))return;
   if(!grindNoise){const rate=ctx.sampleRate;grindNoise=ctx.createBuffer(1,Math.ceil(rate*.75),rate);const data=grindNoise.getChannelData(0);let grit=0;for(let i=0;i<data.length;i++){const t=i/rate,fade=Math.min(1,t/.035,(.75-t)/.08);grit+=.42*((Math.random()*2-1)-grit);data[i]=fade*(grit*.7+Math.sin(2*Math.PI*145*t)*.24+Math.sin(2*Math.PI*290*t)*.1)*(.8+.2*Math.sin(2*Math.PI*31*t))}}
   const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=grindNoise;gain.gain.value=.10;source.connect(gain);gain.connect(fx);coffeeSources.add(source);source.onended=()=>{coffeeSources.delete(source);source.disconnect();gain.disconnect()};source.start();
  }
@@ -149,13 +163,15 @@ export function createCafeAudio(button){
  // One loop per sound type: coffee and matcha share the same quiet milk steam.
  function machine(name,active){
   const existing=loops.get(name),at=ctx.currentTime;
-  if(existing&&!active){existing.gain.gain.cancelScheduledValues(at);existing.gain.gain.setTargetAtTime(0,at,.025);existing.source.stop(at+.16);loops.delete(name)}
+  if(existing&&!active){existing.gain.gain.cancelScheduledValues(at);existing.gain.gain.setTargetAtTime(0,at,.06);existing.source.stop(at+.4);loops.delete(name)}
   if(!active||existing)return;
-  if(name==='steam'){pop(180,.25);rustle(.16,.12,700)}
+  const recorded=name==='steam'?!!samples.machine:name==='wash'&&!!samples.wash;
+  // The espresso pour starts a moment after the pump kicks in.
+  if(name==='steam'&&!playSample('pour',.6,at+.35,coffeeSources)){pop(180,.25);rustle(.16,.12,700)}
   const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),soften=ctx.createBiquadFilter(),gain=ctx.createGain();
-  source.buffer=name==='steam'?brewingBuffer():name==='milk'?steamingBuffer():washingBuffer();source.loop=true;filter.type='highpass';filter.frequency.value=name==='steam'?65:name==='milk'?650:140;filter.Q.value=.55;
-  soften.type='lowpass';soften.frequency.value=name==='steam'?2800:name==='milk'?3200:4600;
-  gain.gain.setValueAtTime(0,at);gain.gain.setTargetAtTime(name==='steam'?levels.brew:name==='milk'?levels.milk:levels.wash,at,.06);
+  source.buffer=recorded?samples[name==='steam'?'machine':'wash']:name==='steam'?brewingBuffer():name==='milk'?steamingBuffer():washingBuffer();source.loop=true;filter.type='highpass';filter.frequency.value=recorded?30:name==='steam'?65:name==='milk'?650:140;filter.Q.value=.55;
+  soften.type='lowpass';soften.frequency.value=recorded?12000:name==='steam'?2800:name==='milk'?3200:4600;
+  gain.gain.setValueAtTime(0,at);gain.gain.setTargetAtTime(recorded?(name==='steam'?.38:.3):name==='steam'?levels.brew:name==='milk'?levels.milk:levels.wash,at,.06);
   source.connect(filter);filter.connect(soften);soften.connect(gain);gain.connect(fx);source.start(at);
   source.onended=()=>{source.disconnect();filter.disconnect();soften.disconnect();gain.disconnect()};loops.set(name,{source,gain});
  }
@@ -280,7 +296,7 @@ export function createCafeAudio(button){
   if(shiftTrack.paused)shiftTrack.play().catch(()=>{});
  }
  function renderButton(){button.classList.toggle('is-muted',muted);button.setAttribute('aria-label',muted?'Turn sound on':'Mute music and sound effects');button.setAttribute('aria-pressed',String(!muted));button.removeAttribute('title');button.setAttribute('aria-keyshortcuts','M')}
- async function start(){try{if(muted||document.hidden)return;if(!ctx){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio){button.hidden=true;return}ctx=new Audio();master=ctx.createGain();master.gain.value=.5*sfxVolume;master.connect(ctx.destination);music=ctx.createGain();music.gain.value=1.5;music.connect(master);fx=ctx.createGain();fx.gain.value=.55;fx.connect(master);noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;timer=setInterval(schedule,80)}playHome();startAmbience();if(ctx.state!=='running')await ctx.resume();startAmbience();schedule()}catch{/* Audio must never interrupt play. */}}
+ async function start(){try{if(muted||document.hidden)return;if(!ctx){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio){button.hidden=true;return}ctx=new Audio();setTimeout(loadSamples,0);master=ctx.createGain();master.gain.value=.5*sfxVolume;master.connect(ctx.destination);music=ctx.createGain();music.gain.value=1.5;music.connect(master);fx=ctx.createGain();fx.gain.value=.55;fx.connect(master);noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;timer=setInterval(schedule,80)}playHome();startAmbience();if(ctx.state!=='running')await ctx.resume();startAmbience();schedule()}catch{/* Audio must never interrupt play. */}}
  function toggleSound(){muted=!muted;try{localStorage.setItem('cafe-muted',String(muted))}catch{}renderButton();if(muted){stopPhoneRing();stopMachines();pauseMusic();ctx?.suspend().catch(()=>{})}else start()}
  button.addEventListener('click',()=>{toggleSound();document.getElementById('world').focus()});
  window.addEventListener('pointerdown',e=>{if(!button.contains(e.target))start()});window.addEventListener('keydown',e=>{if(e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])')||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.toLowerCase()==='m'){if(!e.repeat){e.preventDefault();toggleSound()}return}if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','f','F'].includes(e.key))start()});
