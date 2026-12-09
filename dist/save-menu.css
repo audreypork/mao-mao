@@ -19,3 +19,7 @@
 .save-slot-info{min-width:0}.save-slot .save-slot-info p{margin:6px 0 0}
 .save-slot .save-actions{flex:none;justify-content:flex-end}
 .save-slot-info p:empty{display:none}
+.save-menu .save-overwrite{background:transparent;color:#754631}
+.save-menu .save-overwrite:not(:disabled):hover{background:#f1e5cf}
+.save-menu .save-save{background:#754631}
+.save-slot.is-empty h3{opacity:.3}

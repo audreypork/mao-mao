@@ -16,13 +16,13 @@ export function createSaveMenu({store,getGame,canSave,canLoad=()=>true,onLaunch,
  function render(){
   slots.replaceChildren();
   for(const {id,entry,error} of store.list()){
-   const card=document.createElement('section');card.className='save-slot';
-   const title=document.createElement('h3');const named=typeof entry?.game?.cafeName==='string'&&entry.game.cafeName.trim();title.textContent=named||(entry||error?'Game '+(id+1):'Empty slot');
+   const card=document.createElement('section');card.className='save-slot'+(entry||error?'':' is-empty');
+   const title=document.createElement('h3');const named=typeof entry?.game?.cafeName==='string'&&entry.game.cafeName.trim();title.textContent=named||(entry||error?'Game '+(id+1):'Empty');
    const detail=document.createElement('p');detail.textContent=error?'Save unavailable':entry?savedGameLabel(entry.game):'';
    const info=document.createElement('div');info.className='save-slot-info';info.append(title,detail);card.append(info);const actions=document.createElement('div');actions.className='save-actions';
-   const add=(label,fn,disabled=false)=>{const button=document.createElement('button');button.textContent=label;button.disabled=disabled;button.onclick=fn;actions.append(button)};
+   const add=(label,fn,disabled=false,kind='load')=>{const button=document.createElement('button');button.className='save-'+kind;button.textContent=label;button.disabled=disabled;button.onclick=fn;actions.append(button)};
    if(entry)add('Load',()=>launch('load',id,true),!canLoad());
-   if(!startup)add(entry||error?'Overwrite':'Save here',()=>save(id,!!entry||!!error),!canSave());
+   if(!startup)add(entry||error?'Overwrite':'Save',()=>save(id,!!entry||!!error),!canSave(),entry||error?'overwrite':'save');
 
    card.append(actions);slots.append(card);
   }
