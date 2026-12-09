@@ -143,14 +143,15 @@ selectionEdges.dispose();
 // Rounded walls: one soft-edged piece per wall, with the free top corner curved down
 // and real openings cut for the window and the order hatches. Faces use the wall
 // colour; the rounded rim (top, ends, bevels) uses the rim colour.
-const WALL_STYLE={radius:.4,bevel:.05,rim:'trim'};
-const WALL_H=2.85,WINDOW_OPENING={x0:-1.3,x1:1.3,y0:1.55,y1:2.55},HATCH_TOP=2.05,HATCH_HALF=.6,HATCH_CENTERS=[centerOf(CUSTOMER_ENTRY.column,CUSTOMER_ENTRY.row).z,1.55];
-const wallMaterials=[M.wall,WALL_STYLE.rim==='wall'?M.wall:M[WALL_STYLE.rim]];
+const WALL_STYLE={radius:.4,bevel:.05,rim:'#dbab7a'};
+const WALL_H=2.85,WINDOW_OPENING={x0:-1.3,x1:1.3,y0:1.55,y1:2.55},HATCH_TOP=2.05,HATCH_HALF=.56,HATCH_CENTERS=[centerOf(CUSTOMER_ENTRY.column,CUSTOMER_ENTRY.row).z,1.55];
+const wallMaterials=[M.wall,mat('wallRim',WALL_STYLE.rim)];
 function roundedWallGeometry(length,openings){
  const {radius,bevel:b}=WALL_STYLE,r=Math.min(radius,length/2,WALL_H/2),shape=new THREE.Shape();
  shape.moveTo(b,SLAB_BOTTOM+b);shape.lineTo(length-b,SLAB_BOTTOM+b);shape.lineTo(length-b,WALL_H-r);
  shape.absarc(length-r,WALL_H-r,r-b,0,Math.PI/2,false);shape.lineTo(b,WALL_H-b);shape.lineTo(b,SLAB_BOTTOM+b);
  for(const o of openings){const hole=new THREE.Path(),half=(o.u1-o.u0)/2;hole.moveTo(o.u0-b,o.v0-b);
+  if(o.round){const r=o.round+b;hole.moveTo(o.u0-b+r,o.v0-b);hole.absarc(o.u0-b+r,o.v0-b+r,r,-Math.PI/2,-Math.PI,true);hole.lineTo(o.u0-b,o.v1+b-r);hole.absarc(o.u0-b+r,o.v1+b-r,r,Math.PI,Math.PI/2,true);hole.lineTo(o.u1+b-r,o.v1+b);hole.absarc(o.u1+b-r,o.v1+b-r,r,Math.PI/2,0,true);hole.lineTo(o.u1+b,o.v0-b+r);hole.absarc(o.u1+b-r,o.v0-b+r,r,0,-Math.PI/2,true);shape.holes.push(hole);continue}
   if(o.arch){hole.lineTo(o.u0-b,o.v1-half);hole.absarc(o.u0+half,o.v1-half,half+b,Math.PI,0,true)}else{hole.lineTo(o.u0-b,o.v1+b);hole.lineTo(o.u1+b,o.v1+b)}
   hole.lineTo(o.u1+b,o.v0-b);hole.lineTo(o.u0-b,o.v0-b);shape.holes.push(hole)}
  return new THREE.ExtrudeGeometry(shape,{depth:WALL-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:4,curveSegments:24});
@@ -158,7 +159,7 @@ function roundedWallGeometry(length,openings){
 function wallMesh(geometry){const mesh=new THREE.Mesh(geometry,wallMaterials);mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh);return mesh}
 // Back wall: from the left wall's outer face to the right edge of the tiles.
 const backWallStart=GRID.minX-WALL;
-function backWallGeometry(){return roundedWallGeometry(GRID.minX+GRID.columns*GRID.size-backWallStart,[{u0:WINDOW_OPENING.x0-backWallStart,u1:WINDOW_OPENING.x1-backWallStart,v0:WINDOW_OPENING.y0,v1:WINDOW_OPENING.y1}])}
+function backWallGeometry(){return roundedWallGeometry(GRID.minX+GRID.columns*GRID.size-backWallStart,[{u0:WINDOW_OPENING.x0-backWallStart,u1:WINDOW_OPENING.x1-backWallStart,v0:WINDOW_OPENING.y0,v1:WINDOW_OPENING.y1,round:.22}])}
 const backWall=wallMesh(backWallGeometry());backWall.position.set(backWallStart,0,BACK_WALL_Z-WALL/2+WALL_STYLE.bevel);
 // Left wall: from the back wall's outer face to the front edge of the tiles; C1 serving opening.
 const leftWallStart=GRID.minZ-WALL;
@@ -171,9 +172,9 @@ const gardenDoor=group(LEFT_WALL_X,GARDEN_DOOR.floor,GARDEN_DOOR.z1);
 {const w=GARDEN_DOOR.z1-GARDEN_DOOR.z0-.03,h=GARDEN_DOOR.top-GARDEN_DOOR.floor-.015,shape=new THREE.Shape();
  shape.moveTo(0,0);shape.lineTo(w,0);shape.lineTo(w,h-w/2);shape.absarc(w/2,h-w/2,w/2,0,Math.PI,false);shape.lineTo(0,0);
  const panel=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.04,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:3,curveSegments:24}),M.olive);
- panel.castShadow=panel.receiveShadow=true;panel.rotation.y=Math.PI/2;panel.position.set(-.02,0,-.015);gardenDoor.add(panel);
- for(const x of [.045,-.045]){const knob=new THREE.Mesh(new THREE.SphereGeometry(.035,16,12),M.brass);knob.position.set(x,.95,-w+.11);gardenDoor.add(knob)}
- const lock=group(.06,.78,-w+.11,gardenDoor);box(.03,.11,.1,M.brass,0,0,0,lock);torus(.035,.011,M.chrome,0,.07,0,lock).rotation.y=Math.PI/2;gardenDoor.userData.lock=lock}
+ panel.castShadow=panel.receiveShadow=true;panel.rotation.y=Math.PI/2;panel.position.set(WALL/2-.06,0,-.015);gardenDoor.add(panel);
+ for(const x of [WALL/2+.04,-.02]){const knob=new THREE.Mesh(new THREE.SphereGeometry(.035,16,12),M.brass);knob.position.set(x,.95,-w+.11);gardenDoor.add(knob)}
+ const lock=group(WALL/2+.05,.78,-w+.11,gardenDoor);box(.03,.11,.1,M.brass,0,0,0,lock);torus(.035,.011,M.chrome,0,.07,0,lock).rotation.y=Math.PI/2;gardenDoor.userData.lock=lock}
 function syncGardenDoor(){const open=!!(upgrades.gardenExpansion||upgrades.gardenSeating||upgrades.gardenTrees);gardenDoor.rotation.y=open?1.25:0;gardenDoor.userData.lock.visible=!open}
 // Every furniture piece occupies one square. Two drawers identify a counter module.
 function buildCounter(){const g=group();g.userData.cabinet=box(1.46,CABINET_HEIGHT,1.40,counterPaint.main,0,CABINET_CENTER,0,g);g.userData.top=box(1.49,.13,1.49,M.cream,0,COUNTER_TOP-.065,0,g);box(1.32,.12,1.32,counterPaint.dark,0,.16,0,g);
@@ -250,8 +251,7 @@ box(2*HATCH_HALF+.04,.09,.27,M.wood,0,HATCH_TOP,0,returnsHatch);box(2*HATCH_HALF
 // Shorter recessed window centered on the two middle grid columns.
 const windowFrame=group(0,2.05,BACK_WALL_Z);
 const recess=mat('windowRecess','#99704e');
-for(const x of [-1.30,1.30]){box(.10,1.10,.28,recess,x,0,0,windowFrame);box(.065,1.065,.06,M.cream,x,0,.155,windowFrame)}
-for(const y of [-.50,.50]){box(2.70,.10,.28,recess,0,y,0,windowFrame);box(2.66,.065,.06,M.cream,0,y,.155,windowFrame)}
+// The rounded opening's rim frames the glass; only the middle bar and sill sit on top.
 box(.055,.96,.075,M.cream,0,0,.13,windowFrame);
 box(2.81,.08,.37,M.cream,0,-.56,.085,windowFrame);
 // A daylight gradient sits outside the opening and is visible through the glass.
