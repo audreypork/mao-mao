@@ -11,44 +11,53 @@ export function createCoffeeCloseup({state,refresh,clearInput,focusGame,onCoffee
  const guidance=createContextGuidance(root.querySelector('.coffee-scene'));
  let renderer,scene,camera,filter,tamper,grounds,beans,stream,light,cupContents,active=false,raf=0,last=0,motion=null,dragging=null;
  const ray=new THREE.Raycaster(),pointer=new THREE.Vector2(),targets=[];
- const dock=new THREE.Vector3(-1.65,.69,.43),pad=new THREE.Vector3(-.22,.19,.95),head=new THREE.Vector3(1.48,1.16,.38);
- const homeTamper=new THREE.Vector3(.42,.14,1.02);
+ // The grinder and machine sit snug either side of the tamping mat, so the close-up reads as one coffee setup.
+ const GRINDER_X=.85,MACHINE_X=-.45;
+ const dock=new THREE.Vector3(-1.65+GRINDER_X,.69,.43),pad=new THREE.Vector3(-.05,.19,1.0),head=new THREE.Vector3(1.48+MACHINE_X,1.16,.38);
+ const homeTamper=new THREE.Vector3(.72,.14,1.12),grindButtonAt=new THREE.Vector3(-1.42+GRINDER_X,.9,.15);
  function init(){if(renderer)return;
   renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;
   scene=new THREE.Scene();scene.background=new THREE.Color('#eadac0');camera=new THREE.PerspectiveCamera(32,1,.1,40);camera.position.set(4.3,3.6,7.7);camera.lookAt(0,.85,0);
   scene.add(new THREE.HemisphereLight('#fff5df','#8b7360',2.7));const sun=new THREE.DirectionalLight('#fff5df',4);sun.position.set(-3,7,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
   const material=(color,metalness=0,roughness=.65)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
-  const cream=material('#fff1d6'),steel=material('#b8c6c4',.7,.25),dark=material('#304944'),sage=material('#668571'),red=material('#c65c3d'),coffee=material('#503021'),wood=material('#b98257'),blue=cupGlass(THREE);
+  // Same paints as the café-room machine (game.js M.red/redDark/black/cream, station-art.js steel/basin) so it reads as the same machine.
+  const cream=material('#f5e9cb'),steel=material('#aab8b5',.6,.3),dark=material('#333f3b'),sage=material('#668571'),red=material('#a4463b',0,.55),redDark=material('#622e2c'),basin=material('#536b69',.35,.3),coffee=material('#503021'),wood=material('#b98257'),blue=cupGlass(THREE);
   const hopperGlass=material('#c7dcc8',.05,.24);hopperGlass.transparent=true;hopperGlass.opacity=.32;hopperGlass.depthWrite=false;
   function mesh(geometry,m,x,y,z,parent=scene){const obj=new THREE.Mesh(geometry,m);obj.position.set(x,y,z);obj.castShadow=true;obj.receiveShadow=true;parent.add(obj);return obj}
-  const box=(w,h,d,m,x,y,z,parent)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,parent);
-  const cyl=(r1,r2,h,m,x,y,z,parent)=>mesh(new THREE.CylinderGeometry(r1,r2,h,40),m,x,y,z,parent);
+  // Soft, rounded edges on every block and disc (like the café's rounded walls) instead of hard boxes and razor-edged cylinders.
+  function softBox(w,h,d,r){r=Math.min(r,w*.45,h*.45,d*.45);const b=r*.55,c=Math.max(.001,Math.min(r-b,(w-2*b)*.49,(h-2*b)*.49)),x=w/2-b,y=h/2-b,s=new THREE.Shape();
+   s.moveTo(-x+c,-y);s.lineTo(x-c,-y);s.quadraticCurveTo(x,-y,x,-y+c);s.lineTo(x,y-c);s.quadraticCurveTo(x,y,x-c,y);s.lineTo(-x+c,y);s.quadraticCurveTo(-x,y,-x,y-c);s.lineTo(-x,-y+c);s.quadraticCurveTo(-x,-y,-x+c,-y);
+   const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(.0005,d-2*b),bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:4,curveSegments:6});g.translate(0,0,-(d-2*b)/2);g.computeVertexNormals();return g}
+  function softCyl(r1,r2,h,r){r=Math.min(r,r1*.6,r2*.6,h*.45);const pts=[new THREE.Vector2(0,-h/2)],arc=(cx,cy,a0)=>{for(let i=0;i<=6;i++){const a=a0+i/6*Math.PI/2;pts.push(new THREE.Vector2(cx+Math.cos(a)*r,cy+Math.sin(a)*r))}};
+   arc(r2-r,-h/2+r,-Math.PI/2);arc(r1-r,h/2-r,0);pts.push(new THREE.Vector2(0,h/2));return new THREE.LatheGeometry(pts,40)}
+  const box=(w,h,d,m,x,y,z,parent,r=.07)=>mesh(softBox(w,h,d,r),m,x,y,z,parent);
+  const cyl=(r1,r2,h,m,x,y,z,parent,r=.05)=>mesh(softCyl(r1,r2,h,r),m,x,y,z,parent);
   box(6.6,.16,3.4,cream,0,-.08,.2);box(6.6,.8,3.3,wood,0,-.56,.2);box(8,4,.14,material('#e1c99e'),0,1.8,-1.5);
   // Grinder: bean hopper, motor, chute, and a fork holding the basket.
-  const grinder=new THREE.Group();scene.add(grinder);grinder.userData.step=0;targets.push(grinder);
+  const grinder=new THREE.Group();grinder.position.x=GRINDER_X;scene.add(grinder);grinder.userData.step=0;targets.push(grinder);
   box(.92,.12,.95,steel,-1.65,.06,-.03,grinder);box(.70,1.30,.65,sage,-1.65,.77,-.30,grinder);cyl(.35,.25,.56,hopperGlass,-1.65,1.67,-.30,grinder);cyl(.38,.38,.07,dark,-1.65,1.98,-.30,grinder);
   beans=new THREE.Group();grinder.add(beans);for(let i=0;i<25;i++){const a=i*2.4,r=.22*Math.sqrt((i+1)/25);const bean=mesh(new THREE.SphereGeometry(.046,10,8),coffee,-1.65+Math.cos(a)*r,1.70+(i%3)*.06,-.30+Math.sin(a)*r,beans);bean.scale.set(1.4,.7,1)}
   box(.25,.28,.38,steel,-1.65,1.02,.17,grinder);box(.25,.08,.45,dark,-1.65,.56,.38,grinder);const grindButton=cyl(.105,.105,.05,cream,-1.42,.9,.05,grinder);grindButton.rotation.x=Math.PI/2;
   // Espresso machine has actual depth, a group head and a grated drip tray.
-  const machine=new THREE.Group();scene.add(machine);machine.userData.step=3;targets.push(machine);
+  const machine=new THREE.Group();machine.position.x=MACHINE_X;scene.add(machine);machine.userData.step=3;targets.push(machine);
   box(1.8,.16,1.4,steel,1.48,.08,-.10,machine);box(1.60,1.60,.68,red,1.48,.97,-.47,machine);cyl(.79,.79,.15,red,1.48,1.84,-.47,machine);
-  box(1.45,.08,.64,dark,1.48,.21,.28,machine);for(let i=0;i<13;i++)box(.04,.025,.55,steel,.85+i*.105,.26,.28,machine);
+  box(1.45,.08,.64,redDark,1.48,.21,.28,machine);box(1.34,.035,.56,steel,1.48,.265,.28,machine);for(let i=0;i<12;i++)box(.045,.02,.48,basin,.905+i*.105,.29,.28,machine);
   cyl(.23,.23,.17,steel,1.48,1.35,.18,machine);box(.45,.18,.40,steel,1.48,1.45,.03,machine);
   const gauge=cyl(.17,.17,.04,cream,1.13,1.61,-.10,machine);gauge.rotation.x=Math.PI/2;const needle=box(.025,.13,.025,dark,1.13,1.63,-.068,machine);needle.rotation.z=.5;
   const pipe=new THREE.CatmullRomCurve3([new THREE.Vector3(2.10,1.45,-.1),new THREE.Vector3(2.32,1.1,.2),new THREE.Vector3(2.28,.61,.42)]);mesh(new THREE.TubeGeometry(pipe,24,.035,10,false),steel,0,0,0,machine);
   light=mesh(new THREE.SphereGeometry(.055,16,12),material('#98bd7d'),1.88,1.57,-.10,machine);
   // Hollow cup waits below the group head.
-    const cupModel=createCupShell(THREE,blue);cupContents=createCupContents(THREE);cupModel.add(cupContents);cupModel.scale.setScalar(2.2);cupModel.position.set(1.48,.27,.40);scene.add(cupModel);
-  box(.9,.035,.78,dark,-.20,.025,.95);
+    const cupModel=createCupShell(THREE,blue);cupContents=createCupContents(THREE);cupModel.add(cupContents);cupModel.scale.setScalar(2.2);cupModel.position.set(1.48+MACHINE_X,.27,.40);scene.add(cupModel);
+  box(.9,.035,.78,dark,pad.x,.025,pad.z);
   filter=new THREE.Group();scene.add(filter);filter.userData.step=1;targets.push(filter);
   const basketProfile=[[0,0],[.20,0],[.25,.13],[.23,.17],[.20,.15],[.17,.035],[0,.035]].map(p=>new THREE.Vector2(...p));
   mesh(new THREE.LatheGeometry(basketProfile,32),steel,0,0,0,filter);box(.16,.11,.65,dark,0,.04,.45,filter);
   grounds=cyl(.195,.195,.035,coffee,0,.11,0,filter);
   tamper=new THREE.Group();scene.add(tamper);tamper.userData.step=2;targets.push(tamper);cyl(.22,.22,.09,steel,0,0,0,tamper);cyl(.07,.08,.25,wood,0,.16,0,tamper);mesh(new THREE.SphereGeometry(.10,20,16),wood,0,.30,0,tamper);
-  stream=new THREE.Group();scene.add(stream);for(let i=0;i<12;i++)mesh(new THREE.SphereGeometry(.022,8,6),coffee,-1.65+(i%3-1)*.035,.83,.40,stream);
+  stream=new THREE.Group();scene.add(stream);for(let i=0;i<12;i++)mesh(new THREE.SphereGeometry(.022,8,6),coffee,-1.65+GRINDER_X+(i%3-1)*.035,.83,.40,stream);
   resize();
  }
- function resize(){if(!renderer||!active)return;cancelDrag();const r=area.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.fov=38;const target=new THREE.Vector3(0,.88,.15),offset=new THREE.Vector3(.15,2.4,4.2);offset.multiplyScalar(Math.max(1,1.6/camera.aspect));camera.position.copy(target).add(offset);camera.lookAt(target);camera.updateProjectionMatrix()}
+ function resize(){if(!renderer||!active)return;cancelDrag();const r=area.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.fov=38;const target=new THREE.Vector3(.08,.82,.32),offset=new THREE.Vector3(.13,2.3,3.95);offset.multiplyScalar(Math.max(1,1.6/camera.aspect));camera.position.copy(target).add(offset);camera.lookAt(target);camera.updateProjectionMatrix()}
  window.addEventListener('resize',resize);
  function cancelDrag(){const id=dragging?.id;dragging=null;if(id!==undefined&&canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);canvas.style.cursor='grab';drop.hidden=true}
  function close(){stopCoffeeSounds();guidance.hide();active=false;motion=null;cancelDrag();root.hidden=true;cancelAnimationFrame(raf);clearInput();focusGame()}
@@ -61,7 +70,7 @@ export function createCoffeeCloseup({state,refresh,clearInput,focusGame,onCoffee
  function hitObject(object,e){aim(e);if(ray.intersectObject(object,true).length)return true;const p=local(e),at=project(object.position.clone().add(new THREE.Vector3(0,.12,0)));return Math.hypot(p.x-at.x,p.y-at.y)<(e.pointerType==='touch'?42:30)}
  canvas.addEventListener('pointerdown',e=>{
   if(e.button!==0||dragging||motion||!state.brew?.manual)return;const step=state.brew.prep??0;
-  if(step===0){const p=local(e),at=project(new THREE.Vector3(-1.42,.9,.10));if(Math.hypot(p.x-at.x,p.y-at.y)<38)grind();return}
+  if(step===0){const p=local(e),at=project(grindButtonAt);if(Math.hypot(p.x-at.x,p.y-at.y)<38)grind();return}
   const object=step===2?tamper:filter;if(!hitObject(object,e))return;e.preventDefault();aim(e);
   const plane=new THREE.Plane().setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()),object.position),hit=ray.ray.intersectPlane(plane,new THREE.Vector3());if(!hit)return;
   dragging={id:e.pointerId,step,object,plane,offset:object.position.clone().sub(hit),start:local(e),progress:0};canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';sync();
@@ -88,9 +97,9 @@ export function createCoffeeCloseup({state,refresh,clearInput,focusGame,onCoffee
    if(motion.step===4)filter.rotation.y=Math.PI/2;
    if(t===1){const done=motion.step;motion=null;b.prep=done+1;if(done===4){guidance.complete();b.manual=false;b.remaining=2.5;refresh();close();return}sync()}
   }
-  const at=project(new THREE.Vector3(-1.42,.9,.15));hotspot.style.left=at.x+'px';hotspot.style.top=at.y+'px';
+  const at=project(grindButtonAt);hotspot.style.left=at.x+'px';hotspot.style.top=at.y+'px';
   if(!drop.hidden){const target=step===1?pad:step===2?pad.clone().add(new THREE.Vector3(0,.16,0)):head,at=project(target);drop.style.left=at.x+'px';drop.style.top=at.y+'px';const held=dragging?project(dragging.object.position):null;drop.classList.toggle('near',!!held&&Math.hypot(held.x-at.x,held.y-at.y)<70)}
-  if(!motion){const source=step===0?new THREE.Vector3(-1.42,.9,.15):step===2?tamper.position.clone().add(new THREE.Vector3(0,.2,0)):filter.position.clone().add(new THREE.Vector3(0,.12,0));
+  if(!motion){const source=step===0?grindButtonAt.clone():step===2?tamper.position.clone().add(new THREE.Vector3(0,.2,0)):filter.position.clone().add(new THREE.Vector3(0,.12,0));
    const texts=['Press the grinder button to grind coffee.','Drag the portafilter onto the dark tamping mat.','Drag the tamper onto the coffee grounds.','Drag the portafilter into the machine’s group head.','Drag the handle to the right to lock it in.'];
    guidance.show(texts[step],project(source));}else guidance.hide();
   renderer.render(scene,camera);raf=requestAnimationFrame(render);
