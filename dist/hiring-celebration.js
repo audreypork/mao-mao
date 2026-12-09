@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {staffSpecies} from './staff-roles.js?v=dog-staff1';
-import {createCatBarista,createDogBarista} from './character-art.js?v=cat-customiser4';
-import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser4';
+import {createCatBarista,createDogBarista} from './character-art.js?v=cat-customiser5';
+import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser5';
 
 const DURATION=900;
 const ease=t=>1-Math.pow(1-t,3);
