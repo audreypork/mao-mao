@@ -24,8 +24,8 @@ import {createOnboardingCompletion} from './onboarding-completion.js?v=barista-h
 import {startCoffeeLesson,coffeeLessonPaused,coffeeLessonHint} from './coffee-onboarding.js?v=barista-handoff1';
 import {createCountertopSync} from './countertop-sync.js?v=worker-counter-wages1';
 import {disposeModel} from './scene-resources.js?v=barista-handoff1';
-import {createSaveStore,consumeGameLaunch,queueGameLaunch} from './save-games.js?v=barista-handoff1';
-import {createSaveMenu} from './save-menu.js?v=cafe-name1';
+import {createSaveStore,consumeGameLaunch,queueGameLaunch} from './save-games.js?v=cafe-name5';
+import {createSaveMenu} from './save-menu.js?v=cafe-name6';
 const saveStore=createSaveStore({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)});
 const launchRequest=consumeGameLaunch({getItem:key=>sessionStorage.getItem(key),removeItem:key=>sessionStorage.removeItem(key)},saveStore);
 const savedGame=launchRequest?.game??null;
@@ -71,7 +71,7 @@ import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,s
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=tray-cups1';
 import {createShop} from './shop.js?v=tray-cups1';
 import {createCatCustomisation} from './cat-customisation.js?v=cat-customiser2';
-import {createCafeNaming,cleanCafeName} from './cafe-name.js?v=cafe-name1';
+import {createCafeNaming,cleanCafeName} from './cafe-name.js?v=cafe-name5';
 let cafeName=cleanCafeName(savedGame?.cafeName).trim();const cafeNaming=createCafeNaming();
 let catCustomisation=null,touchControls=null;
 const upgrades={...initialUpgrades(),...savedGame?.upgrades};let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
