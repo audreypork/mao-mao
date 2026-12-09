@@ -136,3 +136,16 @@
   .pause-settings .pause-main button,.pause-settings .pause-audio-panel button):nth-child(3n){
   --btn-flip:.4;border-radius:var(--btn-shape-third);
 }
+
+/* Button labels everywhere: Fredoka Medium 18px, line height auto, -3% letter spacing (auds, Dec 2026) */
+:is(.btn,
+  .hiring-redesign .primary,.hiring-redesign .secondary,
+  .shift-summary button,.shop-continue,.shop-card button,
+  .save-menu .save-actions button,.save-menu .save-confirm-yes,.save-menu .save-confirm-no,
+  .round-panel button,.placement-prompt button,
+  .cafe-naming-start,.cat-customiser .cat-done,.matcha-unlock button,
+  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button):is(button){
+  font-family:var(--font-body);font-weight:500;font-size:18px;line-height:normal;
+  --tracking:-0.03em;letter-spacing:-0.03em;
+}
+.cat-customiser .cat-done{font-size:18px!important}
