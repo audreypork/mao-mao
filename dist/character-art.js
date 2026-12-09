@@ -251,7 +251,7 @@ function createBarista(dog,business=null){const fur='#eea34b',stripe='#cd8038',a
  body.traverse(mesh=>{if(!mesh.material)return;const tint=mat=>{const tone=tones[mat.color?.getHexString()];if(tone===undefined)return mat;if(!fabricMaterials.has(mat))fabricMaterials.set(mat,{material:mat.clone(),tone});return fabricMaterials.get(mat).material};mesh.material=Array.isArray(mesh.material)?mesh.material.map(tint):tint(mesh.material)});
  r.setApronColor=color=>{for(const entry of fabricMaterials.values())entry.material.color.set(color).multiplyScalar(entry.tone)};
  // Head and neck share one flowing surface, buried inside the shirt at the base.
- const head=group(body,0,1.1512,0);head.scale.set(1.012,.8556,.80);oval(head,fur,0,0,0,1,1,1).geometry=blendedHeadGeometry(business?2:2.35);if(!dog&&!business)furPatch(head,'#f8cf8c',0,-.16,.145,.095);r.setExpression=face(head,fur,true,dog||!!business);
+ const head=group(body,0,1.1512,0);head.scale.set(1.012,.8556,.80);const headSkin=oval(head,fur,0,0,0,1,1,1);headSkin.geometry=blendedHeadGeometry(business?2:2.35);if(!dog&&!business)furPatch(head,'#f8cf8c',0,-.16,.145,.095);r.setExpression=face(head,fur,true,dog||!!business);
  if(business){
   // Round cheeks share the barista head height and short neck.
   r.setExpression('relaxed');
@@ -334,7 +334,11 @@ function createBarista(dog,business=null){const fur='#eea34b',stripe='#cd8038',a
  // Head and accessories retain the approved proportions; 50 is the original body.
  const physique=group(body);physique.name='cat-physique';
  for(const part of [...body.children])if(part!==head&&part!==physique)physique.add(part);
- r.setBodySize=value=>{const size=typeof value==='number'&&Number.isFinite(value)?THREE.MathUtils.clamp(value,0,100):50,amount=(size-50)/50;physique.scale.set(1+amount*.20,1,1+amount*.14)};
+ // The neck flares out below the collar; it slims and widens with the body so a slim cat's neck never pokes through its shirt.
+ const neckSkin=headSkin.geometry.attributes.position,neckBase=neckSkin.array.slice();
+ r.setBodySize=value=>{const size=typeof value==='number'&&Number.isFinite(value)?THREE.MathUtils.clamp(value,0,100):50,amount=(size-50)/50;physique.scale.set(1+amount*.20,1,1+amount*.14);
+  for(let i=0;i<neckSkin.count;i++){const y=neckBase[i*3+1],w=1-THREE.MathUtils.smoothstep(y,-.40,-.22);neckSkin.setXYZ(i,neckBase[i*3]*(1+amount*.20*w),y,neckBase[i*3+2]*(1+amount*.14*w))}
+  neckSkin.needsUpdate=true;headSkin.geometry.computeVertexNormals();headSkin.geometry.computeBoundingSphere()};
  r.setBodySize(50);
  r.update=dt=>{r.setExpression.update(dt);updateTrousers()};r.accessory=createCatAccessories(head,ears);r.tail=tail;r.head=head;r.ears=ears;return r}
 const people=[{skin:'#ebbd99',hair:'#624032',shirt:'#7b936c',pants:'#454843',style:0},{skin:'#a56f50',hair:'#352b29',shirt:'#d8ae63',pants:'#56506b',style:1},{skin:'#f0ceae',hair:'#ae7350',shirt:'#879cba',pants:'#4c565e',style:2},{skin:'#cd987a',hair:'#494044',shirt:'#bc7d79',pants:'#5a4d46',style:3}];
