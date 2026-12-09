@@ -202,3 +202,7 @@
 .shop-level span.next{transform-origin:center}
 .shop-next{display:inline-block;margin-right:4px;padding:1px 8px;border-radius:10px;background:#dce7c7;color:#46614f;font-weight:600;font-size:13px;vertical-align:1px}
 .shop-card.is-previewing .shop-level span.next svg{fill:#8fb37a;stroke:#8fb37a}
+/* Upgrade preview in pink (same pink as the hiring phone's hearts). */
+.shop-card.is-previewing .shop-level span.next svg{fill:#f0a3a6;stroke:#f0a3a6}
+.shop-card.is-previewing .shop-description{color:#b4545a}
+.shop-next{background:#fbe0e1;color:#b4545a}
