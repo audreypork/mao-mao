@@ -24,7 +24,7 @@ export function createCafeAudio(button){
  // Recorded station sounds (Pixabay Content License): grinder and pouring by Dragon Studio, machine hum by
  // alex_jauk, sink washing by freesound_community. Trimmed with fades in dist/sfx/; decoded once and played through the SFX bus. Synth versions remain as a
  // fallback until they load.
- const sampleFiles={grind:'coffee-grind.mp3',pour:'coffee-pour.mp3',machine:'coffee-machine-loop.mp3',wash:'sink-wash-loop.mp3'},samples={};let samplesRequested=false;
+ const sampleFiles={grind:'coffee-grind.mp3',pour:'coffee-pour.mp3',machine:'coffee-machine-loop.mp3',wash:'sink-wash-loop.mp3',fridgeOpen:'fridge-open.mp3',fridgeClose:'fridge-close.mp3',served:'served-customer.mp3'},samples={};let samplesRequested=false;
  function loadSamples(){
   if(samplesRequested||typeof fetch!=='function')return;samplesRequested=true;
   for(const [name,file] of Object.entries(sampleFiles))fetch(new URL('./sfx/'+file,import.meta.url)).then(response=>response.arrayBuffer()).then(data=>ctx.decodeAudioData(data)).then(buffer=>{samples[name]=buffer}).catch(()=>{});
@@ -178,6 +178,7 @@ export function createCafeAudio(button){
  function stopMachines(){stopCoffeeSounds();stopCloverSpeech();if(ctx){machine('steam',false);machine('milk',false);machine('wash',false)}}
  // A brief voiced vowel glide: a happy, wordless "mm-ah", not intelligible speech.
  function happyCustomer(){
+  if(playSample('served',.5))return;
   const at=ctx.currentTime,voice=ctx.createOscillator(),envelope=ctx.createGain(),filters=[];
   voice.type='sawtooth';voice.frequency.setValueAtTime(142,at);voice.frequency.linearRampToValueAtTime(188,at+.16);voice.frequency.linearRampToValueAtTime(154,at+.42);
   envelope.gain.setValueAtTime(0,at);envelope.gain.linearRampToValueAtTime(levels.voice,at+.05);envelope.gain.linearRampToValueAtTime(levels.voice*.56,at+.20);envelope.gain.linearRampToValueAtTime(levels.voice*.89,at+.27);envelope.gain.exponentialRampToValueAtTime(.0001,at+.46);
@@ -317,6 +318,8 @@ export function createCafeAudio(button){
   }catch{/* Chatter must never interrupt the conversation. */}
  },async kitchenPlace(){
   try{await start();if(!ctx||ctx.state!=='running'||muted||document.hidden)return;pop(95,.10);rustle(.07,.035,220)}catch{/* Placement must never depend on audio. */}
+ },async fridgeDoor(kind){
+  try{await start();if(!ctx||ctx.state!=='running'||muted||document.hidden)return;playSample(kind==='open'?'fridgeOpen':'fridgeClose',kind==='open'?.5:.4)}catch{/* The fridge must never depend on audio. */}
  },async coffeeAction(kind){
   const generation=coffeeGeneration;await start();if(!ctx||ctx.state!=='running'||muted||document.hidden||generation!==coffeeGeneration)return;
   if(kind==='grind')grinder();

@@ -6,7 +6,7 @@ import {createContextGuidance} from './station-guidance.js?v=barista-handoff1';
 import * as THREE from 'three';
 import {milkCarton,milkJug} from './milk-art.js?v=barista-handoff1';
 import {milkState,milkStep,prepareMilk,canSteam,canPourMilk,takeFridgeMilk,milkCoffeeTarget} from './milk.js?v=ready-milk1';
-export function createMilkCloseup({state,refresh,clearInput,focusGame}){
+export function createMilkCloseup({state,refresh,clearInput,focusGame,onFridgeDoor=()=>{}}){
  const stylesheet=document.createElement('link');stylesheet.rel='stylesheet';stylesheet.href=new URL('./milk.css',import.meta.url).href;document.head.append(stylesheet);
  const root=document.createElement('div');root.className='station-closeup coffee-3d milk-closeup';root.hidden=true;
  root.innerHTML='<section class="coffee-focus" tabindex="-1" role="dialog" aria-modal="true" aria-label="Milk station"><div class="coffee-scene"><button class="milk-exit" type="button">Exit fridge</button><canvas aria-label="Drag the milk carton over the jug, then hold the jug under the steam wand. Move it up and down to texture the milk. Pour steamed milk into espresso."></canvas><div class="coffee-drop" aria-hidden="true"></div><div class="milk-gauge" role="meter" aria-label="Milk temperature" aria-valuemin="20" aria-valuemax="80"><div class="milk-scale"><span></span><i></i></div><output>20°</output></div><div class="milk-fill" role="progressbar" aria-label="Milk preparation" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="milk-feedback" role="status"></div></div></section>';
@@ -35,7 +35,7 @@ export function createMilkCloseup({state,refresh,clearInput,focusGame}){
  function project(v){const r=canvas.getBoundingClientRect(),p=v.clone().project(camera);return{x:(p.x+1)*r.width/2,y:(1-p.y)*r.height/2}}
  function aim(e){const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pointer,camera)}
  function cancelDrag(){const id=drag?.id;drag=null;near=false;if(id!==undefined&&canvas.hasPointerCapture(id))canvas.releasePointerCapture(id)}
- function close(){guidance.hide();active=false;pourMotion=null;cancelDrag();root.hidden=true;cancelAnimationFrame(raf);clearInput();refresh();focusGame()}
+ function close(){if(active&&mode==='fridge')onFridgeDoor('close');guidance.hide();active=false;pourMotion=null;cancelDrag();root.hidden=true;cancelAnimationFrame(raf);clearInput();refresh();focusGame()}
  function takeMilk(){if(mode!=='fridge'||elapsed<.325||!takeFridgeMilk(state))return;guidance.complete();refresh();close()}
  canvas.addEventListener('pointerdown',e=>{if(!active||e.button!==0||drag||pourMotion)return;aim(e);if(mode==='fridge'){if(carton.visible&&ray.intersectObject(carton,true).length)takeMilk();return}
  const object=milkStep(state)==='fill'?carton:jug;if(!ray.intersectObject(object,true).length)return;e.preventDefault();const plane=new THREE.Plane().setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()),object.position),hit=ray.ray.intersectPlane(plane,new THREE.Vector3());if(!hit)return;drag={id:e.pointerId,object,plane,offset:object.position.clone().sub(hit)};canvas.setPointerCapture(e.pointerId)});
@@ -68,5 +68,5 @@ export function createMilkCloseup({state,refresh,clearInput,focusGame}){
  feedback.textContent=scalded?'↻':mode==='milk'&&milkStep(state)==='pour'&&!canPourMilk(state)?'☕': '';renderer.render(scene,camera);raf=requestAnimationFrame(render)
  }
  function drawStream(from,to){stream.visible=true;stream.position.copy(from).add(to).multiplyScalar(.5);stream.scale.y=from.distanceTo(to);stream.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),to.clone().sub(from).normalize())}
- return{get active(){return active},close,open(type='milk'){if(type==='milk'&&(!state.milkSupply||!canSteam(state)))return false;clearInput();mode=type;exitButton.textContent=mode==='fridge'?'Exit fridge':'Back to café';guidance.begin(mode);active=true;elapsed=0;root.hidden=false;root.querySelector('section').setAttribute('aria-label',mode==='fridge'?'Choose milk':'Steam milk');init();resize();focusTarget.focus();last=performance.now();raf=requestAnimationFrame(render);return true}};
+ return{get active(){return active},close,open(type='milk'){if(type==='milk'&&(!state.milkSupply||!canSteam(state)))return false;clearInput();mode=type;exitButton.textContent=mode==='fridge'?'Exit fridge':'Back to café';guidance.begin(mode);if(mode==='fridge')onFridgeDoor('open');active=true;elapsed=0;root.hidden=false;root.querySelector('section').setAttribute('aria-label',mode==='fridge'?'Choose milk':'Steam milk');init();resize();focusTarget.focus();last=performance.now();raf=requestAnimationFrame(render);return true}};
 }
