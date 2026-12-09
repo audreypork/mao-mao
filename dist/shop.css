@@ -200,3 +200,4 @@
 @keyframes shop-preview-in{from{opacity:.4;transform:scale(.97)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.shop-card.is-previewing .shop-level span.next svg,.shop-card.is-previewing .shop-portrait img{animation:none}}
 .shop-level span.next{transform-origin:center}
+.shop-next{display:inline-block;margin-right:4px;padding:1px 8px;border-radius:10px;background:#dce7c7;color:#46614f;font-weight:600;font-size:13px;vertical-align:1px}

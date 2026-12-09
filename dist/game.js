@@ -69,7 +69,7 @@ import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './c
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=drink-owner2';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=tray-cups1';
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=on-brand1';
-import {createShop} from './shop.js?v=on-brand7';
+import {createShop} from './shop.js?v=on-brand8';
 import {createCatCustomisation} from './cat-customisation.js?v=cat-customiser2';
 import {createCafeNaming,cleanCafeName} from './cafe-name.js?v=cafe-name1';
 let cafeName=cleanCafeName(savedGame?.cafeName).trim();const cafeNaming=createCafeNaming();

@@ -96,7 +96,7 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
  // Hovering Upgrade shows the next level: its machine in the picture and what it adds.
  function previewOnHover(card,item,button,img){
   const description=card.querySelector('.shop-description'),now={src:img.src,text:description.textContent};let next=null;
-  const show=()=>{try{next??=upgradePortrait(item.art==='cups'?{id:'cups',level:2}:item.art.startsWith('sink')?{id:item.art,level:item.currentLevel}:{id:item.nextArt})}catch{next=now.src}img.src=next;description.textContent=item.nextDescription;card.classList.add('is-previewing')};
+  const show=()=>{try{next??=upgradePortrait(item.art==='cups'?{id:'cups',level:2}:item.art.startsWith('sink')?{id:item.art,level:item.currentLevel}:{id:item.nextArt})}catch{next=now.src}img.src=next;description.innerHTML='<b class="shop-next">Next</b> ';description.append(item.nextDescription);card.classList.add('is-previewing')};
   const hide=()=>{img.src=now.src;description.textContent=now.text;card.classList.remove('is-previewing')};
   button.addEventListener('pointerenter',show);button.addEventListener('pointerleave',hide);button.addEventListener('focus',show);button.addEventListener('blur',hide);
  }
