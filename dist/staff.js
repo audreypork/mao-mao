@@ -21,12 +21,18 @@ const NAMES=['Mochi','Miso','Maple','Bean','Coco','Peach','Sesame','Olive'];
 export function recruitCandidates(kitchen,round,random=Math.random){
  const key=Math.max(0,round.shiftsCompleted??round.number??0),staff=kitchen.staff??={};
  if(staff.shortlistRound!==key||!Array.isArray(staff.shortlist)){
-  staff.shortlistRound=key;staff.shortlist=Array.from({length:3},(_,i)=>({candidateId:'candidate-'+key+'-'+i,name:NAMES[(key*3+i)%NAMES.length],face:(key*3+i)%NAMES.length,speed:[1.8,2.3,2.8][i],workAreaSize:rollWorkerArea(random),specialty:(key+i)%2?'matcha':'coffee'}));
+  const pool=Array.from({length:3},(_,i)=>({candidateId:'candidate-'+key+'-'+i,name:NAMES[(key*3+i)%NAMES.length],face:(key*3+i)%NAMES.length,speed:[1.8,2.3,2.8][i],workAreaSize:rollWorkerArea(random),specialty:(key+i)%2?'matcha':'coffee'}));
+  for(const [i,role] of ['server','washer'].entries())pool.push({candidateId:'candidate-'+key+'-'+role,name:NAMES[(key*3+3+i)%NAMES.length],face:(key*3+3+i)%NAMES.length,role,speed:role==='server'?2.8:2.3,workAreaSize:workerAreaSize(pool[i])+(role==='server'?2:0)});
+  const remaining=[0,1,2,3,4],chosen=[];
+  for(let i=0;i<3;i++){const roll=random(),at=Math.floor(Math.max(0,Math.min(.999999,Number.isFinite(roll)?roll:0))*remaining.length);chosen.push(remaining.splice(at,1)[0])}
+  staff.shortlistRound=key;staff.shortlist=chosen.sort((a,b)=>a-b).map(i=>pool[i]);
  }
- // Extend existing saved shortlists once without rerolling their baristas.
- for(const [i,role] of ['server','washer'].entries())if(!staff.shortlist.some(c=>c.role===role)){
-  const base=staff.shortlist[i],size=workerAreaSize(base);
-  staff.shortlist.push({candidateId:'candidate-'+key+'-'+role,name:NAMES[(key*3+3+i)%NAMES.length],face:(key*3+3+i)%NAMES.length,role,speed:role==='server'?2.8:2.3,workAreaSize:role==='server'?size+2:size});
+ // Older saves offered five friends. Keep their rolled traits and any already hired friend
+ // while reducing that saved offer to three. Never reroll by reopening the phone.
+ if(staff.shortlist.length>3){
+  const hired=new Set((staff.members??[]).map(p=>p.candidateId));
+  const ranked=staff.shortlist.map((person,i)=>({person,i,rank:(i+key)%staff.shortlist.length})).sort((a,b)=>Number(hired.has(b.person.candidateId))-Number(hired.has(a.person.candidateId))||a.rank-b.rank).slice(0,3).sort((a,b)=>a.i-b.i);
+  staff.shortlist=ranked.map(x=>x.person);
  }
  for(const candidate of staff.shortlist)candidate.workAreaSize=workerAreaSize(candidate);return staff.shortlist;
 }

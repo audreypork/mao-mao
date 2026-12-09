@@ -16,7 +16,7 @@ test('rarity has exact 95%, 4.5%, 0.5% buckets and safe legacy defaults',()=>{
 });
 test('each candidate rolls once and rare sizes survive hire, save, reload and reopen',()=>{
  const k=setup();let calls=0;const rolls=[.1,.96,.999],c=recruitCandidates(k,round,()=>rolls[calls++]);
- assert.deepEqual(c.map(p=>p.workAreaSize),[3,4,5,5,4]);
+ assert.deepEqual(c.map(p=>p.workAreaSize),[3,4,5]);
  const saved=JSON.parse(JSON.stringify(k));recruitCandidates(saved,round,()=>{throw Error('rerolled')});
  assert.equal(hireBarista(saved,round,100,c[2].candidateId).ok,true);assert.equal(staffMembers(saved)[0].workAreaSize,5);
 });

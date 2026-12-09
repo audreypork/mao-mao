@@ -8,6 +8,7 @@ import {workerAreaSize,inWorkArea} from '../dist/staff-area.js';
 import {createPhone} from '../dist/phone.js';
 import {phoneHarness} from './helpers/phone-dom.mjs';
 const round={phase:'finished',earned:100,shiftsCompleted:5};
+function serviceRoll(){let n=0;return()=>n++<3?.1:.99}
 function scene(recipe='coffee'){
  const k=initialStations();migrateMachines(k);k.upgrades={cups:3};k.fridgePlaced=true;k.iceDispenserPlaced=true;
  k.stations.find(m=>m.id==='coffee').counter='coffee-counter';k.stations.find(m=>m.id==='cups').counter='cup-counter';k.stations.find(m=>m.id==='sink').counter='sink-counter';
@@ -15,13 +16,13 @@ function scene(recipe='coffee'){
  k.stations.find(m=>m.id==='cups').rotation=2;
  return{k,layout,c:{active:0,money:0,served:0,people:[{phase:'waiting',order:recipe,elapsed:0}]}};
 }
-function hire(s,role,shift=5){const r={...round,shiftsCompleted:shift},candidate=recruitCandidates(s.k,r,()=>.1).find(c=>c.role===role);assert.ok(candidate);assert.equal(hireBarista(s.k,r,200,candidate.candidateId).ok,true);return staffMembers(s.k).at(-1)}
+function hire(s,role,shift=5){const r={...round,shiftsCompleted:shift},candidate=recruitCandidates(s.k,r,serviceRoll()).find(c=>c.role===role);assert.ok(candidate);assert.equal(hireBarista(s.k,r,200,candidate.candidateId).ok,true);return staffMembers(s.k).at(-1)}
 function open(s){assert.equal(confirmStaff(s.k,round,200).ok,true);startStaffShift(s.k,{money:200},s.layout)}
 function step(s,n=1,locks=[]){for(let i=0;i<n;i++){forMachines(s.k,'sink',v=>tickAutoSink(v,.1));tickStaff(s.k,s.c,.1,locks,null,s.layout)}}
 function until(s,predicate,max=1000){for(let i=0;i<max;i++){if(predicate())return;step(s)}assert.fail(JSON.stringify({staff:s.k.staff,k:s.k}));}
 function coffee(s,cup='coffee'){s.k.brew={manual:false,waiting:false,remaining:0,drink:cup}}
 test('server and washer recruitment has role-specific ranges, wages and assignments',()=>{
- const s=scene(),candidates=recruitCandidates(s.k,round,()=>.1);assert.equal(candidates.length,5);
+ const s=scene(),candidates=recruitCandidates(s.k,round,serviceRoll());assert.equal(candidates.length,3);
  const server=hire(s,'server');assert.equal(server.machineId,'order-counter');assert.equal(workerAreaSize(server),5);assert.equal(baristaWage(server),10);
  const washer=hire(s,'washer',6);assert.equal(washer.machineId,'sink');assert.equal(workerAreaSize(washer),3);assert.equal(baristaWage(washer),5);
  assert.equal(assignStaff(s.k,round,server.id,'coffee').ok,false);assert.equal(assignStaff(s.k,round,washer.id,'coffee').ok,false);
@@ -60,8 +61,8 @@ test('limited work area leaves unreachable used cups untouched',()=>{
  const s=scene();const w=hire(s,'washer');s.layout.find(p=>p.id==='sink-counter').column=5;s.k.stations.find(m=>m.id==='cups').cups=0;s.k.returns=['dirty'];open(s);step(s,100);assert.deepEqual(s.k.returns,['dirty']);assert.equal(w.held,null);const area=staffWorkArea(s.k,s.layout,w);assert.equal(inWorkArea(area,{column:1,row:3}),false);
 });
 test('hiring UI permits a server and washer when all coffee machines are staffed',()=>{
- const s=scene(),candidates=recruitCandidates(s.k,round,()=>.1),team=[{id:'barista',machineId:'coffee',role:'barista',workAreaSize:3,name:'Mochi'}],stations=['barista','server','washer'].flatMap(r=>staffStations(s.k,r));
- const h=phoneHarness(createPhone);try{const ui=h.make({savedState:{staffCallComplete:true},getState:()=>({round,money:200,members:team,stations,candidates}),onHire:()=>({ok:true})});ui.button.onclick();const cards=ui.nodes.get('.recruit-list').children;assert.deepEqual(cards.map(c=>{c.onclick();return ui.nodes.get('.profile-choose').disabled}),[true,true,true,false,false]);cards[3].onclick();assert.match(ui.nodes.get('.profile-perks').innerHTML,/5×5/);assert.equal(ui.nodes.get('.profile-wage').textContent,'$10 a shift');cards[4].onclick();assert.match(ui.nodes.get('.profile-perks').innerHTML,/3×3/);assert.equal(ui.nodes.get('.profile-wage').textContent,'$5 a shift');}finally{h.restore()}
+ const s=scene(),candidates=recruitCandidates(s.k,round,serviceRoll()),team=[{id:'barista',machineId:'coffee',role:'barista',workAreaSize:3,name:'Mochi'}],stations=['barista','server','washer'].flatMap(r=>staffStations(s.k,r));
+ const h=phoneHarness(createPhone);try{const ui=h.make({savedState:{staffCallComplete:true},getState:()=>({round,money:200,members:team,stations,candidates}),onHire:()=>({ok:true})});ui.button.onclick();const cards=ui.nodes.get('.recruit-list').children;assert.deepEqual(cards.map(c=>{c.onclick();return ui.nodes.get('.profile-choose').disabled}),[true,false,false]);cards[1].onclick();assert.match(ui.nodes.get('.profile-perks').innerHTML,/5×5/);assert.equal(ui.nodes.get('.profile-wage').textContent,'$10 a shift');cards[2].onclick();assert.match(ui.nodes.get('.profile-perks').innerHTML,/3×3/);assert.equal(ui.nodes.get('.profile-wage').textContent,'$5 a shift');}finally{h.restore()}
 });
 
 test('server prepares the next ticket but does not serve it to the current customer',()=>{
@@ -111,11 +112,11 @@ test('hired Server appears beside serving counter before phone confirmation and 
 });
 
 test('Hire celebrates the Server before returning to the kitchen',()=>{
- const s=scene(),candidates=recruitCandidates(s.k,round,()=>.1);let confirmed=0,started=0;
+ const s=scene(),candidates=recruitCandidates(s.k,round,serviceRoll());let confirmed=0,started=0;
  const h=phoneHarness(createPhone);try{
   const ui=h.make({savedState:{staffCallComplete:true},getState:()=>({round,money:200,members:staffMembers(s.k),candidates,stations:['barista','server','washer'].flatMap(r=>staffStations(s.k,r)),hiredThisShift:s.k.staff?.hiredRound===s.k.staff?.shortlistRound}),onHire:id=>hireBarista(s.k,round,200,id),onDone:()=>{confirmed++;return confirmStaff(s.k,round,200)},onStartShift:()=>started++});
   ui.button.onclick();assert.equal(ui.phone.active,true);
-  ui.nodes.get('.recruit-list').children[3].onclick();ui.nodes.get('.profile-choose').onclick();ui.nodes.get('.hire-confirm').onclick();assert.equal(ui.nodes.get('.hire-success').hidden,false);ui.nodes.get('.success-done').onclick();
+  ui.nodes.get('.recruit-list').children[1].onclick();ui.nodes.get('.profile-choose').onclick();ui.nodes.get('.hire-confirm').onclick();assert.equal(ui.nodes.get('.hire-success').hidden,false);ui.nodes.get('.success-done').onclick();
   assert.equal(ui.phone.active,false);assert.equal(confirmed,1);assert.equal(started,0);
   assert.equal(staffMembers(s.k)[0].role,'server');assert.equal(staffMembers(s.k)[0].present,true);assert.equal(staffMembers(s.k)[0].scheduled,true);
  }finally{h.restore()}

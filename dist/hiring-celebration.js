@@ -1,22 +1,22 @@
 import * as THREE from 'three';
-import {staffSpecies} from './staff-roles.js';
+import {staffSpecies} from './staff-roles.js?v=dog-staff1';
 import {createCatBarista,createDogBarista} from './character-art.js?v=barista-handoff1';
 import {applyCatLook,cleanLook} from './cat-customisation.js?v=barista-handoff1';
 
-const DURATION=1800;
+const DURATION=900;
 const ease=t=>1-Math.pow(1-t,3);
 const clamp=t=>Math.max(0,Math.min(1,t));
 const star='<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M100 13 Q105 13 109 23 L130 64 176 71 Q188 73 180 83 L147 117 154 163 Q156 176 144 170 L100 149 56 170 Q44 176 46 163 L53 117 20 83 Q12 73 24 71 L70 64 91 23 Q95 13 100 13Z"/></svg>';
 
 /** A contained hire celebration. The caller owns the surrounding dialog and Continue action. */
-export function createHiringCelebration({parent,getLook=person=>person.look,onCheer,portrait}={}){
+export function createHiringCelebration({parent,getLook=person=>person.look,portrait,profile=false}={}){
  if(!parent)throw new Error('A celebration parent element is required.');
- const href=new URL('./hiring-celebration.css',import.meta.url).href;
+ const href=new URL('./hiring-celebration.css?v=dog-staff2',import.meta.url).href;
  if(![...document.querySelectorAll('link[rel="stylesheet"]')].some(link=>link.href===href)){
   const link=document.createElement('link');link.rel='stylesheet';link.href=href;document.head.append(link);
  }
- const stage=document.createElement('div');stage.className='hiring-celebration';stage.hidden=true;
- stage.innerHTML=`<div class="hiring-celebration__stars" aria-hidden="true"><span class="hiring-celebration__star hiring-celebration__star--sage">${star}</span><span class="hiring-celebration__star hiring-celebration__star--peach">${star}</span><span class="hiring-celebration__star hiring-celebration__star--butter">${star}</span><span class="hiring-celebration__spark hiring-celebration__spark--one">${star}</span><span class="hiring-celebration__spark hiring-celebration__spark--two">${star}</span></div><canvas class="hiring-celebration__canvas" aria-hidden="true"></canvas><img class="hiring-celebration__portrait" alt="" hidden><span class="hiring-celebration__cheer" aria-hidden="true">Ya!</span>`;
+ const stage=document.createElement('div');stage.className='hiring-celebration'+(profile?' staff-pose':'');stage.hidden=true;
+ stage.innerHTML=`${profile?'':`<div class="hiring-celebration__stars" aria-hidden="true"><span class="hiring-celebration__star hiring-celebration__star--sage">${star}</span><span class="hiring-celebration__star hiring-celebration__star--peach">${star}</span><span class="hiring-celebration__star hiring-celebration__star--butter">${star}</span></div>`}<canvas class="hiring-celebration__canvas" aria-hidden="true"></canvas><img class="hiring-celebration__portrait" alt="" hidden>`;
  stage.setAttribute('role','img');parent.append(stage);
  let canvas=stage.querySelector('canvas');const fallback=stage.querySelector('img');
  let renderer=null,scene=null,camera=null,rig=null,raf=0,active=false,disposed=false,completed=false,done=null;
@@ -32,7 +32,7 @@ export function createHiringCelebration({parent,getLook=person=>person.look,onCh
   if(!active||!renderer)return;
   const rect=stage.getBoundingClientRect(),width=rect.width||300,height=rect.height||300;
   renderer.setSize(width,height,false);camera.aspect=width/height;
-  camera.position.set(0,1.25,Math.max(4.8,4.5/camera.aspect));camera.lookAt(0,.92,0);camera.updateProjectionMatrix();
+  camera.position.set(0,1.2,Math.max(3.55,3.1/camera.aspect));camera.lookAt(0,.92,0);camera.updateProjectionMatrix();
   renderer.render(scene,camera);
  }
  const observer=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;observer?.observe(stage);
@@ -57,38 +57,33 @@ export function createHiringCelebration({parent,getLook=person=>person.look,onCh
    if(mesh.geometry){if(!geometryCopies.has(mesh.geometry)){const copy=mesh.geometry.clone();geometryCopies.set(mesh.geometry,copy);geometries.add(copy)}mesh.geometry=geometryCopies.get(mesh.geometry)}
    if(mesh.material){const copy=source=>{if(!materialCopies.has(source)){const value=source.clone();materialCopies.set(source,value);materials.add(value)}return materialCopies.get(source)};mesh.material=Array.isArray(mesh.material)?mesh.material.map(copy):copy(mesh.material)}
   });
-  // Bend the lower arm gently inward: elbow out, paw resting on the hip.
-  rig.limbs.rightArm.traverse(mesh=>{const positions=mesh.geometry?.attributes.position;if(!positions)return;
-   for(let i=0;i<positions.count;i++){const t=clamp(-positions.getY(i)/.39),bend=clamp((t-.4)/.6),amount=bend*bend;positions.setXYZ(i,positions.getX(i)-.13*amount,positions.getY(i)+.12*amount,positions.getZ(i)+.10*amount)}
-   positions.needsUpdate=true;mesh.geometry.computeVertexNormals();
-  });
+  const groundGeometry=new THREE.CircleGeometry(.56,48),groundMaterial=new THREE.MeshBasicMaterial({color:'#b4c3a0',transparent:true,opacity:.35,depthWrite:false});
+  geometries.add(groundGeometry);materials.add(groundMaterial);const ground=new THREE.Mesh(groundGeometry,groundMaterial);ground.rotation.x=-Math.PI/2;ground.position.y=.005;ground.scale.y=.7;scene.add(ground);
   scene.add(rig.model);rig.accessory?.update(0);resize();
  }
  function pose(progress,reduced=false){
   if(!rig)return;
-  const spin=ease(clamp(progress/.76)),finish=ease(clamp((progress-.48)/.38)),bounce=reduced?0:Math.sin(Math.PI*clamp(progress/.85));
-  rig.model.rotation.y=reduced?0:Math.PI*2*spin;
-  rig.body.position.y=bounce*.16;rig.body.rotation.z=(1-finish)*Math.sin(progress*Math.PI*4)*.07;
-  rig.head.rotation.z=-.085*finish;
-  rig.limbs.leftArm.rotation.set(-.25*finish,0,-.4-1.95*finish);
-  rig.limbs.rightArm.rotation.set(-.13,0,.08);
-  rig.tail.rotation.z=reduced?.12:Math.sin(progress*Math.PI*8)*.13;
-  // Legs stay planted relative to the body; no trouser deformation or blink is needed
-  // for this short happy pose, so the original rig's shared animation buffers stay untouched.
+  const settling=ease(progress),wave=reduced?0:Math.sin(progress*Math.PI*2)*(1-progress);
+  rig.model.rotation.y=profile?-.12:-.12*(1-settling);
+  rig.body.position.y=0;rig.body.rotation.z=0;
+  rig.head.rotation.z=-.055;
+  // Rotate the intact shoulder joints gently; do not distort either arm's mesh.
+  rig.limbs.leftArm.rotation.set(-.12,0,-.25-wave*.18);
+  rig.limbs.rightArm.rotation.set(-.08,0,.08);
+  rig.tail.rotation.z=.08;
  }
  function play(person,{reducedMotion=false,onComplete}={}){
   if(disposed)return;
   stop();active=true;completed=false;done=onComplete;stage.hidden=false;
   const freshCanvas=canvas.cloneNode();canvas.replaceWith(freshCanvas);canvas=freshCanvas;canvas.hidden=false;
-  stage.setAttribute('aria-label',`${person.name||'Your new teammate'} is celebrating joining the café.`);
+  stage.setAttribute('aria-label',`${person.name||'Your new teammate'} in a full-body standing pose.`);
   stage.classList.add(reducedMotion?'is-reduced':'is-playing');
   try{setup(person)}catch{release();fallbackPortrait(person)}
   pose(reducedMotion?1:0,reducedMotion);if(renderer)renderer.render(scene,camera);
-  let cheered=false;const cheer=()=>{if(cheered)return;cheered=true;try{onCheer?.(person)}catch{/* Audio must never prevent the visual celebration. */}};
-  if(reducedMotion){cheer();complete();return;}
+  if(reducedMotion){complete();return;}
   const start=performance.now();
   const draw=now=>{
-   if(!active)return;const progress=clamp((now-start)/DURATION);pose(progress);if(progress>=.72)cheer();
+   if(!active)return;const progress=clamp((now-start)/DURATION);pose(progress);
    if(renderer)renderer.render(scene,camera);
    if(progress<1)raf=requestAnimationFrame(draw);else{raf=0;complete();}
   };
@@ -97,3 +92,5 @@ export function createHiringCelebration({parent,getLook=person=>person.look,onCh
  function dispose(){if(disposed)return;stop();disposed=true;observer?.disconnect();stage.remove();}
  return{play,stop,dispose};
 }
+
+export function createStaffPose(options){return createHiringCelebration({...options,profile:true})}

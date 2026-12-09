@@ -1,23 +1,14 @@
-.hiring-celebration{position:relative;isolation:isolate;width:100%;height:clamp(230px,36vh,340px);min-height:230px;overflow:hidden}
+.hiring-celebration{position:relative;isolation:isolate;width:100%;height:100%;min-height:0;overflow:hidden}
 .hiring-celebration[hidden],.hiring-celebration [hidden]{display:none!important}
 .hiring-celebration__stars{position:absolute;inset:0;pointer-events:none}
-.hiring-celebration__star,.hiring-celebration__spark{position:absolute;display:block;aspect-ratio:1}
-.hiring-celebration__star{width:83%;max-width:340px;left:50%;top:47%;transform:translate(-50%,-50%)}
+.hiring-celebration__star{position:absolute;display:block;aspect-ratio:1;width:78%;max-width:280px;left:50%;top:47%;transform:translate(-50%,-50%)}
 .hiring-celebration svg{display:block;width:100%;height:100%;overflow:visible}
-.hiring-celebration__star--sage{color:#b7c9ab;fill:currentColor;transform:translate(-50%,-50%) rotate(-15deg) scale(1.05)}
-.hiring-celebration__star--peach{color:#f0b49a;fill:currentColor;transform:translate(-50%,-50%) rotate(12deg) scale(.96)}
-.hiring-celebration__star--butter{color:#f6df91;fill:currentColor;transform:translate(-50%,-50%) scale(.88)}
-.hiring-celebration__spark{width:34px;fill:#efb69c}
-.hiring-celebration__spark--one{top:15%;left:9%;transform:rotate(-18deg)}
-.hiring-celebration__spark--two{bottom:13%;right:9%;width:25px;fill:#9db495;transform:rotate(12deg)}
+.hiring-celebration__star--sage{color:#b7c9ab;fill:currentColor;transform:translate(-50%,-50%) scale(1.02)}
+.hiring-celebration__star--peach{color:#f0b49a;fill:currentColor;transform:translate(-50%,-50%) scale(.96)}
+.hiring-celebration__star--butter{color:#f6df91;fill:currentColor;transform:translate(-50%,-50%) scale(.90)}
 .hiring-celebration__canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
 .hiring-celebration__portrait{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);width:55%;height:70%;object-fit:contain;image-rendering:auto}
-.hiring-celebration__cheer{position:absolute;z-index:2;top:8%;right:9%;padding:5px 13px 7px;color:#354d40;background:#fff8e5;border:2px solid #354d40;border-radius:50%;font:inherit;font-size:26px;font-weight:800;transform:rotate(10deg);box-shadow:2px 3px 0 #354d401a}
-.hiring-celebration.is-playing .hiring-celebration__stars{animation:hiring-stars-in 600ms cubic-bezier(.2,.8,.2,1) both}
-.hiring-celebration.is-playing .hiring-celebration__cheer{animation:hiring-cheer-in 350ms 1.2s cubic-bezier(.2,.9,.3,1.4) both}
-.hiring-celebration.is-playing .hiring-celebration__spark--one{animation:hiring-spark 1.8s ease both}
-.hiring-celebration.is-playing .hiring-celebration__spark--two{animation:hiring-spark 1.8s .1s ease both}
-@keyframes hiring-stars-in{from{opacity:0;transform:scale(.55) rotate(-12deg)}to{opacity:1;transform:scale(1) rotate(0)}}
-@keyframes hiring-cheer-in{from{opacity:0;transform:scale(.4) rotate(-8deg)}to{opacity:1;transform:scale(1) rotate(10deg)}}
-@keyframes hiring-spark{0%{opacity:0;scale:.4}35%{opacity:1;scale:1.2}100%{opacity:1;scale:1}}
+.hiring-celebration.is-playing .hiring-celebration__stars{animation:hiring-stars-in 500ms ease-out both}
+@keyframes hiring-stars-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.hiring-celebration *{animation:none!important}}
+.staff-pose{height:230px}

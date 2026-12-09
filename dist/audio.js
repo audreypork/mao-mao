@@ -184,14 +184,6 @@ export function createCafeAudio(button){
    filter.type='bandpass';filter.frequency.value=[850,1200,1650][syllable%3];filter.Q.value=1.2;gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(.22,at+.009);gain.gain.exponentialRampToValueAtTime(.001,at+.075);
    osc.connect(filter);filter.connect(gain);gain.connect(fx);cloverSources.add(osc);osc.onended=()=>{cloverSources.delete(osc);osc.disconnect();filter.disconnect();gain.disconnect()};osc.start(at);osc.stop(at+.085);
   }catch{/* Chatter must never interrupt the conversation. */}
- },async hiringCheer(){
-  try{await start();if(!ctx||ctx.state!=='running'||muted||document.hidden)return;
-   const at=ctx.currentTime,osc=ctx.createOscillator(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
-   osc.type='sawtooth';osc.frequency.setValueAtTime(390,at);osc.frequency.exponentialRampToValueAtTime(620,at+.10);osc.frequency.exponentialRampToValueAtTime(460,at+.30);
-   filter.type='bandpass';filter.Q.value=1.1;filter.frequency.setValueAtTime(1800,at);filter.frequency.exponentialRampToValueAtTime(900,at+.12);
-   gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(.16,at+.025);gain.gain.exponentialRampToValueAtTime(.001,at+.34);
-   osc.connect(filter);filter.connect(gain);gain.connect(fx);osc.onended=()=>{osc.disconnect();filter.disconnect();gain.disconnect()};osc.start(at);osc.stop(at+.35);
-  }catch{/* The celebration works without sound. */}
  },async kitchenPlace(){
   try{await start();if(!ctx||ctx.state!=='running'||muted||document.hidden)return;pop(95,.10);rustle(.07,.035,220)}catch{/* Placement must never depend on audio. */}
  },async coffeeAction(kind){
