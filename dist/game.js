@@ -410,7 +410,7 @@ const traySwap=document.createElement('button');traySwap.id='swapTray';traySwap.
 function carriedLoad(held,spare=null){
  if(!spare&&(!upgrades.tray||!isTrayCup(held)))return carriedItem(held);
  const load=new THREE.Group();load.add(trayArt(THREE,{wood:mat('trayWood','#c98f5e',.7),rim:mat('trayRim','#a8724a',.7)}));
- for(const [i,kind] of [held,spare].filter(Boolean).entries()){const cup=carriedItem(kind);cup.position.set(spare?(i? .22:-.22):0,.035,0);load.add(cup)}return load;
+ for(const [i,kind] of [held,spare].filter(Boolean).entries()){const cup=carriedItem(kind);cup.position.set(spare?(i? .24:-.24):0,.035,0);load.add(cup)}return load;
 }
 let renderedCupShape=null;
 function refreshCups(){
