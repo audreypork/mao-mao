@@ -17,3 +17,7 @@
 .save-money{background:#f3e8d2}
 /* The coin's darker edge sits bottom right. */
 .coin-icon,.money-badge .coin-icon,.save-money .coin-icon,.round-goal .coin-icon{box-shadow:inset -2px -3px 0 #c9953f}
+/* auds: kitchen wallet and next-shift target are the same pill; only the icon differs.
+   57px tall to line up with the square HUD buttons. */
+.money-controls .money-badge,.round-target-pill{box-sizing:border-box;height:57px;min-height:57px;padding:0 20px 0 12px;gap:10px;border-radius:999px;background:var(--money-pill);box-shadow:0 4px 14px #5a6b4a14;font-size:var(--money-size)}
+.money-controls .money-badge .coin-icon,.round-target-pill .target-icon{width:var(--money-icon);height:var(--money-icon)}
