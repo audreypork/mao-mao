@@ -26,7 +26,9 @@ export function catReadingPortrait(value){
   const pages=new THREE.Mesh(new THREE.BoxGeometry(width-.03,height-.03,.03),mat('#fbf5e4'));pages.position.set(side*(width/2-.005),0,.012);half.add(pages);
   for(let i=0;i<4;i++){const line=new THREE.Mesh(new THREE.BoxGeometry(width*.6,.014,.004),mat('#d9cfb8'));line.position.set(side*width*.48,.09-i*.05,.029);half.add(line)}
  }
- book.position.set(0,.84,.44);book.rotation.x=-.7;scene.add(book);
+ const spine=new THREE.Mesh(new THREE.BoxGeometry(.034,height+.004,.03),mat('#5b7a4c'));spine.position.z=-.02;book.add(spine);
+ // Pages face the cat, so the player sees the cover and the page tops.
+ book.position.set(0,.9,.46);book.rotation.set(.85,Math.PI,0,'YXZ');scene.add(book);
  const camera=new THREE.PerspectiveCamera(30,1,.1,20);camera.position.set(0,1.6,3.4);camera.lookAt(0,1.2,0);readingRenderer.render(scene,camera);const url=readingRenderer.domElement.toDataURL('image/png');readingCache.set(key,url);
  const geometries=new Set(),materials=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m)});for(const g of geometries)g.dispose();for(const m of owned)m.dispose();for(const m of materials)if(!owned.has(m))m.dispose();return url;
 }

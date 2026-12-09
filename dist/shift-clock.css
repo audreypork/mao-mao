@@ -10,7 +10,7 @@ body .round-clock{display:flex;flex-direction:column;align-items:center;gap:0;wi
 .round-clock .training-sign{position:static;transform:none;display:flex;flex-direction:column;align-items:center;padding:0;border:0;background:none;box-shadow:none;white-space:nowrap}
 .round-clock .training-sign[hidden]{display:none}
 .training-cat{display:block;width:132px;height:132px;margin:-14px 0 0;pointer-events:none}
-.training-tag{position:relative;margin-top:-26px;padding:12px 18px 10px;border-radius:18px;background:#fffaf0;box-shadow:0 4px 18px #453d350c;text-align:center}
+.training-tag{position:relative;margin-top:-22px;padding:12px 18px 10px;border-radius:18px;background:#fffaf0;box-shadow:0 4px 18px #453d350c;text-align:center}
 .training-tag strong{display:block;font:var(--weight-heading) 21px/1 var(--font-heading);--tracking:var(--tracking-heading);letter-spacing:var(--tracking-heading)}
 .training-tag small{display:block;margin-top:1px;font-size:13px;line-height:1;color:#8a8f74}
 .onboarding-complete-hint{border:0}.onboarding-complete-hint::before{border:0}
