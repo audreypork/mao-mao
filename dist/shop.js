@@ -1,4 +1,4 @@
-import {machineCatalogue} from './machine-shop.js?v=on-brand7';
+import {machineCatalogue} from './machine-shop.js?v=pop2';
 import {upgradeVoters} from './cooperation.js?v=counter-front1';
 import {catPortrait} from './cat-portrait.js?v=cat-customiser4';
 import {UPGRADES,upgradeStatus,catalogueItems,SHOP_SECTIONS,LOCKED_SHOP_SECTIONS,kitchenUnlocked,KITCHEN_LOCK_MESSAGE,upgradeLockReason} from './upgrades.js?v=on-brand10';
@@ -95,9 +95,11 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
  }
  // Hovering Upgrade shows the next level: its machine in the picture and what it adds.
  function previewOnHover(card,item,button,img){
-  const description=card.querySelector('.shop-description'),now={src:img.src,text:description.textContent};let next=null;
-  const show=()=>{try{next??=upgradePortrait(item.art==='cups'?{id:'cups',level:2}:item.art.startsWith('sink')?{id:item.art,level:item.currentLevel}:{id:item.nextArt})}catch{next=now.src}img.src=next;description.innerHTML='<b class="shop-next">Next</b> ';description.append(item.nextDescription);card.classList.add('is-previewing')};
-  const hide=()=>{img.src=now.src;description.textContent=now.text;card.classList.remove('is-previewing')};
+  const description=card.querySelector('.shop-description'),now={src:img.src};let next=null;
+  // Current and next text share one spot; hovering slides one out and the other in.
+  const current=document.createElement('span'),then=document.createElement('span');current.className='shop-now';current.textContent=description.textContent;then.className='shop-then';then.innerHTML='<b class="shop-next">Next</b> ';then.append(item.nextDescription);description.replaceChildren(current,then);description.classList.add('shop-sliding');
+  const show=()=>{try{next??=upgradePortrait(item.art==='cups'?{id:'cups',level:2}:item.art.startsWith('sink')?{id:item.art,level:item.currentLevel}:{id:item.nextArt})}catch{next=now.src}img.src=next;card.classList.add('is-previewing')};
+  const hide=()=>{img.src=now.src;card.classList.remove('is-previewing')};
   button.addEventListener('pointerenter',show);button.addEventListener('pointerleave',hide);button.addEventListener('focus',show);button.addEventListener('blur',hide);
  }
  // Things you can own several of: − sells one, the count, + buys one.

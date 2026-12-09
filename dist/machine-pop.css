@@ -1,5 +1,5 @@
 /* Upgrade card that floats above a machine you click between shifts */
-.machine-pop{position:fixed;z-index:30;width:300px;padding:16px 16px 14px;transform:translate(-50%,calc(-100% - 18px));background:#fffaf0;border-radius:22px;box-shadow:6px 10px 30px #0000001f;color:#46614f;font:var(--weight-body) 15px var(--font-body);--tracking:var(--tracking-body)}
+.machine-pop{position:fixed;z-index:30;width:300px;padding:16px 16px 14px;transform:translate(-50%,calc(-100% - 18px));background:#fffaf0;border-radius:22px;box-shadow:4px 4px 20px #0000000d;color:#46614f;font:var(--weight-body) 15px var(--font-body);--tracking:var(--tracking-body)}
 .machine-pop[hidden]{display:none}
 .machine-pop::after{content:'';position:absolute;left:50%;bottom:-11px;translate:-50% 0;border:12px solid transparent;border-top-color:#fffaf0;border-bottom:0}
 .machine-pop.is-entering{animation:machine-pop-in .22s cubic-bezier(.34,1.56,.64,1)}
@@ -10,11 +10,15 @@
 .machine-pop-stars span{display:block;width:19px;height:19px;margin-left:-1px}
 .machine-pop-stars svg{display:block;width:100%;height:100%;fill:#d6dccb;stroke:#d6dccb;stroke-width:2.6;stroke-linejoin:round}
 .machine-pop-stars span.earned svg{fill:#e2ad45;stroke:#e2ad45}
-.machine-pop.is-previewing .machine-pop-stars span.next svg{fill:#f0a3a6;stroke:#f0a3a6;animation:machine-pop-star 1s ease-in-out infinite alternate}
+.machine-pop.is-previewing .machine-pop-stars span.next svg{fill:#e56f7a;stroke:#e56f7a;animation:machine-pop-star .9s ease-in-out infinite alternate}
 .machine-pop-stars span.next{transform-origin:center}
-@keyframes machine-pop-star{to{transform:scale(1.18)}}
-.machine-pop-description{margin:2px 4px 14px;color:#5d7259;min-height:1.3em}
-.machine-pop.is-previewing .machine-pop-description{color:#b4545a}
+@keyframes machine-pop-star{from{transform:scale(1.1)}to{transform:scale(1.3)}}
+.machine-pop-description{margin:2px 4px 14px;color:#5d7259;display:grid;overflow:hidden;line-height:1.35}
+.machine-pop-description>span{grid-area:1/1;white-space:nowrap;transition:transform .32s cubic-bezier(.34,1.4,.64,1),opacity .22s}
+.machine-pop-then{transform:translateY(110%);opacity:0}
+.machine-pop.is-previewing .machine-pop-now{transform:translateY(-110%);opacity:0}
+.machine-pop.is-previewing .machine-pop-then{transform:none;opacity:1}
+.machine-pop-then{color:#b4545a}
 .machine-pop-next{display:inline-block;margin-right:4px;padding:1px 8px;border-radius:10px;background:#fbe0e1;color:#b4545a;font-weight:600;font-size:13px;vertical-align:1px}
 .machine-pop-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .machine-pop-actions .btn{min-height:46px;padding:0 10px;white-space:nowrap}
@@ -22,4 +26,6 @@
 .machine-pop-actions .is-maxed{background:#dce7c7;color:#46614f;opacity:1}
 .machine-pop-message{margin:8px 4px 0;font-size:14px;color:#b4545a}
 .machine-pop-message:empty{display:none}
-@media(prefers-reduced-motion:reduce){.machine-pop.is-entering,.machine-pop.is-previewing .machine-pop-stars span.next svg{animation:none}}
+@media(prefers-reduced-motion:reduce){.machine-pop-description>span{transition:none}.machine-pop.is-entering,.machine-pop.is-previewing .machine-pop-stars span.next svg{animation:none}}
+/* Flat buttons here: no offset shadow (auds: the shadow was too much) */
+.machine-pop .machine-pop-actions .btn{box-shadow:none!important}

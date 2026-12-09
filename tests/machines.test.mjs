@@ -127,7 +127,7 @@ test('owned machines appear first with current levels and only the next benefit'
  for(let level=1;level<=5;level++){
   s.stations[0].level=level;const items=machineCatalogue(s),coffee=items.find(i=>i.id==='machine:upgrade:coffee');
   assert.equal(items[0].ownedMachine,true);assert.equal(coffee.currentLevel,level);assert.equal(coffee.title,'Coffee machine');
-  assert.equal(coffee.description,['Makes drinks automatically','Works 50% faster','Adds a second slot','Adds a third slot','Fully upgraded'][level-1]);
+  assert.equal(coffee.description,['Makes drinks automatically','Works 50% faster','Brew 2 coffees at once','Brew 3 coffees at once','Fully upgraded'][level-1]);
   assert.equal(items.filter(i=>i.id.includes('speed')).length,0);
   assert.equal(items.find(i=>i.id==='machine:upgrade:matcha').maxed,true);
  }

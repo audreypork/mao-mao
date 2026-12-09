@@ -6,6 +6,7 @@ export function createMachinePopover({THREE,camera,canvas,getItem,getAnchor,onBu
  root.innerHTML='<div class="machine-pop-heading"><h3></h3><span class="machine-pop-stars"></span></div><p class="machine-pop-description"></p><div class="machine-pop-actions"><button class="btn btn-secondary machine-pop-sell"></button><button class="btn btn-primary machine-pop-upgrade"></button></div><p class="machine-pop-message" role="status"></p>';
  document.body.append(root);
  const $=s=>root.querySelector(s),title=$('h3'),stars=$('.machine-pop-stars'),description=$('.machine-pop-description'),sell=$('.machine-pop-sell'),upgrade=$('.machine-pop-upgrade'),message=$('.machine-pop-message');
+ const now=document.createElement('span'),then=document.createElement('span');now.className='machine-pop-now';then.className='machine-pop-then';then.setAttribute('aria-live','polite');description.append(now,then);
  const point=new THREE.Vector3();let stationId=null,item=null,previewing=false;
  root.addEventListener('pointerdown',e=>e.stopPropagation());
  function render(){
@@ -17,9 +18,10 @@ export function createMachinePopover({THREE,camera,canvas,getItem,getAnchor,onBu
   const canSell=item.sellPrice>0;sell.textContent=canSell?'Sell $'+item.sellPrice:'Sell';sell.disabled=!canSell;sell.title=canSell?'':'Your first one stays';
   upgrade.textContent=item.maxed?'Fully upgraded':'Upgrade $'+item.price;upgrade.disabled=!!item.maxed;upgrade.classList.toggle('is-maxed',!!item.maxed);
  }
+ // Current text and next-level text sit in the same spot; hovering Upgrade slides one out and the other in.
  function showDescription(){
   const next=previewing&&item?.nextDescription&&!item.maxed;root.classList.toggle('is-previewing',!!next);
-  if(next){description.innerHTML='<b class="machine-pop-next">Next</b> ';description.append(item.nextDescription)}else description.textContent=item?.description??'';
+  now.textContent=item?.description??'';if(item?.nextDescription){then.innerHTML='<b class="machine-pop-next">Next</b> ';then.append(item.nextDescription)}else then.textContent='';
  }
  const preview=on=>{previewing=on;showDescription()};
  upgrade.addEventListener('pointerenter',()=>preview(true));upgrade.addEventListener('pointerleave',()=>preview(false));

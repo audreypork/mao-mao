@@ -206,3 +206,14 @@
 .shop-card.is-previewing .shop-level span.next svg{fill:#f0a3a6;stroke:#f0a3a6}
 .shop-card.is-previewing .shop-description{color:#b4545a}
 .shop-next{background:#fbe0e1;color:#b4545a}
+
+/* Hover preview, round 2 (auds Dec 10): Next text slides in, stronger pink star */
+.shop-description.shop-sliding{display:grid;overflow:hidden}
+.shop-sliding>span{grid-area:1/1;transition:transform .32s cubic-bezier(.34,1.4,.64,1),opacity .22s}
+.shop-then{transform:translateY(110%);opacity:0;color:#b4545a}
+.shop-card.is-previewing .shop-now{transform:translateY(-110%);opacity:0}
+.shop-card.is-previewing .shop-then{transform:none;opacity:1}
+.shop-card.is-previewing .shop-description{color:inherit}
+.shop-card.is-previewing .shop-level span.next svg{fill:#e56f7a;stroke:#e56f7a;animation:shop-star-pop .9s ease-in-out infinite alternate}
+@keyframes shop-star-pop{from{transform:scale(1.1)}to{transform:scale(1.3)}}
+@media(prefers-reduced-motion:reduce){.shop-sliding>span{transition:none}.shop-card.is-previewing .shop-level span.next svg{animation:none}}
