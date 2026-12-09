@@ -1,0 +1,28 @@
+/* Start shift = a green coffee mug in the bottom right (auds, Dec 2026), like the title screen's Start mug.
+   It sits low so the screen edge cuts it off, leans left, and straightens when hovered while
+   the player's own cat peeks out. The steam is the café's hot-drink steam (start-mug.js). */
+#roundPanel{right:max(64px,env(safe-area-inset-right));bottom:0;align-items:flex-end;gap:22px}
+#roundPanel #roundGoalSummary{flex-direction:column;align-items:flex-end;gap:6px;padding:0;margin:0 0 30px}
+#roundPanel #startRound{
+ --mug:#5f9a4e;--mug-hover:#6aa858;--mug-shade:#3c6a31;
+ position:relative;display:block;width:220px;height:128px;min-width:0;min-height:0;padding:0;margin:0 0 -26px;
+ border:0;border-radius:0;background:none;box-shadow:none;color:#fff8e6;cursor:pointer;
+ transform:rotate(-7deg);transform-origin:50% 100%;transition:transform .4s cubic-bezier(.34,1.8,.5,1);animation:none;outline:none}
+#roundPanel #startRound:not(:disabled):hover,#roundPanel #startRound:focus-visible{transform:rotate(0deg) translateY(-6px);background:none;box-shadow:none}
+#roundPanel #startRound:not(:disabled):active{transform:rotate(0deg) translateY(2px) scale(1.04,.92);transition-duration:.08s}
+#roundPanel #startRound:disabled{opacity:.45;cursor:default}
+.start-mug-cup{position:absolute;inset:0;z-index:1;display:grid;place-items:center;padding-bottom:12px;border-radius:18px 18px 50px 50px;background:var(--mug);box-shadow:inset 0 -10px 0 var(--mug-shade);transition:background .2s}
+#startRound:not(:disabled):hover .start-mug-cup,#startRound:focus-visible .start-mug-cup{background:var(--mug-hover)}
+.start-mug-label{font:var(--weight-heading) 44px/1 var(--font-heading);--tracking:var(--tracking-heading);letter-spacing:-.05em}
+.start-mug-handle{position:absolute;right:-38px;top:20px;width:40px;height:56px;box-sizing:border-box;border:13px solid var(--mug);border-left:0;border-radius:0 26px 26px 0;transition:border-color .2s}
+#startRound:not(:disabled):hover .start-mug-handle,#startRound:focus-visible .start-mug-handle{border-color:var(--mug-hover)}
+/* The player's cat waits inside the mug and pops up on hover, smiling on press */
+.start-mug-cat{position:absolute;z-index:0;left:22px;bottom:96px;width:176px;height:117px;background:var(--mug-cat) center bottom/contain no-repeat;transform:translateY(96px);transition:transform .4s cubic-bezier(.34,1.8,.5,1);pointer-events:none}
+#startRound:not(:disabled):hover .start-mug-cat,#startRound:focus-visible .start-mug-cat{transform:translateY(0) rotate(-4deg)}
+#startRound:not(:disabled):active .start-mug-cat{background-image:var(--mug-cat-happy);transform:translateY(-10px) rotate(4deg) scale(1.06);transition-duration:.12s}
+.start-mug-steam{position:absolute;z-index:0;left:50px;bottom:120px;width:120px;height:110px;pointer-events:none;transition:opacity .2s}
+#startRound:not(:disabled):hover .start-mug-steam,#startRound:focus-visible .start-mug-steam{opacity:0}
+/* First shift: a gentle wobble instead of the old pulsing circle */
+#roundPanel #startRound.ready-to-play:not(:disabled):not(:hover){animation:start-mug-wobble 2.4s ease-in-out infinite}
+@keyframes start-mug-wobble{0%,70%,100%{transform:rotate(-7deg)}78%{transform:rotate(-3deg) translateY(-4px)}86%{transform:rotate(-9deg)}93%{transform:rotate(-6deg)}}
+@media(prefers-reduced-motion:reduce){#roundPanel #startRound,.start-mug-cat{transition:none}#roundPanel #startRound.ready-to-play:not(:disabled){animation:none}}
