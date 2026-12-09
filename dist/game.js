@@ -126,7 +126,7 @@ scene.add(new THREE.HemisphereLight('#fff5da','#9d7960',2.4));const sun=new THRE
 // A cutaway room built from actual 3D surfaces. All counters share collision bounds.
 // The floor slab runs under the left and back walls and stops flush with the tiles at the front and right.
 const WALL=.18,ROOM_W=GRID.columns*GRID.size,ROOM_D=GRID.rows*GRID.size,OUTER_W=ROOM_W+2*WALL,OUTER_D=ROOM_D+2*WALL,FRAME_W=ROOM_W+WALL,FRAME_D=ROOM_D+WALL,FRAME_X=GRID.minX-WALL+FRAME_W/2,FRAME_Z=GRID.minZ-WALL+FRAME_D/2,LEFT_WALL_X=GRID.minX-WALL/2,BACK_WALL_Z=GRID.minZ-WALL/2,FRONT_WALL_Z=GRID.minZ+ROOM_D+WALL/2,RIGHT_WALL_X=GRID.minX+ROOM_W+WALL/2,SKIRTING_IN=.1;
-box(200,.1,200,mat('ground','#e6d3ba'),0,-.67,0);const floorSlab=box(FRAME_W,.3,FRAME_D,M.woodDark,FRAME_X,-.12,FRAME_Z),floorBase=box(ROOM_W-.02,.1,ROOM_D-.02,M.cream,0,.02,0);
+box(200,.1,200,mat('ground','#e6d3ba'),0,-.67,0);const floorSlab=box(FRAME_W,.2,FRAME_D,M.wood,FRAME_X,-.07,FRAME_Z),floorBase=box(ROOM_W-.02,.1,ROOM_D-.02,M.cream,0,.02,0);
 for(let column=0;column<GRID.columns;column++)for(let row=0;row<GRID.rows;row++){const c=centerOf(column,row);box(GRID.size,.022,GRID.size,(column+row)%2?M.tile:M.tile2,c.x,.082,c.z)}
 const tileHighlight=new THREE.Mesh(new THREE.PlaneGeometry(GRID.size-.04,GRID.size-.04),new THREE.MeshBasicMaterial({color:'#718f67',transparent:true,opacity:.45,side:THREE.DoubleSide,depthTest:false,depthWrite:false}));tileHighlight.rotation.x=-Math.PI/2;tileHighlight.renderOrder=3;tileHighlight.visible=false;scene.add(tileHighlight);
 // Real geometry gives the selection a reliable thickness on every browser.
@@ -214,7 +214,7 @@ function rebuildGarden(){
  outdoor.columns=upgrades.gardenExpansion?4:2;outdoor.minX=GRID.minX-WALL-outdoor.columns*GRID.size;
  const width=outdoor.columns*GRID.size,cx=outdoor.minX+width/2;
  // Same thickness as the room slab and the same depth as the left wall, so both ends line up.
- box(width,.3,FRAME_D,mat('grassEdge','#6d854a'),cx,-.12,FRAME_Z,gardenModels);
+ box(width,.2,FRAME_D,mat('grassEdge','#6d854a'),cx,-.07,FRAME_Z,gardenModels);
  for(let r=0;r<5;r++)for(let c=0;c<outdoor.columns;c++)box(1.55,.045,FRAME_D/5,mat('lawn'+((r+c)%2),(r+c)%2?'#a2b877':'#9db372'),outdoor.minX+(c+.5)*1.55,.065,GRID.minZ-WALL+(r+.5)*FRAME_D/5,gardenModels);
  for(const [x,z] of (upgrades.gardenTrees?[[.7,-2.95],[.7,2.95],[2,-2.95],[2,2.95]]:[[.7,-2.95],[.7,2.95]])){const tree=gardenTree();tree.position.set(outdoor.minX+x,0,z);gardenModels.add(tree)}
  if(upgrades.gardenSeating)for(let i=0;i<4;i++){const chair=gardenChair();chair.position.set(outdoor.minX+.70,0,-1.8+i*.95);chair.rotation.y=Math.PI/2;gardenModels.add(chair)}
