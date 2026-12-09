@@ -24,7 +24,7 @@ export function createCafeAudio(button){
  // Recorded station sounds (Pixabay Content License): grinder and pouring by Dragon Studio, machine hum by
  // alex_jauk, sink washing by freesound_community. Trimmed with fades in dist/sfx/; decoded once and played through the SFX bus. Synth versions remain as a
  // fallback until they load.
- const sampleFiles={grind:'coffee-grind.mp3',pour:'coffee-pour.mp3',machine:'coffee-machine-loop.mp3',wash:'sink-wash-loop.mp3',fridgeOpen:'fridge-open.mp3',fridgeClose:'fridge-close.mp3',served:'served-customer.mp3'},samples={};let samplesRequested=false;
+ const sampleFiles={grind:'coffee-grind.mp3',pour:'coffee-pour.mp3',machine:'coffee-machine-loop.mp3',wash:'sink-wash-loop.mp3',fridgeOpen:'fridge-open.mp3',fridgeClose:'fridge-close.mp3',served:'served-sparkle.mp3'},samples={};let samplesRequested=false;
  function loadSamples(){
   if(samplesRequested||typeof fetch!=='function')return;samplesRequested=true;
   for(const [name,file] of Object.entries(sampleFiles))fetch(new URL('./sfx/'+file,import.meta.url)).then(response=>response.arrayBuffer()).then(data=>ctx.decodeAudioData(data)).then(buffer=>{samples[name]=buffer}).catch(()=>{});
