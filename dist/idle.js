@@ -1,11 +1,11 @@
-// A cat standing still still breathes, swishes its tail and flicks an ear now and then.
-// Only the tail, ears and a tiny breath are touched, so emotes and walking own every other joint.
+// A cat standing still swishes its tail and flicks an ear now and then.
+// Only the tail and ears move: the body and clothes stay put at every body size, and emotes and walking own every other joint.
 export function createIdle(rig,random=Math.random){
  const tail=rig.tail,ears=(rig.ears??[]).filter(Boolean);
  let time=random()*10,flickAt=3+random()*4,flick=-1,twitchAt=4+random()*5,twitch=-1,twitchEar=0;
  const pulse=(t,length)=>t<0||t>length?0:Math.sin(Math.PI*t/length)**2;
  return{
-  // calm is 1 when standing still and 0 at a full walk; returns the breath offset for the body.
+  // calm is 1 when standing still and 0 at a full walk.
   update(dt,calm=1){
    dt=Math.max(0,Math.min(dt,.1));time+=dt;
    if(flick<0&&time>=flickAt){flick=0}if(flick>=0){flick+=dt;if(flick>.9){flick=-1;flickAt=time+4+random()*5}}
@@ -18,7 +18,6 @@ export function createIdle(rig,random=Math.random){
     tail.rotation.x=Math.sin(time*.9)*.03*calm;
    }
    ears.forEach((ear,i)=>{ear.rotation.x=i===twitchEar?-pulse(twitch,.32)*.35*calm:0});
-   return Math.sin(time*2.1)*.008*calm;
   },
   reset(){if(tail)tail.rotation.set(0,0,0);ears.forEach(ear=>ear.rotation.x=0)}
  };
