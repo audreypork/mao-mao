@@ -45,3 +45,8 @@
 .machine-pop-cart{width:26px;height:26px}
 .machine-pop-cart .badge{fill:currentColor;stroke:none}
 .machine-pop-cart .minus{stroke:#f1e6d6;stroke-width:2.2}
+/* While asking "Sell this...?" the card shows only the question and its buttons */
+.machine-pop.is-confirming .machine-pop-heading,.machine-pop.is-confirming .machine-pop-description{display:none}
+.machine-pop.is-confirming .machine-pop-confirm p{margin-top:2px}
+.machine-pop-confirm .btn{box-shadow:var(--btn-shadow)!important}
+.machine-pop-confirm .machine-pop-keep{background:var(--btn-green);color:var(--btn-green-ink)}

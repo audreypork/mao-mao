@@ -294,3 +294,9 @@
 .shop-cart-minus{width:26px;height:26px}
 .shop-cart-minus .badge{fill:currentColor;stroke:none}
 .shop-cart-minus .minus{stroke:#f1e6d6;stroke-width:2.2}
+/* Round 5 (auds Dec 10): counter/bin cards match machine cards. "5x" top left, Buy $100, sell icon only when one can be sold */
+.simple-catalogue .shop-card .shop-actions.cannot-sell{grid-template-columns:1fr}
+.simple-catalogue .shop-portrait .shop-num.shop-count{width:auto;padding:0 12px;border-radius:15px}
+/* Keep is a normal green button, Sell the brown one, both with the usual shadow */
+.simple-catalogue .shop-card .shop-confirm .shop-confirm-keep{background:var(--btn-green)!important;color:var(--btn-green-ink);box-shadow:var(--btn-shadow)!important}
+.simple-catalogue .shop-card .shop-confirm .shop-confirm-sell{box-shadow:var(--btn-shadow)!important}

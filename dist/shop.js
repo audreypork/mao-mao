@@ -130,24 +130,23 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
  function confirmSell(card,title,price,sell){
   card.querySelector('.shop-confirm')?.remove();
   const box=document.createElement('div');box.className='shop-confirm';box.setAttribute('role','alertdialog');
-  box.innerHTML='<p></p><div><button class="btn btn-tertiary shop-confirm-keep">Keep</button><button class="btn btn-secondary shop-confirm-sell"></button></div>';
+  box.innerHTML='<p></p><div><button class="btn btn-primary shop-confirm-keep">Keep</button><button class="btn btn-secondary shop-confirm-sell"></button></div>';
   box.querySelector('p').textContent='Sell this '+title.toLowerCase()+'?';box.querySelector('.shop-confirm-sell').textContent='Sell $'+price;
   box.querySelector('.shop-confirm-keep').onclick=()=>box.remove();box.querySelector('.shop-confirm-sell').onclick=()=>{box.remove();sell()};
   box.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();box.remove()}});
   card.querySelector('.shop-card-content').append(box);box.querySelector('.shop-confirm-keep').focus();
  }
  // Things you can own several of: − sells one, the count, + buys one.
+ // Things you can own several of (counter, bin...): "5x" on the picture, a Buy button,
+ // and the same sell icon as machines when one can actually be sold.
  function stackStepper(card,item,buy){
   card.querySelector('.shop-qty')?.remove();
-  const row=document.createElement('div');row.className='shop-stepper';
-  const less=document.createElement('button');less.className='shop-step shop-step-less';less.textContent='−';
-  const canSell=!!(item.sellId&&item.sellPrice>0);less.disabled=!canSell;less.hidden=!canSell;row.classList.toggle('cannot-sell',!canSell);
-  less.title=canSell?'Sell one for $'+item.sellPrice:'None you can sell right now';less.setAttribute('aria-label',(canSell?'Sell one '+item.title.toLowerCase()+' for $'+item.sellPrice:'Nothing to sell'));
-  less.onclick=event=>confirmSell(card,item.title,item.sellPrice,()=>{const result=onBuy('machine:sell:'+item.sellId,event);render();message.textContent=result.ok?'':result.message});
-  const count=document.createElement('span');count.className='shop-step-count';count.textContent=item.count;count.setAttribute('aria-label',item.count+' owned');
-  buy.classList.add('shop-step','shop-step-more');buy.textContent='+ $'+item.price;buy.setAttribute('aria-label','Buy one more '+item.title.toLowerCase()+' for $'+item.price);
-  if(!canBuy(item.id))buy.textContent='Needs an empty counter';
-  buy.replaceWith(row);row.append(less,count,buy);
+  const qty=document.createElement('span');qty.className='shop-num shop-count';qty.textContent=item.count+'x';qty.setAttribute('aria-label',item.count+' owned');card.querySelector('.shop-portrait').append(qty);
+  buy.textContent=canBuy(item.id)?'Buy $'+item.price:'Needs an empty counter';buy.setAttribute('aria-label','Buy one more '+item.title.toLowerCase()+' for $'+item.price);
+  const actions=document.createElement('div');actions.className='shop-actions';buy.replaceWith(actions);
+  if(item.sellId&&item.sellPrice>0){const sell=document.createElement('button');sell.className='shop-sell-icon';sell.innerHTML=CART_MINUS_SVG;sell.title='Sell one $'+item.sellPrice;sell.setAttribute('aria-label','Sell one '+item.title.toLowerCase()+' for $'+item.sellPrice);sell.onclick=event=>confirmSell(card,item.title,item.sellPrice,()=>{const result=onBuy('machine:sell:'+item.sellId,event);render();message.textContent=result.ok?'':result.message});actions.append(sell)}
+  else actions.classList.add('cannot-sell');
+  actions.append(buy);
  }
  function close(reason='programmatic'){root.close();onClose(reason)}
  root.querySelector('.shop-continue').onclick=()=>close('done');root.addEventListener('cancel',e=>{e.preventDefault();close()});

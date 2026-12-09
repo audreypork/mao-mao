@@ -4,7 +4,7 @@ const CART_MINUS_SVG='<svg class="machine-pop-cart" viewBox="0 0 24 24" aria-hid
 const STAR_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.00,4.00 14.88,8.64 20.18,9.94 16.66,14.11 17.05,19.56 12.00,17.50 6.95,19.56 7.34,14.11 3.82,9.94 9.12,8.64"/></svg>';
 export function createMachinePopover({THREE,camera,canvas,getItem,getAnchor,onBuy}){
  const root=document.createElement('div');root.className='machine-pop';root.hidden=true;root.setAttribute('role','dialog');
- root.innerHTML='<div class="machine-pop-heading"><h3></h3><span class="machine-pop-stars"></span></div><p class="machine-pop-description"></p><div class="machine-pop-actions"><button class="machine-pop-sell"></button><button class="btn btn-primary machine-pop-upgrade"></button></div><div class="machine-pop-confirm" role="alertdialog" hidden><p></p><div><button class="btn machine-pop-keep">Keep</button><button class="btn btn-secondary machine-pop-yes"></button></div></div><p class="machine-pop-message" role="status"></p>';
+ root.innerHTML='<div class="machine-pop-heading"><h3></h3><span class="machine-pop-stars"></span></div><p class="machine-pop-description"></p><div class="machine-pop-actions"><button class="machine-pop-sell"></button><button class="btn btn-primary machine-pop-upgrade"></button></div><div class="machine-pop-confirm" role="alertdialog" hidden><p></p><div><button class="btn btn-primary machine-pop-keep">Keep</button><button class="btn btn-secondary machine-pop-yes"></button></div></div><p class="machine-pop-message" role="status"></p>';
  document.body.append(root);
  const $=s=>root.querySelector(s),title=$('h3'),stars=$('.machine-pop-stars'),description=$('.machine-pop-description'),sell=$('.machine-pop-sell'),upgrade=$('.machine-pop-upgrade'),message=$('.machine-pop-message'),actions=$('.machine-pop-actions'),confirm=$('.machine-pop-confirm');
  const now=document.createElement('span'),then=document.createElement('span');now.className='machine-pop-now';then.className='machine-pop-then';then.setAttribute('aria-live','polite');description.append(now,then);
@@ -29,7 +29,7 @@ export function createMachinePopover({THREE,camera,canvas,getItem,getAnchor,onBu
  upgrade.addEventListener('focus',()=>preview(true));upgrade.addEventListener('blur',()=>preview(false));
  upgrade.onclick=e=>{if(!item||item.maxed)return;const result=onBuy(item.id,e);message.textContent=result?.ok?'':result?.message??'';render()};
  // Selling can't be undone: ask first, in the card.
- const askSell=on=>{confirm.hidden=!on;actions.hidden=on;if(on){confirm.querySelector('p').textContent='Sell this '+item.title.toLowerCase()+'?';confirm.querySelector('.machine-pop-yes').textContent='Sell $'+item.sellPrice;confirm.querySelector('.machine-pop-keep').focus()}};
+ const askSell=on=>{confirm.hidden=!on;actions.hidden=on;root.classList.toggle('is-confirming',on);if(on){confirm.querySelector('p').textContent='Sell this '+item.title.toLowerCase()+'?';confirm.querySelector('.machine-pop-yes').textContent='Sell $'+item.sellPrice;confirm.querySelector('.machine-pop-keep').focus()}};
  sell.onclick=()=>{if(item)askSell(true)};confirm.querySelector('.machine-pop-keep').onclick=()=>askSell(false);
  confirm.querySelector('.machine-pop-yes').onclick=e=>{if(!item)return;const result=onBuy('machine:sell:'+item.sellId,e);askSell(false);if(result?.ok)close();else message.textContent=result?.message??''};
  function place(){
