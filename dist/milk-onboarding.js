@@ -32,5 +32,5 @@ export function milkLessonHint(kitchen,{near=null,fridgeOpen=false,extraHeld=nul
  }
  if(brews.length)return hint('coffee','It’s brewing...');
  if(held==='clean')return hint('coffee','Walk to coffee machine','Press F to use');
- return hint('cups','Get a cup','Press F to pick up');
+ return hint('cups','Go to the cup station','Press F to pick up a cup');
 }

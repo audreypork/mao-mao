@@ -28,7 +28,7 @@ export function lessonCardModel(kitchen,{near=null,moved=true,goal='',step=null}
    else if(brew)sub=(brew.prep??0)>0?'Finish making the coffee':near==='coffee'?'Press F to use':'Walk to coffee machine';
    else if(held==='clean')sub=near==='coffee'?'Press F to use':'Walk to coffee machine';
    else if(held)sub='Put down what you’re holding';
-   else sub='Pick up a clean cup';
+   else sub=near==='cups'?'Press F to pick up a cup':'Go to the cup station';
    return{id:'coffee',title:'Make a coffee',sub,picture:'coffee'};
   }
   // One clean-up card: bring back what the Rat left (empty the mystery drink first), then wash it.

@@ -19,7 +19,7 @@ test('first order after the matcha station arrives is a matcha latte with its ow
  assert.equal(customers.people[0].order,'matcha-latte');assert.equal(matchaLessonHint(s),null);
  tickCustomers(customers,s,1.7);assert.equal(matchaLessonPaused(s,customers),true);
  assert.equal(lessonGoal(s),'Make a matcha');
- assert.deepEqual(matchaLessonHint(s),{target:'cups',canInteract:true,text:'Get a cup'});
+ assert.deepEqual(matchaLessonHint(s),{target:'cups',canInteract:true,text:'Go to the cup station'});
  s.held='clean';assert.equal(matchaLessonHint(s).text,'Go to matcha station');
  assert.equal(matchaLessonHint(s,{near:'matcha'}).text,'Press F to use');
  useStation(s,target);assert.equal(s.held,null);assert.equal(matchaLessonHint(s).text,'Make the matcha');

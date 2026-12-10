@@ -44,5 +44,5 @@ export function matchaLessonHint(kitchen,{near=null,fridgeOpen=false}={}){
  }
  if(held==='clean')return hint('matcha','Go to matcha station','Press F to use');
  if(held)return hint('counter','Put down what you’re holding');
- return hint('cups','Get a cup','Press F to pick up');
+ return hint('cups','Go to the cup station','Press F to pick up a cup');
 }
