@@ -34,6 +34,7 @@ const savedGame=launchRequest?.game??null;
 let saveMenu=null,gameStarted=false,changingGame=false;
 import {isDrink,isHotDrink,drinkColor,drinkName} from './drinks.js?v=barista-handoff1';
 import {tickAutoMatcha} from './matcha.js?v=barista-handoff1';
+import {matchaLessonHint,matchaLessonPaused} from './matcha-onboarding.js?v=1';
 import {milkLessonHint,milkLessonPaused} from './milk-onboarding.js?v=lesson-copy1';
 import {createPauseMenu,createAudioSliders} from './pause-menu.js?v=back-chevron1';
 let pauseMenu=null;
@@ -42,7 +43,7 @@ import {needsGuidance,finishGuidance,guidanceSnapshot,restoreGuidance} from './s
 import {createPatienceTip,PATIENCE_TIP_KIND} from './patience-tip.js?v=2';
 import {createLessonMarker} from './lesson-marker.js?v=2';
 import {createCloseupGlow} from './closeup-glow.js?v=lesson1';
-import {createLessonCard,lessonGoal,lessonCardModel} from './lesson-card.js?v=4';
+import {createLessonCard,lessonGoal,lessonCardModel} from './lesson-card.js?v=5';
 import {customerOrderArt} from './customer-order-art.js?v=barista-handoff1';
 import {orderDrinkPortrait} from './order-drink-portrait.js?v=order-bubble1';
 import {outputArt} from './station-output.js?v=barista-handoff1';
@@ -75,7 +76,7 @@ import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
 import {createStationCloseups} from './closeups.js?v=lesson-copy1';
 import {createCafeAudio} from './audio.js?v=goal-done3';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=cat-customiser6';
-import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=iced-latte1';
+import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=matcha-lesson1';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=tray-cups1';
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=on-brand10';
 import {createShop} from './shop.js?v=mystery-cup1';
@@ -315,7 +316,7 @@ function updateKitchenDragHint(){
 function updateMilkLessonHint(){
  const hint=$('milkLessonHint'),target=nearCounter(),station=countertops.stations.find(s=>s.counter===target?.id);
  const context={near:station?.type??station?.id??(target?.kind==='counter'?target?.id:target?.kind),extraHeld:remotePlayer.held};
- const step=coffeeLessonHint(countertops,context)??iceLessonHint(countertops,context)??milkLessonHint(countertops,{near:station?.type??station?.id??target?.kind,fridgeOpen:stationCloseups.type==='fridge'&&stationCloseups.active,extraHeld:remotePlayer.held});
+ const step=coffeeLessonHint(countertops,context)??iceLessonHint(countertops,context)??milkLessonHint(countertops,{near:station?.type??station?.id??target?.kind,fridgeOpen:stationCloseups.type==='fridge'&&stationCloseups.active,extraHeld:remotePlayer.held})??matchaLessonHint(countertops,{near:station?.type??station?.id??target?.kind,fridgeOpen:stationCloseups.type==='fridge'&&stationCloseups.active});
  hint.hidden=!step||round.phase!=='playing'||edit.active||stationCloseups.active||!!phone?.active||!!shop?.active||!!catCustomisation?.active||!!pauseMenu?.active;
  if(!hint.hidden&&hint.textContent!==step.text)hint.textContent=step.text;
  updateLessonMarker(hint.hidden?null:step,context.near);
@@ -688,7 +689,7 @@ catCustomisation=createCatCustomisation({barista,initialLook:savedGame?.look,onO
 function deliverFridgeWithoutCall(){if(multiplayer?.role==='guest')return;const delivered=grantMachineRewards(countertops,layout,round);if(delivered){ensureNetworkModels();syncFurniture();syncStations();updateInventory()}}
 function beginRound(staffConfirmed=false){if(shiftSummary?.active||phone?.active||shop?.active||matchaUnlock?.active)return;if(!kitchenReady(layout,countertops,round)){editMessage('Place or sell your new items before opening your café.');return}if(multiplayer?.role==='guest'||!!planning.vote)return;if(round.phase==='playing')return;if(purchasePlacement){editMessage('Place or sell this item first.');return;}if(bestShiftProfit(round)>=100&&staffConfirmed!==true){phone.prepareShift();return}if(edit.dragging)cancelPieceDrag();syncFurniture();setArrange(false);clearInput();if(multiplayer?.connected)placeRemotePlayer();const shiftCosts=startStaffShift(countertops,customers,layout);const money=customers.money;resetRoundCups(countertops);syncFridgeState(countertops,layout);Object.assign(customers,initialCustomers(countertops,nextRoundNumber(round)),{money});remotePlayer.held=null;remotePlayer.trayDrink=null;remoteLease=null;recoveredItems.length=0;refreshCups();setSharedShop(false);startRound(round,money,shiftCosts);startCoffeeLesson(countertops,round);refreshCups();cafeAudio.roundCue('start');updateRoundUI();canvas.focus();if(matchMedia('(pointer:fine)').matches)captureMouseLook()};
 $('startRound').onclick=beginRound;startMugSteam($('startRound'));
-function recipeTrainingPaused(){return round.phase==='playing'&&(coffeeLessonPaused(countertops,customers)||iceLessonPaused(countertops,customers)||milkLessonPaused(countertops,customers))}
+function recipeTrainingPaused(){return round.phase==='playing'&&(coffeeLessonPaused(countertops,customers)||iceLessonPaused(countertops,customers)||milkLessonPaused(countertops,customers)||matchaLessonPaused(countertops,customers))}
 function onboardingPaused(){return round.phase==='playing'&&(stationCloseups.onboarding||!!(multiplayer?.role==='guest'?round.onboardingPaused:remoteLease?.onboarding))}
 function updateRoundGoal(){
  const playing=round.phase==='playing',goal=earningsTarget(round.number),earned=round.earned??0,met=shiftProfit(round)>=goal;

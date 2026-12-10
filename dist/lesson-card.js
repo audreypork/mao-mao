@@ -5,10 +5,11 @@ export function lessonGoal(kitchen){
  if(coffee&&!coffee.complete)return coffee.washing?'Clean up':'Make a coffee';
  if(kitchen.iceLesson?.started&&!kitchen.iceLesson.complete)return 'Make an iced coffee';
  if(kitchen.milkLesson&&!kitchen.milkLesson.complete)return 'Make a milk coffee';
+ if(kitchen.matchaLesson?.started&&!kitchen.matchaLesson.complete)return 'Make a matcha';
  return '';
 }
 // Each later lesson keeps one picture for its whole card.
-const GOAL_PICTURE={'Make an iced coffee':'ice-dispenser','Make a milk coffee':'fridge'};
+const GOAL_PICTURE={'Make an iced coffee':'ice-dispenser','Make a milk coffee':'fridge','Make a matcha':'matcha'};
 
 // auds's lesson card pattern: one card per goal with a fixed picture and a plain title, and one line under it
 // (with a pulsing diamond) that changes as you do each part. Finishing a goal ticks the card off.

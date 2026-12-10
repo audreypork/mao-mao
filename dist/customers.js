@@ -5,6 +5,7 @@ import {availableRecipes,recipeForCup,containsIngredient} from './recipes.js?v=b
 import {fridgeAvailable} from './fridge.js?v=machine-rewards1';
 import {firstIceOrder} from './ice-onboarding.js?v=iced-latte1';
 import {isDrink,chooseTemperature,hasMilk} from './drinks.js?v=barista-handoff1';
+import {firstMatchaOrder} from './matcha-onboarding.js?v=1';
 import {firstMilkOrder} from './milk-onboarding.js?v=lesson-copy1';
 export const COFFEE_PRICE=5;
 export const DRINK_PRICES={'iced-latte':8,matcha:10,'matcha-latte':12,'iced-matcha-latte':12,'dirty-matcha-latte':17,'dirty-iced-matcha-latte':16};
@@ -31,7 +32,7 @@ export function nextCustomer(customers,kitchen={},extraHeld=null,random=Math.ran
  const size=triple?3:ticket>1&&milkAvailable&&ticket%difficulty.doubleEvery===0&&(customers.roundNumber!==3||!customers.doubleIssued)?2:1;
  if(triple)customers.tripleIssued=true;
  if(size===2)customers.doubleIssued=true;
- const proposed=ticket===1&&firstIceOrder(kitchen)?(kitchen.iceLesson.milk?'iced-latte':'iced-coffee'):ticket===1&&firstMilkOrder(kitchen)?'latte':matcha&&ticket%2===0?chooseMatchaOrder(kitchen,extraHeld,random):chooseCustomerOrder(kitchen,extraHeld,random);
+ const proposed=ticket===1&&firstIceOrder(kitchen)?(kitchen.iceLesson.milk?'iced-latte':'iced-coffee'):ticket===1&&firstMilkOrder(kitchen)?'latte':ticket===1&&firstMatchaOrder(kitchen)?(kitchen.matchaLesson.milk?'matcha-latte':'matcha'):matcha&&ticket%2===0?chooseMatchaOrder(kitchen,extraHeld,random):chooseCustomerOrder(kitchen,extraHeld,random);
  const available=availableRecipes(kitchen),first=available.includes(proposed)?proposed:available[0]??null;
  const items=[first];
  for(let n=1;n<size;n++){
