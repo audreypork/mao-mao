@@ -34,7 +34,8 @@ export function createMilkCloseup({state,refresh,clearInput,focusGame,onFridgeDo
  root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}if(e.key.toLowerCase()==='f'||((e.key==='Enter'||e.key===' ')&&e.target===focusTarget)){e.preventDefault();takeMilk()}if(e.key==='Tab'){e.preventDefault();const targets=[focusTarget,exitButton];targets[(targets.indexOf(document.activeElement)+(e.shiftKey?-1:1)+targets.length)%targets.length].focus()}});
  function render(now){if(!active)return;const dt=document.hidden?0:Math.min(.05,(now-last)/1000);last=now;elapsed+=dt;
   door.rotation.y=-Math.min(1,elapsed/.325)*1.8;glow.update(elapsed<.325?[]:[[carton,.8]],now);
-  if(elapsed<.325)guidance.hide();else guidance.show('Click the milk to pick it up.',project(carton.position.clone().add(new THREE.Vector3(0,.38,0))));
+  // auds: the glowing carton says it all, no tooltip.
+  guidance.hide();
   renderer.render(scene,camera);raf=requestAnimationFrame(render);
  }
  return{get active(){return active},close,open(type='fridge'){if(type!=='fridge')return false;clearInput();guidance.begin('fridge');onFridgeDoor('open');active=true;elapsed=0;root.hidden=false;init();resize();focusTarget.focus();last=performance.now();raf=requestAnimationFrame(render);return true}};

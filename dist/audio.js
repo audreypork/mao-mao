@@ -23,11 +23,17 @@ export function createCafeAudio(button){
  function stopCoffeeSounds(){coffeeGeneration++;for(const source of coffeeSources){source.stop();source.disconnect()}coffeeSources.clear()}
  // Recorded station sounds (Pixabay Content License): grinder by Dragon Studio (coffee-pour.mp3 is kept for milk pouring later), machine hum by
  // alex_jauk, sink washing by freesound_community. Trimmed with fades in dist/sfx/; decoded once and played through the SFX bus. Synth versions remain as a
- // fallback until they load.
- const sampleFiles={grind:'coffee-grind.mp3',machine:'coffee-machine-loop.mp3',wash:'sink-wash-loop.mp3',fridgeOpen:'fridge-open.mp3',fridgeClose:'fridge-close.mp3',served:'served-sparkle.mp3',whoosh:'button-whoosh.mp3',shine:'shift-end-shine.mp3',select:'customiser-click.mp3',bell:'shift-start-bell.mp3',click:'button-click.mp3'},samples={},sampleLoads={};let samplesRequested=false;
+ // fallback until they load. Lesson goal tick (goal-done.mp3) chosen by auds (Pixabay, alexis_gaming_cam).
+ const sampleFiles={grind:'coffee-grind.mp3',machine:'coffee-machine-loop.mp3',wash:'sink-wash-loop.mp3',fridgeOpen:'fridge-open.mp3',fridgeClose:'fridge-close.mp3',served:'served-sparkle.mp3',whoosh:'button-whoosh.mp3',shine:'shift-end-shine.mp3',select:'customiser-click.mp3',bell:'shift-start-bell.mp3',pour:'coffee-pour.mp3',titlePop:'title-pop.mp3',smile:'cat-smile-shine.mp3',bin:'bin-drop.mp3',glug:'drink-glug.mp3',pickUp:'pick-up.mp3',putDown:'put-down.mp3',stationUse:'station-use.mp3',register:'register.mp3',water:'sink-water-loop.mp3',click:'button-click.mp3',goalDone:'goal-done.mp3'},samples={},sampleLoads={};let samplesRequested=false,quietDropUntil=0,waterSource=null,waterGain=null;
  function loadSamples(){
   if(samplesRequested||typeof fetch!=='function')return;samplesRequested=true;
   for(const [name,file] of Object.entries(sampleFiles))sampleLoads[name]=fetch(new URL('./sfx/'+file,import.meta.url)).then(response=>response.arrayBuffer()).then(data=>ctx.decodeAudioData(data)).then(buffer=>{samples[name]=buffer}).catch(()=>{});
+ }
+ // Running water loops while the sink close-up is open.
+ function sinkWater(on){
+  if(!ctx)return;const at=ctx.currentTime;
+  if(on&&!waterSource&&samples.water&&ctx.state==='running'&&!muted){waterSource=ctx.createBufferSource();waterGain=ctx.createGain();waterSource.buffer=samples.water;waterSource.loop=true;waterGain.gain.setValueAtTime(0,at);waterGain.gain.linearRampToValueAtTime(.32,at+.25);waterSource.connect(waterGain);waterGain.connect(fx);waterSource.start(at)}
+  else if(!on&&waterSource){const source=waterSource,gain=waterGain;waterSource=waterGain=null;gain.gain.cancelScheduledValues(at);gain.gain.setValueAtTime(gain.gain.value,at);gain.gain.linearRampToValueAtTime(0,at+.3);source.stop(at+.35);source.onended=()=>{source.disconnect();gain.disconnect()}}
  }
  function playSample(name,volume,at=ctx.currentTime,track){
   const buffer=samples[name];if(!buffer)return false;
@@ -84,6 +90,7 @@ export function createCafeAudio(button){
  }
  let milkPourBuffer;
  function milkPour(){
+  if(playSample('pour',.55))return;
   if(!milkPourBuffer){const rate=ctx.sampleRate,duration=.65,length=Math.ceil(rate*duration);milkPourBuffer=ctx.createBuffer(1,length,rate);const samples=milkPourBuffer.getChannelData(0);let body=0;
    // A liquid trickle with rounded bubbles, rather than broadband steam hiss.
    for(let i=0;i<length;i++){
@@ -99,6 +106,8 @@ export function createCafeAudio(button){
  }
  // Matching pickup/drop timbre, with the same pitch glide played in opposite directions.
  function itemPop(pickingUp){
+  if(!pickingUp&&ctx.currentTime<quietDropUntil)return;
+  if(playSample(pickingUp?'pickUp':'putDown',pickingUp?.45:.4))return;
   const at=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();
   osc.type='sine';osc.frequency.setValueAtTime(pickingUp?170:310,at);
   osc.frequency.exponentialRampToValueAtTime(pickingUp?310:170,at+.11);
@@ -173,7 +182,7 @@ export function createCafeAudio(button){
   source.connect(filter);filter.connect(soften);soften.connect(gain);gain.connect(fx);source.start(at);
   source.onended=()=>{source.disconnect();filter.disconnect();soften.disconnect();gain.disconnect()};loops.set(name,{source,gain});
  }
- function stopMachines(){stopCoffeeSounds();stopCloverSpeech();if(ctx){machine('steam',false);machine('milk',false);machine('wash',false)}}
+ function stopMachines(){stopCoffeeSounds();stopCloverSpeech();if(ctx){sinkWater(false);machine('steam',false);machine('milk',false);machine('wash',false)}}
  // A brief voiced vowel glide: a happy, wordless "mm-ah", not intelligible speech.
  function happyCustomer(){
   if(playSample('served',.5))return;
@@ -183,7 +192,20 @@ export function createCafeAudio(button){
   for(const [from,to] of [[350,650],[1000,1200]]){const filter=ctx.createBiquadFilter();filter.type='bandpass';filter.Q.value=5;filter.frequency.setValueAtTime(from,at);filter.frequency.linearRampToValueAtTime(to,at+.3);voice.connect(filter);filter.connect(envelope);filters.push(filter)}
   envelope.connect(fx);voice.start(at);voice.stop(at+.48);voice.onended=()=>{voice.disconnect();filters.forEach(f=>f.disconnect());envelope.disconnect()};
  }
+ // Wrong drink: a squeaky rat "uh-uh", two short falling vowel blips (synthesized, no sample).
+ function wrongOrder(){
+  if(muted||!ctx)return;
+  for(const [start,from,to] of [[0,520,430],[.2,430,300]]){
+   const at=ctx.currentTime+start,voice=ctx.createOscillator(),envelope=ctx.createGain(),filter=ctx.createBiquadFilter();
+   voice.type='sawtooth';voice.frequency.setValueAtTime(from,at);voice.frequency.linearRampToValueAtTime(to,at+.15);
+   filter.type='bandpass';filter.Q.value=4;filter.frequency.value=1300;
+   envelope.gain.setValueAtTime(0,at);envelope.gain.linearRampToValueAtTime(levels.voice*.9,at+.02);envelope.gain.exponentialRampToValueAtTime(.0001,at+.16);
+   voice.connect(filter);filter.connect(envelope);envelope.connect(fx);voice.start(at);voice.stop(at+.18);voice.onended=()=>{voice.disconnect();filter.disconnect();envelope.disconnect()};
+  }
+ }
  function slurp(){
+  // Customers sip quietly: auds wanted the glug really light.
+  if(playSample('glug',.12))return;
   const at=ctx.currentTime,source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
   source.buffer=noise;filter.type='bandpass';filter.Q.value=3;filter.frequency.setValueAtTime(650,at);filter.frequency.exponentialRampToValueAtTime(1150,at+.18);filter.frequency.exponentialRampToValueAtTime(430,at+.48);
   gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(levels.slurp,at+.06);gain.gain.setValueAtTime(levels.slurp*.69,at+.22);gain.gain.exponentialRampToValueAtTime(.0001,at+.5);
@@ -313,7 +335,8 @@ export function createCafeAudio(button){
   try{localStorage.setItem(kind==='music'?'cafe-music-volume':'cafe-sfx-volume',String(value))}catch{}
   if(muted&&value>0)toggleSound();
  }
- return {get muted(){return muted},get musicVolume(){return musicVolume},get sfxVolume(){return sfxVolume},setVolume,toggleSound,setTitleScreen,start,shiftMusic,stopCoffeeSounds,stopCloverSpeech,async cloverSpeak(syllable=0){
+ function goalDone(){if(muted||!ctx)return;playSample('goalDone',.7)}
+ return {goalDone,wrongOrder,get muted(){return muted},get musicVolume(){return musicVolume},get sfxVolume(){return sfxVolume},setVolume,toggleSound,setTitleScreen,start,shiftMusic,stopCoffeeSounds,stopCloverSpeech,async cloverSpeak(syllable=0){
   // Original short vowel-like dog chatter, pitched per syllable; no sampled voices.
   const generation=cloverGeneration;try{await start();if(generation!==cloverGeneration||!ctx||ctx.state!=='running'||muted||document.hidden)return;
    const at=ctx.currentTime,osc=ctx.createOscillator(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
@@ -324,8 +347,15 @@ export function createCafeAudio(button){
  },async kitchenPlace(){
   try{await start();if(!ctx||ctx.state!=='running'||muted||document.hidden)return;pop(95,.10);rustle(.07,.035,220)}catch{/* Placement must never depend on audio. */}
  },async buttonPress(kind){
-  // Key progression buttons (Start, naming Start, start shift) whoosh; every other button clicks.
-  try{const name=kind==='key'?'whoosh':kind==='select'?'select':'click';await start();if(!ctx||ctx.state!=='running'||muted||document.hidden)return;if(!samples[name])await sampleLoads[name];if(kind==='key')playSample(name,.5);else if(kind==='select')playSample(name,.8);else{playSample(name,.9);pop(170,.12)}}catch{/* Buttons must never depend on audio. */}
+  // Start buttons pop (the title Start adds the cat-smile shine) and whoosh once their screen leaves (game.js);
+  // the start-shift mug whooshes; main buttons click; minor controls get the light click.
+  try{if(kind==='whoosh'){await start();if(ctx?.state==='running'&&!muted&&!document.hidden)playSample('whoosh',.5);return}
+   if(kind==='start'||kind==='title'){await start();if(!ctx||ctx.state!=='running'||muted||document.hidden)return;if(!samples.titlePop)await sampleLoads.titlePop;playSample('titlePop',.55);if(kind==='title')playSample('smile',.3,ctx.currentTime+.05);return}
+   const name=kind==='key'?'whoosh':kind==='select'?'select':'click';await start();if(!ctx||ctx.state!=='running'||muted||document.hidden)return;if(!samples[name])await sampleLoads[name];if(kind==='key')playSample(name,.5);else if(kind==='select')playSample(name,.8);else{playSample(name,.9);pop(170,.12)}}catch{/* Buttons must never depend on audio. */}
+ },sinkWater,async trash(){
+  try{await start();if(!ctx||ctx.state!=='running'||muted||document.hidden)return;quietDropUntil=ctx.currentTime+.4;playSample('bin',.5)}catch{/* The bin must never depend on audio. */}
+ },async stationUse(){
+  try{await start();if(!ctx||ctx.state!=='running'||muted||document.hidden)return;playSample('stationUse',.45)}catch{/* Stations must never depend on audio. */}
  },async fridgeDoor(kind){
   try{await start();if(!ctx||ctx.state!=='running'||muted||document.hidden)return;playSample(kind==='open'?'fridgeOpen':'fridgeClose',kind==='open'?.5:.4)}catch{/* The fridge must never depend on audio. */}
  },async coffeeAction(kind){
@@ -352,9 +382,11 @@ export function createCafeAudio(button){
  },stopPhoneRing(){stopPhoneRing()
  },async purchase(){
   try{await start();if(!ctx||ctx.state!=='running'||muted)return;const at=ctx.currentTime;
+   if(!samples.register)await sampleLoads.register;if(playSample('register',.5))return;
    rustle(.09,.12,2400);tone(84,at,.14,.22,fx,'triangle');tone(91,at+.10,.42,.25,fx,'sine');tone(96,at+.11,.30,.10,fx,'sine');
   }catch{/* Sound must not interrupt a purchase. */}
  },update(state,customers,moving,washing,paused){
+  if(paused)sinkWater(false);
   const now=ctx?.currentTime??0,current={held:state.held,out:state.loose?.['order-counter'],brew:state.brew?.remaining??null,sink:state.sinkCup,brew2:state.brew2?.remaining??null,sink2:state.sinkCup2,money:customers.money,returns:state.returns.length,phases:customers.people.map(p=>p.phase)};
   const machines=state.machineVersion?state.stations.filter(m=>m.slots):null;
   if(machines)current.outputs=Object.fromEntries(machines.flatMap(m=>m.slots.map((slot,i)=>[m.id+':'+i,slot.production==='clean'||!!(slot.production&&(slot.production.poured||(!slot.production.manual&&slot.production.remaining===0)))])));
