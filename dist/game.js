@@ -27,7 +27,7 @@ import {startCoffeeLesson,coffeeLessonPaused,coffeeLessonHint} from './coffee-on
 import {createCountertopSync} from './countertop-sync.js?v=worker-counter-wages1';
 import {disposeModel} from './scene-resources.js?v=barista-handoff1';
 import {createSaveStore,consumeGameLaunch,queueGameLaunch} from './save-games.js?v=sad-face6';
-import {createSaveMenu} from './save-menu.js?v=save-only4';
+import {createSaveMenu} from './save-menu.js?v=save-only5';
 const saveStore=createSaveStore({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)});
 // The page reloads to load a save; note where the title music is so the next page carries on from there (opening-screen.js).
 function keepMusicPlaying(){const track=window.maoTitleTrack;try{if(track&&!track.paused)sessionStorage.setItem('mao-music-resume',JSON.stringify({time:track.currentTime,at:Date.now()}))}catch{}}
