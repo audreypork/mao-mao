@@ -238,7 +238,7 @@ export function createCafeAudio(button){
   // Café chatter: a recorded loop ("People talking at cafe ambience", freesound_community, Pixabay Content License,
   // https://pixabay.com/sound-effects/city-people-talking-at-cafe-ambience-6159/), loudness-normalised with a crossfaded seam.
   // It follows the SFX slider. The synthesized cup clinks play on top; titleSource only marks the ambience as running.
-  ambienceTrack??=mediaTrack('cafe-ambience.mp3',.18);
+  ambienceTrack??=mediaTrack('cafe-ambience.mp3',.12);
   if(ambienceTrack){ambienceTrack.sfx=true;fadeTrack(ambienceTrack,1,1.2);ambienceTrack.play().catch(()=>{})}
   titleSource=ctx.createBufferSource();titleSource.buffer=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);titleSource.loop=true;titleSource.connect(ambience);titleSource.start();
   nextAmbience=ctx.currentTime+2;
