@@ -18,12 +18,12 @@ export function tallySteps(receipt){
 }
 const TALLY_DELAY=350,TALLY_GAP=290,TALLY_TWEEN=250;
 const easeOut=t=>1-Math.pow(1-t,3);
-export function createShiftSummary({onOK,createCelebration,getPlayer,onTally,onGoal}={}){
+export function createShiftSummary({onOK,createCelebration,getPlayer,onTally,onTallyStart,onTallyStop,onGoal}={}){
  const dialog=document.createElement('dialog');dialog.className='shift-summary';dialog.setAttribute('aria-labelledby','shift-summary-title');
  dialog.innerHTML=`<div class="shift-stage" aria-hidden="true"></div><h2 id="shift-summary-title"></h2><div class="shift-goal"><div class="shift-goal-numbers"><strong></strong><span></span></div><div class="shift-goal-track" role="progressbar" aria-label="Shift goal"><span></span><i class="shift-goal-star">${STAR}</i></div></div><div class="shift-receipt"></div><button type="button"></button>`;
  document.body.append(dialog);dialog.addEventListener('cancel',event=>event.preventDefault());
  let celebration=null,timers=[],frame=0;const reduced=()=>globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches??false;
- const stopTally=()=>{for(const id of timers)clearTimeout(id);timers=[];if(frame)globalThis.cancelAnimationFrame?.(frame);frame=0};
+ const stopTally=()=>{if(timers.length)onTallyStop?.();for(const id of timers)clearTimeout(id);timers=[];if(frame)globalThis.cancelAnimationFrame?.(frame);frame=0};
  const close=()=>{stopTally();dialog.close();celebration?.stop()};
  dialog.querySelector('button').onclick=()=>{close();onOK()};
  return{close,get active(){return dialog.open},show(round,customers){
@@ -46,6 +46,7 @@ export function createShiftSummary({onOK,createCelebration,getPlayer,onTally,onG
   const instant=reduced();
   if(instant){for(const row of rows)row.classList.add('is-in');paint(receipt.profit);return}
   dialog.classList.add('is-tallying');paint(0);let shown=0;
+  timers.push(setTimeout(()=>onTallyStart?.((TALLY_GAP*(steps.length-1)+TALLY_TWEEN)/1000),TALLY_DELAY));
   const tween=(from,to)=>{
    if(frame)globalThis.cancelAnimationFrame?.(frame);frame=0;
    if(!globalThis.requestAnimationFrame){paint(to);return}

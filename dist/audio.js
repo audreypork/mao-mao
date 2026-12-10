@@ -24,7 +24,7 @@ export function createCafeAudio(button){
  // Recorded station sounds (Pixabay Content License): grinder by Dragon Studio (coffee-pour.mp3 is kept for milk pouring later), machine hum by
  // alex_jauk, sink washing by freesound_community. Trimmed with fades in dist/sfx/; decoded once and played through the SFX bus. Synth versions remain as a
  // fallback until they load. Lesson goal tick (goal-done.mp3) chosen by auds (Pixabay, alexis_gaming_cam).
- const sampleFiles={grind:'coffee-grind.mp3',machine:'coffee-machine-loop.mp3',wash:'sink-wash-loop.mp3',fridgeOpen:'fridge-open.mp3',fridgeClose:'fridge-close.mp3',served:'served-sparkle.mp3',whoosh:'button-whoosh.mp3',shine:'shift-end-shine.mp3',select:'customiser-click.mp3',bell:'shift-start-bell.mp3',pour:'coffee-pour.mp3',titlePop:'title-pop.mp3',smile:'cat-smile-shine.mp3',bin:'bin-drop.mp3',glug:'drink-glug.mp3',pickUp:'pick-up-snap.mp3',putDown:'put-down.mp3',stationUse:'station-use.mp3',register:'register.mp3',water:'sink-water-loop.mp3',click:'button-click.mp3',goalDone:'goal-done.mp3',hoverClink:'menu-hover-clink.mp3',whisk:'matcha-whisk-loop.mp3'},samples={},sampleLoads={};let samplesRequested=false,quietDropUntil=0,waterSource=null,waterGain=null,whiskSource=null,whiskGain=null;
+ const sampleFiles={grind:'coffee-grind.mp3',machine:'coffee-machine-loop.mp3',wash:'sink-wash-loop.mp3',fridgeOpen:'fridge-open.mp3',fridgeClose:'fridge-close.mp3',served:'served-sparkle.mp3',whoosh:'button-whoosh.mp3',shine:'shift-end-shine.mp3',select:'customiser-click.mp3',bell:'shift-start-bell.mp3',pour:'coffee-pour.mp3',titlePop:'title-pop.mp3',smile:'cat-smile-shine.mp3',bin:'bin-drop.mp3',glug:'drink-glug.mp3',pickUp:'pick-up-snap.mp3',putDown:'put-down.mp3',stationUse:'station-use.mp3',register:'register.mp3',water:'sink-water-loop.mp3',click:'button-click.mp3',goalDone:'goal-done.mp3',hoverClink:'menu-hover-clink.mp3',whisk:'matcha-whisk-loop.mp3',tallyMoney:'tally-money.mp3'},samples={},sampleLoads={};let samplesRequested=false,quietDropUntil=0,waterSource=null,waterGain=null,whiskSource=null,whiskGain=null;
  function loadSamples(){
   if(samplesRequested||typeof fetch!=='function')return;samplesRequested=true;
   for(const [name,file] of Object.entries(sampleFiles))sampleLoads[name]=fetch(new URL('./sfx/'+file,import.meta.url)).then(response=>response.arrayBuffer()).then(data=>ctx.decodeAudioData(data)).then(buffer=>{samples[name]=buffer}).catch(()=>{});
@@ -343,20 +343,19 @@ export function createCafeAudio(button){
   if(muted&&value>0)toggleSound();
  }
  function goalDone(){if(muted||!ctx)return;playSample('goalDone',.7)}
- // Abacus bead clack for the end-of-shift tally: a hard wooden knock plus a tiny second bead, pitch climbing each line (wages knock lower).
- function tallyClick(step=0,kind='sale'){
-  if(muted||!ctx||ctx.state!=='running'||document.hidden)return;
-  try{const at=ctx.currentTime,rise=kind==='cost'?.78:Math.pow(1.045,Math.min(step,12));
-   for(const [offset,level] of [[0,1],[.055,.45]]){const t=at+offset;
-    const osc=ctx.createOscillator(),body=ctx.createGain();osc.type='triangle';osc.frequency.setValueAtTime(1150*rise,t);osc.frequency.exponentialRampToValueAtTime(820*rise,t+.04);
-    body.gain.setValueAtTime(0,t);body.gain.linearRampToValueAtTime(.32*level,t+.002);body.gain.exponentialRampToValueAtTime(.0001,t+.07);
-    osc.connect(body);body.connect(fx);osc.start(t);osc.stop(t+.08);osc.onended=()=>{osc.disconnect();body.disconnect()};
-    const tap=ctx.createBufferSource(),band=ctx.createBiquadFilter(),click=ctx.createGain();tap.buffer=noise;band.type='bandpass';band.frequency.value=2600*rise;band.Q.value=2.5;
-    click.gain.setValueAtTime(.5*level,t);click.gain.exponentialRampToValueAtTime(.0001,t+.025);
-    tap.connect(band);band.connect(click);click.connect(fx);tap.start(t,Math.random()*.5,.03);tap.onended=()=>{tap.disconnect();band.disconnect();click.disconnect()};
-   }}catch{/* Sound must never block the summary. */}
+ // auds's "you have money" recording plays softly under the end-of-shift tally and fades out as the last line lands.
+ let tallySource=null;
+ function stopTally(){if(!tallySource)return;const {source,gain}=tallySource;tallySource=null;try{gain.gain.cancelScheduledValues(ctx.currentTime);gain.gain.setTargetAtTime(0,ctx.currentTime,.05);source.stop(ctx.currentTime+.3)}catch{}}
+ function tallyMoney(seconds=2){
+  if(muted||!ctx||ctx.state!=='running'||document.hidden)return;stopTally();
+  const buffer=samples.tallyMoney;if(!buffer)return;
+  try{const at=ctx.currentTime,source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;
+   const end=Math.min(buffer.duration,Math.max(.6,seconds)),fade=.45;
+   gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(.16,at+.08);gain.gain.setValueAtTime(.16,at+end);gain.gain.linearRampToValueAtTime(0,at+end+fade);
+   source.connect(gain);gain.connect(fx);const entry={source,gain};tallySource=entry;source.onended=()=>{if(tallySource===entry)tallySource=null;source.disconnect();gain.disconnect()};source.start(at);source.stop(at+end+fade+.05);
+  }catch{/* Sound must never block the summary. */}
  }
- return {goalDone,tallyClick,wrongOrder,get muted(){return muted},get musicVolume(){return musicVolume},get sfxVolume(){return sfxVolume},setVolume,toggleSound,setTitleScreen,start,shiftMusic,stopCoffeeSounds,stopCloverSpeech,async cloverSpeak(syllable=0){
+ return {goalDone,tallyMoney,stopTally,wrongOrder,get muted(){return muted},get musicVolume(){return musicVolume},get sfxVolume(){return sfxVolume},setVolume,toggleSound,setTitleScreen,start,shiftMusic,stopCoffeeSounds,stopCloverSpeech,async cloverSpeak(syllable=0){
   // Original short vowel-like dog chatter, pitched per syllable; no sampled voices.
   const generation=cloverGeneration;try{await start();if(generation!==cloverGeneration||!ctx||ctx.state!=='running'||muted||document.hidden)return;
    const at=ctx.currentTime,osc=ctx.createOscillator(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
