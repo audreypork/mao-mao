@@ -17,19 +17,20 @@ export function milkLessonHint(kitchen,{near=null,fridgeOpen=false,extraHeld=nul
  const lesson=kitchen.milkLesson;if(!lesson?.started||lesson.complete)return null;
  const held=kitchen.held,brews=kitchen.machineVersion?kitchen.stations.filter(m=>m.type==='coffee').flatMap(m=>m.slots.map(s=>s.production)).filter(Boolean):[kitchen.brew,kitchen.brew2].filter(Boolean),loose=Object.entries(kitchen.loose??{});
  const hint=(target,text,action)=>({target,canInteract:!!action,text:near===target&&action? action:text});
- if(held==='latte')return hint('order-counter','Bring the milk coffee to the customer','Press F to serve the milk coffee!');
- if(extraHeld==='latte')return hint('order-counter','Your friend has the milk coffee, serve it to the customer!');
- if(brews.some(b=>b.drink==='latte'))return hint('coffee','Your milk coffee is ready! Pick it up from the machine','Press F to pick up the milk coffee');
- const ready=loose.find(([,item])=>item==='latte');if(ready)return hint(ready[0],'Pick up the milk coffee and serve it to the customer','Press F to pick up the milk coffee');
- if(held==='milk')return hint('coffee','Bring the milk to the coffee machine','Press F to add the milk to the coffee machine');
- if(held==='coffee')return hint('coffee','Put the coffee back on the machine to add milk','Press F to put the coffee back on the machine');
- if(held&&held!=='clean')return hint('counter','Put down what you’re holding so you can make milk coffee');
+ if(held==='latte')return hint('order-counter','Walk to Rat','Press F to serve');
+ if(extraHeld==='latte')return hint('order-counter','Help your friend serve the Rat');
+ if(brews.some(b=>b.drink==='latte'))return hint('coffee','Pick up your coffee','Press F to pick up');
+ const ready=loose.find(([,item])=>item==='latte');if(ready)return hint(ready[0],'Pick up your coffee','Press F to pick up');
+ if(held==='milk')return hint('coffee','Walk to coffee machine','Press F to add');
+ if(held==='coffee')return hint('coffee','Walk to coffee machine','Press F to put it back');
+ if(held&&held!=='clean')return hint('counter','Put down what you’re holding');
  if(!(kitchen.machineVersion?kitchen.stations.some(m=>m.milk?.amount>0):kitchen.milk?.amount>0)&&extraHeld!=='milk'){
-  if(held==='clean')return hint('coffee','Bring your cup to the coffee machine','Press F to put your cup in the coffee machine');
-  if(fridgeOpen)return hint('fridge','Click the milk to pick it up');
-  return hint('fridge','This customer wants a milk coffee! Open the fridge','Press F to open the fridge!');
+  if(held==='clean')return hint('coffee','Walk to coffee machine','Press F to use');
+  // Inside the fridge the milk glows, so the card has no line.
+  if(fridgeOpen)return hint('fridge','');
+  return hint('fridge','Walk to fridge','Press F to open');
  }
- if(brews.length)return hint('coffee','Let the machine finish making your milk coffee');
- if(held==='clean')return hint('coffee','Bring your cup to the coffee machine','Press F to make coffee with your cup');
- return hint('cups','Now pick up a clean cup to make the coffee','Press F to pick up a clean cup');
+ if(brews.length)return hint('coffee','It’s brewing...');
+ if(held==='clean')return hint('coffee','Walk to coffee machine','Press F to use');
+ return hint('cups','Get a cup','Press F to pick up');
 }

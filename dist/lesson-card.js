@@ -2,24 +2,71 @@
 // the thing to use. Pictures come from the game's own shop portraits and order-card drink art.
 export function lessonGoal(kitchen){
  const coffee=kitchen.coffeeLesson;
- if(coffee&&!coffee.complete)return coffee.washing?'Clean up!':'Make a coffee!';
- if(kitchen.iceLesson?.started&&!kitchen.iceLesson.complete)return 'Make it iced!';
- if(kitchen.milkLesson&&!kitchen.milkLesson.complete)return 'Make a milk coffee!';
+ if(coffee&&!coffee.complete)return coffee.washing?'Clean up':'Make a coffee';
+ if(kitchen.iceLesson?.started&&!kitchen.iceLesson.complete)return 'Make an iced coffee';
+ if(kitchen.milkLesson&&!kitchen.milkLesson.complete)return 'Make a milk coffee';
  return '';
+}
+// Each later lesson keeps one picture for its whole card.
+const GOAL_PICTURE={'Make an iced coffee':'ice-dispenser','Make a milk coffee':'fridge'};
+
+// auds's lesson card pattern: one card per goal with a fixed picture and a plain title, and one line under it
+// (with a pulsing diamond) that changes as you do each part. Finishing a goal ticks the card off.
+// Copy rule: every line starts with a verb, no full stops.
+export function lessonCardModel(kitchen,{near=null,moved=true,goal='',step=null}={}){
+ const lesson=kitchen.coffeeLesson,held=kitchen.held,loose=Object.values(kitchen.loose??{});
+ const atWindow=near==='order-counter'||near==='return-counter';
+ if(lesson&&!lesson.complete){
+  if(!lesson.washing){
+   if(!moved)return{id:'move',title:'Use WASD to move around',sub:'',picture:'wasd'};
+   const brew=kitchen.brew??kitchen.brew2,ready=brew&&!brew.manual&&brew.remaining<=0;
+   if(held==='coffee'||ready||loose.includes('coffee'))return{id:'serve',title:'Serve a Rat',picture:'rat',
+    sub:held==='coffee'?(atWindow?'Press F to serve':'Walk to Rat'):'Pick up your coffee'};
+   let sub;
+   if(brew&&!brew.manual)sub='It’s brewing...';
+   else if(brew)sub=(brew.prep??0)>0?'Finish making the coffee':near==='coffee'?'Press F to use':'Walk to coffee machine';
+   else if(held==='clean')sub=near==='coffee'?'Press F to use':'Walk to coffee machine';
+   else if(held)sub='Put down what you’re holding';
+   else sub='Pick up a clean cup';
+   return{id:'coffee',title:'Make a coffee',sub,picture:'coffee'};
+  }
+  // One clean-up card: bring back what the Rat left (empty the mystery drink first), then wash it.
+  let sub;
+  if(lesson.trash&&lesson.trash!=='emptied'){
+   if(lesson.trash==='waiting')sub='Pick up dirty cup';
+   else if(lesson.trash==='ready')sub=atWindow?'Press F to pick up':'Walk to Rat';
+   else sub=held==='coffee'?(near==='bin'?'Press F to empty':'Go to bin'):'Pick up dirty cup';
+  }
+  else if(held==='dirty'||kitchen.sinkCup==='dirty')sub=near==='sink'?'Press F to wash':'Go to sink';
+  else if(kitchen.returns?.includes('dirty'))sub=atWindow?'Press F to pick up':'Walk to Rat';
+  else sub='Pick up dirty cup';
+  return{id:'clean',title:'Clean up',sub,picture:'dirty-cup'};
+ }
+ if(!step)return null;
+ return{id:'goal:'+goal,title:goal,sub:step.text,picture:GOAL_PICTURE[goal]??step.target};
 }
 
 export function createLessonCard(){
  const card=document.createElement('div');card.className='lesson-card';card.setAttribute('role','status');card.setAttribute('aria-live','polite');card.hidden=true;
- card.innerHTML='<span class="lesson-card-art" aria-hidden="true"></span><span class="lesson-card-text"><strong></strong><span></span></span>';
+ card.innerHTML='<span class="lesson-card-art" aria-hidden="true"></span><span class="lesson-card-text"><span class="lesson-card-title"></span><span class="lesson-card-sub"><i class="lesson-diamond" aria-hidden="true"></i><span></span></span></span>';
  document.body.append(card);
- const art=card.querySelector('.lesson-card-art'),title=card.querySelector('strong'),body=card.querySelector('.lesson-card-text>span');
- let shownArt=null;
+ const art=card.querySelector('.lesson-card-art'),title=card.querySelector('.lesson-card-title'),sub=card.querySelector('.lesson-card-sub'),body=sub.querySelector('span');
+ let shownArt=null,doneUntil=0;
+ const CHECK='<svg class="lesson-card-check" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#5f8a55"/><path d="M14 24.5l7 7 13-14" fill="none" stroke="#fffaf0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  return{
-  hide(){card.hidden=true},
+  get celebrating(){return performance.now()<doneUntil},
+  // A finished goal: its picture flips into a check, then the card moves on.
+  complete({goal,text,picture},ms=1400){
+   doneUntil=performance.now()+ms;card.hidden=false;card.classList.add('is-done');card.classList.remove('no-art');
+   title.textContent=goal;body.textContent=text;sub.hidden=!text;
+   art.innerHTML=(picture?.src?`<img class="lesson-card-old" src="${picture.src}" alt="">`:picture?.html?`<span class="lesson-card-old">${picture.html}</span>`:'')+CHECK;shownArt=null;
+  },
+  hide(){if(this.celebrating)return;card.classList.remove('is-done');card.hidden=true},
   show({goal,text,picture}){
-   card.hidden=!text;if(card.hidden)return;
-   if(title.textContent!==goal)title.textContent=goal;title.hidden=!goal;
-   if(body.textContent!==text)body.textContent=text;
+   if(this.celebrating)return;card.classList.remove('is-done');
+   card.hidden=!goal;if(card.hidden)return;
+   if(title.textContent!==goal)title.textContent=goal;
+   if(body.textContent!==text){body.textContent=text;sub.classList.remove('is-new');void sub.offsetWidth;sub.classList.add('is-new')}sub.hidden=!text;
    const key=picture?.src??picture?.html??'';
    if(key!==shownArt){shownArt=key;art.innerHTML=picture?.src?`<img src="${picture.src}" alt="">`:picture?.html??''}
    card.classList.toggle('no-art',!key);
