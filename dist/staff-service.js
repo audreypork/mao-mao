@@ -1,4 +1,4 @@
-import {GRID,occupied} from './layout.js?v=counter-front1';
+import {GRID,occupied,centerOf} from './layout.js?v=counter-front1';
 import {ingredients,RECIPES,recipeForCup,missingIngredients,addColdMilk,addIngredient,containsIngredient,isColdMilkCup} from './recipes.js?v=barista-handoff1';
 import {machineSlotState} from './machines.js?v=machine-rewards1';
 import {inWorkArea} from './staff-area.js?v=worker-area1';
@@ -30,7 +30,14 @@ export function serviceCornerTargets(layout,piece,rotation){
 function go(ctx,counter,rotation,label){
  const {person}=ctx;person.task??={phase:'plan'};person.task.destinationLabel=label;
  const path=route(ctx,counter,rotation);if(!path){const piece=ctx.layout.find(p=>p.id===counter&&!p.stored),at=ctx.approach(ctx.layout,piece,rotation);person.blocked=at&&!inWorkArea(person.workArea,at)?label+' — outside my work area':label;return false}
- if(!ctx.walk(path.target))return false;ctx.facePiece(person,path.piece);return true;
+ const point=serviceSpot(path.piece,path.target);if(!ctx.walk(point?{...path.target,point}:path.target))return false;ctx.facePiece(person,path.piece);return true;
+}
+// Step right up to the piece like the player does, staying inside the approach square.
+// Corner reaches keep to the square's centre so nobody cuts across furniture.
+export function serviceSpot(piece,target){
+ if(!piece||!target)return null;const c=centerOf(piece.column,piece.row),t=centerOf(target.column,target.row),dx=t.x-c.x,dz=t.z-c.z,d=Math.hypot(dx,dz);
+ if(d<1e-6||(Math.abs(dx)>1e-6&&Math.abs(dz)>1e-6))return null;
+ const gap=GRID.size/2+(piece.kind==='order-counter'?.05:.3);return{x:c.x+dx/d*gap,z:c.z+dz/d*gap};
 }
 function clearTask(ctx){const ticket=ctx.drinks.find(d=>d.id===ctx.person.task?.drinkId);if(ticket?.owner===ctx.person.id)ticket.owner=null;ctx.person.task=null}
 function freeCounter(ctx){return ctx.layout.find(p=>p.kind==='counter'&&!p.stored&&!ctx.kitchen.loose[p.id]&&!ctx.kitchen.stations.some(s=>s.counter===p.id)&&route(ctx,p.id,p.rotation))}

@@ -4,7 +4,7 @@ import {tickServer,tickWasher} from './staff-service.js?v=iced-barista1';
 import {preparationCustomers} from './order-queue.js';
 import {workerAreaSize,rollWorkerArea,squareWorkArea,inWorkArea} from './staff-area.js?v=recruit-rarity1';
 import {rollSpeed,rollSpecialty} from './recruit-rarity.js';
-import {canPassActors} from './player-movement.js?v=worker-counter-wages1';
+import {canPassActors,CAT_CLEARANCE} from './player-movement.js?v=worker-counter-wages1';
 import {syncStaffOrders,canWorkDrink} from './staff-orders.js?v=dirty-handoff2';
 import {startAutoMilk} from './milk.js?v=ready-milk1';
 import {addMatchaMilk} from './matcha.js?v=barista-handoff1';
@@ -143,6 +143,8 @@ const openTile=(layout,p)=>p.column>=0&&p.column<GRID.columns&&p.row>=0&&p.row<G
 function approach(layout,piece,rotation){
  if(!piece||piece.stored)return null;const [dx,dz]=directions[piece.kind==='counter'?piece.rotation??0:rotation??piece.rotation??0];const p={column:piece.column+dx,row:piece.row+dz};return openTile(layout,p)?p:null;
 }
+// Walking a square-to-square leg must keep a body's width from anyone standing nearby.
+function clearOfActor(a,b,actor){const dx=b.x-a.x,dz=b.z-a.z,l=dx*dx+dz*dz,t=l?Math.max(0,Math.min(1,((actor.x-a.x)*dx+(actor.z-a.z)*dz)/l)):0;return Math.hypot(a.x+dx*t-actor.x,a.z+dz*t-actor.z)>=CAT_CLEARANCE}
 export function staffPath(layout,position,destination,bounds=null,avoid=[]){
  const within=p=>inWorkArea(bounds,p);
  if(!within(destination??{}))return null;
@@ -150,7 +152,7 @@ export function staffPath(layout,position,destination,bounds=null,avoid=[]){
  const start=tileAt(position.x,position.z);if(!openTile(layout,start))return null;
  const queue=[start],seen=new Map([[cellKey(start),null]]);let found=false;
  for(let i=0;i<queue.length;i++){const p=queue[i];if(cellKey(p)===cellKey(destination)){found=true;break}
-  for(const [dx,dz] of directions){const next={column:p.column+dx,row:p.row+dz},key=cellKey(next);if(openTile(layout,next)&&(cellKey(next)===cellKey(destination)||avoid.every(actor=>{const c=centerOf(next.column,next.row);return Math.hypot(c.x-actor.x,c.z-actor.z)>.5}))&&(within(next)||(!within(start)&&!within(p)))&&!seen.has(key)){seen.set(key,p);queue.push(next)}}
+  for(const [dx,dz] of directions){const next={column:p.column+dx,row:p.row+dz},key=cellKey(next);if(openTile(layout,next)&&(avoid.every(actor=>clearOfActor(centerOf(p.column,p.row),centerOf(next.column,next.row),actor)))&&(within(next)||(!within(start)&&!within(p)))&&!seen.has(key)){seen.set(key,p);queue.push(next)}}
  }
  if(!found)return null;const path=[];let at=destination;while(at){path.unshift(centerOf(at.column,at.row));at=seen.get(cellKey(at))}return path;
 }
@@ -160,13 +162,14 @@ function workerPath(person,layout,target){if(!person.motion||!target)return null
 function unreachableTask(person){if(staffRole(person)!=='barista')return person.task?.destinationLabel??'Cannot reach work area';const phase=person.task?.phase;return phase==='fetch'||phase==='plan'?'Cannot reach cup':phase==='milk-fetch'?'Cannot reach milk fridge':phase==='return'?'No reachable space to put this down':'Cannot reach machine'}
 function walk(person,layout,target,dt,players,reach=0){
  const path=(reach?staffPath(layout,person.motion,target,person.workArea,players):null)??workerPath(person,layout,target);if(!path){person.blocked=unreachableTask(person);return false}
- const destination=centerOf(target.column,target.row);if(reach&&Math.hypot(person.motion.x-destination.x,person.motion.z-destination.z)<=reach)return true;
+ if(target.point)path.push({x:target.point.x,z:target.point.z});
+ const destination=target.point??centerOf(target.column,target.row);if(reach&&Math.hypot(person.motion.x-destination.x,person.motion.z-destination.z)<=reach+1e-4)return true;
  // Recenter only along the current corridor, never cut diagonally through a corner.
  if(path.length>1){const next=path[1];if((Math.abs(next.x-person.motion.x)<.001||Math.abs(next.z-person.motion.z)<.001)&&Math.hypot(next.x-person.motion.x,next.z-person.motion.z)<=GRID.size+.001)path.shift()}
  let budget=Math.max(0,dt)*(person.speed??WALK_SPEED);
  for(const point of path){const dx=point.x-person.motion.x,dz=point.z-person.motion.z,distance=Math.hypot(dx,dz);if(distance<.001)continue;if(budget<=0)return false;
   const amount=Math.min(Math.max(0,distance-(point===path[path.length-1]?reach:0)),budget),x=person.motion.x+dx/distance*amount,z=person.motion.z+dz/distance*amount;
-  if(!canPassActors(person.motion,{x,z},players)){person.blocked=unreachableTask(person)+' — someone is in the way';return false}
+  if(!canPassActors(person.motion,{x,z},players)){if(reach&&Math.hypot(person.motion.x-destination.x,person.motion.z-destination.z)<=GRID.size*.75)return true;person.blocked=unreachableTask(person)+' — someone is in the way';return false}
   person.motion.angle=Math.atan2(dx,dz);person.motion.x=x;person.motion.z=z;person.moving=true;budget-=amount;if(amount<distance)return false;
  }
  return true;
@@ -215,14 +218,14 @@ export function tickStaff(kitchen,customers,dt,lockedIds=[],extraHeld=null,layou
   person.motion??=staffPosition(kitchen,layout,person);if(!person.motion)continue;
   if(staffRole(person)!=='barista'){
    person.workArea=staffWorkArea(kitchen,layout,person);
-   const context={kitchen,customers,person,dt,lockedIds,layout,drinks,team,approach,workerPath,facePiece,walk:(target)=>walk(person,layout,target,dt,[...players,...team.filter(p=>p!==person&&p.present&&p.motion).map(p=>p.motion)],.55)};
+   const context={kitchen,customers,person,dt,lockedIds,layout,drinks,team,approach,workerPath,facePiece,walk:(target)=>walk(person,layout,target,dt,[...players,...team.filter(p=>p!==person&&p.present&&p.motion).map(p=>p.motion)],.05)};
    changed=(staffRole(person)==='server'?tickServer(context):tickWasher(context))||changed;continue;
   }
   let icedBlocked=null;
   // With no server on duty, an idle barista finishes iced orders (cold milk, ice) and serves them.
   if(person.task?.service||(!person.task&&!person.held&&!team.some(p=>p.onDuty&&staffRole(p)==='server'))){
    person.workArea=staffWorkArea(kitchen,layout,person);
-   const context={kitchen,customers,person,dt,lockedIds,layout,drinks,team,approach,workerPath,facePiece,icedOnly:true,walk:(target)=>walk(person,layout,target,dt,[...players,...team.filter(p=>p!==person&&p.present&&p.motion).map(p=>p.motion)],.55)};
+   const context={kitchen,customers,person,dt,lockedIds,layout,drinks,team,approach,workerPath,facePiece,icedOnly:true,walk:(target)=>walk(person,layout,target,dt,[...players,...team.filter(p=>p!==person&&p.present&&p.motion).map(p=>p.motion)],.05)};
    const served=tickServer(context);changed=served||changed;if(person.task?.service||served)continue;person.blocked=null;icedBlocked=context.icedBlocked;
   }
   let ticket=drinks.find(d=>d.id===person.task?.drinkId);

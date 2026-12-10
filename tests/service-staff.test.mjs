@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {initialStations,tickAutoSink} from '../dist/stations.js';
 import {migrateMachines,forMachines,machineSlotState} from '../dist/machines.js';
 import {recruitCandidates,hireBarista,staffMembers,staffStations,confirmStaff,assignStaff,startStaffShift,endStaffShift,tickStaff,baristaWage,staffWorkArea,staffWorldPositions} from '../dist/staff.js';
-import {centerOf,tileAt} from '../dist/layout.js';
+import {centerOf,tileAt,GRID} from '../dist/layout.js';
 import {workerAreaSize,inWorkArea} from '../dist/staff-area.js';
 import {createPhone} from '../dist/phone.js';
 import {phoneHarness} from './helpers/phone-dom.mjs';
@@ -165,4 +165,16 @@ test('washer can reach an exposed bin corner while staying inside its work area'
  w.held='coffee';until(s,()=>w.held==='dirty');
  assert.deepEqual(tileAt(w.motion.x,w.motion.z),{column:2,row:3});
  assert.equal(inWorkArea(w.workArea,tileAt(w.motion.x,w.motion.z)),true);
+});
+
+function serveWith(s,players,max=2000){const p=s.k.staff.members[0];for(let i=0;i<max&&!s.k.loose['order-counter'];i++){forMachines(s.k,'sink',v=>tickAutoSink(v,.1));tickStaff(s.k,s.c,.05,[],null,s.layout,players)}return p}
+test('server steps right up to the serving counter like the player does',()=>{
+ const s=scene();hire(s,'server');open(s);coffee(s);const p=serveWith(s,[]);assert.equal(s.k.loose['order-counter'],'coffee');
+ const counter=centerOf(0,2);assert.ok(p.motion.x-counter.x<=GRID.size/2+.15,'stands at the counter, not a square away: '+p.motion.x);
+});
+test('server walks around a person standing beside its path instead of stopping',()=>{
+ const s=scene('iced-latte');hire(s,'server');open(s);coffee(s);const a=centerOf(1,2);serveWith(s,[{x:a.x+.6,z:a.z}]);assert.equal(s.k.loose['order-counter'],'iced-latte');
+});
+test('server still gets ice when someone stands at the ice dispenser',()=>{
+ const s=scene('iced-coffee');hire(s,'server');open(s);coffee(s);const a=centerOf(3,3);serveWith(s,[{x:a.x,z:a.z+.3}]);assert.equal(s.k.loose['order-counter'],'iced-coffee');
 });
