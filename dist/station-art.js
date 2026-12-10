@@ -30,7 +30,7 @@ export function stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label}){
  for(const z of [-.455,.455])box(.88,.29,.035,steel,0,-.15,z,g);
  box(.89,.025,.89,dark,0,-.295,0,g);
  const water=mat('sinkWater','#268fba',.18,.12);
- water.transparent=true;water.opacity=.48;water.depthWrite=false;box(.875,.012,.875,water,0,-.065,0,g);
+ water.transparent=true;water.opacity=.48;water.depthWrite=false;box(.875,.012,.875,water,0,-.065,0,g).userData.keepColor=true;
  cylinder(.06,.06,.035,steel,0,.033,-.51,g);
  pipe([[0,.045,-.51],[0,.43,-.51],[0,.54,-.43],[0,.54,-.13],[0,.43,.01]],.026,steel,g);
  }
