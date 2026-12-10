@@ -96,7 +96,7 @@ test('matcha unlocks on completed shift profit, not the wallet or day',()=>{
 });
 
 test('matcha automation has no extra profit gate after buying the station',()=>{
- const u=initialUpgrades(),wallet={money:70};
+ const u=initialUpgrades(),wallet={money:90};
  assert.equal(purchaseUpgrade(u,wallet,'matcha',true,true,60).ok,true);
  assert.equal(purchaseUpgrade(u,wallet,'matcha-auto',true,true,60).ok,true);
  assert.equal(wallet.money,0);assert.equal(u.matchaAuto,true);
