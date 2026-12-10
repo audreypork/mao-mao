@@ -21,7 +21,7 @@ test('first order after the matcha station arrives is a matcha latte with its ow
  assert.equal(lessonGoal(s),'Make a matcha');
  assert.deepEqual(matchaLessonHint(s),{target:'cups',canInteract:true,text:'Go to the cup station'});
  s.held='clean';assert.equal(matchaLessonHint(s).text,'Go to matcha station');
- assert.equal(matchaLessonHint(s,{near:'matcha'}).text,'Press F to use');
+ assert.equal(matchaLessonHint(s,{near:'matcha'}).text,'Press F to put the cup down');
  useStation(s,target);assert.equal(s.held,null);assert.equal(matchaLessonHint(s).text,'Make the matcha');
  for(const a of ['scoop','water'])prepareMatcha(s,a);for(let i=0;i<20;i++)prepareMatcha(s,'whisk',.08);prepareMatcha(s,'pour');
  assert.equal(matchaLessonHint(s).text,'Get milk');assert.equal(matchaLessonHint(s,{fridgeOpen:true}).text,'');

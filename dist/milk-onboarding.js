@@ -25,12 +25,12 @@ export function milkLessonHint(kitchen,{near=null,fridgeOpen=false,extraHeld=nul
  if(held==='coffee')return hint('coffee','Walk to coffee machine','Press F to put it back');
  if(held&&held!=='clean')return hint('counter','Put down what you’re holding');
  if(!(kitchen.machineVersion?kitchen.stations.some(m=>m.milk?.amount>0):kitchen.milk?.amount>0)&&extraHeld!=='milk'){
-  if(held==='clean')return hint('coffee','Walk to coffee machine','Press F to use');
+  if(held==='clean')return hint('coffee','Walk to coffee machine','Press F to put the cup down');
   // Inside the fridge the milk glows, so the card has no line.
   if(fridgeOpen)return hint('fridge','');
   return hint('fridge','Walk to fridge','Press F to open');
  }
  if(brews.length)return hint('coffee','It’s brewing...');
- if(held==='clean')return hint('coffee','Walk to coffee machine','Press F to use');
+ if(held==='clean')return hint('coffee','Walk to coffee machine','Press F to put the cup down');
  return hint('cups','Go to the cup station','Press F to pick up a cup');
 }
