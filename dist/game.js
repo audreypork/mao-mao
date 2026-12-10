@@ -77,7 +77,7 @@ import {tickAutoMilk,takeFridgeMilk} from './milk.js?v=ready-milk1';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
 import {createStationCloseups} from './closeups.js?v=lesson-copy2';
-import {createCafeAudio} from './audio.js?v=milk-pour1';
+import {createCafeAudio} from './audio.js?v=hover-clink2';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=cat-customiser6';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=get-coffee1';
 import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=no-overlap1';
@@ -471,6 +471,8 @@ const countertops=savedGame?.kitchen??initialStations({unplaced:true}),stationMo
 function buttonSound(button){if(button.matches('.mug-start'))return 'title';if(button.id==='openingSaved'||button.closest('.save-menu')&&button.textContent.trim()==='Load')return 'pop';if(button.matches('.cafe-naming-start')||button.matches('.cat-done')&&button.textContent.trim()==='Start')return 'start';if(button.matches('#startRound'))return 'key';if(button.matches('.mug,.btn')||getComputedStyle(button).getPropertyValue('--btn-tilt').trim())return 'click';return 'select'}
 document.addEventListener('click',e=>{const pressed=e.target?.closest?.('button');if(!pressed||pressed.disabled||pressed.id==='soundBtn')return;const kind=buttonSound(pressed);cafeAudio.buttonPress(kind);
  if(kind==='start'||kind==='title')setTimeout(()=>{if(!pressed.isConnected||!pressed.getClientRects().length||pressed.closest('dialog:not([open]),[hidden]'))cafeAudio.buttonPress('whoosh')},kind==='title'?360:320)},true);
+// Hovering the title menu's Start and Load mugs gives a light cup clink (once per entry, not on every child element).
+document.addEventListener('pointerover',e=>{const mug=e.target?.closest?.('.mug-start,#openingSaved');if(!mug||mug.disabled||mug.contains(e.relatedTarget))return;cafeAudio.menuHover()});
 const stationCloseups=createStationCloseups({onCoffeeSound:kind=>cafeAudio.coffeeAction(kind),onFridgeDoor:kind=>cafeAudio.fridgeDoor(kind),stopCoffeeSounds:()=>cafeAudio.stopCoffeeSounds(),state:countertops,refresh:refreshCups,clearInput,focusGame:()=>{finishStationVisit();canvas.focus();captureMouseLook()}});
 const art=stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label});
 for(const station of countertops.stations){const model=art.station(station.type??station.id);model.traverse(m=>m.userData.stationId=station.id);stationModels.set(station.id,model)}
