@@ -23,7 +23,7 @@ export function createSaveMenu({store,getGame,canSave,canLoad=()=>true,onLaunch,
    const add=(label,fn,disabled=false,kind='load')=>{const button=document.createElement('button');button.className='save-'+kind;button.textContent=label;button.disabled=disabled;button.onclick=fn;actions.append(button)};
    // From the title it's a load menu; in a game it only saves (Overwrite a used slot, Save an empty one).
    if(startup){if(entry)add('Load',()=>launch('load',id,true),!canLoad())}
-   else add(entry||error?'Overwrite':'Save',()=>save(id,!!entry||!!error),!canSave(),'save');
+   else add(entry||error?'Overwrite':'Save',()=>save(id,!!entry||!!error),!canSave(),entry||error?'overwrite':'save');
 
    card.append(actions);slots.append(card);
   }
