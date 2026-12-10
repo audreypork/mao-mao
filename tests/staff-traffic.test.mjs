@@ -16,7 +16,7 @@ function run(roles,orders,label){
   const atMachine=!roles.some(([r])=>r==='server')&&k.stations.flatMap(m=>(m.slots??[]).map((s,ix)=>({m,s,ix}))).find(({s})=>s.production?.drink===want&&(s.production.poured||s.production.remaining===0||s.production.ready));
   if(done||atMachine){if(done)delete k.loose['order-counter'];else atMachine.s.production=null;served++;k.stations.find(m=>m.id==='cups').cups=3;c.people=queue.length?[{phase:'waiting',order:queue.shift(),elapsed:0}]:[]}
   for(let a=0;a<team.length;a++)for(let b=a+1;b<team.length;b++)if(team[a].motion&&team[b].motion)min=Math.min(min,Math.hypot(team[a].motion.x-team[b].motion.x,team[a].motion.z-team[b].motion.z));
-if(team.some(p=>/in the way/.test(p.blocked??''))){stuck+=.05;maxStuck=Math.max(maxStuck,stuck)}else stuck=0;
+if(team.some(p=>p.blocked==='Excuse me!')){stuck+=.05;maxStuck=Math.max(maxStuck,stuck)}else stuck=0;
  }
  return{served,min,maxStuck};
 }

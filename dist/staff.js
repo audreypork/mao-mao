@@ -167,7 +167,7 @@ function unreachableTask(person){if(staffRole(person)!=='barista')return person.
 // Other staff, set per worker by tickStaff. Staff never walk into each other. When one worker
 // is held up by another, the one in the way (or, if they block each other, the lower role and
 // then the later hire) steps into a free nearby square for a moment so both can carry on.
-let staffActors=[];export const STAFF_CLEARANCE=.85;
+let staffActors=[];export const STAFF_CLEARANCE=.85;export const EXCUSE_ME='Excuse me!';
 const GIVE_WAY_AFTER=.4,ASIDE_HOLD=1.2,ASIDE_TIMEOUT=3,SQUEEZE_AFTER=6,ROLE_RANK={server:0,washer:1,barista:2};
 function blockerOf(from,to,actors){return actors.find(o=>!canPass(from,to,[o]))}
 export function givesWay(a,b){const ra=ROLE_RANK[staffRole(a)],rb=ROLE_RANK[staffRole(b)];return ra!==rb?ra<rb:String(a.id)>String(b.id)}
@@ -191,7 +191,7 @@ function resolveStaffBlocks(team,layout){
 function returnHome(kitchen,layout,person,dt,players){
  const machine=kitchen.stations.find(m=>m.id===person.machineId&&m.counter),home=approach(layout,layout.find(p=>p.id===machine?.counter),machine?.rotation);if(!home||!person.motion)return false;
  const c=centerOf(home.column,home.row);if(Math.hypot(person.motion.x-c.x,person.motion.z-c.z)<.01)return false;person.workArea=staffWorkArea(kitchen,layout,person);
- const moved=walk(person,layout,home,dt,players);if(!moved&&/in the way/.test(person.blocked??''))person.blocked=null;return moved;
+ const moved=walk(person,layout,home,dt,players);if(!moved&&person.blocked===EXCUSE_ME)person.blocked=null;return moved;
 }
 function stepAside(person,layout,dt,players){
  const s=person.stepAside,c=centerOf(s.tile.column,s.tile.row);s.time-=dt;
@@ -214,7 +214,7 @@ function walk(person,layout,target,dt,players,reach=0,staff=staffActors){
    if(staffBlock&&Math.hypot(person.motion.x-destination.x,person.motion.z-destination.z)<=GRID.size*.75)return true;
    if(staffBlock){person.blockedBy=staffBlock.id;person.blockedTarget=target;person.staffWait=(person.staffWait??0)+Math.max(0,dt)}
    // Last resort if nobody can step aside: squeeze past rather than wait forever.
-   if(!staffBlock||person.staffWait<=SQUEEZE_AFTER){person.blocked=unreachableTask(person)+'. Someone is in the way';return false}}
+   if(!staffBlock||person.staffWait<=SQUEEZE_AFTER){person.blocked=EXCUSE_ME;return false}}
   person.motion.angle=Math.atan2(dx,dz);person.motion.x=x;person.motion.z=z;person.moving=true;budget-=amount;if(amount<distance)return false;
  }
  return true;
