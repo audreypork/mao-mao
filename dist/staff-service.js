@@ -46,6 +46,7 @@ function serverCanFinish(cup,recipe){
  return missing.length===0||RECIPES[recipe]?.includes('ice')&&missing.every(i=>['milk','ice'].includes(i))&&!(missing.includes('ice')&&containsIngredient(cup,'milk')&&!isColdMilkCup(cup));
 }
 function drinkSource(ctx,ticket){
+ if(ctx.icedOnly&&!RECIPES[ticket.recipe]?.includes('ice'))return null;
  if(!ticket.ready||!serverCanFinish(ticket.cup,ticket.recipe))return null;
  for(const machine of ctx.kitchen.stations){if(!machine.slots||!machine.counter||ctx.lockedIds.includes(machine.id))continue;
   for(let index=0;index<machine.slots.length;index++){const slot=machine.slots[index],cup=machineSlotState(machine,index).output;
@@ -65,6 +66,7 @@ function takeDrink(ctx,source,ticket){
  }
  person.held=source.cup;ticket.location='staff:'+person.id;ticket.machineId=null;return true;
 }
+function canFinishIced(ctx,cup,recipe){const missing=missingIngredients(cup,recipe)??[],need=[missing.includes('milk')&&!ingredientFixture(ctx,'fridge')&&'milk fridge',missing.includes('ice')&&!ingredientFixture(ctx,'ice-dispenser')&&'ice dispenser',!route(ctx,'order-counter',1)&&'serving counter'].filter(Boolean);if(need.length)ctx.icedBlocked='Iced order: cannot reach '+need.join(' or ');return !need.length}
 function ingredientFixture(ctx,kind){return ctx.layout.find(p=>p.kind===kind&&!p.stored&&route(ctx,p.id,p.rotation))}
 
 export function tickServer(ctx){
@@ -76,8 +78,10 @@ export function tickServer(ctx){
   let found=false;
   for(const d of [...drinks].sort((a,b)=>Number(customers.people[b.customerIndex]?.phase==='waiting')-Number(customers.people[a.customerIndex]?.phase==='waiting'))){if(d.owner&&d.owner!==person.id)continue;const source=drinkSource(ctx,d);if(!source)continue;if(customers.people[d.customerIndex]?.phase!=='waiting'&&source.kind==='loose'&&missingIngredients(source.cup,d.recipe)?.length===0)continue;found=true;
    if(!route(ctx,source.counter,source.rotation))continue;
+   // A barista covering for a missing server only starts a cup it can finish and serve.
+   if(ctx.icedOnly&&!canFinishIced(ctx,source.cup,d.recipe))continue;
    // Reserve the ticket, not a copy of its cup. Revalidate after walking.
-   ticket=d;d.owner=person.id;person.task={phase:'fetch',drinkId:d.id,recipe:d.recipe,source};break;
+   ticket=d;d.owner=person.id;person.task={phase:'fetch',drinkId:d.id,recipe:d.recipe,source,service:true};break;
   }
   if(!person.task){if(found)person.blocked='Cannot reach finished drink';return false}
  }

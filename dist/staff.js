@@ -1,6 +1,6 @@
 import {createRouteCache} from './performance-budget.js?v=performance1';
 import {staffRole} from './staff-roles.js';
-import {tickServer,tickWasher} from './staff-service.js?v=counter-front1';
+import {tickServer,tickWasher} from './staff-service.js?v=iced-barista1';
 import {preparationCustomers} from './order-queue.js';
 import {workerAreaSize,rollWorkerArea,squareWorkArea,inWorkArea} from './staff-area.js?v=recruit-rarity1';
 import {rollSpeed,rollSpecialty} from './recruit-rarity.js';
@@ -218,10 +218,17 @@ export function tickStaff(kitchen,customers,dt,lockedIds=[],extraHeld=null,layou
    const context={kitchen,customers,person,dt,lockedIds,layout,drinks,team,approach,workerPath,facePiece,walk:(target)=>walk(person,layout,target,dt,[...players,...team.filter(p=>p!==person&&p.present&&p.motion).map(p=>p.motion)],.55)};
    changed=(staffRole(person)==='server'?tickServer(context):tickWasher(context))||changed;continue;
   }
+  let icedBlocked=null;
+  // With no server on duty, an idle barista finishes iced orders (cold milk, ice) and serves them.
+  if(person.task?.service||(!person.task&&!person.held&&!team.some(p=>p.onDuty&&staffRole(p)==='server'))){
+   person.workArea=staffWorkArea(kitchen,layout,person);
+   const context={kitchen,customers,person,dt,lockedIds,layout,drinks,team,approach,workerPath,facePiece,icedOnly:true,walk:(target)=>walk(person,layout,target,dt,[...players,...team.filter(p=>p!==person&&p.present&&p.motion).map(p=>p.motion)],.55)};
+   const served=tickServer(context);changed=served||changed;if(person.task?.service||served)continue;person.blocked=null;icedBlocked=context.icedBlocked;
+  }
   let ticket=drinks.find(d=>d.id===person.task?.drinkId);
   if(person.task&&!ticket&&person.task.phase!=='return'){if(person.held)person.task.phase='return';else person.task=null}
   if(!person.task){ticket=drinks.find(d=>canWorkDrink(d,person,kitchen));if(ticket){ticket.owner=person.id;person.task={recipe:ticket.recipe,drinkId:ticket.id,job:person.job,phase:'plan'}}}
-  if(!person.task)continue;
+  if(!person.task){if(icedBlocked)person.blocked=icedBlocked;continue}
   changed=workStation(kitchen,customers,person,Math.max(0,dt),lockedIds,extraHeld,layout,players,ticket)||changed;
   if(ticket&&!person.task)ticket.owner=null;
  }
