@@ -8,7 +8,7 @@ import {renderStaffBlockage} from './staff-blockage.js';
 import {createStaffRangeArt} from './staff-range-art.js?v=name-tag1';
 import {grantMachineRewards} from './machine-rewards.js?v=gift-check1';
 import {animateSteam} from './drink-steam.js?v=barista-handoff1';
-import {catPortrait,catReadingPortrait,ratPortrait,dirtyCupPortrait} from './cat-portrait.js?v=lesson-card4';
+import {catPortrait,catReadingPortrait,ratPortrait,dirtyCupPortrait} from './cat-portrait.js?v=lesson-card5';
 import {setMugCat,startMugSteam} from './start-mug.js?v=mug1';
 import {createShiftSummary} from './shift-summary.js?v=sad-face1';
 import {iceDispenserArt,deliverIceDispenser} from './ice-dispenser.js?v=gift-check1';
