@@ -1,6 +1,7 @@
 import {withTrayPickup,isTrayCup} from './tray.js?v=tray-cups1';
 import {matchaSlot,machineView} from './machines.js?v=machine-rewards1';
 import {coffeeLessonHint} from './coffee-onboarding.js?v=no-stops1';
+import {matchaLessonHint} from './matcha-onboarding.js?v=2';
 import {milkLessonHint} from './milk-onboarding.js?v=lesson-copy1';
 import {iceDrink,isDrink} from './drinks.js?v=barista-handoff1';
 import {startAutoMilk,returnFridgeMilk,addFridgeMilk} from './milk.js?v=ready-milk1';
@@ -15,7 +16,7 @@ export function useStation(state,target,extraHeld=null){
 }
 function performStation(state,target,extraHeld=null){
  const machine=stationAt(state,target.id);if(machine?.slots&&!state.machineView)return useStation(machineView(state,machine.id,machine.type==='matcha'?matchaSlot(machine,state.held):0),target,extraHeld);
- const lesson=coffeeLessonHint(state,{extraHeld})??milkLessonHint(state,{extraHeld});
+ const lesson=coffeeLessonHint(state,{extraHeld})??milkLessonHint(state,{extraHeld})??matchaLessonHint(state);
  const targetStation=stationAt(state,target.id),targetName=targetStation?.type??targetStation?.id??target.kind;
  if(lesson&&(!lesson.canInteract||![targetName,target.id].includes(lesson.target)))return null;
  if(target.kind==='ice-dispenser'){iceDrink(state);return null}

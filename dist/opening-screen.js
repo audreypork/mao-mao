@@ -14,6 +14,9 @@ const titleMusic=(()=>{
   events.forEach(name=>window.addEventListener(name,begin,true));
   // The no-click autoplay try waits until the loading cat is on screen (see below), so the download doesn't hold it up.
   track.tryPlay=begin;
+  // Loading a save (or leaving to the menu) reloads the page: pick the title music up where it was instead of starting it over.
+  try{const saved=JSON.parse(sessionStorage.getItem('mao-music-resume')||'null');sessionStorage.removeItem('mao-music-resume');
+   if(saved&&Date.now()-saved.at<20000&&!muted){track.preload='auto';track.addEventListener('loadedmetadata',()=>{const at=saved.time+(Date.now()-saved.at)/1000;try{track.currentTime=track.duration?at%track.duration:at}catch{}},{once:true});track.load();begin()}}catch{}
   return track;
 })();
 window.maoTitleTrack=titleMusic;
@@ -116,7 +119,7 @@ const walkReady=import('./loading-walk.js?v=mystery-cup1').then(({createLoadingW
 }).catch(error=>console.warn('Loading walk unavailable',error));
 Promise.race([walkReady,new Promise(resolve=>setTimeout(resolve,1500))]).then(()=>{
   if(titleMusic&&titleMusic.paused&&titleMusic.readyState===0){titleMusic.preload='auto';titleMusic.load();titleMusic.tryPlay()}
-  return import('./game.js?v=sad-face2').catch(error=>{
+  return import('./game.js?v=sad-face3').catch(error=>{
   console.error('Unable to open the café',error);
   failed=true;stopWalk();screen.classList.add('has-error');progress.hidden=true;play.hidden=true;retry.hidden=false;
   status.classList.remove('sr-only');

@@ -37,3 +37,18 @@ test('no matcha station, no matcha lesson',()=>{
  const s=initialStations();s.fridgePlaced=true;s.milkLesson={complete:true};
  initialCustomers(s,6);assert.equal(s.matchaLesson,undefined);
 });
+test('automatic matcha: get the milk while it whisks; a plain matcha in hand goes back on the station',()=>{
+ const s=kitchen();s.upgrades.matchaAuto=true;const customers=initialCustomers(s,6);tickCustomers(customers,s,1.7);matchaLessonPaused(s,customers);
+ s.held='clean';useStation(s,target);assert.equal(s.matcha.automatic,true);
+ assert.equal(matchaLessonHint(s).text,'Get milk');
+ takeFridgeMilk(s);assert.equal(matchaLessonHint(s,{near:'matcha'}).text,'Press F to add');useStation(s,target);assert.equal(s.matcha.milkRemaining,3);
+ assert.equal(matchaLessonHint(s).text,'It’s steaming...');tickAutoMatcha(s,4);
+ assert.equal(matchaLessonHint(s).text,'Pick up your matcha');useStation(s,target);assert.equal(s.held,'matcha-latte');
+ const t=kitchen();t.matchaLesson={started:true,complete:false,milk:true};t.held='matcha';
+ assert.deepEqual(matchaLessonHint(t),{target:'matcha',canInteract:true,text:'Go to matcha station'});
+});
+test('during the lesson a plain matcha cannot be taken off the station before its milk',()=>{
+ const s=kitchen(),customers=initialCustomers(s,6);tickCustomers(customers,s,1.7);matchaLessonPaused(s,customers);
+ s.held='clean';useStation(s,target);for(const a of ['scoop','water'])prepareMatcha(s,a);for(let i=0;i<20;i++)prepareMatcha(s,'whisk',.08);prepareMatcha(s,'pour');
+ useStation(s,target);assert.equal(s.held,null);assert.ok(s.matcha);
+});
