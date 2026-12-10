@@ -579,10 +579,10 @@ function holdInventoryItem(item,event){
 }
 function addInventoryButton(item){
  const button=document.createElement('button');button.dataset.item=item.id;button.setAttribute('aria-label','Place '+item.title.toLowerCase());
- const img=document.createElement('img');img.alt='';const machine=countertops.stations.find(m=>m.id===item.id);img.src=upgradePortrait({id:machine?.slots?(machine.type==='matcha'?(machine.level>1?'matcha-auto':'matcha'):machine.type+(machine.level-1)):item.art});button.append(img,document.createTextNode(item.title));
+ const img=document.createElement('img');img.alt='';const machine=countertops.stations.find(m=>m.id===item.id);img.src=upgradePortrait({id:machine?.slots?(machine.type==='matcha'?(machine.level>1?'matcha-auto':'matcha'):machine.type+(machine.level-1)):item.art});const name=document.createElement('span');name.className='setup-name';name.textContent=item.title;const tick=document.createElement('i');tick.className='setup-tick';tick.setAttribute('aria-hidden','true');button.append(img,name,tick);
  img.draggable=false;button.style.touchAction='none';
  button.addEventListener('pointerdown',event=>{
-  if(event.button!==0||inventoryPointer)return;
+  if(event.button!==0||inventoryPointer||button.disabled)return;
   event.preventDefault();if(!holdInventoryItem(item,event))return;
   inventoryPointer={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false};
   $('starterInventory').setPointerCapture(event.pointerId);
@@ -606,16 +606,19 @@ function updateInventory(){
  const unavailable=!edit.active||round.phase==='playing'||!!catCustomisation?.active||!!phone?.active||!!shop?.active||!!multiplayer?.active||!!shiftSummary?.active||!!matchaUnlock?.active||!!pauseMenu?.active;
  const pending=inventoryItems(layout,countertops),panel=$('placementPrompt'),tray=$('starterInventory');
  const setup=round.number===0&&!round.setupPlacementComplete;
+ if(setup&&!unavailable&&!pending.length&&$('inventoryItems').children.length)setupListDoneUntil=Date.now()+SETUP_LIST_LINGER;
+ const lingering=!unavailable&&Date.now()<setupListDoneUntil;
  inventoryOpen=setup&&!unavailable&&pending.length>0;
- tray.hidden=!inventoryOpen;tray.inert=!inventoryOpen;
+ tray.hidden=!(inventoryOpen||lingering);tray.inert=!inventoryOpen;
+ if(!lingering&&!inventoryOpen&&!setup&&setupListDoneUntil){setupListDoneUntil=0;$('inventoryItems').replaceChildren()}
  if(document.body.classList.contains('inventory-open')!==inventoryOpen){document.body.classList.toggle('inventory-open',inventoryOpen);resize()}
  $('inventoryCounterHint').hidden=!inventoryOpen||edit.dragging;
  if(setup){
   panel.hidden=true;
   if(!unavailable&&!pending.length)round.setupPlacementComplete=true;
+  for(const button of $('inventoryItems').children){const done=!pending.some(item=>item.id===button.dataset.item);button.classList.toggle('done',done);button.disabled=done}
   if(!inventoryOpen)return;
   for(const item of pending)if(![...$('inventoryItems').children].some(button=>button.dataset.item===item.id))addInventoryButton(item);
-  for(const button of $('inventoryItems').children)button.hidden=!pending.some(item=>item.id===button.dataset.item);
   return;
  }
  panel.hidden=unavailable||!pending.length;if(panel.hidden)return;
@@ -630,6 +633,9 @@ function updateInventory(){
  $('sellPlacement').hidden=resaleValue(owned)<=0;
 if(room&&!purchasePlacement&&!edit.dragging){const rect=canvas.getBoundingClientRect();holdInventoryItem(current,{clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2})}
 }
+// The first setup is a clipboard to-do list: placed tools stay listed with a tick, and the board
+// lingers for a moment once the last one is in so the player sees the list finished.
+let setupListDoneUntil=0;const SETUP_LIST_LINGER=1100;
 const planning={open:false,doneRound:savedGame?.doneRound??0,tab:'Stations',vote:null,revision:0,purchase:null};
 let syncingPlanning=false,lastPlanningRevision=-1,purchaseSerial=0,lastPurchaseSerial=0;
 function submitKitchenEdit(edit){
