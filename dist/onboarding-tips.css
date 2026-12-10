@@ -71,3 +71,14 @@
 .round-clock .lesson-card.under-clock span{font-weight:var(--weight-body)}
 .round-clock .lesson-card.under-clock .lesson-card-title{font-size:18px}
 .round-clock .lesson-card.under-clock .lesson-card-sub,.round-clock .lesson-card.under-clock .lesson-card-sub>span{font-size:15px}
+.round-clock>.lesson-card.under-clock{border-radius:30px;padding:14px 26px 14px 14px;margin-top:8px}
+.round-clock>.lesson-card.under-clock .lesson-card-art{border-radius:22px}
+/* Bigger text, and a small picture of the step's thing in place of the diamond (auds, Dec 11). */
+.round-clock .lesson-card.under-clock .lesson-card-title{font-size:22px}
+.round-clock .lesson-card.under-clock .lesson-card-sub,.round-clock .lesson-card.under-clock .lesson-card-sub>span{font-size:18px}
+.round-clock .lesson-card.under-clock .lesson-card-sub{gap:8px;margin-top:4px}
+.round-clock>.lesson-card.under-clock .lesson-card-art{width:72px;height:72px}
+.lesson-step-art{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#f3e8d2;overflow:hidden}
+.lesson-step-art[hidden]{display:none}
+.lesson-step-art img{width:140%;height:140%;object-fit:contain}
+.lesson-step-art svg{width:26px;height:26px}

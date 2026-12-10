@@ -14,3 +14,9 @@ body .round-clock{display:flex;flex-direction:column;align-items:center;gap:0;wi
 .training-tag strong{display:block;font:var(--weight-heading) 21px/1 var(--font-heading);--tracking:var(--tracking-heading);letter-spacing:var(--tracking-heading)}
 .training-tag small{display:block;margin-top:1px;font-size:13px;line-height:1;color:#8a8f74}
 .onboarding-complete-hint{border:0}.onboarding-complete-hint::before{border:0}
+/* auds (Dec 11): just the word TRAINING under the reading cat, no card. */
+.training-tag{margin-top:-6px;padding:0;border-radius:0;background:none;box-shadow:none}
+.training-tag strong{font-size:22px;text-transform:uppercase;letter-spacing:.06em;--tracking:.06em;color:#4b6548;text-shadow:0 0 10px #fffaf0,0 0 4px #fffaf0}
+.round-clock .training-cat{height:108px;object-fit:cover;object-position:50% 0}
+.round-clock .training-tag{margin-top:4px}
+.round-clock .training-tag strong{font-size:24px;text-shadow:0 0 6px #fffaf0,0 0 2px #fffaf0}

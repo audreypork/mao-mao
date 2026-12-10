@@ -47,7 +47,7 @@ import {needsGuidance,finishGuidance,guidanceSnapshot,restoreGuidance} from './s
 import {createPatienceTip,PATIENCE_TIP_KIND} from './patience-tip.js?v=2';
 import {createLessonMarker} from './lesson-marker.js?v=2';
 import {createCloseupGlow} from './closeup-glow.js?v=lesson1';
-import {createLessonCard,lessonGoal,lessonCardModel} from './lesson-card.js?v=11';
+import {createLessonCard,lessonGoal,lessonCardModel} from './lesson-card.js?v=12';
 import {customerOrderArt} from './customer-order-art.js?v=barista-handoff1';
 import {orderDrinkPortrait} from './order-drink-portrait.js?v=order-bubble1';
 import {outputArt} from './station-output.js?v=barista-handoff1';
@@ -99,7 +99,7 @@ const cafeAudio=createCafeAudio($('soundBtn'));
 // Title music plays until the player leaves the opening screen; a resumed launch skips straight to the café.
 if(!launchRequest){cafeAudio.setTitleScreen(true);$('loading')?.addEventListener('keydown',()=>cafeAudio.start())}
 const lessonMarker=createLessonMarker(),lessonCard=createLessonCard(),kitchenTipCard=createLessonCard(),lessonGlow=createCloseupGlow(THREE);
-// The lesson's current step sits right under the top-centre clock / "Brewster in training" sign (auds, Dec 11).
+// The lesson's current step sits right under the top-centre clock / TRAINING label (auds, Dec 11).
 $('roundClock').append(lessonCard.element);lessonCard.element.classList.add('under-clock');
 const patienceTip=createPatienceTip({isSeen:()=>!needsGuidance(PATIENCE_TIP_KIND),markSeen:()=>finishGuidance(PATIENCE_TIP_KIND)});
 const onboardingCompletion=createOnboardingCompletion({notice:$('onboardingComplete'),clock:$('roundClock'),isSeen:()=>!needsGuidance('onboarding-complete'),markSeen:()=>finishGuidance('onboarding-complete')});
@@ -345,10 +345,13 @@ function updateMilkLessonHint(){
  if(lessonLast.id&&id!==lessonLast.id)lessonLast.pending={goal:lessonLast.title,text:'',picture:lessonLast.picture};
  if(model&&id!==lessonLast.id)lessonLast.picture=lessonCardPicture(model.picture);lessonLast.id=id;if(model)lessonLast.title=model.title;
  if(lessonLast.pending&&round.phase==='playing'&&!edit.active&&!stationCloseups.active&&!phone?.active&&!shop?.active&&!catCustomisation?.active&&!pauseMenu?.active){lessonCard.complete(lessonLast.pending);cafeAudio.goalDone();lessonLast.pending=null}
- if(hint.hidden||!model){lessonCard.hide();return}lessonCard.show({goal:model.title,text:model.sub,picture:lessonLast.picture});
+ if(hint.hidden||!model){lessonCard.hide();return}lessonCard.show({goal:model.title,text:model.sub,picture:lessonLast.picture,stepPicture:lessonStepPicture(model.id==='move'?null:step.target)});
 }
 // The first card asks you to walk: it's done once you've moved a little (or picked something up).
 function lessonMoved(){const lesson=countertops.coffeeLesson;if(!lesson||lesson.complete||lesson.moved)return true;lesson.start??={x:player.x,z:player.z};if(Math.hypot(player.x-lesson.start.x,player.z-lesson.start.z)>1.2||countertops.held)lesson.moved=true;return !!lesson.moved}
+// The small picture beside the step line: the station/thing that step uses (the Rat for the window).
+const lessonStepPictures=new Map();
+function lessonStepPicture(target){if(!target||target==='counter')return null;const key=target==='order-counter'||target==='return-counter'?'rat':target;if(!lessonStepPictures.has(key))lessonStepPictures.set(key,lessonCardPicture(key));return lessonStepPictures.get(key)}
 function lessonCardPicture(key){if(key==='wasd')return{html:WASD_KEYS};if(key==='rat'){try{return{src:ratPortrait(0)}}catch{return null}}if(key==='dirty-cup'){try{return{src:dirtyCupPortrait()}}catch{return null}}return lessonPicture(key)}
 // The goal the card last showed, so finishing it can tick it off (picture flips into a check, with a sound).
 const lessonLast={id:'',title:'',picture:null,pending:null};

@@ -13,7 +13,7 @@ export function lessonGoal(kitchen){
 const GOAL_PICTURE={'Make an iced coffee':'ice-dispenser','Make a milk coffee':'fridge','Make a matcha latte':'matcha','Make a plain matcha':'matcha','Make a dirty matcha latte':'matcha'};
 
 // auds's lesson card pattern: one card per goal with a fixed picture and a plain title, and one line under it
-// (with a pulsing diamond) that changes as you do each part. Finishing a goal ticks the card off.
+// (with a small picture of the step's thing) that changes as you do each part. Finishing a goal ticks the card off.
 // Copy rule: every line starts with a verb, no full stops.
 export function lessonCardModel(kitchen,{near=null,moved=true,goal='',step=null}={}){
  const lesson=kitchen.coffeeLesson,held=kitchen.held,loose=Object.values(kitchen.loose??{});
@@ -50,10 +50,10 @@ export function lessonCardModel(kitchen,{near=null,moved=true,goal='',step=null}
 
 export function createLessonCard(){
  const card=document.createElement('div');card.className='lesson-card';card.setAttribute('role','status');card.setAttribute('aria-live','polite');card.hidden=true;
- card.innerHTML='<span class="lesson-card-art" aria-hidden="true"></span><span class="lesson-card-text"><span class="lesson-card-title"></span><span class="lesson-card-sub"><i class="lesson-diamond" aria-hidden="true"></i><span></span></span></span>';
+ card.innerHTML='<span class="lesson-card-art" aria-hidden="true"></span><span class="lesson-card-text"><span class="lesson-card-title"></span><span class="lesson-card-sub"><span class="lesson-step-art" aria-hidden="true" hidden></span><span></span></span></span>';
  document.body.append(card);
- const art=card.querySelector('.lesson-card-art'),title=card.querySelector('.lesson-card-title'),sub=card.querySelector('.lesson-card-sub'),body=sub.querySelector('span');
- let shownArt=null,doneUntil=0;
+ const art=card.querySelector('.lesson-card-art'),title=card.querySelector('.lesson-card-title'),sub=card.querySelector('.lesson-card-sub'),body=sub.querySelector('span:last-child'),stepArt=sub.querySelector('.lesson-step-art');
+ let shownArt=null,shownStep=null,doneUntil=0;
  const CHECK='<svg class="lesson-card-check" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#5f8a55"/><path d="M14 24.5l7 7 13-14" fill="none" stroke="#fffaf0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  return{
   element:card,
@@ -65,7 +65,7 @@ export function createLessonCard(){
    art.innerHTML=(picture?.src?`<img class="lesson-card-old" src="${picture.src}" alt="">`:picture?.html?`<span class="lesson-card-old">${picture.html}</span>`:'')+CHECK;shownArt=null;
   },
   hide(){if(this.celebrating)return;card.classList.remove('is-done');card.hidden=true},
-  show({goal,text,picture}){
+  show({goal,text,picture,stepPicture=null}){
    if(this.celebrating)return;card.classList.remove('is-done');
    card.hidden=!goal;if(card.hidden)return;
    if(title.textContent!==goal)title.textContent=goal;
@@ -73,6 +73,10 @@ export function createLessonCard(){
    const key=picture?.src??picture?.html??'';
    if(key!==shownArt){shownArt=key;art.innerHTML=picture?.src?`<img src="${picture.src}" alt="">`:picture?.html??''}
    card.classList.toggle('no-art',!key);
+   // auds (Dec 11): a small picture of the thing this step uses, in place of the old diamond.
+   const stepKey=stepPicture?.src??stepPicture?.html??'';
+   if(stepKey!==shownStep){shownStep=stepKey;stepArt.innerHTML=stepPicture?.src?`<img src="${stepPicture.src}" alt="">`:stepPicture?.html??''}
+   stepArt.hidden=!stepKey;
   }
  };
 }
