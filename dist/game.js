@@ -10,7 +10,7 @@ import {grantMachineRewards} from './machine-rewards.js?v=gift-check1';
 import {animateSteam} from './drink-steam.js?v=barista-handoff1';
 import {catPortrait,catReadingPortrait,ratPortrait,dirtyCupPortrait} from './cat-portrait.js?v=lesson-card4';
 import {setMugCat,startMugSteam} from './start-mug.js?v=mug1';
-import {createShiftSummary} from './shift-summary.js?v=brand-results3';
+import {createShiftSummary} from './shift-summary.js?v=sad-face1';
 import {iceDispenserArt,deliverIceDispenser} from './ice-dispenser.js?v=gift-check1';
 import {bestShiftProfit,shiftProfit} from './progression.js?v=barista-handoff1';
 import {completedShifts} from './shifts.js?v=barista-handoff1';
@@ -26,8 +26,8 @@ import {createOnboardingCompletion} from './onboarding-completion.js?v=barista-h
 import {startCoffeeLesson,coffeeLessonPaused,coffeeLessonHint} from './coffee-onboarding.js?v=lesson-glow1';
 import {createCountertopSync} from './countertop-sync.js?v=worker-counter-wages1';
 import {disposeModel} from './scene-resources.js?v=barista-handoff1';
-import {createSaveStore,consumeGameLaunch,queueGameLaunch} from './save-games.js?v=cafe-name5';
-import {createSaveMenu} from './save-menu.js?v=confirm3';
+import {createSaveStore,consumeGameLaunch,queueGameLaunch} from './save-games.js?v=sad-face6';
+import {createSaveMenu} from './save-menu.js?v=save-only6';
 const saveStore=createSaveStore({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)});
 // The page reloads to load a save; note where the title music is so the next page carries on from there (opening-screen.js).
 function keepMusicPlaying(){const track=window.maoTitleTrack;try{if(track&&!track.paused)sessionStorage.setItem('mao-music-resume',JSON.stringify({time:track.currentTime,at:Date.now()}))}catch{}}
@@ -39,19 +39,19 @@ import {tickAutoMatcha} from './matcha.js?v=barista-handoff1';
 import {createWrongOrderWatch} from './wrong-order.js?v=3';
 import {matchaLessonHint,matchaLessonPaused} from './matcha-onboarding.js?v=5';
 import {milkLessonHint,milkLessonPaused} from './milk-onboarding.js?v=get-coffee1';
-import {createPauseMenu,createAudioSliders} from './pause-menu.js?v=back-chevron1';
+import {createPauseMenu,createAudioSliders} from './pause-menu.js?v=save-label1';
 let pauseMenu=null;
 import {deliverFriendFridge} from './friend-gift.js?v=gift-check1';
 import {needsGuidance,finishGuidance,guidanceSnapshot,restoreGuidance} from './station-guidance.js?v=barista-handoff1';
 import {createPatienceTip,PATIENCE_TIP_KIND} from './patience-tip.js?v=2';
 import {createLessonMarker} from './lesson-marker.js?v=2';
 import {createCloseupGlow} from './closeup-glow.js?v=lesson1';
-import {createLessonCard,lessonGoal,lessonCardModel} from './lesson-card.js?v=9';
+import {createLessonCard,lessonGoal,lessonCardModel} from './lesson-card.js?v=10';
 import {customerOrderArt} from './customer-order-art.js?v=barista-handoff1';
 import {orderDrinkPortrait} from './order-drink-portrait.js?v=order-bubble1';
 import {outputArt} from './station-output.js?v=barista-handoff1';
 import {createPhone} from './phone.js?v=cute-select1';
-import {createHiringCelebration,createStaffPose} from './hiring-celebration.js?v=cat-customiser4';
+import {createHiringCelebration,createStaffPose} from './hiring-celebration.js?v=sad-face1';
 let phone=null,machinePop=null;
 import {createMatchaUnlock} from './matcha-unlock.js?v=new-unlock2';
 let matchaUnlock=null,shiftSummary=null;
@@ -76,14 +76,14 @@ import {milkCarton,milkJug} from './milk-art.js?v=barista-handoff1';
 import {tickAutoMilk,takeFridgeMilk} from './milk.js?v=ready-milk1';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
-import {createStationCloseups} from './closeups.js?v=sweet-spot1';
-import {createCafeAudio} from './audio.js?v=sweet-spot1';
-import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=cat-customiser6';
-import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=get-coffee1';
+import {createStationCloseups} from './closeups.js?v=sweet-spot2';
+import {createCafeAudio} from './audio.js?v=sweet-spot2';
+import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=sad-face3';
+import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=sad-face6';
 import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=no-overlap1';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=tray-cups1';
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=levels1';
-import {createShop} from './shop.js?v=levels1-cup1';
+import {createShop} from './shop.js?v=levels1-esc1';
 import {createCatCustomisation} from './cat-customisation.js?v=cat-customiser8';
 import {createCafeNaming,cleanCafeName} from './cafe-name.js?v=cafe-name13';
 let cafeName=cleanCafeName(savedGame?.cafeName).trim();const cafeNaming=createCafeNaming({onCancel:()=>{gameStarted=false;clearInput();window.maoOpening.show()}});
@@ -97,7 +97,7 @@ const $=id=>document.getElementById(id), canvas=$('world');
 const cafeAudio=createCafeAudio($('soundBtn'));
 // Title music plays until the player leaves the opening screen; a resumed launch skips straight to the café.
 if(!launchRequest){cafeAudio.setTitleScreen(true);$('loading')?.addEventListener('keydown',()=>cafeAudio.start())}
-const lessonMarker=createLessonMarker(),lessonCard=createLessonCard(),lessonGlow=createCloseupGlow(THREE);
+const lessonMarker=createLessonMarker(),lessonCard=createLessonCard(),kitchenTipCard=createLessonCard(),lessonGlow=createCloseupGlow(THREE);
 const patienceTip=createPatienceTip({isSeen:()=>!needsGuidance(PATIENCE_TIP_KIND),markSeen:()=>finishGuidance(PATIENCE_TIP_KIND)});
 const onboardingCompletion=createOnboardingCompletion({notice:$('onboardingComplete'),clock:$('roundClock'),isSeen:()=>!needsGuidance('onboarding-complete'),markSeen:()=>finishGuidance('onboarding-complete')});
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'default'});
@@ -302,20 +302,34 @@ resize();window.addEventListener('resize',resize);
 // so the browser never presents a cleared canvas during the inventory slide.
 // The setup card floats over the right of the canvas; slide the kitchen left to stay centred in the open space.
 let viewShift=0;
-function updateViewShift(){const open=document.body.classList.contains('inventory-open'),target=open?(document.getElementById('starterInventory')?.offsetWidth??0)/2+40:0;viewShift=document.body.classList.contains('inventory-arrival')||Math.abs(target-viewShift)<.5?target:viewShift+(target-viewShift)*.2;if(viewShift>0)overheadCamera.setViewOffset(viewport.width,viewport.height,viewShift,0,viewport.width,viewport.height);else if(overheadCamera.view?.enabled)overheadCamera.clearViewOffset()}
+// auds (Dec 10): the room stays centred while the setup card is open, so the card reads as the thing to use.
+function updateViewShift(){const target=0;viewShift=document.body.classList.contains('inventory-arrival')||Math.abs(target-viewShift)<.5?target:viewShift+(target-viewShift)*.2;if(viewShift>0)overheadCamera.setViewOffset(viewport.width,viewport.height,viewShift,0,viewport.width,viewport.height);else if(overheadCamera.view?.enabled)overheadCamera.clearViewOffset()}
 function renderScene(){if(rendererSizePending){renderer.setSize(viewport.width,viewport.height,false);rendererSizePending=false}if(camera===overheadCamera)updateViewShift();renderer.render(scene,camera)}
 new ResizeObserver(resize).observe(canvas);
 const raycaster=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.10),pointer=new THREE.Vector2();let drag=null;
 function floorPoint(clientX,clientY){const r=canvas.getBoundingClientRect();pointer.set((clientX-r.left)/r.width*2-1,-(clientY-r.top)/r.height*2+1);raycaster.setFromCamera(pointer,camera);const point=new THREE.Vector3();return raycaster.ray.intersectPlane(plane,point)}
 function pickPiece(clientX,clientY){floorPoint(clientX,clientY);return raycaster.intersectObjects([...furniture.values()].filter(m=>m.visible),true)[0]?.object.userData.pieceId}
 let kitchenDragLearned=!!savedGame;
-function completeKitchenDrag(){cafeAudio.kitchenPlace();if(!inventoryOpen&&kitchenReady(layout,countertops,round)){kitchenDragLearned=true;$('kitchenDragHint').hidden=true}}
+// Nothing already placed can be moved until every starter item is in; the "Move your counters" card unlocks it.
+function firstSetupLocked(){return round.number===0&&!round.setupPlacementComplete}
+const KITCHEN_TIP={goal:'Move your counters',text:'Drag them between shifts'};
+function completeKitchenDrag(){cafeAudio.kitchenPlace();if(!kitchenDragLearned&&!inventoryOpen&&kitchenReady(layout,countertops,round)&&!$('kitchenDragHint').hidden){kitchenDragLearned=true;$('kitchenDragHint').hidden=true;kitchenTipCard.complete({...KITCHEN_TIP,picture:kitchenTipPicture()});placeKitchenTipCard();cafeAudio.goalDone()}}
+function kitchenTipPicture(){try{return{src:upgradePortrait({id:'counter'})}}catch{return null}}
 function updateKitchenDragHint(){
- const hint=$('kitchenDragHint');hint.hidden=kitchenDragLearned||inventoryOpen||edit.dragging||round.number!==0||!kitchenReady(layout,countertops,round)||!edit.active||!!phone?.active||!!shop?.active||!!catCustomisation?.active;if(hint.hidden)return;
- const counter=layout.find(p=>p.id==='counter-2'&&!p.stored)??layout.find(p=>p.kind==='counter'&&!p.stored);if(!counter){hint.hidden=true;return}
- const model=furniture.get(counter.id),point=new THREE.Vector3(model.position.x,model.position.y+1.65,model.position.z).project(camera),rect=canvas.getBoundingClientRect();
- if(point.z< -1||point.z>1){hint.hidden=true;return}
- const half=hint.offsetWidth/2+12;hint.style.left=Math.max(half,Math.min(viewport.width-half,rect.left+(point.x+1)*rect.width/2))+'px';hint.style.top=Math.max(hint.offsetHeight+80,Math.min(innerHeight-110,rect.top+(1-point.y)*rect.height/2))+'px';
+ const hint=$('kitchenDragHint');hint.hidden=kitchenDragLearned||inventoryOpen||edit.dragging||round.number!==0||!kitchenReady(layout,countertops,round)||!edit.active||!!phone?.active||!!shop?.active||!!catCustomisation?.active||!!pauseMenu?.active;
+ if(hint.hidden){kitchenTipCard.hide();return}
+ kitchenTipCard.show({...KITCHEN_TIP,picture:kitchenTipPicture()});placeKitchenTipCard();
+}
+// auds (Dec 10): the card sits on the floor just in front of the movable counter nearest your cat, so it reads as "move this one". Empty counters first, so the card never hides a machine.
+function placeKitchenTipCard(){
+ const card=kitchenTipCard.element;card.classList.add('beside-cat');
+ const movable=layout.filter(p=>p.kind==='counter'&&!p.stored&&!p.fixed&&furniture.get(p.id)),empty=movable.filter(p=>!countertops.stations.some(st=>st.counter===p.id)),counters=empty.length?empty:movable;
+ const near=counters.map(p=>({p,m:furniture.get(p.id)})).sort((a,b)=>Math.hypot(a.m.position.x-player.x,a.m.position.z-player.z)-Math.hypot(b.m.position.x-player.x,b.m.position.z-player.z))[0];
+ const anchor=near?near.m.position:{x:player.x,y:0,z:player.z};
+ const rect=canvas.getBoundingClientRect(),p=new THREE.Vector3(anchor.x,0,anchor.z+.9).project(camera);
+ const x=rect.left+(p.x+1)*rect.width/2,y=rect.top+(1-p.y)*rect.height/2,w=card.offsetWidth,h=card.offsetHeight;
+ const left=Math.max(16,Math.min(innerWidth-w-16,x-w/2)),top=Math.max(110,Math.min(innerHeight-h-140,y+10));
+ card.style.left=left+'px';card.style.top=top+'px';
 }
 function updateMilkLessonHint(){
  const hint=$('milkLessonHint'),target=nearCounter(),station=countertops.stations.find(s=>s.counter===target?.id);
@@ -426,7 +440,7 @@ document.addEventListener('pointerlockchange',()=>{
 });
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){lastLookEscape=performance.now();releaseMouseLook()}},{capture:true});
 canvas.addEventListener('pointerdown',e=>{machinePop?.close();if(purchasePlacement){previewPurchase(e.clientX,e.clientY);finishPurchasePlacement();return;}if(inFirstPerson()&&e.pointerType==='mouse'){if(!canMouseLook())return;canvas.focus();if(e.button===0)captureMouseLook();return}if(drag)return;canvas.focus();drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);
- if(edit.active){if(pickStation(e.clientX,e.clientY))return;edit.selectedStation=null;const id=pickPiece(e.clientX,e.clientY);if(id&&!layout.find(p=>p.id===id).fixed){edit.selected=id;edit.dragging=true;edit.candidate=null;const p=layout.find(p=>p.id===id),c=centerOf(p.column,p.row),hit=floorPoint(e.clientX,e.clientY);edit.offset={x:c.x-hit.x,z:c.z-hit.z};updateSelection()}else{edit.selected=null;updateSelection()}}
+ if(edit.active){if(firstSetupLocked())return;if(pickStation(e.clientX,e.clientY))return;edit.selectedStation=null;const id=pickPiece(e.clientX,e.clientY);if(id&&!layout.find(p=>p.id===id).fixed){edit.selected=id;edit.dragging=true;edit.candidate=null;const p=layout.find(p=>p.id===id),c=centerOf(p.column,p.row),hit=floorPoint(e.clientX,e.clientY);edit.offset={x:c.x-hit.x,z:c.z-hit.z};updateSelection()}else{edit.selected=null;updateSelection()}}
 });
 canvas.addEventListener('pointermove',e=>{if(purchasePlacement){previewPurchase(e.clientX,e.clientY);return;}if(!drag||drag.id!==e.pointerId)return;if(inFirstPerson()&&!stationCloseups.active&&!catCustomisation.active&&!phone?.active&&!shop?.active){lookBy(e.clientX-drag.x,e.clientY-drag.y);drag.x=e.clientX;drag.y=e.clientY;return}if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7)drag.moved=true;
  if(edit.active&&edit.dragging&&drag.moved){if(edit.station){previewStation(e.clientX,e.clientY);return}const hit=floorPoint(e.clientX,e.clientY);if(!hit)return;const t=clampedTileAt(hit.x+edit.offset.x,hit.z+edit.offset.z);edit.candidate={...t,rotation:edit.candidate?.rotation??layout.find(p=>p.id===edit.selected).rotation};previewHeldPiece()}
@@ -471,7 +485,9 @@ const countertops=savedGame?.kitchen??initialStations({unplaced:true}),stationMo
 function buttonSound(button){if(button.matches('.mug-start'))return 'title';if(button.id==='openingSaved'||button.closest('.save-menu')&&button.textContent.trim()==='Load')return 'pop';if(button.matches('.cafe-naming-start')||button.matches('.cat-done')&&button.textContent.trim()==='Start')return 'start';if(button.matches('#startRound'))return 'key';if(button.matches('.mug,.btn')||getComputedStyle(button).getPropertyValue('--btn-tilt').trim())return 'click';return 'select'}
 document.addEventListener('click',e=>{const pressed=e.target?.closest?.('button');if(!pressed||pressed.disabled||pressed.id==='soundBtn')return;const kind=buttonSound(pressed);cafeAudio.buttonPress(kind);
  if(kind==='start'||kind==='title')setTimeout(()=>{if(!pressed.isConnected||!pressed.getClientRects().length||pressed.closest('dialog:not([open]),[hidden]'))cafeAudio.buttonPress('whoosh')},kind==='title'?360:320)},true);
-const stationCloseups=createStationCloseups({onCoffeeSound:kind=>cafeAudio.coffeeAction(kind),onFridgeDoor:kind=>cafeAudio.fridgeDoor(kind),stopCoffeeSounds:()=>cafeAudio.stopCoffeeSounds(),onPerfectShot:()=>{if(round.phase!=='playing')return;customers.money+=1;customers.perfectShotTips=(customers.perfectShotTips??0)+1;displayedMoney=customers.money;$('moneyAmount').textContent='$'+customers.money.toLocaleString('en-AU')},state:countertops,refresh:refreshCups,clearInput,focusGame:()=>{finishStationVisit();canvas.focus();captureMouseLook()}});
+// Hovering the title menu's Start and Load mugs gives a light cup clink (once per entry, not on every child element).
+document.addEventListener('pointerover',e=>{const mug=e.target?.closest?.('.mug-start,#openingSaved');if(!mug||mug.disabled||mug.contains(e.relatedTarget))return;cafeAudio.menuHover()});
+const stationCloseups=createStationCloseups({onCoffeeSound:kind=>cafeAudio.coffeeAction(kind),onFridgeDoor:kind=>cafeAudio.fridgeDoor(kind),onWhisk:on=>cafeAudio.matchaWhisk(on),stopCoffeeSounds:()=>cafeAudio.stopCoffeeSounds(),onPerfectShot:()=>{if(round.phase!=='playing')return;customers.money+=1;customers.perfectShotTips=(customers.perfectShotTips??0)+1;displayedMoney=customers.money;$('moneyAmount').textContent='$'+customers.money.toLocaleString('en-AU')},state:countertops,refresh:refreshCups,clearInput,focusGame:()=>{finishStationVisit();canvas.focus();captureMouseLook()}});
 const art=stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label});
 for(const station of countertops.stations){const model=art.station(station.type??station.id);model.traverse(m=>m.userData.stationId=station.id);stationModels.set(station.id,model)}
 function carriedItem(kind){return kind==='milk'?milkCarton():kind==='mystery'?art.cup(false,true,'mystery'):art.cup(kind==='dirty',isDrink(kind),kind)}
@@ -924,7 +940,7 @@ phone=createPhone({savedState:savedGame?.phone,getState:()=>({round,money:custom
 touchControls=createTouchControls({onAction:performAction,onDash:performDash});
 refreshCups();syncStations();
 pauseMenu=createPauseMenu({
- canOpen:()=>gameStarted&&!cafeNaming.active&&!saveMenu?.active&&$('loading').hidden&&!catCustomisation.active,
+ canOpen:()=>gameStarted&&!cafeNaming.active&&!saveMenu?.active&&$('loading').hidden&&!catCustomisation.active&&!shop?.active,
  onPause:()=>{stationCloseups.close();if(edit.dragging)cancelPieceDrag();clearInput();cafeAudio.stopPhoneRing();syncShiftMusic(true)},
  getMode:()=>round.phase==='playing'?'playing':'setup',
  isMuted:()=>cafeAudio.muted,

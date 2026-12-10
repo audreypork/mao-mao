@@ -157,3 +157,6 @@
 .save-menu .save-actions button.save-overwrite:not(:disabled):active,
 .save-menu .save-actions button.save-overwrite:focus-visible{box-shadow:none}
 .save-menu .save-actions button.save-overwrite{padding-left:14px;padding-right:14px}
+
+/* Saved games confirm: Nevermind is a tertiary text button */
+.save-menu .save-confirm .save-confirm-no,.save-menu .save-confirm .save-confirm-no:not(:disabled):hover,.save-menu .save-confirm .save-confirm-no:not(:disabled):active,.save-menu .save-confirm .save-confirm-no:focus-visible{box-shadow:none}
