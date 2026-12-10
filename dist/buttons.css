@@ -37,7 +37,7 @@
   .round-panel button,.placement-prompt button,
   .cafe-naming-start,.cat-customiser .cat-done,
   .matcha-unlock button,
-  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button){
+  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button,.pause-settings .pause-exit-actions button){
   --btn-tilt:-1.4deg;--btn-grow:1.05;
   border-radius:var(--btn-shape);
   transform:rotate(calc(var(--btn-tilt) * var(--btn-flip,1)));
@@ -47,7 +47,7 @@
 :is(.btn-secondary,
   .hiring-redesign .secondary,
   .save-menu .save-confirm-no,
-  .pause-settings .pause-exit,.pause-settings .audio-back){
+  .pause-settings .pause-exit,.pause-settings .audio-back,.pause-settings .pause-exit-no){
   --btn-tilt:1.2deg;--btn-grow:1.05;
   border-radius:var(--btn-shape-mirror);
   transform:rotate(calc(var(--btn-tilt) * var(--btn-flip,1)));
@@ -57,6 +57,7 @@
 :is(.hiring-redesign .primary,.hiring-redesign .secondary,.shift-summary button,
   .shop-continue,.shop-card button,.pause-settings button):is(button){--btn-tilt:0deg;--btn-grow:1.025}
 /* Small buttons that happen to share those selectors keep their tilt */
+.pause-settings .pause-exit-yes:is(button){--btn-tilt:-1.4deg;--btn-grow:1.05}.pause-settings .pause-exit-no:is(button){--btn-tilt:1.2deg;--btn-grow:1.05;--btn-flip:1;box-shadow:none}
 .simple-catalogue .shop-continue:is(button){--btn-tilt:-1.4deg;--btn-grow:1.05}
 .hiring-redesign .staff-hire.secondary:is(button){--btn-tilt:1.2deg;--btn-grow:1.05}
 
@@ -67,7 +68,7 @@
   .save-menu .save-actions button,.save-menu .save-confirm-yes,.save-menu .save-confirm-no,
   .round-panel button,.placement-prompt button,
   .cafe-naming-start,.cat-customiser .cat-done,.matcha-unlock button,
-  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button){
+  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button,.pause-settings .pause-exit-actions button){
   border:0;box-shadow:var(--btn-shadow);
 }
 
@@ -78,7 +79,7 @@
   .save-menu .save-actions button,.save-menu .save-confirm-yes,.save-menu .save-confirm-no,
   .round-panel button,.placement-prompt button,
   .cafe-naming-start,.cat-customiser .cat-done,.matcha-unlock button,
-  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button):not(:disabled):hover{
+  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button,.pause-settings .pause-exit-actions button):not(:disabled):hover{
   transform:rotate(0) scale(var(--btn-grow,1.05));
 }
 :is(.btn:not(.btn-tertiary),
@@ -87,7 +88,7 @@
   .save-menu .save-actions button,.save-menu .save-confirm-yes,.save-menu .save-confirm-no,
   .round-panel button,.placement-prompt button,
   .cafe-naming-start,.cat-customiser .cat-done,.matcha-unlock button,
-  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button):not(:disabled):hover{
+  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button,.pause-settings .pause-exit-actions button):not(:disabled):hover{
   box-shadow:var(--btn-shadow-hover);
 }
 :is(.btn,
@@ -96,7 +97,7 @@
   .save-menu .save-actions button,.save-menu .save-confirm-yes,.save-menu .save-confirm-no,
   .round-panel button,.placement-prompt button,
   .cafe-naming-start,.cat-customiser .cat-done,.matcha-unlock button,
-  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button):not(:disabled):active{
+  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button,.pause-settings .pause-exit-actions button):not(:disabled):active{
   transform:rotate(0) scale(.95);box-shadow:var(--btn-shadow-press);
 }
 /* Disabled buttons stay flat and still */
@@ -116,7 +117,7 @@
   .save-menu .save-actions button,.save-menu .save-confirm-yes,.save-menu .save-confirm-no,
   .round-panel button,.placement-prompt button,
   .cafe-naming-start,.cat-customiser .cat-done,.matcha-unlock button,
-  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button):focus-visible{
+  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button,.pause-settings .pause-exit-actions button):focus-visible{
   outline:none;box-shadow:var(--btn-shadow-hover);filter:brightness(1.08);
 }
 
@@ -126,14 +127,14 @@
   .hiring-redesign .primary,.hiring-redesign .secondary,
   .shop-card button,
   .save-menu .save-actions button,.save-menu .save-confirm-yes,.save-menu .save-confirm-no,
-  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button):nth-child(3n+2){
+  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button,.pause-settings .pause-exit-actions button):nth-child(3n+2){
   --btn-flip:-1;border-radius:var(--btn-shape-mirror);
 }
 :is(.btn,
   .hiring-redesign .primary,.hiring-redesign .secondary,
   .shop-card button,
   .save-menu .save-actions button,.save-menu .save-confirm-yes,.save-menu .save-confirm-no,
-  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button):nth-child(3n){
+  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button,.pause-settings .pause-exit-actions button):nth-child(3n){
   --btn-flip:.4;border-radius:var(--btn-shape-third);
 }
 
@@ -144,7 +145,7 @@
   .save-menu .save-actions button,.save-menu .save-confirm-yes,.save-menu .save-confirm-no,
   .round-panel button,.placement-prompt button,
   .cafe-naming-start,.cat-customiser .cat-done,.matcha-unlock button,
-  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button):is(button){
+  .pause-settings .pause-main button,.pause-settings .pause-audio-panel button,.pause-settings .pause-exit-actions button):is(button){
   font-family:var(--font-body);font-weight:500;font-size:18px;line-height:normal;
   --tracking:-0.03em;letter-spacing:-0.03em;
 }

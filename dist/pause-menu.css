@@ -25,3 +25,13 @@
 .pause-settings .pause-audio-panel .audio-back svg{width:26px;height:26px}
 .pause-settings .pause-audio-panel .audio-back:focus{outline:none}.pause-settings .pause-audio-panel .audio-back:focus-visible{background:#eee0c8}
 @media(hover:hover){.pause-settings .pause-audio-panel .audio-back:hover{background:#eee0c8}}
+
+/* Exit confirm: swaps in on the same paper. Question in the heading font, a small note, then No (plain text) and Yes (brown). */
+.pause-settings .pause-exit-question{margin:0;font:var(--weight-heading) 28px var(--font-heading);letter-spacing:-.05em;color:#684833}
+.pause-settings .pause-exit-note{margin:6px 0 0;font-size:16px;line-height:1.4;opacity:.8}
+.pause-settings .pause-exit-actions{display:flex;justify-content:center;gap:10px;margin-top:26px}
+.pause-settings .pause-exit-actions button{margin:0;width:auto;min-width:96px;min-height:48px;padding:0 22px}
+.pause-settings .pause-exit-no{background:transparent;color:#754631;box-shadow:none}
+.pause-settings .pause-exit-yes{background:var(--btn-brown);color:var(--btn-brown-ink)}
+.pause-settings .pause-exit-no:not(:disabled):hover{background:#f1e5cf}.pause-settings .pause-exit-yes:not(:disabled):hover{background:var(--btn-brown-hover)}
+.pause-settings.pause-settings .pause-exit-actions .pause-exit-no{box-shadow:none}.pause-settings.pause-settings .pause-exit-actions .pause-exit-no:focus-visible{background:#f1e5cf}
