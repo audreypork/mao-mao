@@ -51,7 +51,7 @@ import {createLessonCard,lessonGoal,lessonCardModel} from './lesson-card.js?v=11
 import {customerOrderArt} from './customer-order-art.js?v=barista-handoff1';
 import {orderDrinkPortrait} from './order-drink-portrait.js?v=order-bubble1';
 import {outputArt} from './station-output.js?v=barista-handoff1';
-import {createPhone} from './phone.js?v=cute-select1';
+import {createPhone} from './phone.js?v=hire-team1';
 import {createHiringCelebration,createStaffPose} from './hiring-celebration.js?v=sad-face1';
 let phone=null,machinePop=null;
 import {createMatchaUnlock} from './matcha-unlock.js?v=new-unlock2';
