@@ -1,0 +1,28 @@
+/* First café setup (auds's pick, Dec 10): the tools list is a chunky clipboard to-do list, the same
+   board, clip and paper as the Esc pause menu. Placed tools stay on the list, crossed off with a tick. */
+.starter-inventory.setup-clipboard{width:330px;padding:40px 20px 34px;background:none;box-shadow:none;border-radius:0;overflow:visible;color:#684833;transform:rotate(2deg);animation:setup-clipboard-in .5s cubic-bezier(.34,1.6,.5,1)}
+@keyframes setup-clipboard-in{from{transform:translateY(40px) rotate(8deg) scale(.92);opacity:0}}
+.setup-clipboard .setup-board{position:absolute;inset:16px 6px 10px;border-radius:30px 34px 28px 32px;background:#b5794b;box-shadow:0 12px 0 #84522f,0 30px 60px #2a1a0e44;transform:rotate(-2deg)}
+.setup-clipboard .setup-board::before{content:'';position:absolute;left:10px;right:10px;top:8px;height:10px;border-radius:10px;background:#c68a5a}
+.setup-clipboard .setup-clip{position:absolute;z-index:3;top:-6px;left:50%;width:130px;height:56px;transform:translateX(-50%) rotate(-2deg);border-radius:18px 18px 24px 24px;background:#d9cdb6;box-shadow:0 7px 0 #a99a80}
+.setup-clipboard .setup-clip::before{content:'';position:absolute;left:50%;top:12px;width:44px;height:16px;transform:translateX(-50%);border-radius:10px;background:#84522f}
+.setup-clipboard .setup-clip::after{content:'';position:absolute;left:18px;right:18px;bottom:10px;height:8px;border-radius:6px;background:#ebe2d0}
+.setup-clipboard .setup-paper{position:relative;z-index:2;padding:56px 18px 18px;border-radius:14px 18px 16px 20px;background:#fff8ea;box-shadow:0 5px 0 #e8d8bb,-10px 10px 0 -2px #f1e4cb;transform:rotate(1deg)}
+.setup-clipboard .inventory-header{margin:0 0 4px 6px}
+.setup-clipboard .inventory-header h2{font-size:28px;line-height:1.1;color:#684833}
+.setup-clipboard .inventory-items{gap:8px;margin-top:8px}
+.setup-clipboard .inventory-items button{gap:14px;padding:6px 12px 6px 6px;border-radius:16px;background:#f3e8d2;box-shadow:none;color:#684833;font:var(--weight-heading) 19px var(--font-heading);--tracking:var(--tracking-heading)}
+.setup-clipboard .inventory-items button:hover,.setup-clipboard .inventory-items button[aria-pressed=true]{color:#684833}
+.setup-clipboard .inventory-items button:focus-visible{box-shadow:0 0 0 3px #e2a93b}
+.setup-clipboard .inventory-items img{width:84px;aspect-ratio:4/3;padding:4px;border-radius:12px;background:#fffaf0}
+/* Grandstander sits high, so nudge the name down a touch to look centred. */
+.setup-clipboard .setup-name{flex:1;padding-top:3px;line-height:1.05}
+.setup-clipboard .setup-tick{position:relative;flex:none;width:26px;height:26px;border-radius:50%;background:#eadbbf;transition:background .2s}
+.setup-clipboard .setup-tick::after{content:'';position:absolute;left:8px;top:7px;width:10px;height:6px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:rotate(-45deg) scale(0);transition:transform .3s .1s cubic-bezier(.34,1.8,.5,1)}
+.setup-clipboard .inventory-items button.done{background:transparent;cursor:default;transform:none}
+.setup-clipboard .inventory-items button.done img{background:transparent;opacity:.5}
+.setup-clipboard .inventory-items button.done .setup-name{opacity:.5;text-decoration:line-through;text-decoration-thickness:3px}
+.setup-clipboard .inventory-items button.done .setup-tick{background:#7fae5b}
+.setup-clipboard .inventory-items button.done .setup-tick::after{transform:rotate(-45deg) scale(1)}
+.setup-clipboard .inventory-items button[disabled]{opacity:1}
+@media(prefers-reduced-motion:reduce){.starter-inventory.setup-clipboard{animation:none}.setup-clipboard .setup-tick::after{transition:none}}

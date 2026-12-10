@@ -18,10 +18,13 @@ test('Settings → Save Game shows three slots, saves, confirms overwrite and re
   music.value='30';music.listeners.input();sfx.value='0';sfx.listeners.input();sfx.listeners.change();
   assert.deepEqual(volumes,{music:.3,sfx:0});assert.equal(previews,1,'changing SFX plays a preview sound');assert.equal(menu.active,true);
   dialog.querySelector('.audio-back').onclick();assert.equal(dialog.querySelector('.pause-main').hidden,false);
-  dialog.querySelector('.pause-exit').onclick();assert.equal(exited,1);
+  dialog.querySelector('.pause-exit').onclick();assert.equal(exited,0,'Exit asks first');assert.equal(dialog.querySelector('.pause-exit-confirm').hidden,false);assert.equal(dialog.querySelector('.pause-main').hidden,true);
+  dialog.querySelector('.pause-exit-no').onclick();assert.equal(exited,0);assert.equal(dialog.querySelector('.pause-main').hidden,false);assert.equal(dialog.querySelector('.pause-exit-confirm').hidden,true);
+  dialog.querySelector('.pause-exit').onclick();menu.resume();assert.equal(menu.active,true,'Esc on the confirm goes back to the menu');assert.equal(dialog.querySelector('.pause-exit-confirm').hidden,true);
+  dialog.querySelector('.pause-exit').onclick();dialog.querySelector('.pause-exit-yes').onclick();assert.equal(exited,1);
   dialog.querySelector('.pause-restart').onclick();assert.equal(restarted,1);assert.equal(menu.active,false);assert.equal(mode,'setup');
   menu.open();assert.equal(dialog.querySelector('.pause-save').hidden,false);dialog.querySelector('.pause-multiplayer').onclick();assert.equal(multiplayerOpened,1);assert.equal(menu.active,false);
-  menu.open();dialog.querySelector('.pause-exit').onclick();assert.equal(exited,2);
+  menu.open();dialog.querySelector('.pause-exit').onclick();dialog.querySelector('.pause-exit-yes').onclick();assert.equal(exited,2);
 
  }finally{Object.assign(globalThis,original)}
 });

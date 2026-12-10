@@ -4,11 +4,12 @@ import {cupGlass} from './cup-glass.js?v=barista-handoff1';
 import {createContextGuidance} from './station-guidance.js?v=barista-handoff1';
 import * as THREE from 'three';
 import {lockProgress,BEATS,BEAT_MIN,BEAT_LIMIT,beatLevel,inSweetSpot,beatResult,beatWord,shotQuality} from './coffee-gestures.js?v=sweet-spot1';
+import {addCloseupExit} from './closeup-x.js?v=x1';
 import {createCloseupGlow} from './closeup-glow.js?v=glow1';
 export function createCoffeeCloseup({state,refresh,clearInput,focusGame,onCoffeeSound=()=>{},stopCoffeeSounds=()=>{},onPerfectShot=()=>{}}){
  const root=document.createElement('div');root.className='station-closeup coffee-3d';root.hidden=true;
  root.innerHTML='<section class="coffee-focus" tabindex="-1" role="dialog" aria-modal="true" aria-label="Coffee station"><div class="coffee-scene"><canvas aria-label="3D grinder, portafilter, tamper and espresso machine"></canvas><button class="coffee-hotspot" aria-label="Press grinder button">Grind</button><div class="coffee-drop" aria-hidden="true"></div><div class="coffee-beat" role="status" hidden></div></div></section>';
- document.body.append(root);const canvas=root.querySelector('canvas'),area=root.querySelector('.coffee-scene'),hotspot=root.querySelector('.coffee-hotspot'),drop=root.querySelector('.coffee-drop'),beatPill=root.querySelector('.coffee-beat'),focusTarget=root.querySelector('section');
+ document.body.append(root);addCloseupExit(root,()=>close());const canvas=root.querySelector('canvas'),area=root.querySelector('.coffee-scene'),hotspot=root.querySelector('.coffee-hotspot'),drop=root.querySelector('.coffee-drop'),beatPill=root.querySelector('.coffee-beat'),focusTarget=root.querySelector('section');
  const guidance=createContextGuidance(root.querySelector('.coffee-scene'));
  let renderer,scene,camera,filter,tamper,grinder,grindButton,groupHead,tampMat,glow,grounds,beans,stream,pour,needle,grindNeedle,cupModel,cupShell,machineGroup,light,cupContents,active=false,raf=0,last=0,motion=null,hold=null,result=null;
  const ray=new THREE.Raycaster(),pointer=new THREE.Vector2(),targets=[];

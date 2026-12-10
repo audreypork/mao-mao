@@ -29,7 +29,7 @@ export function serviceCornerTargets(layout,piece,rotation){
 }
 function go(ctx,counter,rotation,label){
  const {person}=ctx;person.task??={phase:'plan'};person.task.destinationLabel=label;
- const path=route(ctx,counter,rotation);if(!path){const piece=ctx.layout.find(p=>p.id===counter&&!p.stored),at=ctx.approach(ctx.layout,piece,rotation);person.blocked=at&&!inWorkArea(person.workArea,at)?label+' — outside my work area':label;return false}
+ const path=route(ctx,counter,rotation);if(!path){const piece=ctx.layout.find(p=>p.id===counter&&!p.stored),at=ctx.approach(ctx.layout,piece,rotation);person.blocked=at&&!inWorkArea(person.workArea,at)?label+' (outside my work area)':label;return false}
  const spot=standingSpot(ctx,path);if(!ctx.walk(spot))return false;ctx.facePiece(person,path.piece);return true;
 }
 // Where to stand: right up at the piece, or, when another worker already stands there
