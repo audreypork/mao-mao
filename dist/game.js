@@ -29,6 +29,8 @@ import {disposeModel} from './scene-resources.js?v=barista-handoff1';
 import {createSaveStore,consumeGameLaunch,queueGameLaunch} from './save-games.js?v=cafe-name5';
 import {createSaveMenu} from './save-menu.js?v=confirm3';
 const saveStore=createSaveStore({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)});
+// The page reloads to load a save; note where the title music is so the next page carries on from there (opening-screen.js).
+function keepMusicPlaying(){const track=window.maoTitleTrack;try{if(track&&!track.paused)sessionStorage.setItem('mao-music-resume',JSON.stringify({time:track.currentTime,at:Date.now()}))}catch{}}
 const launchRequest=consumeGameLaunch({getItem:key=>sessionStorage.getItem(key),removeItem:key=>sessionStorage.removeItem(key)},saveStore);
 const savedGame=launchRequest?.game??null;
 let saveMenu=null,gameStarted=false,changingGame=false;
@@ -932,7 +934,7 @@ pauseMenu=createPauseMenu({
  previewSfx:()=>cafeAudio.kitchenPlace(),
  multiplayer:MULTIPLAYER_ENABLED,
  onMultiplayer:()=>multiplayer.open(),
- onExit:()=>{changingGame=true;sessionStorage.removeItem('purr-game-launch');location.assign(location.pathname)},
+ onExit:()=>{changingGame=true;sessionStorage.removeItem('purr-game-launch');keepMusicPlaying();location.assign(location.pathname)},
  canSave:()=>round.phase!=='playing'&&canSaveGame(),
  onSave:()=>openSavedGames(),
  canRestart:()=>round.phase==='playing'&&multiplayer?.role!=='guest',
@@ -958,7 +960,7 @@ saveMenu=createSaveMenu({store:saveStore,getGame:gameSnapshot,canSave:canSaveGam
  onLaunch:(type,slot)=>{
   if(gameStarted&&!canSaveGame())throw Error('Load your game during kitchen preparation, between shifts.');
   if(type==='load')saveStore.load(slot);
-  queueGameLaunch(sessionStorage,type,slot);changingGame=true;location.reload();
+  queueGameLaunch(sessionStorage,type,slot);changingGame=true;keepMusicPlaying();location.reload();
  }
 });
 window.maoOpening.onPlay=()=>{
