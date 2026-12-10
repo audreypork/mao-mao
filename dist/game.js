@@ -76,14 +76,14 @@ import {milkCarton,milkJug} from './milk-art.js?v=barista-handoff1';
 import {tickAutoMilk,takeFridgeMilk} from './milk.js?v=ready-milk1';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
-import {createStationCloseups} from './closeups.js?v=lesson-copy2';
-import {createCafeAudio} from './audio.js?v=milk-pour1';
+import {createStationCloseups} from './closeups.js?v=whisk-sound2';
+import {createCafeAudio} from './audio.js?v=whisk-sound2';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=sad-face3';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=sad-face6';
 import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=no-overlap1';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=tray-cups1';
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=levels1';
-import {createShop} from './shop.js?v=levels1-cup1';
+import {createShop} from './shop.js?v=levels1-esc1';
 import {createCatCustomisation} from './cat-customisation.js?v=cat-customiser8';
 import {createCafeNaming,cleanCafeName} from './cafe-name.js?v=cafe-name13';
 let cafeName=cleanCafeName(savedGame?.cafeName).trim();const cafeNaming=createCafeNaming({onCancel:()=>{gameStarted=false;clearInput();window.maoOpening.show()}});
@@ -471,7 +471,9 @@ const countertops=savedGame?.kitchen??initialStations({unplaced:true}),stationMo
 function buttonSound(button){if(button.matches('.mug-start'))return 'title';if(button.id==='openingSaved'||button.closest('.save-menu')&&button.textContent.trim()==='Load')return 'pop';if(button.matches('.cafe-naming-start')||button.matches('.cat-done')&&button.textContent.trim()==='Start')return 'start';if(button.matches('#startRound'))return 'key';if(button.matches('.mug,.btn')||getComputedStyle(button).getPropertyValue('--btn-tilt').trim())return 'click';return 'select'}
 document.addEventListener('click',e=>{const pressed=e.target?.closest?.('button');if(!pressed||pressed.disabled||pressed.id==='soundBtn')return;const kind=buttonSound(pressed);cafeAudio.buttonPress(kind);
  if(kind==='start'||kind==='title')setTimeout(()=>{if(!pressed.isConnected||!pressed.getClientRects().length||pressed.closest('dialog:not([open]),[hidden]'))cafeAudio.buttonPress('whoosh')},kind==='title'?360:320)},true);
-const stationCloseups=createStationCloseups({onCoffeeSound:kind=>cafeAudio.coffeeAction(kind),onFridgeDoor:kind=>cafeAudio.fridgeDoor(kind),stopCoffeeSounds:()=>cafeAudio.stopCoffeeSounds(),state:countertops,refresh:refreshCups,clearInput,focusGame:()=>{finishStationVisit();canvas.focus();captureMouseLook()}});
+// Hovering the title menu's Start and Load mugs gives a light cup clink (once per entry, not on every child element).
+document.addEventListener('pointerover',e=>{const mug=e.target?.closest?.('.mug-start,#openingSaved');if(!mug||mug.disabled||mug.contains(e.relatedTarget))return;cafeAudio.menuHover()});
+const stationCloseups=createStationCloseups({onCoffeeSound:kind=>cafeAudio.coffeeAction(kind),onFridgeDoor:kind=>cafeAudio.fridgeDoor(kind),onWhisk:on=>cafeAudio.matchaWhisk(on),stopCoffeeSounds:()=>cafeAudio.stopCoffeeSounds(),state:countertops,refresh:refreshCups,clearInput,focusGame:()=>{finishStationVisit();canvas.focus();captureMouseLook()}});
 const art=stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label});
 for(const station of countertops.stations){const model=art.station(station.type??station.id);model.traverse(m=>m.userData.stationId=station.id);stationModels.set(station.id,model)}
 function carriedItem(kind){return kind==='milk'?milkCarton():kind==='mystery'?art.cup(false,true,'mystery'):art.cup(kind==='dirty',isDrink(kind),kind)}
@@ -924,7 +926,7 @@ phone=createPhone({savedState:savedGame?.phone,getState:()=>({round,money:custom
 touchControls=createTouchControls({onAction:performAction,onDash:performDash});
 refreshCups();syncStations();
 pauseMenu=createPauseMenu({
- canOpen:()=>gameStarted&&!cafeNaming.active&&!saveMenu?.active&&$('loading').hidden&&!catCustomisation.active,
+ canOpen:()=>gameStarted&&!cafeNaming.active&&!saveMenu?.active&&$('loading').hidden&&!catCustomisation.active&&!shop?.active,
  onPause:()=>{stationCloseups.close();if(edit.dragging)cancelPieceDrag();clearInput();cafeAudio.stopPhoneRing();syncShiftMusic(true)},
  getMode:()=>round.phase==='playing'?'playing':'setup',
  isMuted:()=>cafeAudio.muted,
