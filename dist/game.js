@@ -314,10 +314,10 @@ let kitchenDragLearned=!!savedGame;
 // Nothing already placed can be moved until every starter item is in; the "Move your counters" card unlocks it.
 function firstSetupLocked(){return round.number===0&&!round.setupPlacementComplete}
 const KITCHEN_TIP={goal:'Move your counters',text:'Drag them between shifts'};
-function completeKitchenDrag(){cafeAudio.kitchenPlace();if(!kitchenDragLearned&&!inventoryOpen&&kitchenReady(layout,countertops,round)&&!$('kitchenDragHint').hidden){kitchenDragLearned=true;$('kitchenDragHint').hidden=true;kitchenTipCard.complete({...KITCHEN_TIP,picture:kitchenTipPicture()});placeKitchenTipCard();cafeAudio.goalDone()}}
+function completeKitchenDrag(){cafeAudio.kitchenPlace();if(!kitchenDragLearned&&!inventoryOpen&&round.number===0&&kitchenReady(layout,countertops,round)){kitchenDragLearned=true;$('kitchenDragHint').hidden=true;kitchenTipCard.hide();cafeAudio.goalDone()}}
 function kitchenTipPicture(){try{return{src:upgradePortrait({id:'counter'})}}catch{return null}}
 function updateKitchenDragHint(){
- const hint=$('kitchenDragHint');hint.hidden=kitchenDragLearned||inventoryOpen||edit.dragging||round.number!==0||!kitchenReady(layout,countertops,round)||!edit.active||!!phone?.active||!!shop?.active||!!catCustomisation?.active||!!pauseMenu?.active;
+ const hint=$('kitchenDragHint');hint.hidden=kitchenDragLearned||inventoryOpen||edit.dragging||!!edit.selected||!!edit.selectedStation||round.number!==0||!kitchenReady(layout,countertops,round)||!edit.active||!!phone?.active||!!shop?.active||!!catCustomisation?.active||!!pauseMenu?.active;
  if(hint.hidden){kitchenTipCard.hide();return}
  kitchenTipCard.show({...KITCHEN_TIP,picture:kitchenTipPicture()});placeKitchenTipCard();
 }
