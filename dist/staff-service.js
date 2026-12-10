@@ -1,4 +1,4 @@
-import {GRID,occupied} from './layout.js?v=counter-front1';
+import {GRID,occupied,centerOf} from './layout.js?v=counter-front1';
 import {ingredients,RECIPES,recipeForCup,missingIngredients,addColdMilk,addIngredient,containsIngredient,isColdMilkCup} from './recipes.js?v=barista-handoff1';
 import {machineSlotState} from './machines.js?v=machine-rewards1';
 import {inWorkArea} from './staff-area.js?v=worker-area1';
@@ -30,7 +30,14 @@ export function serviceCornerTargets(layout,piece,rotation){
 function go(ctx,counter,rotation,label){
  const {person}=ctx;person.task??={phase:'plan'};person.task.destinationLabel=label;
  const path=route(ctx,counter,rotation);if(!path){const piece=ctx.layout.find(p=>p.id===counter&&!p.stored),at=ctx.approach(ctx.layout,piece,rotation);person.blocked=at&&!inWorkArea(person.workArea,at)?label+' — outside my work area':label;return false}
- if(!ctx.walk(path.target))return false;ctx.facePiece(person,path.piece);return true;
+ const point=serviceSpot(path.piece,path.target);if(!ctx.walk(point?{...path.target,point}:path.target))return false;ctx.facePiece(person,path.piece);return true;
+}
+// Step right up to the piece like the player does, staying inside the approach square.
+// Corner reaches keep to the square's centre so nobody cuts across furniture.
+export function serviceSpot(piece,target){
+ if(!piece||!target)return null;const c=centerOf(piece.column,piece.row),t=centerOf(target.column,target.row),dx=t.x-c.x,dz=t.z-c.z,d=Math.hypot(dx,dz);
+ if(d<1e-6||(Math.abs(dx)>1e-6&&Math.abs(dz)>1e-6))return null;
+ const gap=GRID.size/2+(piece.kind==='order-counter'?.05:.3);return{x:c.x+dx/d*gap,z:c.z+dz/d*gap};
 }
 function clearTask(ctx){const ticket=ctx.drinks.find(d=>d.id===ctx.person.task?.drinkId);if(ticket?.owner===ctx.person.id)ticket.owner=null;ctx.person.task=null}
 function freeCounter(ctx){return ctx.layout.find(p=>p.kind==='counter'&&!p.stored&&!ctx.kitchen.loose[p.id]&&!ctx.kitchen.stations.some(s=>s.counter===p.id)&&route(ctx,p.id,p.rotation))}
@@ -46,6 +53,7 @@ function serverCanFinish(cup,recipe){
  return missing.length===0||RECIPES[recipe]?.includes('ice')&&missing.every(i=>['milk','ice'].includes(i))&&!(missing.includes('ice')&&containsIngredient(cup,'milk')&&!isColdMilkCup(cup));
 }
 function drinkSource(ctx,ticket){
+ if(ctx.icedOnly&&!RECIPES[ticket.recipe]?.includes('ice'))return null;
  if(!ticket.ready||!serverCanFinish(ticket.cup,ticket.recipe))return null;
  for(const machine of ctx.kitchen.stations){if(!machine.slots||!machine.counter||ctx.lockedIds.includes(machine.id))continue;
   for(let index=0;index<machine.slots.length;index++){const slot=machine.slots[index],cup=machineSlotState(machine,index).output;
@@ -65,6 +73,7 @@ function takeDrink(ctx,source,ticket){
  }
  person.held=source.cup;ticket.location='staff:'+person.id;ticket.machineId=null;return true;
 }
+function canFinishIced(ctx,cup,recipe){const missing=missingIngredients(cup,recipe)??[],need=[missing.includes('milk')&&!ingredientFixture(ctx,'fridge')&&'milk fridge',missing.includes('ice')&&!ingredientFixture(ctx,'ice-dispenser')&&'ice dispenser',!route(ctx,'order-counter',1)&&'serving counter'].filter(Boolean);if(need.length)ctx.icedBlocked='Iced order: cannot reach '+need.join(' or ');return !need.length}
 function ingredientFixture(ctx,kind){return ctx.layout.find(p=>p.kind===kind&&!p.stored&&route(ctx,p.id,p.rotation))}
 
 export function tickServer(ctx){
@@ -76,8 +85,10 @@ export function tickServer(ctx){
   let found=false;
   for(const d of [...drinks].sort((a,b)=>Number(customers.people[b.customerIndex]?.phase==='waiting')-Number(customers.people[a.customerIndex]?.phase==='waiting'))){if(d.owner&&d.owner!==person.id)continue;const source=drinkSource(ctx,d);if(!source)continue;if(customers.people[d.customerIndex]?.phase!=='waiting'&&source.kind==='loose'&&missingIngredients(source.cup,d.recipe)?.length===0)continue;found=true;
    if(!route(ctx,source.counter,source.rotation))continue;
+   // A barista covering for a missing server only starts a cup it can finish and serve.
+   if(ctx.icedOnly&&!canFinishIced(ctx,source.cup,d.recipe))continue;
    // Reserve the ticket, not a copy of its cup. Revalidate after walking.
-   ticket=d;d.owner=person.id;person.task={phase:'fetch',drinkId:d.id,recipe:d.recipe,source};break;
+   ticket=d;d.owner=person.id;person.task={phase:'fetch',drinkId:d.id,recipe:d.recipe,source,service:true};break;
   }
   if(!person.task){if(found)person.blocked='Cannot reach finished drink';return false}
  }
