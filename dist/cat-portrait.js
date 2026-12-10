@@ -43,7 +43,7 @@ export function ratPortrait(index=0){
  const scene=new THREE.Scene();scene.add(new THREE.HemisphereLight('#fff4df','#a9a0a4',2.3));const light=new THREE.DirectionalLight('#fff4e6',3);light.position.set(-3,5,6);scene.add(light);
  const rig=createBusinessMouseCustomer(index);scene.add(rig.model);rig.model.rotation.y=0;
  const box=new THREE.Box3().setFromObject(rig.model),top=box.max.y,head=top-(top-box.min.y)*.22;
- const camera=new THREE.PerspectiveCamera(28,1,.1,20);camera.position.set(0,head+.15,3.2);camera.lookAt(0,head,0);renderer.render(scene,camera);const url=renderer.domElement.toDataURL('image/png');cache.set(key,url);
+ const camera=new THREE.PerspectiveCamera(28,1,.1,20);camera.position.set(0,head-.1,3.2);camera.lookAt(0,head-.3,0);renderer.render(scene,camera);const url=renderer.domElement.toDataURL('image/png');cache.set(key,url);
  rig.model.traverse(o=>{o.geometry?.dispose?.()});return url;
 }
 // The used mug for the clean-up lesson card: the game's own glass mug with its dirt, seen from a little above.
