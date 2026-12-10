@@ -370,3 +370,27 @@
 @media(prefers-reduced-motion:reduce){.hiring-redesign .staff-toggle,.hiring-redesign .staff-toggle::after{transition:none}}
 .hiring-redesign .staff-toggle{min-height:0!important;max-height:24px;line-height:0;display:block;box-sizing:border-box;justify-self:end}
 .hiring-redesign .staff-row.sitting-out .staff-row-wage{opacity:.45;font-size:18px}
+
+/* Dec 2026: cute station dropdown (cute-select.js) instead of the native OS menu. */
+.hiring-redesign .cute-select-native{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;opacity:0;pointer-events:none;overflow:hidden}
+.hiring-redesign .cute-select{position:relative;min-width:0;align-self:start}
+.hiring-redesign .staff-station-picker{grid-column:2;grid-row:1}
+.hiring-redesign .cute-select-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:42px;margin-top:2px;padding:0 12px 0 14px;border:0;border-radius:14px;background:#fff;box-shadow:2px 2px 8px #0000000a,inset 0 -2px 0 #eef2e6;color:#304834;font:500 14px var(--font-body,'Fredoka'),sans-serif;letter-spacing:var(--tracking-body,-.03em);cursor:pointer;transition:transform .12s ease,background-color .15s}
+.hiring-redesign .cute-select-trigger:hover:not(:disabled){background:#fdfcf6}
+.hiring-redesign .cute-select-trigger:active:not(:disabled){transform:scale(.97)}
+.hiring-redesign .cute-select-trigger:focus,.hiring-redesign .cute-select-trigger:focus-visible{outline:none;filter:none}
+.hiring-redesign .cute-select-trigger:disabled{cursor:default}
+.hiring-redesign .cute-select-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hiring-redesign .cute-select-chevron{flex:none;width:22px;height:22px;border-radius:50%;background:#e4edd6;display:grid;place-items:center;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.hiring-redesign .cute-select-chevron::before{content:'';width:6px;height:6px;border:solid #557854;border-width:0 2px 2px 0;border-radius:1px;transform:translateY(-1px) rotate(45deg)}
+.hiring-redesign .cute-select.open .cute-select-chevron{transform:rotate(180deg)}
+.hiring-redesign .staff-row.sitting-out .cute-select{opacity:.45}
+.cute-select-list{position:fixed;inset:auto;margin:0;padding:6px;border:0;border-radius:18px;background:#fffdf6;box-shadow:0 10px 28px #3048342b,0 2px 6px #3048341a;display:none;flex-direction:column;gap:2px;box-sizing:border-box;max-height:240px;overflow:auto;transform-origin:top center}
+.cute-select-list:popover-open{display:flex;animation:cuteSelectPop .2s cubic-bezier(.3,1.5,.5,1)}
+@keyframes cuteSelectPop{from{opacity:0;transform:translateY(-4px) scale(.94)}to{opacity:1;transform:none}}
+.cute-select-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:38px;padding:0 10px 0 12px;border:0;border-radius:12px;background:transparent;color:#304834;font:500 14px var(--font-body,'Fredoka'),sans-serif;letter-spacing:var(--tracking-body,-.03em);text-align:left;cursor:pointer;white-space:nowrap}
+.cute-select-option:hover,.cute-select-option:focus,.cute-select-option:focus-visible{outline:none;background:#eef3e4}
+.cute-select-option.is-selected{background:#e1ebd2;color:#3f6141}
+.cute-select-tick{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;color:#fff;background:#557854;transform:scale(0);transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
+.cute-select-option.is-selected .cute-select-tick{transform:scale(1)}
+@media (prefers-reduced-motion:reduce){.cute-select-list:popover-open{animation:none}.hiring-redesign .cute-select-chevron,.cute-select-tick{transition:none}}

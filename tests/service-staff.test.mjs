@@ -118,6 +118,7 @@ test('Hire celebrates the Server before returning to the kitchen',()=>{
   ui.button.onclick();assert.equal(ui.phone.active,true);
   ui.nodes.get('.recruit-list').children[1].onclick();ui.nodes.get('.profile-choose').onclick();ui.nodes.get('.hire-confirm').onclick();assert.equal(ui.nodes.get('.hire-success').hidden,false);ui.nodes.get('.success-done').onclick();
   assert.equal(ui.phone.active,false);assert.equal(confirmed,1);assert.equal(started,0);
+  assert.equal(ui.phone.prepareShift(),true,'Start shift still works after the Welcome screen');ui.nodes.get('.staff-done').onclick();assert.equal(started,1);
   assert.equal(staffMembers(s.k)[0].role,'server');assert.equal(staffMembers(s.k)[0].present,true);assert.equal(staffMembers(s.k)[0].scheduled,true);
  }finally{h.restore()}
 });
