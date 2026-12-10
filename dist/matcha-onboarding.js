@@ -1,6 +1,6 @@
 import {fridgeAvailable} from './fridge.js?v=machine-rewards1';
 import {containsIngredient,canAddIngredient,availableRecipes} from './recipes.js?v=barista-handoff1';
-import {isDrink} from './drinks.js?v=matcha-heart1';
+import {isDrink} from './drinks.js?v=matcha-heart2';
 // auds: the first order after the matcha station arrives is a matcha latte, with its own lesson card.
 // Stored with the kitchen so saves keep it; retried next shift if it was never finished.
 const hasMatchaStation=kitchen=>!!kitchen.stations?.some(s=>(s.type??s.id)==='matcha'&&s.counter!==null);

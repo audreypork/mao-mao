@@ -34,7 +34,7 @@ function keepMusicPlaying(){const track=window.maoTitleTrack;try{if(track&&!trac
 const launchRequest=consumeGameLaunch({getItem:key=>sessionStorage.getItem(key),removeItem:key=>sessionStorage.removeItem(key)},saveStore);
 const savedGame=launchRequest?.game??null;
 let saveMenu=null,gameStarted=false,changingGame=false;
-import {isDrink,isHotDrink,drinkColor,drinkName} from './drinks.js?v=matcha-heart1';
+import {isDrink,isHotDrink,drinkColor,drinkName} from './drinks.js?v=matcha-heart2';
 import {tickAutoMatcha} from './matcha.js?v=barista-handoff1';
 import {createWrongOrderWatch} from './wrong-order.js?v=3';
 import {matchaLessonHint,matchaLessonPaused} from './matcha-onboarding.js?v=6';

@@ -16,7 +16,7 @@ for(const kind of ['coffee+matcha','coffee+matcha+ice','dirty-matcha-latte','dir
  for(const render of [customerOrderArt,outputArt])assert.equal(render(kind).includes('fill="#f5e9cb"'),milk);
 });
 
-for(const kind of ['iced-latte','iced-matcha-latte','dirty-matcha-latte'])test(kind+' has no white foam dot or latte art',()=>{
+for(const kind of ['iced-latte','iced-matcha-latte','dirty-iced-matcha-latte'])test(kind+' has no white foam dot or latte art',()=>{
  let art3d=false;art.cup(false,true,kind).traverse(o=>{if(o.userData.latteArt)art3d=true});
  assert.equal(art3d,false);assert.doesNotMatch(customerOrderArt(kind),/rx="7" ry="3.5"/);assert.doesNotMatch(outputArt(kind),/M16 15q5-4/);
 });
@@ -35,7 +35,7 @@ test('iced matcha order icons distinguish plain dark green from milk light green
 
 test('hot latte gets latte art, iced drinks get ice and a straw, and the dirty cup has no rim ring',()=>{
  const find=(cup,key)=>{let n=0;cup.traverse(o=>{if(o.userData[key])n++});return n};
- assert.equal(find(art.cup(false,true,'latte'),'latteArt'),1);assert.equal(find(art.cup(false,true,'matcha-latte'),'latteArt'),1);assert.equal(find(art.cup(false,true,'matcha'),'latteArt'),0);assert.equal(find(art.cup(false,true,'coffee'),'latteArt'),0);
+ assert.equal(find(art.cup(false,true,'latte'),'latteArt'),1);assert.equal(find(art.cup(false,true,'matcha-latte'),'latteArt'),1);assert.equal(find(art.cup(false,true,'matcha'),'latteArt'),0);assert.equal(find(art.cup(false,true,'dirty-matcha-latte'),'latteArt'),1);assert.equal(find(art.cup(false,true,'coffee'),'latteArt'),0);
  assert.equal(find(art.cup(false,true,'iced-coffee'),'straw'),1);assert.equal(find(art.cup(false,true,'latte'),'straw'),0);
  const dirty=art.cup(true);assert.equal(find(dirty,'dirt'),1);let torus=0;dirty.traverse(o=>{if(o.geometry?.type==='TorusGeometry'&&!o.userData.cupHandle)torus++});assert.equal(torus,0);
 });
