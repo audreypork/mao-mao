@@ -4,7 +4,7 @@
 // hatch, two rats waiting to hand back mugs) is solved by stepping aside, away from the wall.
 export const CUSTOMER_GAP=.62;        // centre-to-centre distance two rats keep (2 x body radius + a little air)
 export const CUSTOMER_LOOKAHEAD=.75;  // start side-stepping this far before two rats would touch
-export const EXIT_LANE_OFFSET=.85;    // the leaving lane sits this far out from the arrival lane
+export const EXIT_LANE_OFFSET=1.0;    // the leaving lane sits this far out from the arrival lane
 const RETURN_Z=1.55,ENTRY_Z=3.42,ARRIVE_S=1.7,SIP_S=1.2,RETURN_S=1.3,LEAVE_S=1.7;
 
 function along(points,t){

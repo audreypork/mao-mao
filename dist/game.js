@@ -228,7 +228,7 @@ box(2*HATCH_HALF+.04,.09,.27,hatchWood,0,HATCH_TOP,0,hatch);
 box(2*HATCH_HALF+.08,.40,.08,M.cream,0,HATCH_TOP+.1,WALL/2+.04,hatch);const orderSign=label('ORDER',2*HATCH_HALF+.02,'#294635','heading',160);orderSign.position.set(0,HATCH_TOP+.1,WALL/2+.085);orderSign.material.toneMapped=false;hatch.add(orderSign);
 box(2*HATCH_HALF+.1,.12,.62,M.cream,0,COUNTER_TOP-.06,0,hatch);
 // A five-row, two-column lawn, reserved for future outdoor upgrades.
-const outdoor={rows:5,columns:2,size:GRID.size,minX:GRID.minX-WALL-2*GRID.size,minZ:GRID.minZ};
+const outdoor={rows:5,columns:3,size:GRID.size,minX:GRID.minX-WALL-3*GRID.size,minZ:GRID.minZ};
 const gardenModels=group();
 let renderedGardenShape=null;
 function rebuildGarden(){
@@ -237,12 +237,12 @@ function rebuildGarden(){
  renderedGardenShape=shape;
  const sharedMaterials=new Set(Object.values(mats));
  for(const child of [...gardenModels.children])disposeModel(child,sharedMaterials);
- outdoor.columns=upgrades.gardenExpansion?4:2;outdoor.minX=GRID.minX-WALL-outdoor.columns*GRID.size;
+ outdoor.columns=upgrades.gardenExpansion?5:3; // 3 wide so rats coming and going can pass each other clear of the treesoutdoor.minX=GRID.minX-WALL-outdoor.columns*GRID.size;
  const width=outdoor.columns*GRID.size,cx=outdoor.minX+width/2;
  // Same thickness as the room slab and the same depth as the left wall, so both ends line up.
  box(width,.2,FRAME_D,mat('grassEdge','#6d854a'),cx,-.07,FRAME_Z,gardenModels);
  for(let r=0;r<5;r++)for(let c=0;c<outdoor.columns;c++)box(1.55,.045,FRAME_D/5,mat('lawn'+((r+c)%2),(r+c)%2?'#a2b877':'#9db372'),outdoor.minX+(c+.5)*1.55,.065,GRID.minZ-WALL+(r+.5)*FRAME_D/5,gardenModels);
- for(const [x,z] of (upgrades.gardenTrees?[[.7,-2.95],[.7,2.95],[2,-2.95],[2,2.95]]:[[.7,-2.95],[.7,2.95]])){const tree=gardenTree();tree.position.set(outdoor.minX+x,0,z);gardenModels.add(tree)}
+ for(const [x,z] of (upgrades.gardenTrees?[[.6,-2.95],[.6,2.95],[1.8,-2.95],[.55,1.95]]:[[.7,-2.95],[.7,2.95]])){const tree=gardenTree();tree.position.set(outdoor.minX+x,0,z);gardenModels.add(tree)}
  if(upgrades.gardenSeating)for(let i=0;i<4;i++){const chair=gardenChair();chair.position.set(outdoor.minX+.70,0,-1.8+i*.95);chair.rotation.y=Math.PI/2;gardenModels.add(chair)}
 }
 rebuildGarden();syncGardenDoor();
