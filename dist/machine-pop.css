@@ -50,3 +50,10 @@
 .machine-pop.is-confirming .machine-pop-confirm p{margin-top:2px}
 .machine-pop-confirm .btn{box-shadow:var(--btn-shadow)!important}
 .machine-pop-confirm .machine-pop-keep{background:var(--btn-green);color:var(--btn-green-ink)}
+
+/* Matcha: the first upgrade waits until you've sold some matcha by hand. */
+.machine-pop .machine-pop-actions button.is-locked,.machine-pop .machine-pop-actions button.is-locked:disabled{background:#e4ebd3;color:#5d7a55;opacity:1;box-shadow:none;display:flex;align-items:center;justify-content:center;gap:7px}
+.machine-pop-actions .is-locked svg.cute-lock{width:16px;height:16px;flex:none;margin-top:-2px;fill:none;stroke:none}
+.machine-pop-actions .is-locked svg.cute-lock .shackle{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.machine-pop-actions .is-locked svg.cute-lock .body{fill:currentColor}
+.machine-pop-actions .is-locked svg.cute-lock .hole{fill:#e4ebd3}

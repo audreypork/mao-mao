@@ -18,10 +18,11 @@ import {closeRecruitment,recruitCandidates,hireBarista,assignStaff,removeStaff,s
 import {syncFridgeState} from './fridge.js?v=machine-rewards1';
 import {renderMachineContents,createMachineTimers} from './machine-render.js?v=mystery-cup1';
 import {migrateMachines,bindMachineAliases,machineView,forMachines} from './machines.js?v=machine-rewards1';
-import {purchaseMachine,canAddMachine,resaleValue,machineCatalogue} from './machine-shop.js?v=levels1';
-import {createMachinePopover} from './machine-pop.js?v=pop8';
+import {purchaseMachine,canAddMachine,resaleValue,machineCatalogue} from './machine-shop.js?v=matcha-lock2';
+import {createMachinePopover} from './machine-pop.js?v=pop9';
 import {iceLessonHint,iceLessonPaused} from './ice-onboarding.js?v=iced-latte1';
 import {nearbyDrinkFixture} from './fridge-interaction.js?v=barista-handoff1';
+import {facingPiece} from './interaction-target.js?v=facing1';
 import {createOnboardingCompletion} from './onboarding-completion.js?v=barista-handoff1';
 import {startCoffeeLesson,coffeeLessonPaused,coffeeLessonHint} from './coffee-onboarding.js?v=lesson-glow1';
 import {createCountertopSync} from './countertop-sync.js?v=worker-counter-wages1';
@@ -34,10 +35,10 @@ function keepMusicPlaying(){const track=window.maoTitleTrack;try{if(track&&!trac
 const launchRequest=consumeGameLaunch({getItem:key=>sessionStorage.getItem(key),removeItem:key=>sessionStorage.removeItem(key)},saveStore);
 const savedGame=launchRequest?.game??null;
 let saveMenu=null,gameStarted=false,changingGame=false;
-import {isDrink,isHotDrink,drinkColor,drinkName} from './drinks.js?v=barista-handoff1';
+import {isDrink,isHotDrink,drinkColor,drinkName} from './drinks.js?v=matcha-heart2';
 import {tickAutoMatcha} from './matcha.js?v=barista-handoff1';
 import {createWrongOrderWatch} from './wrong-order.js?v=3';
-import {matchaLessonHint,matchaLessonPaused} from './matcha-onboarding.js?v=5';
+import {matchaLessonHint,matchaLessonPaused} from './matcha-onboarding.js?v=6';
 import {milkLessonHint,milkLessonPaused} from './milk-onboarding.js?v=get-coffee1';
 import {createPauseMenu,createAudioSliders} from './pause-menu.js?v=save-label1';
 let pauseMenu=null;
@@ -46,7 +47,7 @@ import {needsGuidance,finishGuidance,guidanceSnapshot,restoreGuidance} from './s
 import {createPatienceTip,PATIENCE_TIP_KIND} from './patience-tip.js?v=2';
 import {createLessonMarker} from './lesson-marker.js?v=2';
 import {createCloseupGlow} from './closeup-glow.js?v=lesson1';
-import {createLessonCard,lessonGoal,lessonCardModel} from './lesson-card.js?v=10';
+import {createLessonCard,lessonGoal,lessonCardModel} from './lesson-card.js?v=11';
 import {customerOrderArt} from './customer-order-art.js?v=barista-handoff1';
 import {orderDrinkPortrait} from './order-drink-portrait.js?v=order-bubble1';
 import {outputArt} from './station-output.js?v=barista-handoff1';
@@ -76,14 +77,14 @@ import {milkCarton,milkJug} from './milk-art.js?v=barista-handoff1';
 import {tickAutoMilk,takeFridgeMilk} from './milk.js?v=ready-milk1';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
-import {createStationCloseups} from './closeups.js?v=sweet-spot2';
-import {createCafeAudio} from './audio.js?v=sweet-spot2';
+import {createStationCloseups} from './closeups.js?v=sweet-spot3';
+import {createCafeAudio} from './audio.js?v=sweet-spot3';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=sad-face3';
-import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=sad-face6';
+import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=matcha-intro1';
 import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=no-overlap1';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=tray-cups1';
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=levels1';
-import {createShop} from './shop.js?v=levels1-esc1';
+import {createShop} from './shop.js?v=matcha-lock1';
 import {createCatCustomisation} from './cat-customisation.js?v=cat-customiser8';
 import {createCafeNaming,cleanCafeName} from './cafe-name.js?v=cafe-name13';
 let cafeName=cleanCafeName(savedGame?.cafeName).trim();const cafeNaming=createCafeNaming({onCancel:()=>{gameStarted=false;clearInput();window.maoOpening.show()}});
@@ -523,7 +524,7 @@ function syncStations(){syncFridgeState(countertops,layout);snapStationsToCounte
 function outlineSelectedStation(){if(freeInventoryPosition){selectionOutline.visible=false;return}if(!edit.active||!edit.selectedStation)return;const model=stationModels.get(edit.selectedStation);if(!model)return;const type=countertops.stations.find(m=>m.id===edit.selectedStation)?.type;const height=type==='coffee'?.87:type==='sink'?.72:.40;selectionOutline.visible=true;selectionOutline.scale.set(.80,height/1.15,.73);selectionOutline.position.set(model.position.x,model.position.y+height/2,model.position.z)}
 function pickStation(x,y){floorPoint(x,y);const hits=raycaster.intersectObjects([...stationModels.values(),...furniture.values()].filter(m=>m.visible),true);const hit=hits[0]?.object;if(hit?.userData.looseCup){edit.selectedStation=null;edit.selected=null;updateSelection();return true}const id=hit?.userData.stationId;if(!id)return false;edit.station=id;edit.stationRotation=countertops.stations.find(s=>s.id===id).rotation??0;edit.selectedStation=id;edit.selected=null;edit.dragging=true;edit.candidate=null;updateSelection();const model=stationModels.get(id);selectionOutline.visible=true;selectionOutline.scale.set(.78,.70,.70);selectionOutline.position.set(model.position.x,COUNTER_CUP_Y+.405,model.position.z);return true}
 function previewStation(x,y,tile=null){floorPoint(x,y);const hit=raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-COUNTER_CUP_Y),new THREE.Vector3());if(!hit)return;const t=tile??clampedTileAt(hit.x,hit.z),c=centerOf(t.column,t.row),counter=layout.find(p=>!p.stored&&p.column===t.column&&p.row===t.row);edit.candidate={counter:counter?.id};if(Number.isInteger(counter?.rotation))edit.stationRotation=counter.rotation;const reason=stationPlacement(countertops,layout,edit.station,counter?.id);clearPlacementConflicts();const model=stationModels.get(edit.station);model.visible=true;model.position.set(c.x,COUNTER_CUP_Y+.135,c.z);if(reason)model.traverse(mesh=>{if(mesh.isMesh){conflictMaterials.set(mesh,mesh.material);mesh.material=conflictMaterial}});selectionOutline.position.set(c.x,COUNTER_CUP_Y+.535,c.z);tileHighlight.visible=true;tileHighlight.position.set(c.x,(COUNTER_TOP+.015),c.z);tileHighlight.material.color.set(reason?'#b7614a':'#718f67');editMessage(reason||(purchasePlacement?'Click to place station.':'Release to place station.'))}
-function nearCounter(){const fridge=nearbyDrinkFixture(layout,player,countertops);if(fridge)return fridge;let best=null,distance=1.5;for(const p of layout){if(p.stored||!['counter','order-counter','return-counter','bin','fridge','ice-dispenser'].includes(p.kind))continue;const c=centerOf(p.column,p.row);if(p.kind==='order-counter')c.x-=.375;const dx=c.x-player.x,dz=c.z-player.z,d=Math.hypot(dx,dz);if(d<distance&&(dx*Math.sin(player.angle)+dz*Math.cos(player.angle))/Math.max(d,.01)>.35){best=p;distance=d}}return best}
+function nearCounter(){return facingPiece(layout,player)??nearbyDrinkFixture(layout,player,countertops)}
 function washingInRange(){if(round.phase==='playing'&&upgrades.sink>=1&&sinkSlots(countertops).some(key=>countertops[key]==='dirty'))return true;if(edit.active||!keys.has('f')||(countertops.sinkCup!=='dirty'||countertops.held)||Math.hypot(player.vx,player.vz)>.15)return false;const sink=countertops.stations.find(s=>s.type==='sink'),target=nearCounter();if(!sink||target?.id!==sink.counter)return false;const c=centerOf(target.column,target.row),angle=(sink.rotation??0)*Math.PI/2,dx=player.x-c.x,dz=player.z-c.z;return dx*Math.sin(angle)+dz*Math.cos(angle)>.70&&Math.abs(dx*Math.cos(angle)-dz*Math.sin(angle))<.80}
 const washBubbles=group(0,0,0,stationModels.get('sink'));
 const bubbleMaterial=new THREE.MeshPhysicalMaterial({color:'#e5f7ff',transparent:true,opacity:.72,roughness:.16,metalness:0,clearcoat:1,depthWrite:false});

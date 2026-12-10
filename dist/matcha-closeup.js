@@ -3,7 +3,7 @@ import {createCupContents,visibleCup} from './cup-contents.js?v=mystery-cup1';
 import {createCupShell} from './cup-model.js?v=mystery-cup1';
 import {createSteam,animateSteam} from './drink-steam.js?v=barista-handoff1';
 import {cupGlass} from './cup-glass.js?v=barista-handoff1';
-import {drinkColor,isHotDrink} from './drinks.js?v=barista-handoff1';
+import {drinkColor,isHotDrink} from './drinks.js?v=matcha-heart2';
 import {createContextGuidance} from './station-guidance.js?v=barista-handoff1';
 import * as THREE from 'three';
 import {createCloseupGlow} from './closeup-glow.js?v=glow1';
