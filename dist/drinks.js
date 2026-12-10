@@ -4,7 +4,8 @@ export const baseDrink=kind=>typeof kind==='string'?kind.replace(/^iced-/,''):ki
 export const isDrink=kind=>(ingredients(kind)?.length??0)>0;
 export const isHotDrink=kind=>isDrink(kind)&&!isColdMilkCup(kind)&&!containsIngredient(kind,'ice');
 export const hasEspressoMatcha=kind=>containsIngredient(kind,'coffee')&&containsIngredient(kind,'matcha');
-export const hasFoam=kind=>!isColdMilkCup(kind)&&containsIngredient(kind,'milk')&&!containsIngredient(kind,'ice')&&!containsIngredient(kind,'matcha');
+// auds (Dec 10): the cream heart means hot milk. Every hot milk drink gets it: latte, matcha latte, dirty matcha latte.
+export const hasFoam=kind=>!isColdMilkCup(kind)&&containsIngredient(kind,'milk')&&!containsIngredient(kind,'ice');
 export const hasMilk=kind=>containsIngredient(kind,'milk');
 export const drinkName=kind=>isColdMilkCup(kind)?'Cold '+drinkName(kind.slice(5)):({'coffee':'Black coffee','latte':'Latte','iced-coffee':'Iced coffee','iced-latte':'Iced latte','matcha':'Matcha','matcha-latte':'Matcha latte','iced-matcha-latte':'Iced matcha latte','dirty-matcha-latte':'Dirty matcha latte','dirty-iced-matcha-latte':'Dirty iced matcha latte'}[kind]??ingredients(kind)?.join(' + ')??'Drink');
 export const drinkColor=kind=>containsIngredient(kind,'matcha')?(hasMilk(kind)?'#90b34d':'#42672c'):(hasMilk(kind)?'#bd8b57':'#65412b');

@@ -17,17 +17,17 @@ export function createMachinePopover({THREE,camera,canvas,getItem,getAnchor,onBu
   for(let i=1;i<=max;i++){const star=document.createElement('span');star.innerHTML=STAR_SVG;star.className=i<=item.currentLevel?'earned':i===item.currentLevel+1?'next':'';stars.append(star)}
   showDescription();
   const canSell=item.sellPrice>0;sell.innerHTML=CART_MINUS_SVG;sell.hidden=!canSell;actions.classList.toggle('cannot-sell',!canSell);sell.title='Sell $'+item.sellPrice;sell.setAttribute('aria-label','Sell '+item.title.toLowerCase()+' for $'+item.sellPrice);
-  upgrade.textContent=item.maxed?'Fully upgraded':'Upgrade $'+item.price;upgrade.disabled=!!item.maxed;upgrade.classList.toggle('is-maxed',!!item.maxed);
+  upgrade.textContent=item.maxed?'Fully upgraded':item.locked??'Upgrade $'+item.price;if(item.locked&&!item.maxed){upgrade.innerHTML='<svg class="cute-lock" viewBox="0 0 24 24" aria-hidden="true"><path class="shackle" d="M8 11V8.5a4 4 0 0 1 8 0V11"/><rect class="body" x="4.5" y="10" width="15" height="11.5" rx="4.5"/><circle class="hole" cx="12" cy="15.6" r="2"/></svg><span></span>';upgrade.querySelector('span').textContent=item.locked}upgrade.disabled=!!item.maxed||!!item.locked;upgrade.classList.toggle('is-maxed',!!item.maxed);upgrade.classList.toggle('is-locked',!!item.locked);
  }
  // Current text and next-level text sit in the same spot; hovering Upgrade slides one out and the other in.
  function showDescription(){
-  const next=previewing&&item?.nextDescription&&!item.maxed;root.classList.toggle('is-previewing',!!next);
+  const next=previewing&&item?.nextDescription&&!item.maxed&&!item.locked;root.classList.toggle('is-previewing',!!next);
   now.textContent=item?.description??'';if(item?.nextDescription){then.innerHTML='<b class="machine-pop-next">Next</b> ';then.append(item.nextDescription)}else then.textContent='';
  }
  const preview=on=>{previewing=on;showDescription()};
  upgrade.addEventListener('pointerenter',()=>preview(true));upgrade.addEventListener('pointerleave',()=>preview(false));
  upgrade.addEventListener('focus',()=>preview(true));upgrade.addEventListener('blur',()=>preview(false));
- upgrade.onclick=e=>{if(!item||item.maxed)return;const result=onBuy(item.id,e);message.textContent=result?.ok?'':result?.message??'';render()};
+ upgrade.onclick=e=>{if(!item||item.maxed||item.locked)return;const result=onBuy(item.id,e);message.textContent=result?.ok?'':result?.message??'';render()};
  // Selling can't be undone: ask first, in the card.
  const askSell=on=>{confirm.hidden=!on;actions.hidden=on;root.classList.toggle('is-confirming',on);if(on){confirm.querySelector('p').textContent='Sell this '+item.title.toLowerCase()+'?';confirm.querySelector('.machine-pop-yes').textContent='Sell $'+item.sellPrice;confirm.querySelector('.machine-pop-keep').focus()}};
  sell.onclick=()=>{if(item)askSell(true)};confirm.querySelector('.machine-pop-keep').onclick=()=>askSell(false);

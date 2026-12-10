@@ -300,3 +300,11 @@
 /* Keep is a normal green button, Sell the brown one, both with the usual shadow */
 .simple-catalogue .shop-card .shop-confirm .shop-confirm-keep{background:var(--btn-green)!important;color:var(--btn-green-ink);box-shadow:var(--btn-shadow)!important}
 .simple-catalogue .shop-card .shop-confirm .shop-confirm-sell{box-shadow:var(--btn-shadow)!important}
+
+/* An owned machine whose next upgrade isn't unlocked yet (matcha: sell some by hand first). The card stays
+   fully visible; only the button is a quiet light-green pill with a lock saying what unlocks it. */
+.simple-catalogue .shop-card.is-upgrade-locked .shop-portrait{background:radial-gradient(ellipse at 50% 70%,#e4ecd5 0,#eef2e2 55%,#f5f3e6 100%)}
+.shop-card.is-upgrade-locked .shop-portrait img,.shop-card.is-upgrade-locked .shop-card-content{opacity:1}
+.upgrade-shop .shop-card.is-upgrade-locked button:disabled{background:#e4ebd3;color:#5d7a55;opacity:1;box-shadow:none;display:flex;align-items:center;justify-content:center;gap:7px}
+.upgrade-shop .shop-card.is-upgrade-locked button svg.cute-lock{width:17px;height:17px;flex:none;margin-top:-2px}
+.upgrade-shop .shop-card.is-upgrade-locked button svg.cute-lock .hole{fill:#e4ebd3}

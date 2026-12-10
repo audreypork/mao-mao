@@ -1,4 +1,4 @@
-import {isDrink} from './drinks.js?v=barista-handoff1';
+import {isDrink} from './drinks.js?v=matcha-heart2';
 export const isTrayCup=kind=>kind==='clean'||kind==='dirty'||isDrink(kind);
 // The active cup stays in held so every existing preparation action keeps working.
 export function settleTray(state){if(!state.held&&state.trayDrink){state.held=state.trayDrink;state.trayDrink=null}}
