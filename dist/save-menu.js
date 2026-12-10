@@ -1,7 +1,7 @@
 import {completedShifts} from './shifts.js?v=barista-handoff1';
 export function createSaveMenu({store,getGame,canSave,canLoad=()=>true,onLaunch,onOpen=()=>{},onClose=()=>{}}){
  const dialog=document.createElement('dialog');dialog.className='save-menu';dialog.setAttribute('aria-labelledby','save-menu-title');
- dialog.innerHTML='<header><h2 id="save-menu-title">Saved games</h2><p class="save-status" role="status"></p><button class="save-close" aria-label="Close saved games">×</button></header><div class="save-slots"></div><div class="save-confirm" hidden><p></p><div class="save-confirm-actions"><button class="save-confirm-no">Cancel</button><button class="save-confirm-yes">Confirm</button></div></div>';
+ dialog.innerHTML='<header><h2 id="save-menu-title">Saved games</h2><p class="save-status" role="status"></p><button class="save-close" aria-label="Close saved games">×</button></header><div class="save-slots"></div><div class="save-confirm" hidden><p></p><div class="save-confirm-actions"><button class="save-confirm-no">Nevermind</button><button class="save-confirm-yes">Confirm</button></div></div>';
  document.body.append(dialog);const slots=dialog.querySelector('.save-slots'),status=dialog.querySelector('.save-status'),confirmation=dialog.querySelector('.save-confirm');
  let startup=false,pending=null,previousFocus=null;
  function confirm(text,action,label='Confirm'){pending=action;confirmation.querySelector('p').textContent=text;dialog.querySelector('.save-confirm-yes').textContent=label;confirmation.hidden=false;dialog.querySelector('.save-confirm-no').focus()}
@@ -23,7 +23,7 @@ export function createSaveMenu({store,getGame,canSave,canLoad=()=>true,onLaunch,
    const add=(label,fn,disabled=false,kind='load')=>{const button=document.createElement('button');button.className='save-'+kind;button.textContent=label;button.disabled=disabled;button.onclick=fn;actions.append(button)};
    // From the title it's a load menu; in a game it only saves (Overwrite a used slot, Save an empty one).
    if(startup){if(entry)add('Load',()=>launch('load',id,true),!canLoad())}
-   else add(entry||error?'Overwrite':'Save',()=>save(id,!!entry||!!error),!canSave(),entry||error?'overwrite':'save');
+   else add(entry||error?'Overwrite':'Save',()=>save(id,!!entry||!!error),!canSave(),entry||error?'save':'save save-fresh');
 
    card.append(actions);slots.append(card);
   }
