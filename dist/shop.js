@@ -1,4 +1,4 @@
-import {machineCatalogue} from './machine-shop.js?v=levels1';
+import {machineCatalogue} from './machine-shop.js?v=matcha-lock2';
 import {upgradeVoters} from './cooperation.js?v=counter-front1';
 import {catPortrait} from './cat-portrait.js?v=cat-customiser4';
 import {UPGRADES,upgradeStatus,catalogueItems,SHOP_SECTIONS,LOCKED_SHOP_SECTIONS,kitchenUnlocked,KITCHEN_LOCK_MESSAGE,upgradeLockReason} from './upgrades.js?v=levels1';
@@ -88,7 +88,8 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
    const status=item.machine?(item.maxed?'owned':item.locked?'locked':'buy'):upgradeStatus(upgrades,item,getProfit()),card=document.createElement('article');card.className='shop-card';card.classList.toggle('is-owned',!!isOwned(item));card.dataset.status=status;card.dataset.item=item.id;card.dataset.slot=item.tree??item.key??(['paint','sage'].includes(item.id)?'paint':item.id);card.tabIndex=-1;
    card.innerHTML='<div class="shop-portrait"><img></div><div class="shop-card-content"><div class="shop-card-heading"><h3></h3><p class="shop-stars"></p></div><p class="shop-description"></p><button></button></div>';
    card.querySelector('h3').textContent=item.id==='matcha-auto'?'Matcha station':item.title;
-   if(status==='locked'){
+   // An owned machine that can't be upgraded yet keeps its picture; the button says what unlocks it.
+   if(status==='locked'&&!item.ownedMachine){
     const lock=document.createElement('div');lock.className='shop-lock';
     lock.innerHTML='<svg class="cute-lock" viewBox="0 0 24 24" aria-hidden="true"><path class="shackle" d="M8 11V8.5a4 4 0 0 1 8 0V11"/><rect class="body" x="4.5" y="10" width="15" height="11.5" rx="4.5"/><circle class="hole" cx="12" cy="15.6" r="2"/></svg><span></span>';
     lock.querySelector('span').textContent=(item.locked??upgradeLockReason(upgrades,item,getProfit()));card.querySelector('.shop-portrait').append(lock);
@@ -102,8 +103,9 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
    if(item.currentLevel){stars.classList.add('shop-level');stars.setAttribute('aria-label','Level '+item.currentLevel+' of '+(item.maxLevel??5));stars.title='Level '+item.currentLevel+' of '+(item.maxLevel??5);for(let i=1;i<=(item.maxLevel??5);i++){const star=document.createElement('span');star.innerHTML=STAR_SVG;star.className=i<=item.currentLevel?'earned':i===item.currentLevel+1?'next':'';star.setAttribute('aria-hidden','true');stars.append(star)}}
       if(item.key||item.tree){const total=item.tree==='matcha'?3:Math.max(...UPGRADES.filter(x=>x.key===item.key).map(x=>x.level)),level=item.tree==='matcha'?(upgrades.matchaSpeed?3:upgrades.matchaAuto?2:upgrades.matcha?1:0):Math.min(total,upgrades[item.key]);stars.setAttribute('aria-label',level+' of '+total+' upgrades purchased');for(let i=0;i<total;i++){const star=document.createElement('span');star.textContent='★';star.className=i<level?'earned':'';star.setAttribute('aria-hidden','true');stars.append(star)}}
    card.querySelector('.shop-description').textContent=item.description;
-   const button=card.querySelector('button');button.textContent=item.maxed?(!item.currentLevel?'Owned':'Fully upgraded'):item.stack||item.another?'Buy another $'+item.price:item.ownedMachine?'Upgrade $'+item.price:status==='owned'||status==='equipped'?'✓':status==='equip'?'Equip':'$'+item.price;
+   const button=card.querySelector('button');button.textContent=item.maxed?(!item.currentLevel?'Owned':'Fully upgraded'):item.stack||item.another?'Buy another $'+item.price:item.ownedMachine?item.locked??'Upgrade $'+item.price:status==='owned'||status==='equipped'?'✓':status==='equip'?'Equip':'$'+item.price;
    button.setAttribute('aria-label',(status==='locked'?(item.locked??upgradeLockReason(upgrades,item,getProfit())):status==='owned'||status==='equipped'?'Owned':status==='equip'?'Equip':'Buy for $'+item.price)+' — '+item.title);
+   if(status==='locked'&&item.ownedMachine){card.classList.add('is-upgrade-locked');button.innerHTML='<svg class="cute-lock" viewBox="0 0 24 24" aria-hidden="true"><path class="shackle" d="M8 11V8.5a4 4 0 0 1 8 0V11"/><rect class="body" x="4.5" y="10" width="15" height="11.5" rx="4.5"/><circle class="hole" cx="12" cy="15.6" r="2"/></svg><span></span>';button.querySelector('span').textContent=item.locked}
    if(!canBuy(item.id)&&status==='buy')button.textContent='Needs an empty counter';button.classList.toggle('shop-owned-label',['Owned','Fully upgraded','✓'].includes(button.textContent));
    button.disabled=!canBuy(item.id)||['locked','owned','equipped'].includes(status)||(status==='buy'&&wallet.money<item.price);
    const votersForItem=upgradeVoters(vote,item.id);

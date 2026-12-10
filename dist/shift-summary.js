@@ -1,4 +1,4 @@
-import {drinkName} from './drinks.js?v=barista-handoff1';
+import {drinkName} from './drinks.js?v=matcha-heart2';
 import {shiftProfit} from './progression.js?v=barista-handoff1';
 export function recordDrinkSale(customers,drink,amount){
  const sales=customers.drinkSales??={};
@@ -30,6 +30,6 @@ export function createShiftSummary({onOK,createCelebration,getPlayer}={}){
   dialog.querySelector('.shift-details').open=false;
   dialog.querySelector('button').textContent='Finish shift';
   dialog.showModal();dialog.querySelector('button').focus();
-  if(createCelebration&&getPlayer){try{celebration??=createCelebration({parent:dialog.querySelector('.shift-stage')});celebration.play(getPlayer(),{reducedMotion:reduced()})}catch{}}
+  if(createCelebration&&getPlayer){try{celebration??=createCelebration({parent:dialog.querySelector('.shift-stage')});celebration.play(getPlayer(),{reducedMotion:reduced(),expression:passed?'happy':'sad'})}catch{}}
  }};
 }

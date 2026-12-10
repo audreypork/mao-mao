@@ -5,12 +5,18 @@ import * as THREE from 'three';
 import {createCloseupGlow} from './closeup-glow.js?v=glow1';
 export function createSinkCloseup({state,refresh,clearInput,focusGame}){
  const root=document.createElement('div');root.className='station-closeup coffee-3d';root.hidden=true;
- root.innerHTML='<section class="coffee-focus" tabindex="-1" role="dialog" aria-modal="true" aria-label="Wash cup"><div class="coffee-scene"><canvas aria-label="Soap the sponge, scrub the cup, then plunge the cup into the water"></canvas><div class="coffee-drop" hidden></div></div></section>';
- document.body.append(root);const canvas=root.querySelector('canvas'),focusTarget=root.querySelector('section'),ring=root.querySelector('.coffee-drop');
+ root.innerHTML='<section class="coffee-focus" tabindex="-1" role="dialog" aria-modal="true" aria-label="Wash cup"><div class="coffee-scene"><canvas aria-label="Press the arrow on each coffee spot to scrub the cup clean"></canvas><div class="coffee-drop" hidden></div><div class="sink-key" hidden aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></div></div></section>';
+ document.body.append(root);const canvas=root.querySelector('canvas'),focusTarget=root.querySelector('section'),ring=root.querySelector('.coffee-drop'),keycap=root.querySelector('.sink-key');
  const guidance=createContextGuidance(root.querySelector('.coffee-scene'));
- let active=false,renderer,scene,camera,cup,cupShell,soapBottle,water,sinkRim,glow,sponge,stream,bubbles,spongeSuds,soapPump,soapStream,ripples,dirtyInside,dirtyLiquid,drag=null,raf,last,plunging=false,soapTime=0,cleanTime=0;
- const home=new THREE.Vector3(-.48,.02,.48),spongeHome=new THREE.Vector3(1.49,.12,.58),rinseSpot=new THREE.Vector3(.35,-.12,.35),soapSpot=new THREE.Vector3(1.45,.22,-.20),ray=new THREE.Raycaster();
+ let active=false,renderer,scene,camera,cup,cupShell,soapBottle,water,sinkRim,glow,sponge,stream,bubbles,spongeSuds,soapPump,soapStream,ripples,dirtyInside,dirtyLiquid,spots=[],puffs,drag=null,raf,last,plunging=false,soapTime=0,cleanTime=0,stroke=null,slipUntil=0,doneAt=0,shownSpot=-1;
+ const home=new THREE.Vector3(-.15,.25,.75),spongeHome=new THREE.Vector3(1.49,.12,.58),rinseSpot=new THREE.Vector3(.35,-.12,.35),soapSpot=new THREE.Vector3(1.45,.22,-.20),ray=new THREE.Raycaster();
  const scrubbed=()=>state.washDetail?.marks.every(n=>n<=0);
+ // Scrub mini game: 5 coffee spots, only the current one shows its arrow. Press it and the sponge wipes that spot off.
+ const SPOTS=5,DIRS=['up','down','left','right'],KEYS={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};
+ const SPOT_AT=[[-.5,.44,.07],[.2,.32,.065],[-.2,.24,.06],[.5,.47,.055],[-.05,.5,.05]];
+ const randomKeys=()=>Array.from({length:SPOTS},(_,i,a)=>DIRS[Math.floor(Math.random()*4)]);
+ const currentSpot=()=>state.washDetail?.marks.findIndex(n=>n>0)??-1;
+ const STROKE={up:[0,.09],down:[0,-.09],left:[-.12,0],right:[.12,0]};
  const project=v=>{const p=v.clone().project(camera);return{x:(p.x+1)*canvas.clientWidth/2,y:(1-p.y)*canvas.clientHeight/2}};
  function aim(e){const r=canvas.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),camera)}
  function init(){if(renderer)return;renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -43,37 +49,50 @@ export function createSinkCloseup({state,refresh,clearInput,focusGame}){
   sponge=new THREE.Group();scene.add(sponge);box(.43,.13,.29,yellow,0,.05,0,sponge,.05);box(.43,.035,.29,green,0,-.025,0,sponge,.015);sponge.position.copy(spongeHome);
   spongeSuds=new THREE.Group();sponge.add(spongeSuds);for(let i=0;i<10;i++)mesh(new THREE.SphereGeometry(.04,12,10),cream,(i%3-1)*.10,.14+(i%2)*.025,(Math.floor(i/3)-1)*.06,spongeSuds);
   bubbles=new THREE.Group();cup.add(bubbles);const soap=mat('#e9fcff');soap.transparent=true;soap.opacity=.75;for(let i=0;i<20;i++){const a=i*2.4,r=.24*Math.sqrt((i+1)/20);mesh(new THREE.SphereGeometry(.045+(i%3)*.017,12,8),soap,Math.cos(a)*r,.5,Math.sin(a)*r,bubbles)}
+  // Coffee spots on the outside of the cup, the same brown as the dirty puddle inside.
+  spots=SPOT_AT.map(([a,y,r],i)=>{const g=new THREE.Group();g.rotation.y=a;cup.add(g);const m=mesh(new THREE.SphereGeometry(r,20,14),i%3===1?mat('#8a5a3c',0,.35):mat('#70452e',0,.35),0,y,.335,g);m.userData.size=new THREE.Vector3(1,i%4===3?1.6:1,.25);m.scale.copy(m.userData.size);return m});
+  puffs=new THREE.Group();cup.add(puffs);for(let i=0;i<7;i++)mesh(new THREE.SphereGeometry(.022+(i%3)*.01,12,8),soap,0,0,0,puffs);puffs.visible=false;
+  cup.scale.setScalar(1.3);
  }
  const dropRadius=()=>Math.max(80,canvas.clientHeight*.15);
- function cancel(){const id=drag?.id;drag=null;if(id!==undefined&&canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);if(sponge)sponge.position.copy(spongeHome)}
+ function cancel(){drag=null;stroke=null}
  function resetDrag(){if(cup&&drag?.object===cup)cup.position.copy(home);cancel()}
  function resize(){if(!active||!renderer)return;resetDrag();renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;const target=new THREE.Vector3(.15,.02,.12);camera.position.copy(target).add(new THREE.Vector3(.05,3.1,3.1).multiplyScalar(Math.max(1,1.45/camera.aspect)));camera.lookAt(target);camera.updateProjectionMatrix()}
  window.addEventListener('resize',resize);
  function close(){guidance.hide();active=false;resetDrag();root.hidden=true;cancelAnimationFrame(raf);clearInput();focusGame()}
  root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}if(e.key==='Tab'){e.preventDefault();focusTarget.focus()}});
- canvas.addEventListener('pointerdown',e=>{if(e.button!==0||drag||state.sinkCup!=='dirty')return;const object=scrubbed()?cup:sponge;if(plunging||soapTime>0)return;if(scrubbed()&&state.upgrades?.sink>=1)return;aim(e);const r0=canvas.getBoundingClientRect(),at0=project(object.position);if(!ray.intersectObject(object,true).length&&Math.hypot(e.clientX-r0.left-at0.x,e.clientY-r0.top-at0.y)>(e.pointerType==='touch'?96:80))return;e.preventDefault();const plane=new THREE.Plane().setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()),object.position),hit=ray.ray.intersectPlane(plane,new THREE.Vector3());if(!hit)return;drag={id:e.pointerId,object,plane,offset:object.position.clone().sub(hit),lastX:e.clientX,lastY:e.clientY};canvas.setPointerCapture(e.pointerId)});
- canvas.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;aim(e);const hit=ray.ray.intersectPlane(drag.plane,new THREE.Vector3());if(hit)drag.object.position.copy(hit).add(drag.offset);
-  if(drag.object===sponge&&state.washDetail.soaped&&!scrubbed()){const distance=Math.min(25,Math.hypot(e.clientX-drag.lastX,e.clientY-drag.lastY)),at=project(cup.position.clone().add(new THREE.Vector3(0,.4,0))),sp=project(sponge.position);if(Math.hypot(sp.x-at.x,sp.y-at.y)<2*Math.max(38,canvas.clientHeight*.12)){state.washDetail.marks=state.washDetail.marks.map(n=>Math.max(0,n-distance/420));state.washRemaining=.4+state.washDetail.marks.reduce((a,b)=>a+b,0)/6*1.6;if(scrubbed())cancel()}}
-  if(drag){drag.lastX=e.clientX;drag.lastY=e.clientY}
- });
- canvas.addEventListener('pointerup',e=>{if(drag?.id!==e.pointerId)return;const at=project(drag.object.position),target=project(drag.object===sponge?soapSpot:rinseSpot),near=Math.hypot(at.x-target.x,at.y-target.y)<dropRadius();
-  if(drag.object===sponge&&!state.washDetail.soaped&&near){state.washDetail.soaped=true;soapTime=.5}
-  if(drag.object===cup){plunging=near;cup.position.copy(home)}cancel()});
- canvas.addEventListener('pointercancel',resetDrag);canvas.addEventListener('lostpointercapture',()=>{if(drag)resetDrag()});window.addEventListener('blur',resetDrag);
- function frame(now){if(!active)return;const dt=Math.min(.05,(now-last)/1000);last=now;const dirty=state.sinkCup==='dirty',ready=scrubbed(),auto=(state.upgrades?.sink??0)>=1,rinsing=dirty&&ready&&(auto||plunging);
-  if(soapTime>0){soapTime=Math.max(0,soapTime-dt);sponge.position.copy(soapSpot);soapPump.position.y=-Math.sin(soapTime/.5*Math.PI)*.06}else soapPump.position.y=0;
-  soapStream.visible=soapTime>0;spongeSuds.visible=dirty&&!!state.washDetail?.soaped;
-  if(rinsing&&!auto&&!document.hidden){state.washDetail.rinse=Math.min(1,state.washDetail.rinse+dt);state.washRemaining=.4*(1-state.washDetail.rinse);if(state.washDetail.rinse===1){state.sinkCup='clean';state.washRemaining=2;refresh()}}
-  if(rinsing){const t=state.washDetail.rinse;cup.position.copy(home).lerp(new THREE.Vector3(.35,-.58,.35),Math.min(1,t*5));cup.rotation.x=-Math.min(1,t*5)*.9}
-  if(state.sinkCup==='clean'){guidance.complete();cleanTime+=dt;cup.position.lerp(home,Math.min(1,dt*10));cup.rotation.x*=Math.max(0,1-dt*10);if(cleanTime>.5){close();return}}
-  cup.visible=!!state.sinkCup;const residue=dirty?(state.washDetail?.marks[0]??1):0;dirtyInside.setResidue(residue);dirtyLiquid.position.y=CUP.base+.004+Math.sin(now*.003)*.001;
-  stream.visible=true;stream.scale.x=1+Math.sin(now*.025)*.12;ripples.children.forEach((r,i)=>{const t=(now*.001+i/3)%1;r.scale.setScalar(.4+t*2);r.material.transparent=true;r.material.opacity=(1-t)*.6});
-  bubbles.visible=dirty&&!!state.washDetail&&state.washDetail.marks[0]<1;bubbles.children.forEach((b,i)=>{b.position.y=.42+Math.sin(now*.003+i)*.07;b.scale.setScalar((1-(state.washDetail?.rinse??0))*(.85+Math.sin(now*.005+i)*.15))});
-  const target=!state.washDetail?.soaped?soapSpot:ready?rinseSpot:cup.position.clone().add(new THREE.Vector3(0,.4,0));ring.hidden=true;const at=project(target);ring.style.left=at.x+'px';ring.style.top=at.y+'px';if(dirty&&!plunging&&soapTime<=0){const soaped=!!state.washDetail?.soaped;const source=ready?cup.position.clone().add(new THREE.Vector3(0,.3,0)):sponge.position;
-  guidance.show(!soaped?'Drag sponge under the soap':ready?'Drag cup into the water':'Drag sponge back and forth over the cup',project(source));}else guidance.hide();// Glow the thing to grab; while dragging, glow where it goes (brighter once it's close enough to drop).
-  let lit=[];if(dirty&&!plunging&&soapTime<=0&&!(ready&&auto)){const soaped=!!state.washDetail?.soaped,held=drag?project(drag.object.position):null,close=spot=>{const p=project(spot);return held&&Math.hypot(held.x-p.x,held.y-p.y)<dropRadius()?1:.7};
-   lit=!soaped?[[soapBottle,close(soapSpot)]]:!ready?[[cupShell,.8]]:[[sinkRim,close(rinseSpot)]]}
-  glow.update(lit,now);renderer.render(scene,camera);raf=requestAnimationFrame(frame);
+ function press(dir){if(!active||state.sinkCup!=='dirty'||plunging||doneAt||scrubbed())return;const now=performance.now();if(now<slipUntil)return;const d=state.washDetail,i=currentSpot();if(i<0)return;
+  if(d.keys[i]!==dir){slipUntil=now+350;keycap.classList.remove('miss');void keycap.offsetWidth;keycap.classList.add('miss');stroke={dir,at:now,spot:i,miss:true};return}
+  d.marks=d.marks.map((n,k)=>k===i?0:n);state.washRemaining=.4+d.marks.reduce((a,b)=>a+b,0)/SPOTS*1.6;stroke={dir,at:now,spot:i};
+  cup.updateMatrixWorld(true);puffs.position.copy(cup.worldToLocal(spots[i].getWorldPosition(new THREE.Vector3())));puffs.userData.at=now;
+  if(scrubbed())doneAt=now}
+ root.addEventListener('keydown',e=>{const dir=KEYS[e.key.toLowerCase()];if(!dir)return;e.preventDefault();if(!e.repeat)press(dir)});
+ function frame(now){if(!active)return;const dt=Math.min(.05,(now-last)/1000);last=now;const dirty=state.sinkCup==='dirty',ready=scrubbed(),auto=(state.upgrades?.sink??0)>=1;
+  if(dirty&&ready&&!plunging){plunging=true;doneAt=0}
+  const rinsing=dirty&&ready&&plunging;
+  soapPump.position.y=0;soapStream.visible=false;spongeSuds.visible=dirty;
+  if(rinsing&&!document.hidden){state.washDetail.rinse=Math.min(1,state.washDetail.rinse+dt*3.5);state.washRemaining=.4*(1-state.washDetail.rinse);if(state.washDetail.rinse===1){state.sinkCup='clean';state.washRemaining=2;refresh()}}
+  if(rinsing){const t=state.washDetail.rinse;cup.position.copy(home).lerp(new THREE.Vector3(.35,-.58,.35),Math.min(1,t*1.6));cup.rotation.set(-Math.min(1,t*1.6)*.9,-.2,0)}
+  else if(state.sinkCup!=='clean'){cup.position.copy(home);cup.rotation.set(-.2,-.2,0)}
+  if(state.sinkCup==='clean'){guidance.complete();close();return}
+  cup.visible=!!state.sinkCup;const marks=state.washDetail?.marks??[],left=dirty?marks.filter(n=>n>0).length/SPOTS:0;dirtyInside.setResidue(left);dirtyLiquid.position.y=CUP.base+.004+Math.sin(now*.003)*.001;
+  // Spots: cleared ones shrink away; the active one breathes a little so the eye finds it.
+  const i=dirty&&!rinsing?currentSpot():-1;
+  spots.forEach((m,k)=>{const gone=dirty?!(marks[k]>0):true,just=stroke&&!stroke.miss&&stroke.spot===k?Math.min(1,(now-stroke.at)/180):1;const f=gone?Math.max(0,1-just):k===i?1+Math.sin(now*.012)*.08:1;m.visible=f>.01;m.scale.copy(m.userData.size).multiplyScalar(f)});
+  // Suds puff where a spot was just wiped.
+  const pt=puffs.userData.at?(now-puffs.userData.at)/450:1;puffs.visible=pt<1;if(puffs.visible)puffs.children.forEach((b,k)=>{const a=k*2.4;b.position.set(Math.cos(a)*(.03+pt*.09),Math.sin(a)*(.03+pt*.07)+pt*.05,.04);b.scale.setScalar(Math.sin(Math.min(1,pt*1.4)*Math.PI)*1.2+.01)});
+  // Sponge hovers by the active spot and swipes in the pressed direction; a wrong key makes it slip.
+  if(i>=0||stroke){const k=i>=0?i:stroke.spot,at=spots[k].getWorldPosition(new THREE.Vector3()),st=stroke?Math.min(1,(now-stroke.at)/(stroke.miss?350:180)):1,[sx,sy]=stroke?STROKE[stroke.dir]:[0,0];
+   const swipe=stroke&&st<1?(stroke.miss?Math.sin(st*Math.PI*3)*.5:Math.sin(st*Math.PI)):0;const want=at.clone().add(new THREE.Vector3(.3+sx*swipe,-.02+sy*swipe,.2));
+   sponge.position.lerp(want,Math.min(1,dt*(stroke&&st<1?30:12)));sponge.rotation.set(.25,-.2,stroke?.miss&&st<1?Math.sin(st*Math.PI*4)*.3-1.05:-1.05);if(st>=1&&i<0)stroke=null}
+  else{sponge.position.lerp(spongeHome,Math.min(1,dt*8));sponge.rotation.x*=.85;sponge.rotation.y*=.85;sponge.rotation.z*=.85}
+  stream.visible=true;stream.scale.x=1+Math.sin(now*.025)*.12;ripples.children.forEach((r,k)=>{const t=(now*.001+k/3)%1;r.scale.setScalar(.4+t*2);r.material.transparent=true;r.material.opacity=(1-t)*.6});
+  bubbles.visible=dirty&&!!state.washDetail&&left<1;bubbles.children.forEach((b,k)=>{b.position.y=.42+Math.sin(now*.003+k)*.07;b.scale.setScalar((1-(state.washDetail?.rinse??0))*(rinsing?1:.55)*(.85+Math.sin(now*.005+k)*.15))});
+  ring.hidden=true;
+  // One keycap at a time, sitting just above the active spot.
+  keycap.hidden=i<0;if(i>=0){const p=project(spots[i].getWorldPosition(new THREE.Vector3()));keycap.style.left=p.x+'px';keycap.style.top=(p.y-62)+'px';const dir=state.washDetail.keys[i];if(keycap.dataset.dir!==dir||shownSpot!==i){keycap.dataset.dir=dir;shownSpot=i;keycap.classList.remove('pop','miss');void keycap.offsetWidth;keycap.classList.add('pop')}}
+  if(i===0&&dirty)guidance.show('Press the arrow keys to scrub off each spot',{x:project(spots[0].getWorldPosition(new THREE.Vector3())).x,y:project(spots[0].getWorldPosition(new THREE.Vector3())).y-80});else guidance.hide();
+  glow.update([],now);renderer.render(scene,camera);raf=requestAnimationFrame(frame);
  }
- return{get active(){return active},get washing(){return active&&(!!drag||plunging)},close,open(){guidance.begin('sink');clearInput();if(state.sinkCup==='dirty'&&(!state.washDetail||state.washDetail.rinse===1))state.washDetail={marks:Array(6).fill(1),rinse:0,soaped:false};active=true;root.hidden=false;init();cup.position.copy(home);plunging=false;soapTime=0;cleanTime=0;cup.rotation.set(0,0,0);resize();focusTarget.focus();last=performance.now();raf=requestAnimationFrame(frame)}};
+ return{get active(){return active},get washing(){return active&&(plunging||(!!stroke&&performance.now()-stroke.at<300))},close,open(){guidance.begin('sink');clearInput();if(state.sinkCup==='dirty'&&(!state.washDetail||state.washDetail.rinse===1||state.washDetail.marks?.length!==SPOTS))state.washDetail={marks:Array(SPOTS).fill(1),keys:randomKeys(),rinse:0,soaped:true};if(state.washDetail&&!Array.isArray(state.washDetail.keys))state.washDetail.keys=randomKeys();active=true;root.hidden=false;init();cup.position.copy(home);plunging=false;soapTime=0;cleanTime=0;stroke=null;slipUntil=0;doneAt=0;shownSpot=-1;sponge.position.copy(spongeHome);cup.rotation.set(-.2,-.2,0);resize();focusTarget.focus();last=performance.now();raf=requestAnimationFrame(frame)}};
 }

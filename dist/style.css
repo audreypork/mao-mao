@@ -184,14 +184,6 @@ body .round-goal{left:max(84px,calc(env(safe-area-inset-left) + 64px))}@media(ma
 #milkLessonHint{left:50%;top:50%;bottom:auto;width:max-content;max-width:min(420px,calc(100vw - 40px));transform:translate(-50%,-50%);animation:none;z-index:90;pointer-events:none;text-align:center;font-size:17px;line-height:1.5;padding:16px 24px}
 #milkLessonHint:after{display:none}
 
-#kitchenDragHint.kitchen-drag-cloud{width:300px;padding:14px 20px 18px;border-radius:40px;background:#fffaf0;animation:none;box-shadow:0 6px 24px #493e341c}
-.kitchen-drag-cloud svg{display:block;width:220px;height:83px;margin:0 auto 4px}
-.kitchen-drag-cloud strong,.kitchen-drag-cloud span{display:block}
-.kitchen-drag-cloud strong{font-size:16px;margin-bottom:6px}
-.kitchen-drag-cloud span{font-size:13px;line-height:1.45}
-.drag-demo-counter{animation:counter-drag-demo 3.4s ease-in-out infinite}
-@keyframes counter-drag-demo{0%,15%,100%{transform:translate(0,0)}30%{transform:translate(0,-9px)}65%{transform:translate(126px,-9px)}78%,90%{transform:translate(126px,0)}}
-@media(prefers-reduced-motion:reduce){.drag-demo-counter{animation:none}}
 .onboarding-complete-hint{position:absolute;top:calc(100% + 20px);left:50%;transform:translateX(-50%);width:310px;max-width:calc(100vw - 32px);box-sizing:border-box;padding:16px 20px;border:1px solid #d9c7a8;border-radius:16px;background:#fffaf0;box-shadow:0 6px 24px #44392b25;color:#4b6045;text-align:center;pointer-events:none;font:var(--weight-body) 15px/1.45 var(--font-body);--tracking:var(--tracking-body)}
 .onboarding-complete-hint::before{content:'';position:absolute;top:-9px;left:50%;width:16px;height:16px;background:#fffaf0;border-top:1px solid #d9c7a8;border-left:1px solid #d9c7a8;transform:translateX(-50%) rotate(45deg)}
 .onboarding-complete-hint b{display:block;font:var(--weight-heading) 23px/1.25 var(--font-heading);--tracking:var(--tracking-heading)}.onboarding-complete-hint p{margin:6px 0 0}.onboarding-complete-hint[hidden]{display:none!important}
@@ -289,3 +281,5 @@ body .round-goal.goal-met{background:#e3efd9;border-color:transparent;transition
 @keyframes goal-arrow-hit{0%{opacity:0;transform:translate(26px,-26px)}70%{opacity:1;transform:translate(0,0)}82%{transform:translate(0,0) rotate(-7deg)}92%{transform:translate(0,0) rotate(4deg)}100%{opacity:1;transform:none}}
 @keyframes goal-target-bump{0%,100%{transform:scale(1)}45%{transform:scale(1.18)}}
 @media(prefers-reduced-motion:reduce){.round-goal.goal-met .target-arrow,.round-goal.goal-met .target-icon{animation:none}}
+
+#kitchenDragHint{display:none!important}
