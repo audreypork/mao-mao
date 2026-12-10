@@ -275,3 +275,17 @@ body.inventory-open{--inventory-space:0px}
 .round-target-pill{gap:6px;padding:5px 12px 5px 5px}
 /* auds (Dec 10): the between-shift buttons and wallet sit top LEFT. */
 body .money-controls,body.between-rounds .money-controls{left:max(24px,env(safe-area-inset-left));right:auto}
+/* Shift goal: the target icon from the start-shift pill, then the amount. */
+.round-goal .goal-target{display:inline-flex;align-items:center;gap:6px;font-size:16px}
+.round-goal .goal-target .target-icon{width:20px;height:20px;flex:none}
+.round-goal .goal-target #roundGoalTarget{font-size:16px;line-height:1}.round-goal .goal-target{gap:5px}
+/* Goal hit: the whole card turns green (no outline) and an arrow lands in the bullseye. */
+body .round-goal.goal-met{background:#e3efd9;border-color:transparent;transition:background .3s}
+.round-goal .goal-target-icon{position:relative;display:block;width:20px;height:20px;flex:none}
+.round-goal .goal-target-icon .target-icon{display:block;width:20px;height:20px}
+.round-goal .target-arrow{position:absolute;inset:0;width:20px;height:20px;overflow:visible;opacity:0;pointer-events:none}
+.round-goal.goal-met .target-arrow{opacity:1;animation:goal-arrow-hit .5s cubic-bezier(.25,.8,.35,1) both}
+.round-goal.goal-met .target-icon{animation:goal-target-bump .35s .42s ease-out both}
+@keyframes goal-arrow-hit{0%{opacity:0;transform:translate(26px,-26px)}70%{opacity:1;transform:translate(0,0)}82%{transform:translate(0,0) rotate(-7deg)}92%{transform:translate(0,0) rotate(4deg)}100%{opacity:1;transform:none}}
+@keyframes goal-target-bump{0%,100%{transform:scale(1)}45%{transform:scale(1.18)}}
+@media(prefers-reduced-motion:reduce){.round-goal.goal-met .target-arrow,.round-goal.goal-met .target-icon{animation:none}}
