@@ -21,20 +21,24 @@ export function matchaLessonHint(kitchen,{near=null,fridgeOpen=false}={}){
  const lesson=kitchen.matchaLesson;if(!lesson?.started||lesson.complete)return null;
  const held=kitchen.held,wantsMilk=lesson.milk;
  const hint=(target,text,action)=>({target,canInteract:!!action,text:near===target&&action?action:text});
+ const needsMilk=drink=>wantsMilk&&!containsIngredient(drink,'milk')&&canAddIngredient(drink,'milk')&&!containsIngredient(drink,'ice');
+ // auds: steamed milk goes in AT the station. Fridge milk on a carried matcha makes it cold, so a plain
+ // matcha in hand goes back on the station instead.
  if(isDrink(held)&&containsIngredient(held,'matcha')){
-  if(wantsMilk&&!containsIngredient(held,'milk')&&canAddIngredient(held,'milk'))return hint('fridge','Get milk','Press F to add milk');
+  if(needsMilk(held))return hint('matcha','Go to matcha station','Press F to put it back');
   return hint('order-counter','Walk to Rat','Press F to serve');
  }
  const prep=matchaPreps(kitchen)[0];
  if(prep){
-  if(!prep.poured)return prep.automatic?hint('matcha','It’s whisking...'):hint('matcha','Make the matcha','Press F to use');
   if(prep.milkRemaining>0)return hint('matcha','It’s steaming...');
-  if(wantsMilk&&prep.milkRemaining===undefined&&canAddIngredient(prep.drink??'matcha','milk')&&!containsIngredient(prep.drink??'matcha','ice')){
+  // Get the milk while it's being whisked (or once it's poured), before picking it up.
+  if(prep.milkRemaining===undefined&&needsMilk(prep.drink??'matcha')&&(prep.automatic||prep.poured)){
    if(held==='milk')return hint('matcha','Add milk to matcha','Press F to add');
    if(held)return hint('counter','Put down what you’re holding');
    if(fridgeOpen)return hint('fridge','');
    return hint('fridge','Get milk','Press F to open');
   }
+  if(!prep.poured)return prep.automatic?hint('matcha','It’s whisking...'):hint('matcha','Make the matcha','Press F to use');
   if(held)return hint('counter','Put down what you’re holding');
   return hint('matcha','Pick up your matcha','Press F to pick up');
  }
