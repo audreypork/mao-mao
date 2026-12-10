@@ -5,7 +5,7 @@ import {createFrameGate} from './performance-budget.js?v=performance1';
 import {staffSpecies,staffRole} from './staff-roles.js?v=dog-staff1';
 import {COUNTER_TOP,COUNTER_CUP_Y,CABINET_HEIGHT,CABINET_CENTER,CHARACTER_RADIUS,CUSTOMER_LANE_X,clearOfFurniture} from './counter-dimensions.js?v=counter-height2';
 import {renderStaffBlockage} from './staff-blockage.js';
-import {createStaffRangeArt} from './staff-range-art.js?v=worker-area1';
+import {createStaffRangeArt} from './staff-range-art.js?v=name-tag1';
 import {grantMachineRewards} from './machine-rewards.js?v=gift-check1';
 import {animateSteam} from './drink-steam.js?v=barista-handoff1';
 import {catPortrait,catReadingPortrait,ratPortrait,dirtyCupPortrait} from './cat-portrait.js?v=lesson-card4';
