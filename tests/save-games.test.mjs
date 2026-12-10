@@ -99,18 +99,21 @@ test('manual saving remains restricted to kitchen preparation',()=>{
  assert.equal(vm.runInContext('canSaveGame()',context),false);
  for(const phase of ['ready','finished']){context.round.phase=phase;assert.equal(vm.runInContext('canSaveGame()',context),true)}
 });
-test('save and load confirmations recheck kitchen access before changing a game',()=>{
+test('in-game saved games only save: no Load, Overwrite rechecks kitchen access',()=>{
  const previous=globalThis.document;let dialog,allowed=true,saves=0,loads=0;
  function node(){const children=[],nodes=new Map();return{children,append(...items){children.push(...items)},replaceChildren(){children.length=0},setAttribute(){},focus(){},addEventListener(){},showModal(){},querySelector(key){if(!nodes.has(key))nodes.set(key,node());return nodes.get(key)}}}
  try{
   globalThis.document={createElement:node,body:{append(el){dialog=el}}};
   const menu=createSaveMenu({store:{list:()=>[{id:0,entry:{game:game()}}],save(){saves++}},getGame:game,canSave:()=>allowed,canLoad:()=>allowed,onLaunch(){loads++}});
   menu.open();
-  const actions=dialog.querySelector('.save-slots').children[0].children[1].children;
-  actions[0].onclick();allowed=false;dialog.querySelector('.save-confirm-yes').onclick();assert.equal(loads,0);
-  allowed=true;actions[1].onclick();allowed=false;dialog.querySelector('.save-confirm-yes').onclick();assert.equal(saves,0);
-  allowed=true;actions[0].onclick();dialog.querySelector('.save-confirm-yes').onclick();assert.equal(loads,1);
-  actions[1].onclick();dialog.querySelector('.save-confirm-yes').onclick();assert.equal(saves,1);
+  let actions=dialog.querySelector('.save-slots').children[0].children[1].children;
+  assert.deepEqual(actions.map(b=>b.textContent),['Overwrite']);
+  actions[0].onclick();allowed=false;dialog.querySelector('.save-confirm-yes').onclick();assert.equal(saves,0);
+  allowed=true;actions[0].onclick();dialog.querySelector('.save-confirm-yes').onclick();assert.equal(saves,1);
+  menu.open({initial:true});
+  actions=dialog.querySelector('.save-slots').children[0].children[1].children;
+  assert.deepEqual(actions.map(b=>b.textContent),['Load']);
+  actions[0].onclick();assert.equal(loads,1);
  }finally{globalThis.document=previous}
 });
 

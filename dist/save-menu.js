@@ -21,8 +21,9 @@ export function createSaveMenu({store,getGame,canSave,canLoad=()=>true,onLaunch,
    const detail=document.createElement('p');if(error)detail.textContent='Save unavailable';else if(entry){const count=completedShifts(entry.game.round);const shifts=document.createElement('span');shifts.textContent=count+' '+(count===1?'shift':'shifts');const money=document.createElement('span');money.className='save-money';money.setAttribute('aria-label','$'+entry.game.customers.money.toLocaleString('en-AU'));const coin=document.createElement('span');coin.className='coin-icon';coin.setAttribute('aria-hidden','true');coin.textContent='$';const amount=document.createElement('span');amount.setAttribute('aria-hidden','true');amount.textContent='$'+entry.game.customers.money.toLocaleString('en-AU');money.append(coin,amount);detail.className='save-slot-detail';detail.append(shifts,money)}
    const info=document.createElement('div');info.className='save-slot-info';info.append(title,detail);card.append(info);const actions=document.createElement('div');actions.className='save-actions';
    const add=(label,fn,disabled=false,kind='load')=>{const button=document.createElement('button');button.className='save-'+kind;button.textContent=label;button.disabled=disabled;button.onclick=fn;actions.append(button)};
-   if(entry)add('Load',()=>launch('load',id,true),!canLoad());
-   if(!startup)add(entry||error?'Overwrite':'Save',()=>save(id,!!entry||!!error),!canSave(),entry||error?'overwrite':'save');
+   // From the title it's a load menu; in a game it only saves (Overwrite a used slot, Save an empty one).
+   if(startup){if(entry)add('Load',()=>launch('load',id,true),!canLoad())}
+   else add(entry||error?'Overwrite':'Save',()=>save(id,!!entry||!!error),!canSave(),'save');
 
    card.append(actions);slots.append(card);
   }
