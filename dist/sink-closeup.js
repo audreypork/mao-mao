@@ -11,9 +11,9 @@ export function createSinkCloseup({state,refresh,clearInput,focusGame}){
  let active=false,renderer,scene,camera,cup,cupShell,soapBottle,water,sinkRim,glow,sponge,stream,bubbles,spongeSuds,soapPump,soapStream,ripples,dirtyInside,dirtyLiquid,spots=[],puffs,drag=null,raf,last,plunging=false,soapTime=0,cleanTime=0,stroke=null,slipUntil=0,doneAt=0,shownSpot=-1;
  const home=new THREE.Vector3(-.15,.25,.75),spongeHome=new THREE.Vector3(1.49,.12,.58),rinseSpot=new THREE.Vector3(.35,-.12,.35),soapSpot=new THREE.Vector3(1.45,.22,-.20),ray=new THREE.Raycaster();
  const scrubbed=()=>state.washDetail?.marks.every(n=>n<=0);
- // Scrub mini game: 8 coffee spots, only the current one shows its arrow. Press it and the sponge wipes that spot off.
- const SPOTS=8,DIRS=['up','down','left','right'],KEYS={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};
- const SPOT_AT=[[-.5,.46,.07],[.15,.33,.06],[-.25,.24,.055],[.5,.47,.05],[-.55,.3,.06],[.42,.25,.055],[-.08,.5,.045],[.08,.22,.05]];
+ // Scrub mini game: 5 coffee spots, only the current one shows its arrow. Press it and the sponge wipes that spot off.
+ const SPOTS=5,DIRS=['up','down','left','right'],KEYS={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};
+ const SPOT_AT=[[-.5,.44,.07],[.2,.32,.065],[-.2,.24,.06],[.5,.47,.055],[-.05,.5,.05]];
  const randomKeys=()=>Array.from({length:SPOTS},(_,i,a)=>DIRS[Math.floor(Math.random()*4)]);
  const currentSpot=()=>state.washDetail?.marks.findIndex(n=>n>0)??-1;
  const STROKE={up:[0,.09],down:[0,-.09],left:[-.12,0],right:[.12,0]};
@@ -68,13 +68,13 @@ export function createSinkCloseup({state,refresh,clearInput,focusGame}){
   if(scrubbed())doneAt=now}
  root.addEventListener('keydown',e=>{const dir=KEYS[e.key.toLowerCase()];if(!dir)return;e.preventDefault();if(!e.repeat)press(dir)});
  function frame(now){if(!active)return;const dt=Math.min(.05,(now-last)/1000);last=now;const dirty=state.sinkCup==='dirty',ready=scrubbed(),auto=(state.upgrades?.sink??0)>=1;
-  if(dirty&&ready&&!plunging&&(!doneAt||now-doneAt>280)){plunging=true;doneAt=0}
+  if(dirty&&ready&&!plunging){plunging=true;doneAt=0}
   const rinsing=dirty&&ready&&plunging;
   soapPump.position.y=0;soapStream.visible=false;spongeSuds.visible=dirty;
-  if(rinsing&&!document.hidden){state.washDetail.rinse=Math.min(1,state.washDetail.rinse+dt*(auto?1.6:1));state.washRemaining=.4*(1-state.washDetail.rinse);if(state.washDetail.rinse===1){state.sinkCup='clean';state.washRemaining=2;refresh()}}
-  if(rinsing){const t=state.washDetail.rinse;cup.position.copy(home).lerp(new THREE.Vector3(.35,-.58,.35),Math.min(1,t*4));cup.rotation.set(-Math.min(1,t*4)*.9,-.2,0)}
+  if(rinsing&&!document.hidden){state.washDetail.rinse=Math.min(1,state.washDetail.rinse+dt*3.5);state.washRemaining=.4*(1-state.washDetail.rinse);if(state.washDetail.rinse===1){state.sinkCup='clean';state.washRemaining=2;refresh()}}
+  if(rinsing){const t=state.washDetail.rinse;cup.position.copy(home).lerp(new THREE.Vector3(.35,-.58,.35),Math.min(1,t*1.6));cup.rotation.set(-Math.min(1,t*1.6)*.9,-.2,0)}
   else if(state.sinkCup!=='clean'){cup.position.copy(home);cup.rotation.set(-.2,-.2,0)}
-  if(state.sinkCup==='clean'){guidance.complete();cleanTime+=dt;cup.position.lerp(home,Math.min(1,dt*10));cup.rotation.x*=Math.max(0,1-dt*10);if(cleanTime>.5){close();return}}
+  if(state.sinkCup==='clean'){guidance.complete();close();return}
   cup.visible=!!state.sinkCup;const marks=state.washDetail?.marks??[],left=dirty?marks.filter(n=>n>0).length/SPOTS:0;dirtyInside.setResidue(left);dirtyLiquid.position.y=CUP.base+.004+Math.sin(now*.003)*.001;
   // Spots: cleared ones shrink away; the active one breathes a little so the eye finds it.
   const i=dirty&&!rinsing?currentSpot():-1;
