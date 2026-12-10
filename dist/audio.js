@@ -21,10 +21,10 @@ export function createCafeAudio(button){
  const coffeeSources=new Set(),cloverSources=new Set();let cloverGeneration=0;
  function stopCloverSpeech(){cloverGeneration++;for(const source of cloverSources){try{source.stop()}catch{}source.disconnect()}cloverSources.clear()}
  function stopCoffeeSounds(){coffeeGeneration++;for(const source of coffeeSources){source.stop();source.disconnect()}coffeeSources.clear()}
- // Recorded station sounds (Pixabay Content License): grinder and pouring by Dragon Studio, machine hum by
+ // Recorded station sounds (Pixabay Content License): grinder by Dragon Studio (coffee-pour.mp3 is kept for milk pouring later), machine hum by
  // alex_jauk, sink washing by freesound_community. Trimmed with fades in dist/sfx/; decoded once and played through the SFX bus. Synth versions remain as a
  // fallback until they load.
- const sampleFiles={grind:'coffee-grind.mp3',pour:'coffee-pour.mp3',machine:'coffee-machine-loop.mp3',wash:'sink-wash-loop.mp3',fridgeOpen:'fridge-open.mp3',fridgeClose:'fridge-close.mp3',served:'served-sparkle.mp3',zoom:'button-zoom.mp3',click:'button-click.mp3'},samples={},sampleLoads={};let samplesRequested=false;
+ const sampleFiles={grind:'coffee-grind.mp3',machine:'coffee-machine-loop.mp3',wash:'sink-wash-loop.mp3',fridgeOpen:'fridge-open.mp3',fridgeClose:'fridge-close.mp3',served:'served-sparkle.mp3',zoom:'button-zoom.mp3',click:'button-click.mp3'},samples={},sampleLoads={};let samplesRequested=false;
  function loadSamples(){
   if(samplesRequested||typeof fetch!=='function')return;samplesRequested=true;
   for(const [name,file] of Object.entries(sampleFiles))sampleLoads[name]=fetch(new URL('./sfx/'+file,import.meta.url)).then(response=>response.arrayBuffer()).then(data=>ctx.decodeAudioData(data)).then(buffer=>{samples[name]=buffer}).catch(()=>{});
@@ -166,8 +166,6 @@ export function createCafeAudio(button){
   if(existing&&!active){existing.gain.gain.cancelScheduledValues(at);existing.gain.gain.setTargetAtTime(0,at,.06);existing.source.stop(at+.4);loops.delete(name)}
   if(!active||existing)return;
   const recorded=name==='steam'?!!samples.machine:name==='wash'&&!!samples.wash;
-  // The espresso pour starts a moment after the pump kicks in.
-  if(name==='steam'&&!playSample('pour',.6,at+.35,coffeeSources)){pop(180,.25);rustle(.16,.12,700)}
   const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),soften=ctx.createBiquadFilter(),gain=ctx.createGain();
   source.buffer=recorded?samples[name==='steam'?'machine':'wash']:name==='steam'?brewingBuffer():name==='milk'?steamingBuffer():washingBuffer();source.loop=true;filter.type='highpass';filter.frequency.value=recorded?30:name==='steam'?65:name==='milk'?650:140;filter.Q.value=.55;
   soften.type='lowpass';soften.frequency.value=recorded?12000:name==='steam'?2800:name==='milk'?3200:4600;
@@ -238,7 +236,7 @@ export function createCafeAudio(button){
   // Café chatter: a recorded loop ("People talking at cafe ambience", freesound_community, Pixabay Content License,
   // https://pixabay.com/sound-effects/city-people-talking-at-cafe-ambience-6159/), loudness-normalised with a crossfaded seam.
   // It follows the SFX slider. The synthesized cup clinks play on top; titleSource only marks the ambience as running.
-  ambienceTrack??=mediaTrack('cafe-ambience.mp3',.18);
+  ambienceTrack??=mediaTrack('cafe-ambience.mp3',.12);
   if(ambienceTrack){ambienceTrack.sfx=true;fadeTrack(ambienceTrack,1,1.2);ambienceTrack.play().catch(()=>{})}
   titleSource=ctx.createBufferSource();titleSource.buffer=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);titleSource.loop=true;titleSource.connect(ambience);titleSource.start();
   nextAmbience=ctx.currentTime+2;
