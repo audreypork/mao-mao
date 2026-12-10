@@ -97,7 +97,7 @@ const $=id=>document.getElementById(id), canvas=$('world');
 const cafeAudio=createCafeAudio($('soundBtn'));
 // Title music plays until the player leaves the opening screen; a resumed launch skips straight to the café.
 if(!launchRequest){cafeAudio.setTitleScreen(true);$('loading')?.addEventListener('keydown',()=>cafeAudio.start())}
-const lessonMarker=createLessonMarker(),lessonCard=createLessonCard(),lessonGlow=createCloseupGlow(THREE);
+const lessonMarker=createLessonMarker(),lessonCard=createLessonCard(),kitchenTipCard=createLessonCard(),lessonGlow=createCloseupGlow(THREE);
 const patienceTip=createPatienceTip({isSeen:()=>!needsGuidance(PATIENCE_TIP_KIND),markSeen:()=>finishGuidance(PATIENCE_TIP_KIND)});
 const onboardingCompletion=createOnboardingCompletion({notice:$('onboardingComplete'),clock:$('roundClock'),isSeen:()=>!needsGuidance('onboarding-complete'),markSeen:()=>finishGuidance('onboarding-complete')});
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'default'});
@@ -302,20 +302,23 @@ resize();window.addEventListener('resize',resize);
 // so the browser never presents a cleared canvas during the inventory slide.
 // The setup card floats over the right of the canvas; slide the kitchen left to stay centred in the open space.
 let viewShift=0;
-function updateViewShift(){const open=document.body.classList.contains('inventory-open'),target=open?(document.getElementById('starterInventory')?.offsetWidth??0)/2+40:0;viewShift=document.body.classList.contains('inventory-arrival')||Math.abs(target-viewShift)<.5?target:viewShift+(target-viewShift)*.2;if(viewShift>0)overheadCamera.setViewOffset(viewport.width,viewport.height,viewShift,0,viewport.width,viewport.height);else if(overheadCamera.view?.enabled)overheadCamera.clearViewOffset()}
+// auds (Dec 10): the room stays centred while the setup card is open, so the card reads as the thing to use.
+function updateViewShift(){const target=0;viewShift=document.body.classList.contains('inventory-arrival')||Math.abs(target-viewShift)<.5?target:viewShift+(target-viewShift)*.2;if(viewShift>0)overheadCamera.setViewOffset(viewport.width,viewport.height,viewShift,0,viewport.width,viewport.height);else if(overheadCamera.view?.enabled)overheadCamera.clearViewOffset()}
 function renderScene(){if(rendererSizePending){renderer.setSize(viewport.width,viewport.height,false);rendererSizePending=false}if(camera===overheadCamera)updateViewShift();renderer.render(scene,camera)}
 new ResizeObserver(resize).observe(canvas);
 const raycaster=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.10),pointer=new THREE.Vector2();let drag=null;
 function floorPoint(clientX,clientY){const r=canvas.getBoundingClientRect();pointer.set((clientX-r.left)/r.width*2-1,-(clientY-r.top)/r.height*2+1);raycaster.setFromCamera(pointer,camera);const point=new THREE.Vector3();return raycaster.ray.intersectPlane(plane,point)}
 function pickPiece(clientX,clientY){floorPoint(clientX,clientY);return raycaster.intersectObjects([...furniture.values()].filter(m=>m.visible),true)[0]?.object.userData.pieceId}
 let kitchenDragLearned=!!savedGame;
-function completeKitchenDrag(){cafeAudio.kitchenPlace();if(!inventoryOpen&&kitchenReady(layout,countertops,round)){kitchenDragLearned=true;$('kitchenDragHint').hidden=true}}
+// Nothing already placed can be moved until every starter item is in; the "Move your counters" card unlocks it.
+function firstSetupLocked(){return round.number===0&&!round.setupPlacementComplete}
+const KITCHEN_TIP={goal:'Move your counters',text:'Drag them between shifts'};
+function completeKitchenDrag(){cafeAudio.kitchenPlace();if(!kitchenDragLearned&&!inventoryOpen&&kitchenReady(layout,countertops,round)&&!$('kitchenDragHint').hidden){kitchenDragLearned=true;$('kitchenDragHint').hidden=true;kitchenTipCard.complete({...KITCHEN_TIP,picture:kitchenTipPicture()});cafeAudio.goalDone()}}
+function kitchenTipPicture(){try{return{src:upgradePortrait({id:'counter'})}}catch{return null}}
 function updateKitchenDragHint(){
- const hint=$('kitchenDragHint');hint.hidden=kitchenDragLearned||inventoryOpen||edit.dragging||round.number!==0||!kitchenReady(layout,countertops,round)||!edit.active||!!phone?.active||!!shop?.active||!!catCustomisation?.active;if(hint.hidden)return;
- const counter=layout.find(p=>p.id==='counter-2'&&!p.stored)??layout.find(p=>p.kind==='counter'&&!p.stored);if(!counter){hint.hidden=true;return}
- const model=furniture.get(counter.id),point=new THREE.Vector3(model.position.x,model.position.y+1.65,model.position.z).project(camera),rect=canvas.getBoundingClientRect();
- if(point.z< -1||point.z>1){hint.hidden=true;return}
- const half=hint.offsetWidth/2+12;hint.style.left=Math.max(half,Math.min(viewport.width-half,rect.left+(point.x+1)*rect.width/2))+'px';hint.style.top=Math.max(hint.offsetHeight+80,Math.min(innerHeight-110,rect.top+(1-point.y)*rect.height/2))+'px';
+ const hint=$('kitchenDragHint');hint.hidden=kitchenDragLearned||inventoryOpen||edit.dragging||round.number!==0||!kitchenReady(layout,countertops,round)||!edit.active||!!phone?.active||!!shop?.active||!!catCustomisation?.active||!!pauseMenu?.active;
+ if(hint.hidden){kitchenTipCard.hide();return}
+ kitchenTipCard.show({...KITCHEN_TIP,picture:kitchenTipPicture()});
 }
 function updateMilkLessonHint(){
  const hint=$('milkLessonHint'),target=nearCounter(),station=countertops.stations.find(s=>s.counter===target?.id);
@@ -426,7 +429,7 @@ document.addEventListener('pointerlockchange',()=>{
 });
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){lastLookEscape=performance.now();releaseMouseLook()}},{capture:true});
 canvas.addEventListener('pointerdown',e=>{machinePop?.close();if(purchasePlacement){previewPurchase(e.clientX,e.clientY);finishPurchasePlacement();return;}if(inFirstPerson()&&e.pointerType==='mouse'){if(!canMouseLook())return;canvas.focus();if(e.button===0)captureMouseLook();return}if(drag)return;canvas.focus();drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);
- if(edit.active){if(pickStation(e.clientX,e.clientY))return;edit.selectedStation=null;const id=pickPiece(e.clientX,e.clientY);if(id&&!layout.find(p=>p.id===id).fixed){edit.selected=id;edit.dragging=true;edit.candidate=null;const p=layout.find(p=>p.id===id),c=centerOf(p.column,p.row),hit=floorPoint(e.clientX,e.clientY);edit.offset={x:c.x-hit.x,z:c.z-hit.z};updateSelection()}else{edit.selected=null;updateSelection()}}
+ if(edit.active){if(firstSetupLocked())return;if(pickStation(e.clientX,e.clientY))return;edit.selectedStation=null;const id=pickPiece(e.clientX,e.clientY);if(id&&!layout.find(p=>p.id===id).fixed){edit.selected=id;edit.dragging=true;edit.candidate=null;const p=layout.find(p=>p.id===id),c=centerOf(p.column,p.row),hit=floorPoint(e.clientX,e.clientY);edit.offset={x:c.x-hit.x,z:c.z-hit.z};updateSelection()}else{edit.selected=null;updateSelection()}}
 });
 canvas.addEventListener('pointermove',e=>{if(purchasePlacement){previewPurchase(e.clientX,e.clientY);return;}if(!drag||drag.id!==e.pointerId)return;if(inFirstPerson()&&!stationCloseups.active&&!catCustomisation.active&&!phone?.active&&!shop?.active){lookBy(e.clientX-drag.x,e.clientY-drag.y);drag.x=e.clientX;drag.y=e.clientY;return}if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7)drag.moved=true;
  if(edit.active&&edit.dragging&&drag.moved){if(edit.station){previewStation(e.clientX,e.clientY);return}const hit=floorPoint(e.clientX,e.clientY);if(!hit)return;const t=clampedTileAt(hit.x+edit.offset.x,hit.z+edit.offset.z);edit.candidate={...t,rotation:edit.candidate?.rotation??layout.find(p=>p.id===edit.selected).rotation};previewHeldPiece()}
