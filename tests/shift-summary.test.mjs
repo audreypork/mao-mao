@@ -48,3 +48,13 @@ test('shift results use a visual goal with gentle copy and keep the receipt avai
   assert.equal(ui.nodes.get('.shift-goal-caption').textContent,'$170 short of the goal');
  }finally{h.restore()}
 });
+
+test('the player cat smiles after a met goal and looks sad after a missed one',()=>{
+ const h=phoneHarness(createShiftSummary),played=[];
+ try{
+  const ui=h.make({onOK(){},getPlayer:()=>({look:{}}),createCelebration:()=>({play:(person,options)=>played.push(options.expression),stop(){}})});
+  ui.phone.show({earned:170,shiftCosts:20,target:150,result:'passed'},{});ui.phone.close();
+  ui.phone.show({earned:10,shiftCosts:20,target:150,result:'failed'},{});
+  assert.deepEqual(played,['happy','sad']);
+ }finally{h.restore()}
+});

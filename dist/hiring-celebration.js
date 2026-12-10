@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {staffSpecies} from './staff-roles.js?v=dog-staff1';
-import {createCatBarista,createDogBarista} from './character-art.js?v=cat-customiser6';
+import {createCatBarista,createDogBarista} from './character-art.js?v=sad-face3';
 import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser8';
 
 const DURATION=900;
@@ -72,13 +72,13 @@ export function createHiringCelebration({parent,getLook=person=>person.look,getS
   rig.limbs.rightArm.rotation.set(-.08,0,.08);
   rig.tail.rotation.z=.08;
  }
- function play(person,{reducedMotion=false,onComplete}={}){
+ function play(person,{reducedMotion=false,onComplete,expression='happy'}={}){
   if(disposed)return;
   stop();active=true;completed=false;done=onComplete;stage.hidden=false;
   const freshCanvas=canvas.cloneNode();canvas.replaceWith(freshCanvas);canvas=freshCanvas;canvas.hidden=false;
   stage.setAttribute('aria-label',`${person.name||'Your new teammate'} in a full-body standing pose.`);
   stage.classList.add(reducedMotion?'is-reduced':'is-playing');
-  try{setup(person)}catch{release();fallbackPortrait(person)}
+  try{setup(person);rig?.setExpression(expression)}catch{release();fallbackPortrait(person)}
   pose(reducedMotion?1:0,reducedMotion);if(renderer)renderer.render(scene,camera);
   if(reducedMotion){complete();return;}
   const start=performance.now();
