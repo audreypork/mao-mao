@@ -30,8 +30,18 @@ test('incomplete training retries and only prompts the player holding a drink',(
  const kitchen=initialStations();kitchen.iceDispenserPlaced=true;
  let customers=initialCustomers(kitchen,4);tickCustomers(customers,kitchen,1.7);iceLessonPaused(kitchen,customers);
  assert.equal(iceLessonHint(kitchen,{extraHeld:'coffee'}),null);
- kitchen.held='coffee';assert.match(iceLessonHint(kitchen).text,/ice dispenser.*press F/);
+ kitchen.held='coffee';assert.equal(iceLessonHint(kitchen).text,'Go to ice machine');
  customers=initialCustomers(kitchen,4);assert.equal(customers.people[0].order,'iced-coffee');assert.equal(kitchen.iceLesson.started,false);
+});
+test('with a fridge the first iced order is an iced latte: milk at the fridge, then ice',()=>{
+ const kitchen=initialStations();kitchen.iceDispenserPlaced=true;kitchen.fridgePlaced=true;
+ const customers=initialCustomers(kitchen,4);assert.equal(customers.people[0].order,'iced-latte');
+ tickCustomers(customers,kitchen,1.7);assert.equal(iceLessonPaused(kitchen,customers),true);
+ kitchen.held='coffee';assert.deepEqual(iceLessonHint(kitchen),{target:'fridge',canInteract:true,text:'Go to fridge'});
+ assert.equal(iceLessonHint(kitchen,{near:'fridge'}).text,'Press F to add milk');
+ kitchen.held='cold:latte';assert.equal(iceLessonHint(kitchen).text,'Go to ice machine');
+ assert.equal(iceLessonHint(kitchen,{near:'ice-dispenser'}).text,'Press F to add ice');
+ kitchen.held='iced-latte';assert.equal(iceLessonHint(kitchen),null);
 });
 test('every dispenser side and corner accepts eligible drinks regardless of facing or rotation',()=>{
  const fridge={id:'ice-dispenser',kind:'ice-dispenser',column:2,row:2,rotation:0},c=centerOf(2,2);

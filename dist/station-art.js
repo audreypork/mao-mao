@@ -39,14 +39,16 @@ export function stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label}){
  if(id==='sink'){
  g.userData.sink=true;
  // Thin flush rim with a real basin below countertop height.
- for(const x of [-.505,.505])box(.12,.025,1.13,steel,x,.005,0,g);
- for(const z of [-.505,.505])box(.89,.025,.12,steel,0,.005,z,g);
- for(const x of [-.455,.455])box(.035,.29,.94,steel,x,-.15,0,g);
- for(const z of [-.455,.455])box(.88,.29,.035,steel,0,-.15,z,g);
+ // One soft rounded steel rim (like the sink close-up) instead of four hard strips.
+ {const rr=(sh,w,c)=>{const x=w/2;sh.moveTo(-x+c,-x);sh.lineTo(x-c,-x);sh.quadraticCurveTo(x,-x,x,-x+c);sh.lineTo(x,x-c);sh.quadraticCurveTo(x,x,x-c,x);sh.lineTo(-x+c,x);sh.quadraticCurveTo(-x,x,-x,x-c);sh.lineTo(-x,-x+c);sh.quadraticCurveTo(-x,-x,-x+c,-x);return sh};
+  const rim=rr(new THREE.Shape(),1.11,.07);rim.holes.push(rr(new THREE.Path(),.91,.03));const geo=new THREE.ExtrudeGeometry(rim,{depth:.005,bevelEnabled:true,bevelThickness:.01,bevelSize:.01,bevelSegments:3,curveSegments:8});geo.rotateX(-Math.PI/2);
+  const m=new THREE.Mesh(geo,steel);m.position.y=.003;m.castShadow=m.receiveShadow=true;g.add(m)}
+ for(const x of [-.455,.455])rbox(.035,.29,.94,steel,x,-.15,0,g,.012);
+ for(const z of [-.455,.455])rbox(.88,.29,.035,steel,0,-.15,z,g,.012);
  box(.89,.025,.89,dark,0,-.295,0,g);
  const water=mat('sinkWater','#268fba',.18,.12);
  water.transparent=true;water.opacity=.48;water.depthWrite=false;box(.875,.012,.875,water,0,-.065,0,g).userData.keepColor=true;
- cylinder(.06,.06,.035,steel,0,.033,-.51,g);
+ rcyl(.06,.07,.035,steel,0,.033,-.51,g,.012);
  pipe([[0,.045,-.51],[0,.43,-.51],[0,.54,-.43],[0,.54,-.13],[0,.43,.01]],.026,steel,g);
  }
  if(id==='coffee'||id==='sink'){

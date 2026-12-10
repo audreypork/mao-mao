@@ -8,7 +8,7 @@ test('matcha celebration uses a $60 profit shift regardless of day or goal resul
  for(const number of [1,3,10])for(const earned of [59,60,100])assert.equal(isMatchaUnlock({number,earned,phase:'finished'}),earned>=60);
  assert.equal(isMatchaUnlock({earned:100,phase:'playing'}),false);
 });
-test('unlock dialog shows once while open, announces earnings and closes on Continue',()=>{
+test('unlock dialog shows once while open, shows NEW UNLOCK and closes on Continue',()=>{
  const old=globalThis.document,button={},img={};let celebrations=0;
  const dialog={open:false,setAttribute(){},querySelector:s=>s==='button'?button:img,showModal(){this.open=true},close(){this.open=false}};
  globalThis.document={createElement:()=>dialog,body:{append(){}}};
@@ -17,7 +17,7 @@ test('unlock dialog shows once while open, announces earnings and closes on Cont
   assert.equal(ui.show({number:3,result:'failed',phase:'finished'}),false);
   const passed={number:3,result:'passed',phase:'finished',earned:60,fridgeUnlockShown:true};
   assert.equal(ui.show(passed),true);assert.equal(ui.active,true);assert.equal(img.src,'/matcha.png');
-  assert.match(dialog.innerHTML,/Matcha sells for <strong>\$10/);
+  assert.match(dialog.innerHTML,/NEW UNLOCK/);assert.doesNotMatch(dialog.innerHTML,/<p[ >]/);
   assert.equal(ui.show(passed),false);assert.equal(celebrations,1);
   button.onclick();assert.equal(ui.active,false);
  }finally{if(old===undefined)delete globalThis.document;else globalThis.document=old}
@@ -38,8 +38,8 @@ test('each unlock uses its own artwork and announces each free machine',()=>{
  globalThis.document={createElement:()=>dialog,body:{append(){}}};
  try{
   const ui=createMatchaUnlock({portrait:id=>{seen.push(id);return '/'+id+'.png'}}),round={phase:'finished',earned:80,shiftCosts:0,fridgeUnlockShown:true};
-  assert.equal(ui.show(round),true);assert.equal(nodes.get('img').src,'/matcha.png');assert.match(nodes.get('.matcha-unlock-shop').textContent,/first station is free/);
-  nodes.get('button').onclick();assert.equal(nodes.get('img').src,'/ice-dispenser.png');assert.equal(nodes.get('img').alt,'Ice dispenser');assert.match(nodes.get('.matcha-unlock-shop').textContent,/Place your reward/);
+  assert.equal(ui.show(round),true);assert.equal(nodes.get('img').src,'/matcha.png');assert.equal(nodes.get('#matcha-unlock-title').textContent,'Matcha station!');
+  nodes.get('button').onclick();assert.equal(nodes.get('img').src,'/ice-dispenser.png');assert.equal(nodes.get('img').alt,'Ice dispenser');assert.equal(nodes.get('#matcha-unlock-title').textContent,'Ice dispenser!');
   nodes.get('button').onclick();assert.equal(ui.active,false);assert.equal(ui.show(round),false);assert.deepEqual(seen,['matcha','ice-dispenser']);
  }finally{globalThis.document=old}
 });
@@ -49,7 +49,7 @@ test('fridge is announced as a placement reward once without a phone call',()=>{
  const dialog={open:false,setAttribute(){},querySelector(key){if(!nodes.has(key))nodes.set(key,{});return nodes.get(key)},showModal(){this.open=true},close(){this.open=false}};
  globalThis.document={createElement:()=>dialog,body:{append(){}}};
  try{const ui=createMatchaUnlock({portrait:id=>'/'+id+'.png'}),round={phase:'finished',earned:25};
- assert.equal(ui.show(round),true);assert.equal(nodes.get('img').src,'/fridge.png');assert.match(nodes.get('.matcha-unlock-shop').textContent,/Place your reward/);
+ assert.equal(ui.show(round),true);assert.equal(nodes.get('img').src,'/fridge.png');assert.equal(nodes.get('#matcha-unlock-title').textContent,'Fridge!');
  nodes.get('button').onclick();assert.equal(ui.active,false);assert.equal(ui.show(round),false);
  }finally{globalThis.document=old}
 });
