@@ -34,7 +34,7 @@ const savedGame=launchRequest?.game??null;
 let saveMenu=null,gameStarted=false,changingGame=false;
 import {isDrink,isHotDrink,drinkColor,drinkName} from './drinks.js?v=barista-handoff1';
 import {tickAutoMatcha} from './matcha.js?v=barista-handoff1';
-import {createWrongOrderWatch} from './wrong-order.js?v=2';
+import {createWrongOrderWatch} from './wrong-order.js?v=3';
 import {matchaLessonHint,matchaLessonPaused} from './matcha-onboarding.js?v=1';
 import {milkLessonHint,milkLessonPaused} from './milk-onboarding.js?v=lesson-copy1';
 import {createPauseMenu,createAudioSliders} from './pause-menu.js?v=back-chevron1';
@@ -769,15 +769,14 @@ function updateCustomers(dt){if(round.phase!=='playing'){nextOrderBubble.hidden=
  updateOrderBubble(orderBadge,customers.people[customers.active],customerModels[customers.active]?.model,{hidden:edit.active||customers.active<0});
  updateWrongOrder();
  updatePatienceTip();}
-// auds: a wrong drink on the window makes the rat squeak and shake, and the bubble shows which drink is wrong and why.
+// auds: a wrong drink on the window makes the rat squeak and shake, and the wrong cup in the bubble gets a red outline (no text).
 const wrongWatch=createWrongOrderWatch(),wrongShow={index:-1,until:0,timer:0};
 function updateWrongOrder(){
  const wrong=round.phase==='playing'?wrongWatch.check(customers.people[customers.active],countertops.loose['order-counter']):null;
  if(wrong){cafeAudio.wrongOrder?.();wrongShow.index=customers.active;wrongShow.until=time+.6;
   const items=[...orderBadge.querySelectorAll('.order-items>span')];items.forEach((el,i)=>el.classList.toggle('wrong-item',i===wrong.index));
-  let note=orderBadge.querySelector('.order-wrong-note');if(!note){note=document.createElement('span');note.className='order-wrong-note';orderBadge.querySelector('.patience-meter').before(note)}note.textContent=wrong.note;note.hidden=false;
   orderBadge.classList.remove('is-wrong');void orderBadge.offsetWidth;orderBadge.classList.add('is-wrong');
-  clearTimeout(wrongShow.timer);wrongShow.timer=setTimeout(()=>{orderBadge.classList.remove('is-wrong');note.hidden=true;orderBadge.querySelectorAll('.wrong-item').forEach(el=>el.classList.remove('wrong-item'))},2600)}
+  clearTimeout(wrongShow.timer);wrongShow.timer=setTimeout(()=>{orderBadge.classList.remove('is-wrong');orderBadge.querySelectorAll('.wrong-item').forEach(el=>el.classList.remove('wrong-item'))},2600)}
  customerModels.forEach((c,i)=>{c.model.rotation.z=i===wrongShow.index&&time<wrongShow.until?Math.sin(time*48)*.09*(wrongShow.until-time)/.6:0});
 }
 // Points at the first rat whose patience is really ticking, once per saved game.
