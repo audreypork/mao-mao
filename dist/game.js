@@ -46,7 +46,7 @@ import {needsGuidance,finishGuidance,guidanceSnapshot,restoreGuidance} from './s
 import {createPatienceTip,PATIENCE_TIP_KIND} from './patience-tip.js?v=2';
 import {createLessonMarker} from './lesson-marker.js?v=2';
 import {createCloseupGlow} from './closeup-glow.js?v=lesson1';
-import {createLessonCard,lessonGoal,lessonCardModel} from './lesson-card.js?v=9';
+import {createLessonCard,lessonGoal,lessonCardModel} from './lesson-card.js?v=10';
 import {customerOrderArt} from './customer-order-art.js?v=barista-handoff1';
 import {orderDrinkPortrait} from './order-drink-portrait.js?v=order-bubble1';
 import {outputArt} from './station-output.js?v=barista-handoff1';
@@ -313,12 +313,20 @@ let kitchenDragLearned=!!savedGame;
 // Nothing already placed can be moved until every starter item is in; the "Move your counters" card unlocks it.
 function firstSetupLocked(){return round.number===0&&!round.setupPlacementComplete}
 const KITCHEN_TIP={goal:'Move your counters',text:'Drag them between shifts'};
-function completeKitchenDrag(){cafeAudio.kitchenPlace();if(!kitchenDragLearned&&!inventoryOpen&&kitchenReady(layout,countertops,round)&&!$('kitchenDragHint').hidden){kitchenDragLearned=true;$('kitchenDragHint').hidden=true;kitchenTipCard.complete({...KITCHEN_TIP,picture:kitchenTipPicture()});cafeAudio.goalDone()}}
+function completeKitchenDrag(){cafeAudio.kitchenPlace();if(!kitchenDragLearned&&!inventoryOpen&&kitchenReady(layout,countertops,round)&&!$('kitchenDragHint').hidden){kitchenDragLearned=true;$('kitchenDragHint').hidden=true;kitchenTipCard.complete({...KITCHEN_TIP,picture:kitchenTipPicture()});placeKitchenTipCard();cafeAudio.goalDone()}}
 function kitchenTipPicture(){try{return{src:upgradePortrait({id:'counter'})}}catch{return null}}
 function updateKitchenDragHint(){
  const hint=$('kitchenDragHint');hint.hidden=kitchenDragLearned||inventoryOpen||edit.dragging||round.number!==0||!kitchenReady(layout,countertops,round)||!edit.active||!!phone?.active||!!shop?.active||!!catCustomisation?.active||!!pauseMenu?.active;
  if(hint.hidden){kitchenTipCard.hide();return}
- kitchenTipCard.show({...KITCHEN_TIP,picture:kitchenTipPicture()});
+ kitchenTipCard.show({...KITCHEN_TIP,picture:kitchenTipPicture()});placeKitchenTipCard();
+}
+// auds (Dec 10): the card floats beside your cat, where you're already looking.
+function placeKitchenTipCard(){
+ const card=kitchenTipCard.element;card.classList.add('beside-cat');
+ const rect=canvas.getBoundingClientRect(),p=new THREE.Vector3(player.x,1.3,player.z).project(camera);
+ const x=rect.left+(p.x+1)*rect.width/2,y=rect.top+(1-p.y)*rect.height/2,w=card.offsetWidth,h=card.offsetHeight;
+ const left=Math.max(16,Math.min(innerWidth-w-16,x+56)),top=Math.max(110,Math.min(innerHeight-h-140,y-h/2));
+ card.style.left=left+'px';card.style.top=top+'px';
 }
 function updateMilkLessonHint(){
  const hint=$('milkLessonHint'),target=nearCounter(),station=countertops.stations.find(s=>s.counter===target?.id);
