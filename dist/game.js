@@ -47,7 +47,7 @@ import {needsGuidance,finishGuidance,guidanceSnapshot,restoreGuidance} from './s
 import {createPatienceTip,PATIENCE_TIP_KIND} from './patience-tip.js?v=2';
 import {createLessonMarker} from './lesson-marker.js?v=2';
 import {createCloseupGlow} from './closeup-glow.js?v=lesson1';
-import {createLessonCard,lessonGoal,lessonCardModel} from './lesson-card.js?v=12';
+import {createLessonCard,lessonGoal,lessonCardModel} from './lesson-card.js?v=13';
 import {customerOrderArt} from './customer-order-art.js?v=barista-handoff1';
 import {orderDrinkPortrait} from './order-drink-portrait.js?v=order-bubble1';
 import {outputArt} from './station-output.js?v=barista-handoff1';
@@ -345,7 +345,7 @@ function updateMilkLessonHint(){
  if(lessonLast.id&&id!==lessonLast.id)lessonLast.pending={goal:lessonLast.title,text:'',picture:lessonLast.picture};
  if(model&&id!==lessonLast.id)lessonLast.picture=lessonCardPicture(model.picture);lessonLast.id=id;if(model)lessonLast.title=model.title;
  if(lessonLast.pending&&round.phase==='playing'&&!edit.active&&!stationCloseups.active&&!phone?.active&&!shop?.active&&!catCustomisation?.active&&!pauseMenu?.active){lessonCard.complete(lessonLast.pending);cafeAudio.goalDone();lessonLast.pending=null}
- if(hint.hidden||!model){lessonCard.hide();return}lessonCard.show({goal:model.title,text:model.sub,picture:lessonLast.picture,stepPicture:lessonStepPicture(model.id==='move'?null:step.target)});
+ if(hint.hidden||!model){lessonCard.hide();return}lessonCard.show({goal:model.title,text:model.sub,picture:lessonLast.picture,stepPicture:model.id==='move'?{html:WASD_KEYS,wide:true}:lessonStepPicture(step.target)});
 }
 // The first card asks you to walk: it's done once you've moved a little (or picked something up).
 function lessonMoved(){const lesson=countertops.coffeeLesson;if(!lesson||lesson.complete||lesson.moved)return true;lesson.start??={x:player.x,z:player.z};if(Math.hypot(player.x-lesson.start.x,player.z-lesson.start.z)>1.2||countertops.held)lesson.moved=true;return !!lesson.moved}

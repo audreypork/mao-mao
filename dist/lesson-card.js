@@ -50,7 +50,7 @@ export function lessonCardModel(kitchen,{near=null,moved=true,goal='',step=null}
 
 export function createLessonCard(){
  const card=document.createElement('div');card.className='lesson-card';card.setAttribute('role','status');card.setAttribute('aria-live','polite');card.hidden=true;
- card.innerHTML='<span class="lesson-card-art" aria-hidden="true"></span><span class="lesson-card-text"><span class="lesson-card-title"></span><span class="lesson-card-sub"><span class="lesson-step-art" aria-hidden="true" hidden></span><span></span></span></span>';
+ card.innerHTML='<span class="lesson-card-art" aria-hidden="true"></span><span class="lesson-card-text"><span class="lesson-card-head"><span class="lesson-card-title"></span><span class="lesson-card-tick" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#5f8a55"/><path d="M14 24.5l7 7 13-14" fill="none" stroke="#fffaf0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span><span class="lesson-card-sub"><span class="lesson-step-art" aria-hidden="true" hidden></span><span></span></span></span>';
  document.body.append(card);
  const art=card.querySelector('.lesson-card-art'),title=card.querySelector('.lesson-card-title'),sub=card.querySelector('.lesson-card-sub'),body=sub.querySelector('span:last-child'),stepArt=sub.querySelector('.lesson-step-art');
  let shownArt=null,shownStep=null,doneUntil=0;
@@ -59,14 +59,16 @@ export function createLessonCard(){
   element:card,
   get celebrating(){return performance.now()<doneUntil},
   // A finished goal: its picture flips into a check, then the card moves on.
-  complete({goal,text,picture},ms=1400){
-   doneUntil=performance.now()+ms;card.hidden=false;card.classList.add('is-done');card.classList.remove('no-art');
-   title.textContent=goal;body.textContent=text;sub.hidden=!text;
+  complete({goal,text,picture},ms=card.classList.contains('under-clock')?2000:1400){
+   doneUntil=performance.now()+ms;if(!card.hidden)card.style.minWidth=card.offsetWidth+'px';card.hidden=false;card.classList.add('is-done');card.classList.remove('no-art');
+   title.textContent=goal;body.textContent=text;sub.hidden=!text;stepArt.hidden=true;shownStep=null;
    art.innerHTML=(picture?.src?`<img class="lesson-card-old" src="${picture.src}" alt="">`:picture?.html?`<span class="lesson-card-old">${picture.html}</span>`:'')+CHECK;shownArt=null;
   },
   hide(){if(this.celebrating)return;card.classList.remove('is-done');card.hidden=true},
   show({goal,text,picture,stepPicture=null}){
-   if(this.celebrating)return;card.classList.remove('is-done');
+   if(this.celebrating)return;
+   if(card.classList.contains('is-done')){card.classList.add('snap');card.classList.remove('is-done');void card.offsetWidth;card.classList.remove('snap')}
+   card.style.minWidth='';
    card.hidden=!goal;if(card.hidden)return;
    if(title.textContent!==goal)title.textContent=goal;
    if(body.textContent!==text){body.textContent=text;sub.classList.remove('is-new');void sub.offsetWidth;sub.classList.add('is-new')}sub.hidden=!text;
@@ -76,7 +78,7 @@ export function createLessonCard(){
    // auds (Dec 11): a small picture of the thing this step uses, in place of the old diamond.
    const stepKey=stepPicture?.src??stepPicture?.html??'';
    if(stepKey!==shownStep){shownStep=stepKey;stepArt.innerHTML=stepPicture?.src?`<img src="${stepPicture.src}" alt="">`:stepPicture?.html??''}
-   stepArt.hidden=!stepKey;
+   stepArt.hidden=!stepKey;stepArt.classList.toggle('is-wide',!!stepPicture?.wide);sub.hidden=!text&&!stepKey;
   }
  };
 }

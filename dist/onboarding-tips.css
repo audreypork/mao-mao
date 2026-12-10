@@ -82,3 +82,21 @@
 .lesson-step-art[hidden]{display:none}
 .lesson-step-art img{width:140%;height:140%;object-fit:contain}
 .lesson-step-art svg{width:26px;height:26px}
+/* v3 (auds, Dec 11): no big picture; centred title + a round picture of the step's thing beside the step.
+   The reading cat peeks over the card's top edge. Done = the title gets struck through and a green tick pops in. */
+.round-clock>.lesson-card.under-clock{position:relative;top:auto;left:auto;z-index:1;flex-direction:column;gap:0;margin-top:-12px;padding:18px 30px 16px;min-width:280px;text-align:center}
+.round-clock>.lesson-card.under-clock .lesson-card-art{display:none}
+.round-clock .lesson-card.under-clock .lesson-card-text{display:flex;flex-direction:column;align-items:center}
+.lesson-card-head{display:inline-flex;align-items:center;gap:8px}
+.lesson-card-tick{display:none;width:0;height:28px;overflow:visible}
+.lesson-card-tick svg{width:28px;height:28px}
+.round-clock .lesson-card.under-clock .lesson-card-title{display:inline-block;background:linear-gradient(currentColor,currentColor) no-repeat 0 58%/0% 3px;transition:background-size .55s ease-in-out,color .4s}
+.round-clock .lesson-card.under-clock.is-done .lesson-card-title{background-size:100% 3px;color:#8b9a86}
+.round-clock .lesson-card.under-clock .lesson-card-tick{display:block;width:0;opacity:0;scale:.3;transition:width .25s .5s,opacity .3s .55s,scale .4s .55s cubic-bezier(.3,1.6,.5,1)}
+.round-clock .lesson-card.under-clock.is-done .lesson-card-tick{width:28px;opacity:1;scale:1}
+.round-clock .lesson-card.under-clock .lesson-card-sub{justify-content:center;margin-top:8px;gap:10px}
+.round-clock .lesson-card.under-clock .lesson-step-art{width:40px;height:40px;border-radius:50%}
+.round-clock .lesson-card.under-clock .lesson-step-art.is-wide{width:64px;height:48px;border-radius:0;background:none;overflow:visible}
+.lesson-step-art.is-wide .wasd-keys{width:64px;height:48px}
+@media(prefers-reduced-motion:reduce){.round-clock .lesson-card.under-clock .lesson-card-title,.round-clock .lesson-card.under-clock .lesson-card-tick{transition:none}}
+.lesson-card.snap *{transition:none!important}
