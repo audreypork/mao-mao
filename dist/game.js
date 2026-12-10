@@ -72,6 +72,7 @@ import {createStationCloseups} from './closeups.js?v=button-sfx2';
 import {createCafeAudio} from './audio.js?v=bell-beat1';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=cat-customiser6';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=drink-owner2';
+import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=no-overlap1';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=tray-cups1';
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=on-brand10';
 import {createShop} from './shop.js?v=mystery-cup1';
@@ -705,6 +706,7 @@ const angryBadges=customers.people.map(()=>{const el=document.createElement('div
 let displayedMoney=0,payingCustomer=0;
 function updateMoney(){const badge=$('moneyGain');badge.hidden=edit.active||round.phase!=='playing';if(customers.money!==displayedMoney){const gain=customers.money-displayedMoney;displayedMoney=customers.money;payingCustomer=customers.paidBy;$('moneyAmount').textContent='$'+displayedMoney.toLocaleString('en-AU');badge.textContent='+$'+gain;badge.getAnimations().forEach(animation=>animation.cancel());badge.animate([{opacity:1,transform:'translate(-50%,-100%)'},{opacity:0,transform:'translate(-50%,calc(-100% - 24px))'}],{duration:1400,easing:'ease-out',fill:'forwards'});}const model=customerModels[payingCustomer].model,v=new THREE.Vector3(model.position.x,2.56,model.position.z).project(camera);if(inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1)){badge.hidden=true;return}badge.style.left=Math.max(90,Math.min(viewport.width-90,(v.x+1)*viewport.width/2))+'px';badge.style.top=(Math.max(65,(1-v.y)*innerHeight/2)-55)+'px';}
 
+const customerOffsets=[0,1,2,3].map(()=>[0,0]);
 const customerModels=[0,1,2,3].map(index=>{const rig=createBusinessMouseCustomer(index),model=rig.model;scene.add(model);const drink=art.cup(false,true);model.add(drink);drink.position.set(0,.68,.40);drink.visible=false;return{model,drink,limbs:rig.limbs,update:rig.update}});
 const staffRigs=new Map();
 const staffRangeArt=createStaffRangeArt({scene,canvas,getCamera:()=>camera,getWorkers:()=>[...staffRigs].filter(([,entry])=>entry.rig.model.visible).map(([id,entry])=>({id,model:entry.rig.model,name:staffMembers(countertops).find(p=>p.id===id)?.name})),getArea:id=>{const person=staffMembers(countertops).find(p=>p.id===id);return person?staffWorkArea(countertops,layout,person):null},getLayout:()=>layout,getOccluders:()=>[...furniture.values()].filter(m=>m.visible)});
@@ -727,15 +729,16 @@ function updateStaff(dt){
  }
 }
 
-function updateCustomers(dt){if(round.phase!=='playing'){nextOrderBubble.hidden=true;customerModels.forEach(c=>c.model.visible=false);angryBadges.forEach(el=>el.hidden=true);$('customerOrder').hidden=true;return}const serving=[CUSTOMER_LANE_X,0],entry=[CUSTOMER_LANE_X,3.42],returning=[CUSTOMER_LANE_X,1.55];for(let i=0;i<customerModels.length;i++){const customer=customerModels[i],p=customers.people[i],sip=[upgrades.gardenSeating?outdoor.minX+.70:-6.65,-1.8+i*.95];let from=serving,to=serving,t=1,moving=false;
- if(p.phase==='arriving'){from=entry;to=serving;t=Math.min(1,p.elapsed/1.7);moving=true}
- if(p.phase==='walking'){from=serving;to=sip;t=Math.min(1,p.elapsed/1.2);moving=true}
- if(p.phase==='drinking'){from=sip;to=sip}
- if(p.phase==='returning'){from=sip;to=returning;t=Math.min(1,p.elapsed/1.3);moving=t<1}
- if(p.phase==='leaving'||p.phase==='angry'){from=p.phase==='angry'?serving:returning;to=entry;t=Math.min(1,p.elapsed/1.7);moving=true}
- if(p.phase==='queued'){from=[CUSTOMER_LANE_X,2.8+i*.16];to=from}
- customer.model.visible=!edit.active&&(p.phase!=='queued'||i===customers.people.findIndex(p=>p.phase==='queued'));
- customer.model.position.set(THREE.MathUtils.lerp(from[0],to[0],t),.10,THREE.MathUtils.lerp(from[1],to[1],t));customer.model.rotation.y=moving?Math.atan2(to[0]-from[0],to[1]-from[1]):Math.PI/2;customer.model.children[0].position.y=moving?Math.abs(Math.sin(time*11))*.035:0;const seated=upgrades.gardenSeating&&p.phase==='drinking';customer.limbs.leftLeg.rotation.x=seated?-Math.PI/2:moving?Math.sin(time*11)*.40:0;customer.limbs.rightLeg.rotation.x=seated?-Math.PI/2:moving?-Math.sin(time*11)*.40:0;customer.model.position.y=seated?.164:.10;const holding=['walking','drinking','returning'].includes(p.phase);customer.drink.visible=holding;customer.drink.userData.cupContents?.setCup(p.order);customer.drink.traverse(m=>{if(m.userData.steam)m.visible=isHotDrink(p.order)});customer.drink.position.y=.68+(p.phase==='drinking'?Math.sin(p.elapsed*7)*.035:0);customer.limbs.leftArm.rotation.x=holding?-1.1:0;customer.limbs.rightArm.rotation.x=holding?-1.1:0;customer.update(dt);}
+function updateCustomers(dt){if(round.phase!=='playing'){nextOrderBubble.hidden=true;customerModels.forEach(c=>c.model.visible=false);angryBadges.forEach(el=>el.hidden=true);$('customerOrder').hidden=true;return}
+ const firstQueued=customers.people.findIndex(p=>p.phase==='queued'),sipSpot=i=>[upgrades.gardenSeating?outdoor.minX+.70:-6.65,-1.8+i*.95];
+ const routes=customers.people.map((p,i)=>customerRoute(p,i,{laneX:CUSTOMER_LANE_X,sipSpot}));
+ // The next customer only steps up to the start spot once the one in front has walked clear of it.
+ const startClear=routes.every((r,i)=>r.phase!=='arriving'||Math.hypot(customerModels[i].model.position.x-CUSTOMER_LANE_X,customerModels[i].model.position.z-routes[firstQueued]?.pos[1])>=CUSTOMER_GAP+.2);
+ const shown=routes.map((r,i)=>!edit.active&&(r.phase!=='queued'||(i===firstQueued&&(startClear||customerModels[i].model.visible))));
+ const spots=avoidCustomers(routes.map((r,i)=>shown[i]?r:null),customerOffsets,dt,CUSTOMER_LANE_X);
+ for(let i=0;i<customerModels.length;i++){const customer=customerModels[i],p=customers.people[i],route=routes[i],spot=spots[i]??route.pos,before=customer.model.position,step=[spot[0]-before.x,spot[1]-before.z],stepping=customer.model.visible&&shown[i]&&Math.hypot(...step)>Math.max(.0015,dt*.25),moving=route.moving||stepping,dir=Math.hypot(...step)>1e-4?step:route.dir;
+ customer.model.visible=shown[i];
+ customer.model.position.set(spot[0],.10,spot[1]);customer.model.rotation.y=moving&&Math.hypot(...dir)>1e-6?Math.atan2(dir[0],dir[1]):Math.PI/2;customer.model.children[0].position.y=moving?Math.abs(Math.sin(time*11))*.035:0;const seated=upgrades.gardenSeating&&p.phase==='drinking';customer.limbs.leftLeg.rotation.x=seated?-Math.PI/2:moving?Math.sin(time*11)*.40:0;customer.limbs.rightLeg.rotation.x=seated?-Math.PI/2:moving?-Math.sin(time*11)*.40:0;customer.model.position.y=seated?.164:.10;const holding=['walking','drinking','returning'].includes(p.phase);customer.drink.visible=holding;customer.drink.userData.cupContents?.setCup(p.order);customer.drink.traverse(m=>{if(m.userData.steam)m.visible=isHotDrink(p.order)});customer.drink.position.y=.68+(p.phase==='drinking'?Math.sin(p.elapsed*7)*.035:0);customer.limbs.leftArm.rotation.x=holding?-1.1:0;customer.limbs.rightArm.rotation.x=holding?-1.1:0;customer.update(dt);}
  updateOrderBubble(nextOrderBubble,customers.upcoming,customerModels[customers.people.findIndex(p=>p.phase==='queued')]?.model,{next:true,hidden:edit.active||stationCloseups.active||!!phone?.active||!!shop?.active||catCustomisation.active});
  for(let i=0;i<angryBadges.length;i++){const el=angryBadges[i];el.hidden=edit.active||customers.people[i].phase!=='angry';if(!el.hidden){const model=customerModels[i].model,v=new THREE.Vector3(model.position.x,inFirstPerson()?2.05:2.68,model.position.z).project(camera);el.hidden=inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1);el.style.left=((v.x+1)*viewport.width/2)+'px';el.style.top=((1-v.y)*innerHeight/2)+'px'}}
  updateOrderBubble(orderBadge,customers.people[customers.active],customerModels[customers.active]?.model,{hidden:edit.active||customers.active<0});}
