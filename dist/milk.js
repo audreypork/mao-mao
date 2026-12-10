@@ -3,29 +3,11 @@ import {fridgeAvailable} from './fridge.js?v=machine-rewards1';
 import {forMachines,machineSpeed} from './machines.js?v=machine-rewards1';
 import {coffeeSlots} from './stations.js?v=counter-front1';
 const milkSpeed=state=>state.machine?machineSpeed(state.machine):state.upgrades?.coffee>=3?2:1;
-// Milk preparation is stored separately so leaving the station preserves your work.
+// Milk is always steamed automatically at the coffee machine (no manual steaming).
 export function freshMilk(){return{type:'regular',amount:0,temperature:20,texture:0,steamed:false,poured:0}}
 export function milkState(state){return state.milk??=(freshMilk())}
-export function milkStep(state){const milk=milkState(state);return milk.steamed?'pour':milk.amount>=1?'steam':'fill'}
-export function canSteam(state){return !state.brew||(!state.brew.manual&&state.brew.remaining<=0)}
 export function milkCoffeeTarget(state){return coffeeSlots(state).map(key=>state[key]).find(brew=>brew&&!brew.manual&&brew.remaining<=0&&canAddIngredient(brew.drink??'coffee','milk')&&!containsIngredient(brew.drink,'ice'))}
 export function canPourMilk(state){return !!milkCoffeeTarget(state)}
-export function prepareMilk(state,dt,{filling=false,steaming=false,depth=.5,pouring=false}={}){
- const milk=milkState(state);dt=Math.max(0,Math.min(.1,dt));const step=milkStep(state);
- if(step==='fill'&&filling&&state.milkSupply)milk.amount=Math.min(1,milk.amount+dt*.7);
- if(step==='steam'&&steaming&&canSteam(state)){
-  milk.temperature=Math.min(85,milk.temperature+dt*9*milkSpeed(state));
-  if(depth>=.25&&depth<=.75)milk.texture=Math.min(1,milk.texture+dt*.32*milkSpeed(state));
-  if(milk.temperature>=60&&milk.temperature<=70&&milk.texture>=.85)milk.steamed=true;
-  else if(milk.temperature>=80){state.milk=freshMilk();return'scalded'}
- }
- if(step==='pour'&&pouring&&canPourMilk(state)){
-  milk.poured=Math.min(1,milk.poured+dt*.8);
-  if(milk.poured>=1){addMilkToTarget(state);state.milk=freshMilk();return'done'}
- }
- return null;
-}
-
 // The fridge supplies a carton whenever the player has empty hands.
 export function takeFridgeMilk(state){
  if(state.held||!fridgeAvailable(state))return false;
