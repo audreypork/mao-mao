@@ -10,8 +10,8 @@
 .save-slot h3{margin:0;font:var(--weight-heading) 22px var(--font-heading);--tracking:var(--tracking-heading)}.save-slot p{margin:8px 0 14px;font-size:14px}
 .save-actions{display:flex;gap:8px;flex-wrap:wrap}
 .save-status{color:#416342;font-size:14px}.save-status:empty{display:none}
-.save-confirm{position:sticky;bottom:0;padding:18px;border:1px solid #bda88a;border-radius:12px;background:#fff5e3;box-shadow:0 -5px 25px #513a3230}
-.save-confirm p{margin-top:0}.save-confirm button{margin-right:8px}
+.save-confirm{position:sticky;bottom:0;margin-top:12px;padding:20px 22px;border:0;border-radius:18px;background:#fffaf0;box-shadow:0 -8px 30px #513a3226;animation:save-confirm-in .2s ease-out}@keyframes save-confirm-in{from{opacity:0;transform:translateY(6px)}}@media(prefers-reduced-motion:reduce){.save-confirm{animation:none}}
+.save-confirm p{margin:0 0 14px;font:var(--weight-heading) 20px var(--font-heading);letter-spacing:-.05em;color:#684833}.save-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.save-menu .save-confirm button{margin:0;min-height:46px;width:auto}.save-menu .save-confirm .save-confirm-no{background:var(--btn-green);color:var(--btn-green-ink)}.save-menu .save-confirm .save-confirm-yes{background:var(--btn-brown);color:var(--btn-brown-ink)}
 .saved-games-button{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:max(18px,env(safe-area-inset-left));z-index:7;border:1px solid #fffdf3;border-radius:12px;padding:11px 14px;background:#fffaf0ed;color:#4b6545;font:var(--weight-body) 13px var(--font-body);--tracking:var(--tracking-body)}
 .cat-customising .saved-games-button,.shop-open .saved-games-button{display:none}
 @media(max-width:600px){.save-menu{padding:18px}.save-slot{padding:14px}.saved-games-button{bottom:max(84px,calc(env(safe-area-inset-bottom) + 74px));left:12px}}
@@ -28,3 +28,5 @@
 .save-slot .save-slot-info .save-slot-detail{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:15px;color:#7d6b5b}
 .save-money{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 5px;border-radius:14px;background:#f3e8d2;color:#4b6045;font:var(--weight-heading) 17px/1 var(--font-heading);--tracking:var(--tracking-heading);letter-spacing:var(--tracking-heading)}
 .save-money .coin-icon{width:22px;height:22px;font-size:13px;padding-bottom:1px}
+
+.save-menu .save-confirm .save-confirm-no:not(:disabled):hover{background:var(--btn-green-hover)}.save-menu .save-confirm .save-confirm-yes:not(:disabled):hover{background:var(--btn-brown-hover)}
