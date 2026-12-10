@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {initialStations,tickAutoSink} from '../dist/stations.js';
+import {initialStations,tickAutoSink,tickCoffee} from '../dist/stations.js';
+import {tickAutoMilk} from '../dist/milk.js';
 import {migrateMachines,forMachines,machineSlotState} from '../dist/machines.js';
 import {recruitCandidates,hireBarista,staffMembers,staffStations,confirmStaff,assignStaff,startStaffShift,endStaffShift,tickStaff,baristaWage,staffWorkArea,staffWorldPositions} from '../dist/staff.js';
-import {centerOf,tileAt} from '../dist/layout.js';
+import {centerOf,tileAt,GRID} from '../dist/layout.js';
 import {workerAreaSize,inWorkArea} from '../dist/staff-area.js';
 import {createPhone} from '../dist/phone.js';
 import {phoneHarness} from './helpers/phone-dom.mjs';
@@ -16,7 +17,7 @@ function scene(recipe='coffee'){
  k.stations.find(m=>m.id==='cups').rotation=2;
  return{k,layout,c:{active:0,money:0,served:0,people:[{phase:'waiting',order:recipe,elapsed:0}]}};
 }
-function hire(s,role,shift=5){const r={...round,shiftsCompleted:shift},candidate=recruitCandidates(s.k,r,serviceRoll()).find(c=>c.role===role);assert.ok(candidate);assert.equal(hireBarista(s.k,r,200,candidate.candidateId).ok,true);return staffMembers(s.k).at(-1)}
+function hire(s,role,shift=5){const r={...round,shiftsCompleted:shift},candidate=recruitCandidates(s.k,r,serviceRoll()).find(c=>(c.role??'barista')===role);assert.ok(candidate);assert.equal(hireBarista(s.k,r,200,candidate.candidateId).ok,true);return staffMembers(s.k).at(-1)}
 function open(s){assert.equal(confirmStaff(s.k,round,200).ok,true);startStaffShift(s.k,{money:200},s.layout)}
 function step(s,n=1,locks=[]){for(let i=0;i<n;i++){forMachines(s.k,'sink',v=>tickAutoSink(v,.1));tickStaff(s.k,s.c,.1,locks,null,s.layout)}}
 function until(s,predicate,max=1000){for(let i=0;i<max;i++){if(predicate())return;step(s)}assert.fail(JSON.stringify({staff:s.k.staff,k:s.k}));}
@@ -165,4 +166,25 @@ test('washer can reach an exposed bin corner while staying inside its work area'
  w.held='coffee';until(s,()=>w.held==='dirty');
  assert.deepEqual(tileAt(w.motion.x,w.motion.z),{column:2,row:3});
  assert.equal(inWorkArea(w.workArea,tileAt(w.motion.x,w.motion.z)),true);
+});
+
+function serveWith(s,players,max=2000){const p=s.k.staff.members[0];for(let i=0;i<max&&!s.k.loose['order-counter'];i++){forMachines(s.k,'sink',v=>tickAutoSink(v,.1));tickStaff(s.k,s.c,.05,[],null,s.layout,players)}return p}
+test('server steps right up to the serving counter like the player does',()=>{
+ const s=scene();hire(s,'server');open(s);coffee(s);const p=serveWith(s,[]);assert.equal(s.k.loose['order-counter'],'coffee');
+ const counter=centerOf(0,2);assert.ok(p.motion.x-counter.x<=GRID.size/2+.15,'stands at the counter, not a square away: '+p.motion.x);
+});
+test('server walks around a person standing beside its path instead of stopping',()=>{
+ const s=scene('iced-latte');hire(s,'server');open(s);coffee(s);const a=centerOf(1,2);serveWith(s,[{x:a.x+.6,z:a.z}]);assert.equal(s.k.loose['order-counter'],'iced-latte');
+});
+test('server still gets ice when someone stands at the ice dispenser',()=>{
+ const s=scene('iced-coffee');hire(s,'server');open(s);coffee(s);const a=centerOf(3,3);serveWith(s,[{x:a.x,z:a.z+.3}]);assert.equal(s.k.loose['order-counter'],'iced-coffee');
+});
+test('a server and a barista at the same machine never stand inside each other',async()=>{
+ const {STAFF_CLEARANCE}=await import('../dist/staff.js');
+ for(const order of ['iced-latte','coffee']){
+  const s=scene(order);s.layout.find(p=>p.id==='cup-counter').column=3;s.layout.find(p=>p.id==='cup-counter').row=0;s.layout.find(p=>p.id==='cup-counter').rotation=0;s.k.stations.find(m=>m.id==='cups').rotation=0;
+  const barista=hire(s,'barista',5),server=hire(s,'server',6);open(s);let min=Infinity;
+  for(let i=0;i<3000&&!s.k.loose['order-counter'];i++){forMachines(s.k,'coffee',v=>{tickCoffee(v,.05);tickAutoMilk(v,.05)});tickStaff(s.k,s.c,.05,[],null,s.layout);if(barista.motion&&server.motion)min=Math.min(min,Math.hypot(barista.motion.x-server.motion.x,barista.motion.z-server.motion.z))}
+  assert.equal(s.k.loose['order-counter'],order);assert.ok(min>=STAFF_CLEARANCE-.01,order+': staff came within '+min.toFixed(2));
+ }
 });

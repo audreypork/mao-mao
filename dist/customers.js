@@ -1,11 +1,11 @@
 import {completeStaffDrink} from './staff-orders.js?v=dirty-handoff2';
-import {specialtyTip} from './staff.js?v=counter-front1';
+import {specialtyTip} from './staff.js?v=staff-spacing1';
 import {recordDrinkSale} from './shift-summary.js?v=counter-profit1';
 import {availableRecipes,recipeForCup,containsIngredient} from './recipes.js?v=barista-handoff1';
 import {fridgeAvailable} from './fridge.js?v=machine-rewards1';
 import {firstIceOrder} from './ice-onboarding.js?v=iced-latte1';
 import {isDrink,chooseTemperature,hasMilk} from './drinks.js?v=barista-handoff1';
-import {firstMatchaOrder} from './matcha-onboarding.js?v=1';
+import {firstMatchaOrder} from './matcha-onboarding.js?v=2';
 import {firstMilkOrder} from './milk-onboarding.js?v=lesson-copy1';
 export const COFFEE_PRICE=5;
 export const DRINK_PRICES={'iced-latte':8,matcha:10,'matcha-latte':12,'iced-matcha-latte':12,'dirty-matcha-latte':17,'dirty-iced-matcha-latte':16};

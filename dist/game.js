@@ -5,7 +5,7 @@ import {createFrameGate} from './performance-budget.js?v=performance1';
 import {staffSpecies,staffRole} from './staff-roles.js?v=dog-staff1';
 import {COUNTER_TOP,COUNTER_CUP_Y,CABINET_HEIGHT,CABINET_CENTER,CHARACTER_RADIUS,CUSTOMER_LANE_X,clearOfFurniture} from './counter-dimensions.js?v=counter-height2';
 import {renderStaffBlockage} from './staff-blockage.js';
-import {createStaffRangeArt} from './staff-range-art.js?v=worker-area1';
+import {createStaffRangeArt} from './staff-range-art.js?v=name-tag1';
 import {grantMachineRewards} from './machine-rewards.js?v=gift-check1';
 import {animateSteam} from './drink-steam.js?v=barista-handoff1';
 import {catPortrait,catReadingPortrait,ratPortrait,dirtyCupPortrait} from './cat-portrait.js?v=lesson-card4';
@@ -14,7 +14,7 @@ import {createShiftSummary} from './shift-summary.js?v=brand-results3';
 import {iceDispenserArt,deliverIceDispenser} from './ice-dispenser.js?v=gift-check1';
 import {bestShiftProfit,shiftProfit} from './progression.js?v=barista-handoff1';
 import {completedShifts} from './shifts.js?v=barista-handoff1';
-import {closeRecruitment,recruitCandidates,hireBarista,assignStaff,removeStaff,sitOutStaff,confirmStaff,staffMembers,staffStations,staffPosition,staffWorkArea,staffCollisionPositions,startStaffShift,endStaffShift,tickStaff} from './staff.js?v=counter-front1';
+import {closeRecruitment,recruitCandidates,hireBarista,assignStaff,removeStaff,sitOutStaff,confirmStaff,staffMembers,staffStations,staffPosition,staffWorkArea,staffCollisionPositions,startStaffShift,endStaffShift,tickStaff} from './staff.js?v=staff-spacing1';
 import {syncFridgeState} from './fridge.js?v=machine-rewards1';
 import {renderMachineContents,createMachineTimers} from './machine-render.js?v=mystery-cup1';
 import {migrateMachines,bindMachineAliases,machineView,forMachines} from './machines.js?v=machine-rewards1';
@@ -29,13 +29,15 @@ import {disposeModel} from './scene-resources.js?v=barista-handoff1';
 import {createSaveStore,consumeGameLaunch,queueGameLaunch} from './save-games.js?v=cafe-name5';
 import {createSaveMenu} from './save-menu.js?v=confirm3';
 const saveStore=createSaveStore({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)});
+// The page reloads to load a save; note where the title music is so the next page carries on from there (opening-screen.js).
+function keepMusicPlaying(){const track=window.maoTitleTrack;try{if(track&&!track.paused)sessionStorage.setItem('mao-music-resume',JSON.stringify({time:track.currentTime,at:Date.now()}))}catch{}}
 const launchRequest=consumeGameLaunch({getItem:key=>sessionStorage.getItem(key),removeItem:key=>sessionStorage.removeItem(key)},saveStore);
 const savedGame=launchRequest?.game??null;
 let saveMenu=null,gameStarted=false,changingGame=false;
 import {isDrink,isHotDrink,drinkColor,drinkName} from './drinks.js?v=barista-handoff1';
 import {tickAutoMatcha} from './matcha.js?v=barista-handoff1';
 import {createWrongOrderWatch} from './wrong-order.js?v=3';
-import {matchaLessonHint,matchaLessonPaused} from './matcha-onboarding.js?v=1';
+import {matchaLessonHint,matchaLessonPaused} from './matcha-onboarding.js?v=2';
 import {milkLessonHint,milkLessonPaused} from './milk-onboarding.js?v=lesson-copy1';
 import {createPauseMenu,createAudioSliders} from './pause-menu.js?v=back-chevron1';
 let pauseMenu=null;
@@ -65,7 +67,7 @@ import {moveCharacter,clearOfPlayer,findPlayerSpawn} from './player-movement.js?
 import {createMultiplayer} from './multiplayer.js?v=tray-cups1-solo1';
 import {MULTIPLAYER_ENABLED} from './features.js?v=solo1';
 import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease,recoverHeldItem} from './multiplayer-state.js?v=tray-cups1';
-import {useStation} from './station-actions.js?v=tray-cups1';
+import {useStation} from './station-actions.js?v=matcha-milk1';
 import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser8';
 let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
 import {createEmotes} from './emotes.js?v=flop-fix2';
@@ -77,7 +79,7 @@ import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
 import {createStationCloseups} from './closeups.js?v=lesson-copy2';
 import {createCafeAudio} from './audio.js?v=pickup-snap2';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=cat-customiser6';
-import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=matcha-lesson1';
+import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=matcha-milk1';
 import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=no-overlap1';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=tray-cups1';
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=levels1';
@@ -789,7 +791,8 @@ function updateWrongOrder(){
 // Points at the first rat whose patience is really ticking, once per saved game.
 let patienceTipTime=0;
 function updatePatienceTip(){const now=performance.now(),dt=patienceTipTime?Math.min(.5,(now-patienceTipTime)/1000):0;patienceTipTime=now;const person=customers.people[customers.active],waiting=round.phase==='playing'&&person?.phase==='waiting';
- const eligible=waiting&&!orderBadge.hidden&&$('onboardingComplete').hidden&&!recipeTrainingPaused()&&!edit.active&&!stationCloseups.active&&!phone?.active&&!shop?.active&&!pauseMenu?.active&&!catCustomisation.active&&!document.hidden;
+ // auds: only once the bar has actually turned red.
+ const eligible=waiting&&customerMood(person).range==='unhappy'&&!orderBadge.hidden&&$('onboardingComplete').hidden&&!recipeTrainingPaused()&&!edit.active&&!stationCloseups.active&&!phone?.active&&!shop?.active&&!pauseMenu?.active&&!catCustomisation.active&&!document.hidden;
  patienceTip.update({eligible,personKey:waiting?customers.active+':'+customers.served:null,anchor:eligible?orderBadge.querySelector('.patience-meter').getBoundingClientRect():null,dt})}
 
 // The host owns all shared state. The guest owns only movement and a leased close-up.
@@ -931,7 +934,7 @@ pauseMenu=createPauseMenu({
  previewSfx:()=>cafeAudio.kitchenPlace(),
  multiplayer:MULTIPLAYER_ENABLED,
  onMultiplayer:()=>multiplayer.open(),
- onExit:()=>{changingGame=true;sessionStorage.removeItem('purr-game-launch');location.assign(location.pathname)},
+ onExit:()=>{changingGame=true;sessionStorage.removeItem('purr-game-launch');keepMusicPlaying();location.assign(location.pathname)},
  canSave:()=>round.phase!=='playing'&&canSaveGame(),
  onSave:()=>openSavedGames(),
  canRestart:()=>round.phase==='playing'&&multiplayer?.role!=='guest',
@@ -957,7 +960,7 @@ saveMenu=createSaveMenu({store:saveStore,getGame:gameSnapshot,canSave:canSaveGam
  onLaunch:(type,slot)=>{
   if(gameStarted&&!canSaveGame())throw Error('Load your game during kitchen preparation, between shifts.');
   if(type==='load')saveStore.load(slot);
-  queueGameLaunch(sessionStorage,type,slot);changingGame=true;location.reload();
+  queueGameLaunch(sessionStorage,type,slot);changingGame=true;keepMusicPlaying();location.reload();
  }
 });
 window.maoOpening.onPlay=()=>{
