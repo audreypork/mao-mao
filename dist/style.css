@@ -280,10 +280,7 @@ body .money-controls,body.between-rounds .money-controls{left:max(24px,env(safe-
 .round-goal .goal-target .target-icon{width:20px;height:20px;flex:none}
 .round-goal .goal-target #roundGoalTarget{font-size:16px;line-height:1}.round-goal .goal-target{gap:5px}
 /* Goal hit: the whole card turns green (no outline) and an arrow lands in the bullseye. */
-body .round-goal.goal-met{background:#7ea468;border-color:transparent;box-shadow:0 4px 18px #3f5a3a26;transition:background .3s}
-.round-goal.goal-met strong{color:#fffaf0}
-.round-goal.goal-met .goal-target{color:#f3f7ea}
-.round-goal.goal-met .goal-bar{background:#6a8f56}.round-goal.goal-met .goal-bar i{background:#fffaf0}
+body .round-goal.goal-met{background:#e3efd9;border-color:transparent;transition:background .3s}
 .round-goal .goal-target-icon{position:relative;display:block;width:20px;height:20px;flex:none}
 .round-goal .goal-target-icon .target-icon{display:block;width:20px;height:20px}
 .round-goal .target-arrow{position:absolute;inset:0;width:20px;height:20px;overflow:visible;opacity:0;pointer-events:none}
