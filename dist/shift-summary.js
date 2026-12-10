@@ -8,7 +8,7 @@ export function shiftReceipt(round,customers){return{rows:Object.entries(custome
 const STAR='<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M100 13 Q105 13 109 23 L130 64 176 71 Q188 73 180 83 L147 117 154 163 Q156 176 144 170 L100 149 56 170 Q44 176 46 163 L53 117 20 83 Q12 73 24 71 L70 64 91 23 Q95 13 100 13Z"/></svg>';
 export function createShiftSummary({onOK,createCelebration,getPlayer}={}){
  const dialog=document.createElement('dialog');dialog.className='shift-summary';dialog.setAttribute('aria-labelledby','shift-summary-title');
- dialog.innerHTML=`<div class="shift-stage" aria-hidden="true"></div><h2 id="shift-summary-title"></h2><div class="shift-goal"><div class="shift-goal-numbers"><strong></strong><span></span></div><div class="shift-goal-track" role="progressbar" aria-label="Shift goal"><span></span>${STAR}</div><p class="shift-goal-caption"></p></div><details class="shift-details"><summary>The day’s takings</summary><div class="shift-receipt"></div></details><button type="button"></button>`;
+ dialog.innerHTML=`<div class="shift-stage" aria-hidden="true"></div><h2 id="shift-summary-title"></h2><div class="shift-goal"><div class="shift-goal-numbers"><strong></strong><span></span></div><div class="shift-goal-track" role="progressbar" aria-label="Shift goal"><span></span>${STAR}</div><p class="shift-goal-caption"></p></div><details class="shift-details"><summary>Your earnings</summary><div class="shift-receipt"></div></details><button type="button"></button>`;
  document.body.append(dialog);dialog.addEventListener('cancel',event=>event.preventDefault());
  let celebration=null;const reduced=()=>globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches??false;
  const close=()=>{dialog.close();celebration?.stop()};
