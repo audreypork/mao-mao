@@ -90,7 +90,8 @@ test('timesheet assigns, totals and sits out existing hires; Done confirms prese
  try{const ui=h.make({savedState:{staffCallComplete:true},getState:()=>({round,money:100,members:staffMembers(k),stations:staffStations(k),busy:false}),onHire:()=>hireBarista(k,{...round,shiftsCompleted:staffMembers(k).length},100),onJob:(id,m)=>assignStaff(k,round,id,m),onRemove:id=>removeStaff(k,round,id),onSitOut:(id,off)=>sitOutStaff(k,round,id,off),onDone:()=>{confirmed++;return confirmStaff(k,round,100)}});
  ui.button.onclick();assert.equal(ui.nodes.get('.staff-total').textContent,'$50');assert.equal(ui.nodes.get('.staff-roster').children.length,2);
  const select=ui.nodes.get('.staff-roster').children[0].children[0].children[0];select.value='matcha';select.onchange();assert.equal(staffMembers(k)[0].machineId,'matcha');
- ui.nodes.get('.staff-roster').children[1].children[0].children[1].onclick();assert.equal(ui.nodes.get('.staff-total').textContent,'$25');assert.equal(staffMembers(k).length,2);assert.equal(staffMembers(k)[1].sittingOut,true);ui.nodes.get('.staff-done').onclick();assert.equal(confirmed,1);assert.equal(staffMembers(k)[0].present,true);assert.equal(ui.phone.active,false);
+ const picker=ui.nodes.get('.staff-roster').children[0].children[0].children[1],items=picker.children[1].children,back=select.children.findIndex(o=>o.value!=='matcha');items[back].onclick();assert.equal(staffMembers(k)[0].machineId,select.children[back].value,'the cute dropdown changes stations');
+ ui.nodes.get('.staff-roster').children[1].children[0].children[2].onclick();assert.equal(ui.nodes.get('.staff-total').textContent,'$25');assert.equal(staffMembers(k).length,2);assert.equal(staffMembers(k)[1].sittingOut,true);ui.nodes.get('.staff-done').onclick();assert.equal(confirmed,1);assert.equal(staffMembers(k)[0].present,true);assert.equal(ui.phone.active,false);
  }finally{h.restore()}
 });
 
