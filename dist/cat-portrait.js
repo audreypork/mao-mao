@@ -52,6 +52,6 @@ export function dirtyCupPortrait(){
  renderer??=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});renderer.setSize(128,128);renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;
  const scene=new THREE.Scene();scene.add(new THREE.HemisphereLight('#fff4df','#a9a0a4',2.3));const light=new THREE.DirectionalLight('#fff4e6',3);light.position.set(-3,5,6);scene.add(light);
  const cup=new THREE.Group();cup.add(createCupShell(THREE),createCupDirt(THREE));cup.rotation.y=-.5;scene.add(cup);
- const camera=new THREE.PerspectiveCamera(28,1,.01,5);camera.position.set(0,.38,.5);camera.lookAt(0,.085,0);renderer.render(scene,camera);const url=renderer.domElement.toDataURL('image/png');cache.set('dirty-cup',url);
+ const camera=new THREE.PerspectiveCamera(28,1,.01,5);camera.position.set(0,.5,.86);camera.lookAt(0,.075,0);renderer.render(scene,camera);const url=renderer.domElement.toDataURL('image/png');cache.set('dirty-cup',url);
  cup.traverse(o=>{o.geometry?.dispose?.()});return url;
 }

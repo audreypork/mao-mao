@@ -13,7 +13,7 @@
 .shift-go-arc{display:block;width:720px;max-width:90vw;height:auto;overflow:visible}
 .shift-go-arc text{font:var(--weight-heading) 84px var(--font-heading);letter-spacing:-.05em;fill:#3f5c48;filter:drop-shadow(0 0 8px #fffaf0) drop-shadow(0 0 20px #fffaf0)}
 .shift-go-banner .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.shift-go-banner span{display:block;margin-top:-26px;font:var(--weight-heading) 26px/1.2 var(--font-heading);--tracking:var(--tracking-heading);color:#3f5c48;text-shadow:0 0 6px #fffaf0,0 0 12px #fffaf0,0 0 22px #fffaf0}
+.shift-go-banner span{display:block;margin-top:-30px;font:var(--weight-heading) 26px/1.2 var(--font-heading);--tracking:var(--tracking-heading);color:#3f5c48;text-shadow:0 0 6px #fffaf0,0 0 12px #fffaf0,0 0 22px #fffaf0}
 .shift-go-banner[hidden]{display:none!important}
 @keyframes shift-go-in{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}60%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @media(prefers-reduced-motion:reduce){.shift-go-banner{animation:none}}
