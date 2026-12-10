@@ -9,8 +9,8 @@ export function createCafeAudio(button){
  // Title screen: a licensed music track over a synthesized café ambience, instead of the in-game loop.
  let title=false,titleTrack=window.maoTitleTrack??undefined,ambienceTrack,titleBus,titleSource,ambience,ambienceLoop,murmurBuffer,nextAmbience=0,titleFade,titleGrind;
  // Shift music: a licensed jazz track while a shift is running, sped up over the final 15 seconds.
- let shift=false,shiftTrack,shiftFade,homeFade,shiftSoft=false;
- const SUMMARY_LEVEL=.55;
+ let shift=false,shiftTrack,shiftFade,homeFade,shiftSoft=false,summaryTrack,summaryStart,summaryWanted=false,jazzRest;
+
  // In the café the music sits under the action sounds: the title track drops to this share of its menu level.
  const CAFE_LEVEL=.6;
  const SPEEDUP_SECONDS=15,TOP_SPEED=1.25;
@@ -24,7 +24,7 @@ export function createCafeAudio(button){
  // Recorded station sounds (Pixabay Content License): grinder by Dragon Studio (coffee-pour.mp3 is kept for milk pouring later), machine hum by
  // alex_jauk, sink washing by freesound_community. Trimmed with fades in dist/sfx/; decoded once and played through the SFX bus. Synth versions remain as a
  // fallback until they load.
- const sampleFiles={grind:'coffee-grind.mp3',machine:'coffee-machine-loop.mp3',wash:'sink-wash-loop.mp3',fridgeOpen:'fridge-open.mp3',fridgeClose:'fridge-close.mp3',served:'served-sparkle.mp3',zoom:'button-zoom.mp3',click:'button-click.mp3'},samples={},sampleLoads={};let samplesRequested=false;
+ const sampleFiles={grind:'coffee-grind.mp3',machine:'coffee-machine-loop.mp3',wash:'sink-wash-loop.mp3',fridgeOpen:'fridge-open.mp3',fridgeClose:'fridge-close.mp3',served:'served-sparkle.mp3',whoosh:'button-whoosh.mp3',shine:'shift-end-shine.mp3',select:'customiser-click.mp3',bell:'shift-start-bell.mp3',click:'button-click.mp3'},samples={},sampleLoads={};let samplesRequested=false;
  function loadSamples(){
   if(samplesRequested||typeof fetch!=='function')return;samplesRequested=true;
   for(const [name,file] of Object.entries(sampleFiles))sampleLoads[name]=fetch(new URL('./sfx/'+file,import.meta.url)).then(response=>response.arrayBuffer()).then(data=>ctx.decodeAudioData(data)).then(buffer=>{samples[name]=buffer}).catch(()=>{});
@@ -46,7 +46,7 @@ export function createCafeAudio(button){
  const storedVolume=key=>{try{const v=parseFloat(localStorage.getItem(key));return Number.isFinite(v)?Math.max(0,Math.min(1,v)):1}catch{return 1}};
  let musicVolume=storedVolume('cafe-music-volume'),sfxVolume=storedVolume('cafe-sfx-volume');
  const trackVolume=track=>Math.max(0,Math.min(1,track.base*track.level*(track.sfx?sfxVolume:musicVolume)));
- function applyMusicVolume(){for(const track of [titleTrack,shiftTrack,ambienceTrack])if(track)try{track.volume=trackVolume(track)}catch{}}
+ function applyMusicVolume(){for(const track of [titleTrack,shiftTrack,ambienceTrack,summaryTrack])if(track)try{track.volume=trackVolume(track)}catch{}}
  function tone(note,at,duration,volume,bus=music,type='sine'){
   const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=type;osc.frequency.value=440*2**((note-69)/12);
   gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(volume,at+.018);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
@@ -249,7 +249,7 @@ export function createCafeAudio(button){
   titleTrack??=mediaTrack('title-funk-gr0za.mp3',.2);if(!titleTrack)return;
   clearTimeout(homeFade);const target=title?1:CAFE_LEVEL;fadeTrack(titleTrack,target,Math.abs(titleTrack.level-target)<.05?.01:.6);if(titleTrack.paused)titleTrack.play().catch(()=>{});
  }
- function pauseMusic(){titleTrack?.pause();shiftTrack?.pause();stopAmbience()}
+ function pauseMusic(){titleTrack?.pause();shiftTrack?.pause();summaryTrack?.pause();stopAmbience()}
  function setTitleScreen(on){
   if(on===title)return;title=on;clearTimeout(titleFade);
   if(titleTrack&&!titleTrack.paused&&!shift)fadeTrack(titleTrack,on?1:CAFE_LEVEL,1.8);
@@ -271,24 +271,31 @@ export function createCafeAudio(button){
   const step=()=>{const k=Math.min(1,(Date.now()-started)/(seconds*1000));track.level=from+(to-from)*k;try{track.volume=trackVolume(track)}catch{}if(k>=1)clearInterval(track.fading)};
   step();track.fading=setInterval(step,40);
  }
+ // End of shift: the jazz eases out and, once the shine has rung, auds's soft beat loop plays under the summary.
+ function summaryMusic(on){
+  if(on){if(summaryWanted)return;summaryWanted=true;clearTimeout(jazzRest);fadeTrack(shiftTrack,0,.8);jazzRest=setTimeout(()=>{if(summaryWanted)shiftTrack?.pause()},850);
+   summaryStart=setTimeout(()=>{if(!summaryWanted)return;summaryTrack??=mediaTrack('summary-beat-loop.mp3',.08);if(!summaryTrack)return;summaryTrack.currentTime=0;summaryTrack.level=0;summaryTrack.play().catch(()=>{});fadeTrack(summaryTrack,1,.8)},1400);return}
+  if(!summaryWanted)return;summaryWanted=false;clearTimeout(summaryStart);if(summaryTrack){fadeTrack(summaryTrack,0,.8);setTimeout(()=>{if(!summaryWanted)summaryTrack.pause()},850)}
+ }
  // Called every frame: swaps to the jazz track while a shift runs, pausing with the game.
- // soft: the end-of-shift summary, where the jazz carries on at normal speed and lower, under the sound effects.
+ // soft: the end-of-shift summary, where the jazz gives way to the beat loop (summaryMusic).
  function shiftMusic(playing,remaining=Infinity,paused=false,soft=false){
   if(!ctx)return;
   if(playing&&!shift){
    shift=true;clearTimeout(shiftFade);
    if(titleTrack&&!titleTrack.paused){fadeTrack(titleTrack,0,.8);homeFade=setTimeout(()=>{if(shift)titleTrack.pause()},850)}
    shiftTrack??=mediaTrack('shift-jazz-atlasaudio.mp3',.09);
-   shiftSoft=soft;if(shiftTrack){shiftTrack.currentTime=0;shiftTrack.playbackRate=1;shiftTrack.level=0;fadeTrack(shiftTrack,soft?SUMMARY_LEVEL:1,.6)}
+   shiftSoft=soft;if(shiftTrack){shiftTrack.currentTime=0;shiftTrack.playbackRate=1;shiftTrack.level=0;if(!soft)fadeTrack(shiftTrack,1,.6)}if(soft)summaryMusic(true)
   }else if(!playing&&shift){
    // Ease the jazz out after the shift, then the title track comes back.
-   shift=false;shiftSoft=false;fadeTrack(shiftTrack,0,1.2);
+   shift=false;shiftSoft=false;summaryMusic(false);fadeTrack(shiftTrack,0,1.2);
    shiftFade=setTimeout(()=>{if(!shift){shiftTrack?.pause();if(shiftTrack)shiftTrack.playbackRate=1;if(ctx.state==='running')playHome()}},1300);return;
   }
   if(!shift||!shiftTrack)return;
-  if(soft!==shiftSoft){shiftSoft=soft;fadeTrack(shiftTrack,soft?SUMMARY_LEVEL:1,.8)}
+  if(soft!==shiftSoft){shiftSoft=soft;if(soft)summaryMusic(true);else{summaryMusic(false);fadeTrack(shiftTrack,1,.8)}}
   const audible=ctx.state==='running'&&!muted&&!document.hidden&&!paused;
-  if(!audible){if(!shiftTrack.paused)shiftTrack.pause();return}
+  if(!audible){if(!shiftTrack.paused)shiftTrack.pause();summaryTrack?.pause();return}
+  if(soft){if(summaryTrack?.paused&&summaryTrack.level>0)summaryTrack.play().catch(()=>{});return}
   // Gradual tempo rise over the final seconds (pitch is preserved by the browser).
   const rate=soft?1:1+(TOP_SPEED-1)*Math.max(0,Math.min(1,1-remaining/SPEEDUP_SECONDS));
   if(Math.abs(shiftTrack.playbackRate-rate)>.004)shiftTrack.playbackRate=rate;
@@ -318,7 +325,7 @@ export function createCafeAudio(button){
   try{await start();if(!ctx||ctx.state!=='running'||muted||document.hidden)return;pop(95,.10);rustle(.07,.035,220)}catch{/* Placement must never depend on audio. */}
  },async buttonPress(kind){
   // Key progression buttons (Start, naming Start, start shift) whoosh; every other button clicks.
-  try{const name=kind==='key'?'zoom':'click';await start();if(!ctx||ctx.state!=='running'||muted||document.hidden)return;if(!samples[name])await sampleLoads[name];if(kind==='key')playSample(name,.45);else{playSample(name,.9);pop(170,.12)}}catch{/* Buttons must never depend on audio. */}
+  try{const name=kind==='key'?'whoosh':kind==='select'?'select':'click';await start();if(!ctx||ctx.state!=='running'||muted||document.hidden)return;if(!samples[name])await sampleLoads[name];if(kind==='key')playSample(name,.5);else if(kind==='select')playSample(name,.8);else{playSample(name,.9);pop(170,.12)}}catch{/* Buttons must never depend on audio. */}
  },async fridgeDoor(kind){
   try{await start();if(!ctx||ctx.state!=='running'||muted||document.hidden)return;playSample(kind==='open'?'fridgeOpen':'fridgeClose',kind==='open'?.5:.4)}catch{/* The fridge must never depend on audio. */}
  },async coffeeAction(kind){
@@ -329,6 +336,9 @@ export function createCafeAudio(button){
   else if(kind==='place'){pop(170,.13);rustle(.06,.05,1300)}
  },async roundCue(kind){
   try{await start();if(!ctx||ctx.state!=='running'||muted)return;const at=ctx.currentTime;
+   // A shift ends with auds's recorded shine; the synth chime stays as the fallback.
+   if(kind==='end'&&playSample('shine',.55))return;
+   if(kind==='start'&&playSample('bell',.5))return;
    const notes=kind==='start'?[72,76,79,84]:[79,76,72,60];
    notes.forEach((note,i)=>{tone(note,at+i*.15,i===3?.8:.3,.20,fx,'sine');tone(note+12,at+i*.15,.22,.045,fx,'triangle')});
   }catch{/* Round transitions must never depend on audio. */}
