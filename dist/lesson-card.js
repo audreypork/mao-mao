@@ -22,19 +22,19 @@ export function lessonCardModel(kitchen,{near=null,moved=true,goal='',step=null}
    if(!moved)return{id:'move',title:'Use WASD to move around',sub:'',picture:'wasd'};
    const brew=kitchen.brew??kitchen.brew2,ready=brew&&!brew.manual&&brew.remaining<=0;
    if(held==='coffee'||ready||loose.includes('coffee'))return{id:'serve',title:'Serve a Rat',picture:'rat',
-    sub:held==='coffee'?(atWindow?'Press F to serve':'Walk to Rat'):'Pick up your coffee'};
+    sub:held==='coffee'?(atWindow?'Press F to serve':'Walk to Rat'):near==='coffee'||kitchen.loose?.[near]==='coffee'?'Press F to get your coffee':'Pick up your coffee'};
    let sub;
    if(brew&&!brew.manual)sub='It’s brewing...';
    else if(brew)sub=(brew.prep??0)>0?'Finish making the coffee':near==='coffee'?'Press F to use':'Walk to coffee machine';
-   else if(held==='clean')sub=near==='coffee'?'Press F to use':'Walk to coffee machine';
+   else if(held==='clean')sub=near==='coffee'?'Press F to put the cup down':'Walk to coffee machine';
    else if(held)sub='Put down what you’re holding';
-   else sub='Pick up a clean cup';
+   else sub=near==='cups'?'Press F to pick up a cup':'Go to the cup station';
    return{id:'coffee',title:'Make a coffee',sub,picture:'coffee'};
   }
   // One clean-up card: bring back what the Rat left (empty the mystery drink first), then wash it.
   let sub;
   if(lesson.trash&&lesson.trash!=='emptied'){
-   if(lesson.trash==='waiting')sub='Pick up dirty cup';
+   if(lesson.trash==='waiting')sub='Eww what’s that?';
    else if(lesson.trash==='ready')sub=atWindow?'Press F to pick up':'Walk to Rat';
    else sub=held==='coffee'?(near==='bin'?'Press F to empty':'Go to bin'):'Pick up dirty cup';
   }
