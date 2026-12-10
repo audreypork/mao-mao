@@ -343,7 +343,20 @@ export function createCafeAudio(button){
   if(muted&&value>0)toggleSound();
  }
  function goalDone(){if(muted||!ctx)return;playSample('goalDone',.7)}
- return {goalDone,wrongOrder,get muted(){return muted},get musicVolume(){return musicVolume},get sfxVolume(){return sfxVolume},setVolume,toggleSound,setTitleScreen,start,shiftMusic,stopCoffeeSounds,stopCloverSpeech,async cloverSpeak(syllable=0){
+ // Abacus bead clack for the end-of-shift tally: a hard wooden knock plus a tiny second bead, pitch climbing each line (wages knock lower).
+ function tallyClick(step=0,kind='sale'){
+  if(muted||!ctx||ctx.state!=='running'||document.hidden)return;
+  try{const at=ctx.currentTime,rise=kind==='cost'?.78:Math.pow(1.045,Math.min(step,12));
+   for(const [offset,level] of [[0,1],[.055,.45]]){const t=at+offset;
+    const osc=ctx.createOscillator(),body=ctx.createGain();osc.type='triangle';osc.frequency.setValueAtTime(1150*rise,t);osc.frequency.exponentialRampToValueAtTime(820*rise,t+.04);
+    body.gain.setValueAtTime(0,t);body.gain.linearRampToValueAtTime(.32*level,t+.002);body.gain.exponentialRampToValueAtTime(.0001,t+.07);
+    osc.connect(body);body.connect(fx);osc.start(t);osc.stop(t+.08);osc.onended=()=>{osc.disconnect();body.disconnect()};
+    const tap=ctx.createBufferSource(),band=ctx.createBiquadFilter(),click=ctx.createGain();tap.buffer=noise;band.type='bandpass';band.frequency.value=2600*rise;band.Q.value=2.5;
+    click.gain.setValueAtTime(.5*level,t);click.gain.exponentialRampToValueAtTime(.0001,t+.025);
+    tap.connect(band);band.connect(click);click.connect(fx);tap.start(t,Math.random()*.5,.03);tap.onended=()=>{tap.disconnect();band.disconnect();click.disconnect()};
+   }}catch{/* Sound must never block the summary. */}
+ }
+ return {goalDone,tallyClick,wrongOrder,get muted(){return muted},get musicVolume(){return musicVolume},get sfxVolume(){return sfxVolume},setVolume,toggleSound,setTitleScreen,start,shiftMusic,stopCoffeeSounds,stopCloverSpeech,async cloverSpeak(syllable=0){
   // Original short vowel-like dog chatter, pitched per syllable; no sampled voices.
   const generation=cloverGeneration;try{await start();if(generation!==cloverGeneration||!ctx||ctx.state!=='running'||muted||document.hidden)return;
    const at=ctx.currentTime,osc=ctx.createOscillator(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();

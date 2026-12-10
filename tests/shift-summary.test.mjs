@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {initialCustomers,tickCustomers} from '../dist/customers.js';
 import {phoneHarness} from './helpers/phone-dom.mjs';
-import {createShiftSummary,shiftReceipt} from '../dist/shift-summary.js';
+import {createShiftSummary,shiftReceipt,tallySteps} from '../dist/shift-summary.js';
 
 test('receipt tracks actual payments by drink, including partial orders and patience pricing',()=>{
  const customers=initialCustomers(),kitchen={loose:{},returns:[]};
@@ -27,25 +27,39 @@ test('fixed drink prices are reflected in payments and shift receipts',()=>{
  }
 });
 
-test('shift results use a visual goal with gentle copy and keep the receipt available',()=>{
+test('shift results use a visual goal with gentle copy and no shortfall line',()=>{
  const h=phoneHarness(createShiftSummary);let continued=0;
  try{
   const ui=h.make({onOK:()=>continued++}),summary=ui.phone;
-  summary.show({earned:181,shiftCosts:35,target:150,result:'failed'},{});
+  summary.show({earned:181,shiftCosts:35,target:150,result:'failed'},{});h.advance(10000);
   assert.equal(ui.nodes.get('#shift-summary-title').textContent,'Not quite today');
-  assert.equal(ui.nodes.get('.shift-goal-caption').textContent,'$4 short of the goal');
   assert.equal(ui.nodes.get('.shift-goal-numbers strong').textContent,'$146');
-  assert.equal(ui.nodes.get('.shift-details').open,false);
+  assert.doesNotMatch(ui.dialog.innerHTML,/short of the goal|shift-goal-caption|Target missed|Retry this target/);
   assert.equal(ui.nodes.get('button').textContent,'Finish shift');
-  assert.doesNotMatch(ui.dialog.innerHTML,/Target missed|Retry this target/);
   ui.nodes.get('button').onclick();assert.equal(continued,1);assert.equal(summary.active,false);
-  summary.show({earned:170,shiftCosts:20,target:150,result:'passed'},{});
+  summary.show({earned:170,shiftCosts:20,target:150,result:'passed'},{});h.advance(10000);
   assert.equal(ui.nodes.get('#shift-summary-title').textContent,'Goal reached!');
   assert.equal(ui.nodes.get('.shift-goal-track').querySelector('span').style.width,'100%');
-  assert.equal(ui.nodes.get('button').textContent,'Finish shift');
-  summary.close();summary.show({earned:0,shiftCosts:20,target:150,result:'failed'},{});
+  summary.close();summary.show({earned:0,shiftCosts:20,target:150,result:'failed'},{});h.advance(10000);
   assert.equal(ui.nodes.get('.shift-goal-track').querySelector('span').style.width,'0%');
-  assert.equal(ui.nodes.get('.shift-goal-caption').textContent,'$170 short of the goal');
+  assert.equal(ui.nodes.get('.shift-goal-numbers strong').textContent,'−$20');
+ }finally{h.restore()}
+});
+
+test('the tally adds each drink line in turn, then takes off wages, with a click per line',()=>{
+ assert.deepEqual(tallySteps({rows:[{name:'Latte',count:2,earned:12},{name:'Matcha',count:1,earned:10}],costs:5}).map(s=>[s.name,s.amount,s.total]),[['Latte × 2','$12',12],['Matcha × 1','$10',22],['Wages','−$5',17]]);
+ const h=phoneHarness(createShiftSummary),ticks=[];let goals=0;
+ try{
+  const ui=h.make({onOK(){},onTally:(step,kind)=>ticks.push(kind),onGoal:()=>goals++});
+  const customers={drinkSales:{latte:{count:2,earned:12},matcha:{count:1,earned:10}}};
+  ui.phone.show({earned:22,shiftCosts:5,target:20,result:'passed'},customers);
+  const amount=ui.nodes.get('.shift-goal-numbers strong'),fill=ui.nodes.get('.shift-goal-track').querySelector('span');
+  assert.equal(amount.textContent,'$0');assert.deepEqual(ticks,[]);
+  h.advance(700);assert.deepEqual(ticks,['sale']);assert.equal(amount.textContent,'$12');assert.equal(fill.style.width,'60%');
+  h.advance(560);assert.equal(amount.textContent,'$22');assert.equal(fill.style.width,'100%');assert.equal(goals,1);
+  h.advance(560);assert.deepEqual(ticks,['sale','sale','cost']);assert.equal(amount.textContent,'$17');
+  ui.phone.close();ui.phone.show({earned:22,shiftCosts:5,target:20,result:'passed'},customers);ui.phone.close();h.advance(5000);
+  assert.equal(ticks.length,3);
  }finally{h.restore()}
 });
 

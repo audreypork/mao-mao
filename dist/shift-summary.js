@@ -6,30 +6,57 @@ export function recordDrinkSale(customers,drink,amount){
 }
 export function shiftReceipt(round,customers){return{rows:Object.entries(customers.drinkSales??{}).map(([drink,sale])=>({name:drinkName(drink),count:sale.count,earned:sale.earned})),sales:round.earned??0,costs:round.shiftCosts??0,profit:shiftProfit(round)}}
 const STAR='<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M100 13 Q105 13 109 23 L130 64 176 71 Q188 73 180 83 L147 117 154 163 Q156 176 144 170 L100 149 56 170 Q44 176 46 163 L53 117 20 83 Q12 73 24 71 L70 64 91 23 Q95 13 100 13Z"/></svg>';
-export function createShiftSummary({onOK,createCelebration,getPlayer}={}){
+export const money=value=>(value<0?'−$':'$')+Math.abs(Math.round(value));
+// The tally walks the receipt one line at a time: each drink adds to the running total, wages take away from it.
+export function tallySteps(receipt){
+ const steps=[];let total=0;
+ for(const item of receipt.rows){total+=item.earned;steps.push({name:item.name+' × '+item.count,amount:money(item.earned),total})}
+ const other=(receipt.sales??total)-total;if(other>0){total+=other;steps.push({name:'Other sales',amount:money(other),total})}
+ if(!steps.length)steps.push({name:'No drinks sold',amount:'$0',total});
+ if(receipt.costs){total-=receipt.costs;steps.push({name:'Wages',amount:'−$'+receipt.costs,total,cost:true})}
+ return steps;
+}
+const TALLY_DELAY=650,TALLY_GAP=560,TALLY_TWEEN=460;
+const easeOut=t=>1-Math.pow(1-t,3);
+export function createShiftSummary({onOK,createCelebration,getPlayer,onTally,onGoal}={}){
  const dialog=document.createElement('dialog');dialog.className='shift-summary';dialog.setAttribute('aria-labelledby','shift-summary-title');
- dialog.innerHTML=`<div class="shift-stage" aria-hidden="true"></div><h2 id="shift-summary-title"></h2><div class="shift-goal"><div class="shift-goal-numbers"><strong></strong><span></span></div><div class="shift-goal-track" role="progressbar" aria-label="Shift goal"><span></span>${STAR}</div><p class="shift-goal-caption"></p></div><details class="shift-details"><summary>Your earnings</summary><div class="shift-receipt"></div></details><button type="button"></button>`;
+ dialog.innerHTML=`<div class="shift-stage" aria-hidden="true"></div><h2 id="shift-summary-title"></h2><div class="shift-goal"><div class="shift-goal-numbers"><strong></strong><span></span></div><div class="shift-goal-track" role="progressbar" aria-label="Shift goal"><span></span><i class="shift-goal-star">${STAR}</i></div></div><div class="shift-receipt"></div><button type="button"></button>`;
  document.body.append(dialog);dialog.addEventListener('cancel',event=>event.preventDefault());
- let celebration=null;const reduced=()=>globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches??false;
- const close=()=>{dialog.close();celebration?.stop()};
+ let celebration=null,timers=[],frame=0;const reduced=()=>globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches??false;
+ const stopTally=()=>{for(const id of timers)clearTimeout(id);timers=[];if(frame)globalThis.cancelAnimationFrame?.(frame);frame=0};
+ const close=()=>{stopTally();dialog.close();celebration?.stop()};
  dialog.querySelector('button').onclick=()=>{close();onOK()};
  return{close,get active(){return dialog.open},show(round,customers){
-  if(dialog.open)return;const receipt=shiftReceipt(round,customers),body=dialog.querySelector('.shift-receipt');body.replaceChildren();
-  const row=(name,amount,style='')=>{const p=document.createElement('p');p.className=style;const label=document.createElement('span'),value=document.createElement('strong');label.textContent=name;value.textContent=amount;p.append(label,value);body.append(p)};
-  for(const item of receipt.rows)row(item.name+' × '+item.count,'$'+item.earned);
-  if(!receipt.rows.length)row('No drinks sold','$0');
-  row('Total sales','$'+receipt.sales,'receipt-total');if(receipt.costs)row('Wages','−$'+receipt.costs);row('Profit','$'+receipt.profit,'receipt-profit');
-  const passed=round.result==='passed',target=Math.max(0,round.target??0),percent=target>0?Math.max(0,Math.min(100,receipt.profit/target*100)):0;
+  if(dialog.open)return;stopTally();
+  const receipt=shiftReceipt(round,customers),body=dialog.querySelector('.shift-receipt'),steps=tallySteps(receipt);body.replaceChildren();
+  const passed=round.result==='passed',target=Math.max(0,round.target??0);
+  const percentOf=value=>target>0?Math.max(0,Math.min(100,value/target*100)):0;
+  const amount=dialog.querySelector('.shift-goal-numbers strong'),track=dialog.querySelector('.shift-goal-track'),fill=track.querySelector('span'),star=track.querySelector('.shift-goal-star');
+  const rows=steps.map(step=>{const p=document.createElement('p');p.className='tally-row'+(step.cost?' tally-cost':'');const label=document.createElement('span'),value=document.createElement('strong');label.textContent=step.name;value.textContent=step.amount;p.append(label,value);body.append(p);return p});
+  let lit=false;
+  const paint=value=>{const percent=percentOf(value);amount.textContent=money(value);fill.style.width=percent+'%';star.style.left=percent+'%';
+   const reached=passed&&target>0&&value>=target;if(reached!==lit){lit=reached;star.classList.toggle('is-lit',reached);if(reached)onGoal?.()}};
   dialog.classList.toggle('shift-passed',passed);
   dialog.querySelector('#shift-summary-title').textContent=passed?'Goal reached!':'Not quite today';
-  dialog.querySelector('.shift-goal-numbers strong').textContent='$'+receipt.profit;
   dialog.querySelector('.shift-goal-numbers span').textContent='of $'+target;
-  const track=dialog.querySelector('.shift-goal-track');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(Math.round(percent)));track.setAttribute('aria-valuetext','$'+receipt.profit+' of $'+target);
-  track.querySelector('span').style.width=percent+'%';
-  dialog.querySelector('.shift-goal-caption').textContent=passed?'':'$'+Math.max(0,target-receipt.profit)+' short of the goal';
-  dialog.querySelector('.shift-details').open=false;
+  track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(Math.round(percentOf(receipt.profit))));track.setAttribute('aria-valuetext',money(receipt.profit)+' of $'+target);
   dialog.querySelector('button').textContent='Finish shift';
   dialog.showModal();dialog.querySelector('button').focus();
   if(createCelebration&&getPlayer){try{celebration??=createCelebration({parent:dialog.querySelector('.shift-stage')});celebration.play(getPlayer(),{reducedMotion:reduced(),expression:passed?'happy':'sad'})}catch{}}
+  const instant=reduced();
+  if(instant){for(const row of rows)row.classList.add('is-in');paint(receipt.profit);return}
+  dialog.classList.add('is-tallying');paint(0);let shown=0;
+  const tween=(from,to)=>{
+   if(frame)globalThis.cancelAnimationFrame?.(frame);frame=0;
+   if(!globalThis.requestAnimationFrame){paint(to);return}
+   const begin=performance.now();
+   const tick=now=>{const t=Math.min(1,(now-begin)/TALLY_TWEEN);paint(from+(to-from)*easeOut(t));frame=t<1?requestAnimationFrame(tick):0};frame=requestAnimationFrame(tick);
+  };
+  steps.forEach((step,index)=>timers.push(setTimeout(()=>{
+   const row=rows[index];row.classList.add('is-in');row.scrollIntoView?.({block:'nearest',behavior:'smooth'});
+   onTally?.(index,step.cost?'cost':'sale');tween(shown,step.total);shown=step.total;
+   amount.animate?.([{transform:'scale(1)'},{transform:'scale(1.14)'},{transform:'scale(1)'}],{duration:380,easing:'cubic-bezier(.34,1.56,.64,1)'});
+   if(index===steps.length-1)timers.push(setTimeout(()=>dialog.classList.remove('is-tallying'),TALLY_TWEEN));
+  },TALLY_DELAY+index*TALLY_GAP)));
  }};
 }
