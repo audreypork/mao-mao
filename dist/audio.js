@@ -24,7 +24,7 @@ export function createCafeAudio(button){
  // Recorded station sounds (Pixabay Content License): grinder by Dragon Studio (coffee-pour.mp3 is kept for milk pouring later), machine hum by
  // alex_jauk, sink washing by freesound_community. Trimmed with fades in dist/sfx/; decoded once and played through the SFX bus. Synth versions remain as a
  // fallback until they load. Lesson goal tick (goal-done.mp3) chosen by auds (Pixabay, alexis_gaming_cam).
- const sampleFiles={grind:'coffee-grind.mp3',machine:'coffee-machine-loop.mp3',wash:'sink-wash-loop.mp3',fridgeOpen:'fridge-open.mp3',fridgeClose:'fridge-close.mp3',served:'served-sparkle.mp3',whoosh:'button-whoosh.mp3',shine:'shift-end-shine.mp3',select:'customiser-click.mp3',bell:'shift-start-bell.mp3',pour:'coffee-pour.mp3',titlePop:'title-pop.mp3',smile:'cat-smile-shine.mp3',bin:'bin-drop.mp3',glug:'drink-glug.mp3',pickUp:'pick-up-snap.mp3',putDown:'put-down.mp3',stationUse:'station-use.mp3',register:'register.mp3',water:'sink-water-loop.mp3',click:'button-click.mp3',goalDone:'goal-done.mp3',whisk:'matcha-whisk-loop.mp3'},samples={},sampleLoads={};let samplesRequested=false,quietDropUntil=0,waterSource=null,waterGain=null,whiskSource=null,whiskGain=null;
+ const sampleFiles={grind:'coffee-grind.mp3',machine:'coffee-machine-loop.mp3',wash:'sink-wash-loop.mp3',fridgeOpen:'fridge-open.mp3',fridgeClose:'fridge-close.mp3',served:'served-sparkle.mp3',whoosh:'button-whoosh.mp3',shine:'shift-end-shine.mp3',select:'customiser-click.mp3',bell:'shift-start-bell.mp3',pour:'coffee-pour.mp3',titlePop:'title-pop.mp3',smile:'cat-smile-shine.mp3',bin:'bin-drop.mp3',glug:'drink-glug.mp3',pickUp:'pick-up-snap.mp3',putDown:'put-down.mp3',stationUse:'station-use.mp3',register:'register.mp3',water:'sink-water-loop.mp3',click:'button-click.mp3',goalDone:'goal-done.mp3',hoverClink:'menu-hover-clink.mp3',whisk:'matcha-whisk-loop.mp3'},samples={},sampleLoads={};let samplesRequested=false,quietDropUntil=0,waterSource=null,waterGain=null,whiskSource=null,whiskGain=null;
  function loadSamples(){
   if(samplesRequested||typeof fetch!=='function')return;samplesRequested=true;
   for(const [name,file] of Object.entries(sampleFiles))sampleLoads[name]=fetch(new URL('./sfx/'+file,import.meta.url)).then(response=>response.arrayBuffer()).then(data=>ctx.decodeAudioData(data)).then(buffer=>{samples[name]=buffer}).catch(()=>{});
@@ -358,6 +358,10 @@ export function createCafeAudio(button){
   try{if(kind==='whoosh'){await start();if(ctx?.state==='running'&&!muted&&!document.hidden)playSample('whoosh',.5);return}
    if(kind==='start'||kind==='title'||kind==='pop'){await start();if(!ctx||ctx.state!=='running'||muted||document.hidden)return;if(!samples.titlePop)await sampleLoads.titlePop;playSample('titlePop',.55);if(kind==='title')playSample('smile',.3,ctx.currentTime+.05);return}
    const name=kind==='key'?'whoosh':kind==='select'?'select':'click';await start();if(!ctx||ctx.state!=='running'||muted||document.hidden)return;if(!samples[name])await sampleLoads[name];if(kind==='key')playSample(name,.5);else if(kind==='select')playSample(name,.8);else{playSample(name,.9);pop(170,.12)}}catch{/* Buttons must never depend on audio. */}
+ },menuHover(){
+  // Title menu Start/Load hover: one soft cup clink (auds's Pixabay "cup clink" recording, first hit, trimmed and quietened).
+  // Only plays once audio is already running: hovering alone is not a gesture that can unlock sound.
+  try{if(!ctx||ctx.state!=='running'||muted||document.hidden)return;playSample('hoverClink',.35)}catch{/* Hover must never depend on audio. */}
  },sinkWater,matchaWhisk,async trash(){
   try{await start();if(!ctx||ctx.state!=='running'||muted||document.hidden)return;quietDropUntil=ctx.currentTime+.4;playSample('bin',.5)}catch{/* The bin must never depend on audio. */}
  },async stationUse(){
