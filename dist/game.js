@@ -60,7 +60,7 @@ import {createMultiplayer} from './multiplayer.js?v=tray-cups1-solo1';
 import {MULTIPLAYER_ENABLED} from './features.js?v=solo1';
 import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease,recoverHeldItem} from './multiplayer-state.js?v=tray-cups1';
 import {useStation} from './station-actions.js?v=tray-cups1';
-import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser7';
+import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser8';
 let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
 import {createEmotes} from './emotes.js?v=flop-fix2';
 import {createIdle} from './idle.js?v=idle2';
@@ -75,7 +75,7 @@ import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './c
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=tray-cups1';
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=levels1';
 import {createShop} from './shop.js?v=levels1-cup1';
-import {createCatCustomisation} from './cat-customisation.js?v=cat-customiser7';
+import {createCatCustomisation} from './cat-customisation.js?v=cat-customiser8';
 import {createCafeNaming,cleanCafeName} from './cafe-name.js?v=cafe-name13';
 let cafeName=cleanCafeName(savedGame?.cafeName).trim();const cafeNaming=createCafeNaming({onCancel:()=>{gameStarted=false;clearInput();window.maoOpening.show()}});
 let catCustomisation=null,touchControls=null;
@@ -421,7 +421,10 @@ function performAction(){
 window.addEventListener('keydown',e=>{if(saveMenu?.active||!gameStarted)return;if(shiftSummary?.active||matchaUnlock?.active||catCustomisation?.active||phone?.active||shop?.active||!!planning.vote||multiplayer?.active)return;if(stationCloseups.active){if(e.key==='Escape')stationCloseups.close();return}if(e.key==='Escape'){if(edit.active){if(edit.dragging)cancelPieceDrag();return}}if(onboardingPaused())return;if(['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName)||e.target.isContentEditable)return;const k=e.key.toLowerCase();if(emotes.active&&['1','2','3','w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','f',' '].includes(k)){e.preventDefault();return}if(['1','2','3'].includes(k)&&!e.repeat&&!edit.dragging){e.preventDefault();clearInput();emotes.start(k==='1'?'cheer':k==='2'?'flop':'wink');updateViewMode();return}if(k==='v'&&!e.repeat){e.preventDefault();firstPerson.enabled=!firstPerson.enabled;clearInput(true);updateViewMode();captureMouseLook();return}if(edit.active&&k==='i'){e.preventDefault();if(!e.repeat)storeSelectedItem();return}if(edit.active&&k==='r'){e.preventDefault();if(!e.repeat)rotateSelected();return}if(e.code==='Space'){e.preventDefault();if(!e.repeat)performDash();return}if(k==='q'&&!e.repeat){e.preventDefault();swapCarriedDrinks();return}if(k==='f'){e.preventDefault();if(round.phase!=='playing')return;keys.add('f');if(!e.repeat)performAction();return}if(['arrowup','arrowleft','arrowdown','arrowright','w','a','s','d','r'].includes(k)){e.preventDefault();if(k==='r'){resetView();return}keys.add(k)}});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 function clearInput(preserveEmote=false){touchControls?.reset();if(preserveEmote!==true)emotes?.cancel();releaseMouseLook();if(edit.dragging)cancelPieceDrag();keys.clear();dashRemaining=0;player.vx=player.vz=0;drag=null}window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
+// A waving cat turns to face the camera so the wave is aimed at the player.
+function turnToCamera(dt){const diff=Math.atan2(Math.sin(view.yaw-player.angle),Math.cos(view.yaw-player.angle));player.angle+=diff*(1-Math.exp(-dt*14));actor.rotation.y=player.angle}
 function updatePlayer(dt){
+ if(emotes.snapshot?.kind==='cheer')turnToCamera(dt);
  if(emotes.update(dt))return;
  dashCooldown=Math.max(0,dashCooldown-dt);dashRemaining=Math.max(0,dashRemaining-dt);let ix=((keys.has('arrowright')||keys.has('d'))?1:0)-((keys.has('arrowleft')||keys.has('a'))?1:0),iz=((keys.has('arrowdown')||keys.has('s'))?1:0)-((keys.has('arrowup')||keys.has('w'))?1:0);ix+=touchControls?.x??0;iz+=touchControls?.y??0;let dx=0,dz=0;const speed=dashRemaining>0?8:4.41,len=Math.hypot(ix,iz);if(len>0){ix/=Math.max(1,len);iz/=Math.max(1,len);const yaw=inFirstPerson()?firstPerson.yaw:view.yaw;dx=Math.cos(yaw)*ix+Math.sin(yaw)*iz;dz=-Math.sin(yaw)*ix+Math.cos(yaw)*iz}
  if(inFirstPerson()&&Math.hypot(touchControls?.x??0,touchControls?.y??0)>0){

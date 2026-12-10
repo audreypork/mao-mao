@@ -59,3 +59,16 @@ test('emotes finish at half their original duration locally and remotely',()=>{
   remote.sync({kind,elapsed:duration});assert.equal(remote.active,false);
  }
 });
+
+test('a waving cat turns to face the camera, wherever it was facing',()=>{
+ const source=fs.readFileSync(new URL('../dist/game.js',import.meta.url),'utf8');
+ const fn=source.slice(source.indexOf('function turnToCamera('),source.indexOf('function updatePlayer('));
+ for(const [start,yaw] of [[Math.PI,0],[0,Math.PI*.75],[-2,2.5]]){
+  const context=vm.createContext({Math,view:{yaw},player:{angle:start},actor:{rotation:{y:start}}});
+  vm.runInContext(fn,context);for(let i=0;i<30;i++)vm.runInContext('turnToCamera(1/60)',context);
+  const off=Math.atan2(Math.sin(yaw-context.player.angle),Math.cos(yaw-context.player.angle));
+  assert.ok(Math.abs(off)<.02,`faces the camera (off by ${off})`);assert.equal(context.actor.rotation.y,context.player.angle);
+ }
+ assert.match(source,/if\(emotes\.snapshot\?\.kind==='cheer'\)turnToCamera\(dt\);/);
+ assert.match(fs.readFileSync(new URL('../dist/cat-customisation.js',import.meta.url),'utf8'),/previewEmotes\.snapshot\?\.kind==='cheer'\)angle\+=/);
+});
