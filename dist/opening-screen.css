@@ -75,7 +75,7 @@
 #loading.is-loaded button.mug:not(:disabled):hover{background:#85543c;transform:translateY(-4px) rotate(-2deg)}
 #loading.is-loaded #openingPlay.mug:not(:disabled):hover{background:#6aa858;transform:translateY(-2px)}
 #loading.is-loaded button.mug:not(:disabled):active,#loading.is-loaded #openingPlay.mug:not(:disabled):active{transform:translateY(4px) scale(1.06,.9);box-shadow:0 1px 0 #3c6a31;transition-duration:.07s}
-#loading.is-loaded button.mug:focus-visible{outline:3px solid #91a077;outline-offset:10px}
+#loading.is-loaded button.mug:focus-visible{outline:none}
 #loading.is-loaded button.mug:disabled{opacity:.45;cursor:default;box-shadow:0 8px 0 #513323}
 @keyframes mug-steam{0%{opacity:0;transform:translateY(8px) scaleY(.6)}30%{opacity:.9}100%{opacity:0;transform:translate(6px,-28px) scaleY(1.1) rotate(10deg)}}
 

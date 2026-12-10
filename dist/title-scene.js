@@ -3,7 +3,7 @@
 // Uses the game's own character rigs and garden art. Self-contained: nothing here touches the kitchen.
 import * as THREE from 'three';
 import {createCatBarista,createDogBarista} from './character-art.js?v=cat-customiser6';
-import {applyCatLook,cleanLook,CAT_COLOURS} from './cat-customisation.js?v=cat-customiser7';
+import {applyCatLook,cleanLook,CAT_COLOURS} from './cat-customisation.js?v=cat-customiser8';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
 
 export function createTitleScene(host,{look={},reducedMotion=false,holdHero=false}={}){
