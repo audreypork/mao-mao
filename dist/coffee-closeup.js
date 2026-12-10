@@ -101,10 +101,10 @@ export function createCoffeeCloseup({state,refresh,clearInput,focusGame,onCoffee
   }
   const at=project(grindButtonAt);hotspot.style.left=at.x+'px';hotspot.style.top=at.y+'px';
   // Glow the thing to grab; while dragging, glow where it goes (brighter once it's close enough to drop).
-  let lit=[];if(b?.manual&&!motion){if(step===0)lit=[[grinder,.7]];else if(dragging&&step!==4){const spot=step===1?pad:step===2?pad.clone().add(new THREE.Vector3(0,.16,0)):head,at=project(spot),held=project(dragging.object.position);lit=[[step===1?tampMat:step===2?filter:groupHead,Math.hypot(held.x-at.x,held.y-at.y)<dropRadius()?1:.55]]}else lit=[[step===2?tamper:filter,.8]]}
+  let lit=[];if(b?.manual&&!motion){if(step===0)lit=[[grinder,.7]];else if(step===4)lit=[[filter,.7]];else{const spot=step===1?pad:step===2?pad.clone().add(new THREE.Vector3(0,.16,0)):head,at=project(spot),held=dragging?project(dragging.object.position):null;lit=[[step===1?tampMat:step===2?filter:groupHead,held&&Math.hypot(held.x-at.x,held.y-at.y)<dropRadius()?1:.7]]}}
   glow.update(lit,now);
   if(!motion){const source=step===0?grindButtonAt.clone():step===2?tamper.position.clone().add(new THREE.Vector3(0,.2,0)):filter.position.clone().add(new THREE.Vector3(0,.12,0));
-   const texts=['Press the grinder button to grind coffee','Drag the portafilter onto the dark tamping mat','Drag the tamper onto the coffee grounds','Drag the portafilter into the machine’s group head','Drag the handle to the right to lock it in'];
+   const texts=['Press the grinder button','Drag portafilter to dark tamping mat','Drag tamper onto portafilter','Drag portafilter into the machine','Drag the handle'];
    guidance.show(texts[step],project(source));}else guidance.hide();
   renderer.render(scene,camera);raf=requestAnimationFrame(render);
  }

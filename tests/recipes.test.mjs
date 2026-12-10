@@ -5,7 +5,7 @@ import {initialStations,interactCup,tickCoffee,tickAutoSink} from '../dist/stati
 import {createMachine,migrateMachines,machineView} from '../dist/machines.js';
 import {useStation} from '../dist/station-actions.js';
 import {prepareMatcha,tickAutoMatcha} from '../dist/matcha.js';
-import {takeFridgeMilk,tickAutoMilk,prepareMilk,freshMilk} from '../dist/milk.js';
+import {takeFridgeMilk,tickAutoMilk,freshMilk} from '../dist/milk.js';
 import {iceDrink} from '../dist/drinks.js';
 import {initialCustomers,tickCustomers,nextCustomer} from '../dist/customers.js';
 import {stationPatch,applyStationPatch} from '../dist/multiplayer-state.js';
@@ -68,7 +68,7 @@ test('three matcha slots independently enrich partially filled cups',()=>{
 });
 test('steamed milk cannot be poured into an iced drink',()=>{
  const s=fresh(1),v=machineView(s,'coffee');v.brew={remaining:0,manual:false,prep:5,drink:'coffee+matcha+ice'};v.milk={...freshMilk(),amount:1,steamed:true};
- for(let i=0;i<30;i++)prepareMilk(v,.1,{pouring:true});assert.equal(v.brew.drink,'coffee+matcha+ice');assert.equal(v.milk.poured,0);
+ for(let i=0;i<30;i++)tickAutoMilk(v,.1);assert.equal(v.brew.drink,'coffee+matcha+ice');assert.equal(v.milk.steamed,true);
 });
 test('no equipment generates no unmakeable opening ticket or phantom serving',()=>{
  const s=fresh();for(const m of s.stations)m.counter=null;const c=initialCustomers(s);assert.equal(c.people[0].order,null);assert.equal(c.people[0].phase,'queued');tickCustomers(c,s,5);assert.equal(c.served,0);assert.equal(c.money,0);
