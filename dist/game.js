@@ -68,8 +68,8 @@ import {milkCarton,milkJug} from './milk-art.js?v=barista-handoff1';
 import {tickAutoMilk,takeFridgeMilk} from './milk.js?v=ready-milk1';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
-import {createStationCloseups} from './closeups.js?v=mystery-cup1';
-import {createCafeAudio} from './audio.js?v=coffee-sfx1';
+import {createStationCloseups} from './closeups.js?v=button-sfx2';
+import {createCafeAudio} from './audio.js?v=button-sfx1';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=cat-customiser6';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=drink-owner2';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=tray-cups1';
@@ -433,7 +433,8 @@ function updatePlayer(dt){
 
 // Countertop contents are independent of the furniture placement model.
 const countertops=savedGame?.kitchen??initialStations({unplaced:true}),stationModels=new Map(),cupModels=[];countertops.upgrades=upgrades;bindMachineAliases(migrateMachines(countertops,upgrades));snapStationsToCounters(countertops,layout);syncFridgeState(countertops,layout);
-const stationCloseups=createStationCloseups({onCoffeeSound:kind=>cafeAudio.coffeeAction(kind),stopCoffeeSounds:()=>cafeAudio.stopCoffeeSounds(),state:countertops,refresh:refreshCups,clearInput,focusGame:()=>{finishStationVisit();canvas.focus();captureMouseLook()}});
+document.addEventListener('click',e=>{const pressed=e.target?.closest?.('button');if(pressed&&!pressed.disabled&&pressed.id!=='soundBtn')cafeAudio.buttonPress(pressed.matches('.mug-start,.cafe-naming-start,#startRound')?'key':'click')},true);
+const stationCloseups=createStationCloseups({onCoffeeSound:kind=>cafeAudio.coffeeAction(kind),onFridgeDoor:kind=>cafeAudio.fridgeDoor(kind),stopCoffeeSounds:()=>cafeAudio.stopCoffeeSounds(),state:countertops,refresh:refreshCups,clearInput,focusGame:()=>{finishStationVisit();canvas.focus();captureMouseLook()}});
 const art=stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label});
 for(const station of countertops.stations){const model=art.station(station.type??station.id);model.traverse(m=>m.userData.stationId=station.id);stationModels.set(station.id,model)}
 function carriedItem(kind){return kind==='milk'?milkCarton():kind==='mystery'?art.cup(false,true,'mystery'):art.cup(kind==='dirty',isDrink(kind),kind)}

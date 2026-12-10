@@ -5,7 +5,7 @@ import {milkCarton} from './milk-art.js?v=barista-handoff1';
 import {takeFridgeMilk} from './milk.js?v=ready-milk1';
 // Fridge close-up: open the door and click the milk to pick it up.
 // Milk is always steamed automatically at the coffee machine, so there is no manual steaming close-up.
-export function createMilkCloseup({state,refresh,clearInput,focusGame}){
+export function createMilkCloseup({state,refresh,clearInput,focusGame,onFridgeDoor=()=>{}}){
  const stylesheet=document.createElement('link');stylesheet.rel='stylesheet';stylesheet.href=new URL('./milk.css',import.meta.url).href;document.head.append(stylesheet);
  const root=document.createElement('div');root.className='station-closeup coffee-3d milk-closeup';root.hidden=true;
  root.innerHTML='<section class="coffee-focus" tabindex="-1" role="dialog" aria-modal="true" aria-label="Choose milk"><div class="coffee-scene"><button class="milk-exit" type="button">Exit fridge</button><canvas aria-label="Click the milk carton to pick it up."></canvas></div></section>';
@@ -27,7 +27,7 @@ export function createMilkCloseup({state,refresh,clearInput,focusGame}){
  function aim(e){const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pointer,camera)}
  // Generous click area: a click near the carton counts, not only exactly on it.
  function nearCarton(e){const r=canvas.getBoundingClientRect(),at=project(carton.position.clone().add(new THREE.Vector3(0,.2,0)));return Math.hypot(e.clientX-r.left-at.x,e.clientY-r.top-at.y)<(e.pointerType==='touch'?110:90)}
- function close(){guidance.hide();active=false;root.hidden=true;cancelAnimationFrame(raf);clearInput();refresh();focusGame()}
+ function close(){if(active)onFridgeDoor('close');guidance.hide();active=false;root.hidden=true;cancelAnimationFrame(raf);clearInput();refresh();focusGame()}
  function takeMilk(){if(elapsed<.325||!takeFridgeMilk(state))return;guidance.complete();refresh();close()}
  canvas.addEventListener('pointerdown',e=>{if(!active||e.button!==0)return;aim(e);if(ray.intersectObject(carton,true).length||nearCarton(e))takeMilk()});
  window.addEventListener('resize',resize);canvas.addEventListener('contextmenu',e=>e.preventDefault());
@@ -37,5 +37,5 @@ export function createMilkCloseup({state,refresh,clearInput,focusGame}){
   if(elapsed<.325)guidance.hide();else guidance.show('Click the milk to pick it up.',project(carton.position.clone().add(new THREE.Vector3(0,.38,0))));
   renderer.render(scene,camera);raf=requestAnimationFrame(render);
  }
- return{get active(){return active},close,open(type='fridge'){if(type!=='fridge')return false;clearInput();guidance.begin('fridge');active=true;elapsed=0;root.hidden=false;init();resize();focusTarget.focus();last=performance.now();raf=requestAnimationFrame(render);return true}};
+ return{get active(){return active},close,open(type='fridge'){if(type!=='fridge')return false;clearInput();guidance.begin('fridge');onFridgeDoor('open');active=true;elapsed=0;root.hidden=false;init();resize();focusTarget.focus();last=performance.now();raf=requestAnimationFrame(render);return true}};
 }
