@@ -86,7 +86,7 @@ function face(head,skin,cat=false,customMuzzle=false){
     oval(eye,ink,name==='curious'?.018:-side*.004,py,.026,.044,ph,.012);
     oval(eye,'#ffffff',(name==='curious'?.018:-side*.004)-.011,py+.014,.037,.007,.008,.002);
     // Sad eyes droop toward their outer corners instead of using brows.
-    if(name==='sad')eye.rotation.z=-side*.45;
+    if(name==='sad')eye.rotation.z=-side*.22;
     if(name==='curious')curve(root,ink,[[x-.055,.135,.33],[x,.15+(side<0?.025:0),.34],[x+.055,.14,.33]],.006);
    }
   }
