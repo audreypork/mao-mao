@@ -172,14 +172,14 @@ test('owned matcha stations can buy $60 automation without an $80 profit record'
  wallet.money=60;assert.equal(purchaseMachine(s,wallet,item.id,null,4,60).ok,true);assert.equal(wallet.money,0);assert.equal(s.stations.at(-1).level,2);
 });
 
-test('the first matcha upgrade stays locked until 10 matcha drinks are sold by hand',async()=>{
+test('the first matcha upgrade stays locked until 5 matcha drinks are sold by hand',async()=>{
  const {machineCatalogue}=await import('../dist/machine-shop.js');
  const s=fresh();s.upgrades.matcha=true;add(s,'matcha','matcha',1,'counter-2');
  const find=()=>machineCatalogue(s,4,60).find(i=>i.id==='machine:upgrade:matcha');
- assert.equal(find().locked,'Sell 10 more matchas');
+ assert.equal(find().locked,'Sell 5 matchas');
  const wallet={money:500};assert.equal(purchaseMachine(s,wallet,find().id,null,4,60).ok,false);assert.equal(wallet.money,500);
- s.matchaSold=9;assert.equal(find().locked,'Sell 1 more matcha');
- s.matchaSold=10;assert.equal(find().locked,undefined);assert.equal(purchaseMachine(s,wallet,find().id,null,4,60).ok,true);
+ s.matchaSold=4;assert.equal(find().locked,'Sell 1 matcha');
+ s.matchaSold=5;assert.equal(find().locked,undefined);assert.equal(purchaseMachine(s,wallet,find().id,null,4,60).ok,true);
  assert.equal(find().locked,undefined,'later matcha levels are never locked');
 });
 

@@ -5,8 +5,8 @@ const fixtures=['fridge','ice-dispenser','counter','bin'];
 const about={bin:'Throw away waste',fridge:'Keeps milk cold','ice-dispenser':'Ice for cold drinks',counter:'Work surface',cups:'5 clean cups'};
 // auds: the matcha station arrives with enough cash to automate it straight away. Make players earn it first:
 // the first matcha upgrade unlocks after selling a few matcha drinks by hand (counted on the kitchen, so saves keep it).
-export const MATCHA_UPGRADE_SALES=10;
-export function matchaUpgradeLock(kitchen,machine){if(machine.type!=='matcha'||machine.level!==1)return null;const left=MATCHA_UPGRADE_SALES-(kitchen.matchaSold??0);return left>0?'Sell '+left+' more matcha'+(left===1?'':'s'):null}
+export const MATCHA_UPGRADE_SALES=5;
+export function matchaUpgradeLock(kitchen,machine){if(machine.type!=='matcha'||machine.level!==1)return null;const left=MATCHA_UPGRADE_SALES-(kitchen.matchaSold??0);return left>0?'Sell '+left+' matcha'+(left===1?'':'s'):null}
 export const resaleValue=m=>m.purchaseValue??((m.id==='coffee'||m.id==='sink'||fixtures.includes(m.kind)||m.id==='cups')?0:30);
 const artFor=type=>type==='matcha'||type==='cups'||fixtures.includes(type)?type:type+'0';
 export function machineCatalogue(kitchen,roundNumber=null,bestProfit=0,layout=[]){
