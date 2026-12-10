@@ -318,7 +318,7 @@ export function createCafeAudio(button){
   try{await start();if(!ctx||ctx.state!=='running'||muted||document.hidden)return;pop(95,.10);rustle(.07,.035,220)}catch{/* Placement must never depend on audio. */}
  },async buttonPress(kind){
   // Key progression buttons (Start, naming Start, start shift) whoosh; every other button clicks.
-  try{const name=kind==='key'?'zoom':'click';await start();if(!ctx||ctx.state!=='running'||muted||document.hidden)return;if(!samples[name])await sampleLoads[name];playSample(name,kind==='key'?.45:.35)}catch{/* Buttons must never depend on audio. */}
+  try{const name=kind==='key'?'zoom':'click';await start();if(!ctx||ctx.state!=='running'||muted||document.hidden)return;if(!samples[name])await sampleLoads[name];if(kind==='key')playSample(name,.45);else{playSample(name,.9);pop(170,.12)}}catch{/* Buttons must never depend on audio. */}
  },async fridgeDoor(kind){
   try{await start();if(!ctx||ctx.state!=='running'||muted||document.hidden)return;playSample(kind==='open'?'fridgeOpen':'fridgeClose',kind==='open'?.5:.4)}catch{/* The fridge must never depend on audio. */}
  },async coffeeAction(kind){
