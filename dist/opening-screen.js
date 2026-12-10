@@ -44,6 +44,8 @@ screen.addEventListener('keydown',event=>event.stopPropagation());
 window.maoOpening={
   onPlay:null,
   dismiss(){stopWalk();stopScene();screen.close();screen.hidden=true},
+  // Back from a screen that comes before the café (e.g. Esc while naming it): the main menu again, no reload.
+  show(){leaving=false;screen.classList.remove('is-leaving');screen.hidden=false;if(!screen.open)screen.showModal();window.maoOpening.showScene?.();document.activeElement?.blur?.()},
   ready(){
       if(failed||leaving||holding||screen.classList.contains('is-loaded'))return;
       if(window.maoOpening.resume&&window.maoOpening.onPlay){
@@ -99,7 +101,7 @@ const walkReady=import('./loading-walk.js?v=mystery-cup1').then(({createLoadingW
 }).catch(error=>console.warn('Loading walk unavailable',error));
 Promise.race([walkReady,new Promise(resolve=>setTimeout(resolve,1500))]).then(()=>{
   if(titleMusic&&titleMusic.paused&&titleMusic.readyState===0){titleMusic.preload='auto';titleMusic.load();titleMusic.tryPlay()}
-  return import('./game.js?v=button-sfx1').catch(error=>{
+  return import('./game.js?v=button-sfx2').catch(error=>{
   console.error('Unable to open the café',error);
   failed=true;stopWalk();screen.classList.add('has-error');progress.hidden=true;play.hidden=true;retry.hidden=false;
   status.classList.remove('sr-only');
