@@ -1,16 +1,16 @@
 import {completedShifts} from './shifts.js?v=barista-handoff1';
 export function createSaveMenu({store,getGame,canSave,canLoad=()=>true,onLaunch,onOpen=()=>{},onClose=()=>{}}){
  const dialog=document.createElement('dialog');dialog.className='save-menu';dialog.setAttribute('aria-labelledby','save-menu-title');
- dialog.innerHTML='<header><h2 id="save-menu-title">Saved games</h2><button class="save-close" aria-label="Close saved games">×</button></header><div class="save-slots"></div><p class="save-status" role="status"></p><div class="save-confirm" hidden><p></p><button class="save-confirm-yes">Confirm</button><button class="save-confirm-no">Cancel</button></div>';
+ dialog.innerHTML='<header><h2 id="save-menu-title">Saved games</h2><p class="save-status" role="status"></p><button class="save-close" aria-label="Close saved games">×</button></header><div class="save-slots"></div><div class="save-confirm" hidden><p></p><div class="save-confirm-actions"><button class="save-confirm-no">Cancel</button><button class="save-confirm-yes">Confirm</button></div></div>';
  document.body.append(dialog);const slots=dialog.querySelector('.save-slots'),status=dialog.querySelector('.save-status'),confirmation=dialog.querySelector('.save-confirm');
  let startup=false,pending=null,previousFocus=null;
- function confirm(text,action){pending=action;confirmation.querySelector('p').textContent=text;confirmation.hidden=false;dialog.querySelector('.save-confirm-no').focus()}
- function run(action){try{action()}catch(error){status.textContent=error.message||'Could not save. Check that browser storage is available.'}}
- function save(id,occupied){const action=()=>{if(!canSave())throw Error('Save your game during kitchen preparation, between shifts.');store.save(id,getGame(),{overwrite:occupied});render();status.textContent='Game '+(id+1)+' saved.'};if(occupied)confirm('Overwrite Game '+(id+1)+' with your current café?',action);else run(action)}
+ function confirm(text,action,label='Confirm'){pending=action;confirmation.querySelector('p').textContent=text;dialog.querySelector('.save-confirm-yes').textContent=label;confirmation.hidden=false;dialog.querySelector('.save-confirm-no').focus()}
+ function run(action){try{action()}catch(error){status.textContent=(error.message||'Could not save. Check that browser storage is available').replace(/\.$/,'')}}
+ function save(id,occupied){const action=()=>{if(!canSave())throw Error('Save your game during kitchen preparation, between shifts.');store.save(id,getGame(),{overwrite:occupied});render();status.textContent='Game '+(id+1)+' saved'};if(occupied)confirm('Overwrite Game '+(id+1)+' with your current café?',action,'Overwrite');else run(action)}
  function launch(type,id,occupied){
   const action=()=>{if(!canLoad())throw Error('Load your game during kitchen preparation, between shifts.');onLaunch(type,id)};
-  if(type==='new'&&occupied)confirm('Replace Game '+(id+1)+' with a new café? The previous save will be overwritten.',action);
-  else if(!startup)confirm('Leave your current café and '+(type==='load'?'load Game '+(id+1):'start a new game')+'? Save first if you want to keep your latest changes.',action);
+  if(type==='new'&&occupied)confirm('Replace Game '+(id+1)+' with a new café? The previous save will be overwritten.',action,'Replace');
+  else if(!startup)confirm('Leave your current café and '+(type==='load'?'load Game '+(id+1):'start a new game')+'? Save first if you want to keep your latest changes.',action,type==='load'?'Load':'Leave');
   else run(action);
  }
  function render(){

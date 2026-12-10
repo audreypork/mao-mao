@@ -17,11 +17,11 @@ test('first washed cup triggers the notice without waiting for milk onboarding',
  h.update();assert.equal(kitchen.milkLesson.complete,false);assert.equal(h.notice.hidden,false);
  assert.equal(h.classes.has('onboarding-complete'),true);assert.equal(h.marked,1);
 });
-test('notice lasts five visible seconds and never repeats',()=>{
+test('notice lasts three visible seconds and never repeats',()=>{
  const h=setup();h.state.kitchen.coffeeLesson.complete=true;
- h.update();h.update({dt:2});assert.equal(h.notice.hidden,false);
+ h.update();h.update({dt:1});assert.equal(h.notice.hidden,false);
  h.update({blocked:true,dt:30});assert.equal(h.notice.hidden,true);
- h.update({dt:2.9});assert.equal(h.notice.hidden,false);h.update({dt:.1});assert.equal(h.notice.hidden,true);
+ h.update({dt:1.9});assert.equal(h.notice.hidden,false);h.update({dt:.1});assert.equal(h.notice.hidden,true);
  h.update({playing:false});h.update();assert.equal(h.marked,1);assert.equal(h.notice.hidden,true);
 });
 test('saved completion stays dismissed and closing ends the notice',()=>{
