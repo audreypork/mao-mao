@@ -34,7 +34,7 @@ export function lessonCardModel(kitchen,{near=null,moved=true,goal='',step=null}
   // One clean-up card: bring back what the Rat left (empty the mystery drink first), then wash it.
   let sub;
   if(lesson.trash&&lesson.trash!=='emptied'){
-   if(lesson.trash==='waiting')sub='Pick up dirty cup';
+   if(lesson.trash==='waiting')sub='Eww what’s that?';
    else if(lesson.trash==='ready')sub=atWindow?'Press F to pick up':'Walk to Rat';
    else sub=held==='coffee'?(near==='bin'?'Press F to empty':'Go to bin'):'Pick up dirty cup';
   }
