@@ -61,7 +61,7 @@
 
 /* Wrong drink on the window: the bubble shakes and the wrong cup gets a red outline that follows its shape (auds: no text). */
 .customer-order.is-wrong{animation:order-wrong-shake .5s ease-in-out}
-.customer-order .order-items>span.wrong-item img,.customer-order .order-items>span.wrong-item svg{filter:drop-shadow(2px 0 0 #d9533f) drop-shadow(-2px 0 0 #d9533f) drop-shadow(0 2px 0 #d9533f) drop-shadow(0 -2px 0 #d9533f);animation:order-wrong-pulse .9s ease-in-out 3}
+.customer-order .order-items>span.wrong-item img,.customer-order .order-items>span.wrong-item svg{filter:drop-shadow(4px 0 0 #e88a73) drop-shadow(-4px 0 0 #e88a73) drop-shadow(0 4px 0 #e88a73) drop-shadow(0 -4px 0 #e88a73);animation:order-wrong-pulse .9s ease-in-out 3}
 @keyframes order-wrong-shake{0%,100%{translate:0}20%{translate:-8px}40%{translate:7px}60%{translate:-5px}80%{translate:3px}}
 @keyframes order-wrong-pulse{50%{scale:1.08}}
 @media(prefers-reduced-motion:reduce){.customer-order.is-wrong,.customer-order .order-items>span.wrong-item{animation:none}}
