@@ -8,7 +8,7 @@ export function createSinkCloseup({state,refresh,clearInput,focusGame}){
  root.innerHTML='<section class="coffee-focus" tabindex="-1" role="dialog" aria-modal="true" aria-label="Wash cup"><div class="coffee-scene"><canvas aria-label="Soap the sponge, scrub the cup, then plunge the cup into the water"></canvas><div class="coffee-drop" hidden></div></div></section>';
  document.body.append(root);const canvas=root.querySelector('canvas'),focusTarget=root.querySelector('section'),ring=root.querySelector('.coffee-drop');
  const guidance=createContextGuidance(root.querySelector('.coffee-scene'));
- let active=false,renderer,scene,camera,cup,cupShell,soapBottle,water,glow,sponge,stream,bubbles,spongeSuds,soapPump,soapStream,ripples,dirtyInside,dirtyLiquid,drag=null,raf,last,plunging=false,soapTime=0,cleanTime=0;
+ let active=false,renderer,scene,camera,cup,cupShell,soapBottle,water,sinkRim,glow,sponge,stream,bubbles,spongeSuds,soapPump,soapStream,ripples,dirtyInside,dirtyLiquid,drag=null,raf,last,plunging=false,soapTime=0,cleanTime=0;
  const home=new THREE.Vector3(-.48,.02,.48),spongeHome=new THREE.Vector3(1.49,.12,.58),rinseSpot=new THREE.Vector3(.35,-.12,.35),soapSpot=new THREE.Vector3(1.45,.22,-.20),ray=new THREE.Raycaster();
  const scrubbed=()=>state.washDetail?.marks.every(n=>n<=0);
  const project=v=>{const p=v.clone().project(camera);return{x:(p.x+1)*canvas.clientWidth/2,y:(1-p.y)*canvas.clientHeight/2}};
@@ -28,7 +28,7 @@ export function createSinkCloseup({state,refresh,clearInput,focusGame}){
   const cyl=(r1,r2,h,m,x,y,z,p,r=.04)=>mesh(softCyl(r1,r2,h,r),m,x,y,z,p);
   box(6,3,.12,mat('#e1c99e'),0,1,-1.6,undefined,0);box(6,.14,1,cream,0,-.07,-1.35,undefined,0);box(6,.14,1,cream,0,-.07,1.65,undefined,0);box(1.65,.14,2,cream,-2.005,-.07,.15,undefined,0);box(1.65,.14,2,cream,2.005,-.07,.15,undefined,0);
   box(2.36,.1,2,basin,0,-.90,.15);box(.09,.9,2,steel,-1.145,-.46,.15);box(.09,.9,2,steel,1.145,-.46,.15);box(2.36,.9,.09,steel,0,-.46,-.81);box(2.36,.9,.09,steel,0,-.46,1.11);
-  {const rim=roundRect(new THREE.Shape(),2.48,2.12,.12);rim.holes.push(roundRect(new THREE.Path(),2.2,1.84,.06));const g=new THREE.ExtrudeGeometry(rim,{depth:.01,bevelEnabled:true,bevelThickness:.022,bevelSize:.022,bevelSegments:4,curveSegments:10});g.rotateX(-Math.PI/2);mesh(g,steel,0,.024,.15)}
+  {const rim=roundRect(new THREE.Shape(),2.48,2.12,.12);rim.holes.push(roundRect(new THREE.Path(),2.2,1.84,.06));const g=new THREE.ExtrudeGeometry(rim,{depth:.01,bevelEnabled:true,bevelThickness:.022,bevelSize:.022,bevelSegments:4,curveSegments:10});g.rotateX(-Math.PI/2);sinkRim=mesh(g,steel,0,.024,.15)}
   const waterMat=mat('#268fba',.18,.12);waterMat.transparent=true;waterMat.opacity=.48;waterMat.depthWrite=false;water=box(2.2,.015,1.80,waterMat,0,-.14,.15,undefined,0);
   const pipe=new THREE.CatmullRomCurve3([new THREE.Vector3(.35,0,-1),new THREE.Vector3(.35,.9,-1),new THREE.Vector3(.35,1.05,-.6),new THREE.Vector3(.35,.85,-.12)]);mesh(new THREE.TubeGeometry(pipe,40,.045,12,false),steel,0,0,0);cyl(.13,.16,.07,steel,.35,.04,-1);
   const streamMat=mat('#89dcf0');streamMat.transparent=true;streamMat.opacity=.6;stream=mesh(new THREE.CylinderGeometry(.025,.04,.99,16),streamMat,.35,.355,-.12);
@@ -72,7 +72,7 @@ export function createSinkCloseup({state,refresh,clearInput,focusGame}){
   const target=!state.washDetail?.soaped?soapSpot:ready?rinseSpot:cup.position.clone().add(new THREE.Vector3(0,.4,0));ring.hidden=true;const at=project(target);ring.style.left=at.x+'px';ring.style.top=at.y+'px';if(dirty&&!plunging&&soapTime<=0){const soaped=!!state.washDetail?.soaped;const source=ready?cup.position.clone().add(new THREE.Vector3(0,.3,0)):sponge.position;
   guidance.show(!soaped?'Drag sponge under the soap':ready?'Drag cup into the water':'Drag sponge back and forth over the cup',project(source));}else guidance.hide();// Glow the thing to grab; while dragging, glow where it goes (brighter once it's close enough to drop).
   let lit=[];if(dirty&&!plunging&&soapTime<=0&&!(ready&&auto)){const soaped=!!state.washDetail?.soaped,held=drag?project(drag.object.position):null,close=spot=>{const p=project(spot);return held&&Math.hypot(held.x-p.x,held.y-p.y)<dropRadius()?1:.7};
-   lit=!soaped?[[soapBottle,close(soapSpot)]]:!ready?[[cupShell,.8]]:[[water,close(rinseSpot)]]}
+   lit=!soaped?[[soapBottle,close(soapSpot)]]:!ready?[[cupShell,.8]]:[[sinkRim,close(rinseSpot)]]}
   glow.update(lit,now);renderer.render(scene,camera);raf=requestAnimationFrame(frame);
  }
  return{get active(){return active},get washing(){return active&&(!!drag||plunging)},close,open(){guidance.begin('sink');clearInput();if(state.sinkCup==='dirty'&&(!state.washDetail||state.washDetail.rinse===1))state.washDetail={marks:Array(6).fill(1),rinse:0,soaped:false};active=true;root.hidden=false;init();cup.position.copy(home);plunging=false;soapTime=0;cleanTime=0;cup.rotation.set(0,0,0);resize();focusTarget.focus();last=performance.now();raf=requestAnimationFrame(frame)}};

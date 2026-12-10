@@ -6,7 +6,7 @@ import {createCatBarista,createDogBarista} from './character-art.js?v=cat-custom
 import {applyCatLook,cleanLook,CAT_COLOURS} from './cat-customisation.js?v=cat-customiser7';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
 
-export function createTitleScene(host,{look={},reducedMotion=false}={}){
+export function createTitleScene(host,{look={},reducedMotion=false,holdHero=false}={}){
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
@@ -85,7 +85,11 @@ export function createTitleScene(host,{look={},reducedMotion=false}={}){
  routes.forEach((route,i)=>{servers[i].route=route.map(([x,z])=>new THREE.Vector2(x,z));servers[i].length=route.slice(1).reduce((sum,p,k)=>sum+Math.hypot(p[0]-route[k][0],p[1]-route[k][1]),0)});
  function along(route,d){for(let k=1;k<route.length;k++){const seg=route[k].distanceTo(route[k-1]);if(d<=seg||k===route.length-1){const t=Math.min(1,d/seg);return{pos:route[k-1].clone().lerp(route[k],t),dir:route[k].clone().sub(route[k-1])}}d-=seg}}
 
+ // The hero can wait off stage and pop up a beat after the garden appears (revealHero).
+ let heroAt=holdHero&&!reducedMotion?null:-1e9;
  function pose(t){
+  if(heroAt===null)hero.model.visible=false;
+  else{const k=Math.min(1,(performance.now()-heroAt)/520),c=1.7,pop=1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);hero.model.visible=k>0;hero.model.scale.setScalar(Math.max(.001,.6+.4*pop));hero.model.position.y=-(1-Math.min(1,pop))*.5}
   const wind=Math.sin(t*1.3)*.6+Math.sin(t*2.9)*.4;
   // Hero: a slow breath, a confident head tilt, tail and apron catching the breeze.
   hero.body.position.y=Math.sin(t*1.6)*.008;
@@ -119,6 +123,7 @@ export function createTitleScene(host,{look={},reducedMotion=false}={}){
  const api={
   canvas:renderer.domElement,
   renderAt(t){resize();pose(t);renderer.render(scene,camera)},
+  revealHero(delay=0){if(heroAt===null)heroAt=performance.now()+delay},
   start(){if(reducedMotion){api.renderAt(2);return api}cancelAnimationFrame(frame);start=performance.now();loop();return api},
   dispose(){cancelAnimationFrame(frame);removeEventListener('resize',resize);renderer.dispose();renderer.domElement.remove()}
  };

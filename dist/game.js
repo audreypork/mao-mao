@@ -73,8 +73,8 @@ import {milkCarton,milkJug} from './milk-art.js?v=barista-handoff1';
 import {tickAutoMilk,takeFridgeMilk} from './milk.js?v=ready-milk1';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
-import {createStationCloseups} from './closeups.js?v=lesson-copy1';
-import {createCafeAudio} from './audio.js?v=goal-done3';
+import {createStationCloseups} from './closeups.js?v=lesson-copy2';
+import {createCafeAudio} from './audio.js?v=goal-done4';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=cat-customiser6';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=matcha-lesson1';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=tray-cups1';
@@ -206,7 +206,7 @@ function syncCountertops(){syncCounterModels(layout.filter(p=>p.kind==='counter'
 const conflictMaterials=new Map();
 const conflictMaterial=new THREE.MeshStandardMaterial({color:'#c54d45',roughness:.65,emissive:'#631911',emissiveIntensity:.16});
 function clearPlacementConflicts(){for(const [mesh,material] of conflictMaterials)mesh.material=material;conflictMaterials.clear()}
-function highlightPlacementConflicts(column,row,reason){clearPlacementConflicts();const candidate=layout.map(p=>p.id===edit.selected?{...p,...edit.candidate,column,row}:p);const ids=fridgeBlockers(candidate);if(reason&&!ids.length)ids.push(edit.selected);for(const id of ids){furniture.get(id)?.traverse(mesh=>{if(mesh.isMesh){conflictMaterials.set(mesh,mesh.material);mesh.material=conflictMaterial}})}}
+function highlightPlacementConflicts(column,row,reason){clearPlacementConflicts();const candidate=layout.map(p=>p.id===edit.selected?{...p,...edit.candidate,column,row}:p);const ids=fridgeBlockers(candidate);if(reason&&!ids.length)ids.push(edit.selected);for(const id of ids){furniture.get(id)?.traverse(mesh=>{if(mesh.isMesh&&!mesh.userData.keepColor){conflictMaterials.set(mesh,mesh.material);mesh.material=conflictMaterial}})}}
 function syncFurniture(){clearPlacementConflicts();for(const piece of layout){const p=centerOf(piece.column,piece.row),model=furniture.get(piece.id);model.visible=!piece.stored;model.position.set(p.x,0,p.z);model.rotation.y=piece.rotation*Math.PI/2}colliders.splice(0,colliders.length,...collisionBounds(layout));updateSelection()}
 function updateSelection(){const p=layout.find(p=>p.id===edit.selected);selectionOutline.visible=edit.active&&!!p;if(p){const c=centerOf(p.column,p.row);selectionOutline.position.set(c.x,p.kind==='fridge'?1.15:p.kind==='bin'?.52:(COUNTER_TOP+.10)/2,c.z);selectionOutline.scale.set(p.kind==='bin'?.60:1,p.kind==='fridge'?1.94:p.kind==='bin'?.78:(COUNTER_TOP-.10)/1.15,p.kind==='bin'?.60:1)}$('rotatePiece').hidden=!edit.active||!!edit.selectedStation||!['fridge','ice-dispenser','counter','bin'].includes(p?.kind);if(edit.active&&edit.selectedStation)outlineSelectedStation()}
 
@@ -460,7 +460,9 @@ function updatePlayer(dt){
 
 // Countertop contents are independent of the furniture placement model.
 const countertops=savedGame?.kitchen??initialStations({unplaced:true}),stationModels=new Map(),cupModels=[];countertops.upgrades=upgrades;bindMachineAliases(migrateMachines(countertops,upgrades));snapStationsToCounters(countertops,layout);syncFridgeState(countertops,layout);
-document.addEventListener('click',e=>{const pressed=e.target?.closest?.('button');if(pressed&&!pressed.disabled&&pressed.id!=='soundBtn')cafeAudio.buttonPress(pressed.matches('.mug-start,.cafe-naming-start,#startRound')?'key':'click')},true);
+// Start buttons whoosh; main buttons (the hand-cut shapes in buttons.css, title mugs) get the strong click; every minor control (tabs, chevrons, swatches, toggles) gets the light click.
+function buttonSound(button){if(button.matches('.mug-start,.cafe-naming-start,#startRound'))return 'key';if(button.matches('.mug,.btn')||getComputedStyle(button).getPropertyValue('--btn-tilt').trim())return 'click';return 'select'}
+document.addEventListener('click',e=>{const pressed=e.target?.closest?.('button');if(pressed&&!pressed.disabled&&pressed.id!=='soundBtn')cafeAudio.buttonPress(buttonSound(pressed))},true);
 const stationCloseups=createStationCloseups({onCoffeeSound:kind=>cafeAudio.coffeeAction(kind),onFridgeDoor:kind=>cafeAudio.fridgeDoor(kind),stopCoffeeSounds:()=>cafeAudio.stopCoffeeSounds(),state:countertops,refresh:refreshCups,clearInput,focusGame:()=>{finishStationVisit();canvas.focus();captureMouseLook()}});
 const art=stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label});
 for(const station of countertops.stations){const model=art.station(station.type??station.id);model.traverse(m=>m.userData.stationId=station.id);stationModels.set(station.id,model)}
