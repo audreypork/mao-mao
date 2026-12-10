@@ -55,6 +55,7 @@ export function createLessonCard(){
  let shownArt=null,doneUntil=0;
  const CHECK='<svg class="lesson-card-check" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#5f8a55"/><path d="M14 24.5l7 7 13-14" fill="none" stroke="#fffaf0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  return{
+  element:card,
   get celebrating(){return performance.now()<doneUntil},
   // A finished goal: its picture flips into a check, then the card moves on.
   complete({goal,text,picture},ms=1400){
