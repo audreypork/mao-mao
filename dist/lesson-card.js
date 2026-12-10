@@ -22,7 +22,7 @@ export function lessonCardModel(kitchen,{near=null,moved=true,goal='',step=null}
    if(!moved)return{id:'move',title:'Use WASD to move around',sub:'',picture:'wasd'};
    const brew=kitchen.brew??kitchen.brew2,ready=brew&&!brew.manual&&brew.remaining<=0;
    if(held==='coffee'||ready||loose.includes('coffee'))return{id:'serve',title:'Serve a Rat',picture:'rat',
-    sub:held==='coffee'?(atWindow?'Press F to serve':'Walk to Rat'):'Pick up your coffee'};
+    sub:held==='coffee'?(atWindow?'Press F to serve':'Walk to Rat'):near==='coffee'||kitchen.loose?.[near]==='coffee'?'Press F to get your coffee':'Pick up your coffee'};
    let sub;
    if(brew&&!brew.manual)sub='It’s brewing...';
    else if(brew)sub=(brew.prep??0)>0?'Finish making the coffee':near==='coffee'?'Press F to use':'Walk to coffee machine';
