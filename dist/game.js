@@ -77,7 +77,7 @@ import {tickAutoMilk,takeFridgeMilk} from './milk.js?v=ready-milk1';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
 import {createStationCloseups} from './closeups.js?v=lesson-copy2';
-import {createCafeAudio} from './audio.js?v=pickup-snap2';
+import {createCafeAudio} from './audio.js?v=milk-pour1';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=cat-customiser6';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=matcha-milk1';
 import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=no-overlap1';
@@ -468,7 +468,7 @@ function updatePlayer(dt){
 // Countertop contents are independent of the furniture placement model.
 const countertops=savedGame?.kitchen??initialStations({unplaced:true}),stationModels=new Map(),cupModels=[];countertops.upgrades=upgrades;bindMachineAliases(migrateMachines(countertops,upgrades));snapStationsToCounters(countertops,layout);syncFridgeState(countertops,layout);
 // Start buttons pop, then whoosh as their screen goes; the start-shift mug whooshes; main buttons (the hand-cut shapes in buttons.css, title mugs) get the strong click; every minor control (tabs, chevrons, swatches, toggles) gets the light click.
-function buttonSound(button){if(button.matches('.mug-start'))return 'title';if(button.matches('.cafe-naming-start')||button.matches('.cat-done')&&button.textContent.trim()==='Start')return 'start';if(button.matches('#startRound'))return 'key';if(button.matches('.mug,.btn')||getComputedStyle(button).getPropertyValue('--btn-tilt').trim())return 'click';return 'select'}
+function buttonSound(button){if(button.matches('.mug-start'))return 'title';if(button.id==='openingSaved'||button.closest('.save-menu')&&button.textContent.trim()==='Load')return 'pop';if(button.matches('.cafe-naming-start')||button.matches('.cat-done')&&button.textContent.trim()==='Start')return 'start';if(button.matches('#startRound'))return 'key';if(button.matches('.mug,.btn')||getComputedStyle(button).getPropertyValue('--btn-tilt').trim())return 'click';return 'select'}
 document.addEventListener('click',e=>{const pressed=e.target?.closest?.('button');if(!pressed||pressed.disabled||pressed.id==='soundBtn')return;const kind=buttonSound(pressed);cafeAudio.buttonPress(kind);
  if(kind==='start'||kind==='title')setTimeout(()=>{if(!pressed.isConnected||!pressed.getClientRects().length||pressed.closest('dialog:not([open]),[hidden]'))cafeAudio.buttonPress('whoosh')},kind==='title'?360:320)},true);
 const stationCloseups=createStationCloseups({onCoffeeSound:kind=>cafeAudio.coffeeAction(kind),onFridgeDoor:kind=>cafeAudio.fridgeDoor(kind),stopCoffeeSounds:()=>cafeAudio.stopCoffeeSounds(),state:countertops,refresh:refreshCups,clearInput,focusGame:()=>{finishStationVisit();canvas.focus();captureMouseLook()}});

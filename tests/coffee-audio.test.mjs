@@ -51,12 +51,12 @@ test('coffee audio plays on demand, stops on exit, respects mute and starts extr
   // Both station types use the same steam loop and gain, even when active together.
   const stations=[{id:'coffee-1',type:'coffee',slots:[],milk:{remaining:3}},{id:'matcha-1',type:'matcha',slots:[{production:null}]}];
   state.machineVersion=1;state.stations=stations;audio.update(state,customers,false,false,false);
-  const coffeeSteam=sources.at(-1),steamGain=coffeeSteam.destination.destination.destination.gain.target;
+  const coffeeSteam=sources.findLast(s=>s.loop),machinePour=sources.at(-1);assert.ok(!machinePour.loop&&machinePour.started,'dropping milk into a machine plays the pour');const steamGain=coffeeSteam.destination.destination.destination.gain.target;
   assert.equal(coffeeSteam.loop,true);assert.ok(steamGain<=.08);
   stations[0].milk.remaining=0;audio.update(state,customers,false,false,false);assert.ok(coffeeSteam.stopped);
   stations[1].slots[0].production={milkRemaining:3};audio.update(state,customers,false,false,false);
-  const matchaSteam=sources.at(-1);assert.equal(matchaSteam.destination.destination.destination.gain.target,steamGain);
-  const together=sources.length;stations[0].milk.remaining=3;audio.update(state,customers,false,false,false);assert.equal(sources.length,together);
+  const matchaSteam=sources.findLast(s=>s.loop);assert.equal(matchaSteam.destination.destination.destination.gain.target,steamGain);
+  const together=sources.length;stations[0].milk.remaining=3;audio.update(state,customers,false,false,false);assert.equal(sources.filter(s=>s.loop).length,sources.slice(0,together).filter(s=>s.loop).length,'no second steam loop');
   stations[0].milk.remaining=0;stations[1].slots[0].production=null;audio.update(state,customers,false,false,false);
   const beforeChatter=oscillators.length;await audio.cloverSpeak(2);assert.ok(oscillators.length>beforeChatter);const chatter=oscillators.at(-1);audio.stopCloverSpeech();assert.equal(chatter.stopped,true);
   buttonHandlers.click();const mutedSpeech=oscillators.length;await audio.cloverSpeak(4);assert.equal(oscillators.length,mutedSpeech);const before=sources.length;await audio.coffeeAction('grind');await audio.kitchenPlace();assert.equal(sources.length,before);
