@@ -1,7 +1,7 @@
 import {machineView} from './machines.js?v=machine-rewards1';
 import {needsGuidance} from './station-guidance.js?v=barista-handoff1';
 import {createMatchaCloseup} from './matcha-closeup.js?v=whisk-sound1';
-import {createCoffeeCloseup} from './coffee-closeup.js?v=sweet-spot3';
+import {createCoffeeCloseup} from './coffee-closeup.js?v=grind-dial1';
 import {createSinkCloseup} from './sink-closeup.js?v=key-scrub2';
 import {createMilkCloseup} from './milk-closeup.js?v=lesson-copy2';
 export function createStationCloseups(options){let currentType=null,currentId=null;const kitchen=options.state;options={...options,state:new Proxy(kitchen,{get(target,key){return currentId&&currentId!=='fridge'?machineView(kitchen,currentId)[key]:target[key]},set(target,key,value){if(currentId&&currentId!=='fridge')machineView(kitchen,currentId)[key]=value;else target[key]=value;return true}})};const coffee=createCoffeeCloseup(options),sink=createSinkCloseup(options),matcha=createMatchaCloseup(options),milk=createMilkCloseup(options);return{get machineId(){return currentId},get type(){return currentType},get active(){return coffee.active||sink.active||milk.active||matcha.active},get onboarding(){return this.active&&needsGuidance('context-v1-'+currentType)},get washing(){return sink.washing},open(type,id=type){currentType=type;currentId=id;if(type==='fridge')return milk.open(type);if(type==='milk')return false;({coffee,sink,matcha}[type])?.open()},close(){if(coffee.active)coffee.close();if(sink.active)sink.close();if(milk.active)milk.close();if(matcha.active)matcha.close()}}}
