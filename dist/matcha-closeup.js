@@ -6,12 +6,13 @@ import {cupGlass} from './cup-glass.js?v=barista-handoff1';
 import {drinkColor,isHotDrink} from './drinks.js?v=matcha-heart2';
 import {createContextGuidance} from './station-guidance.js?v=barista-handoff1';
 import * as THREE from 'three';
+import {addCloseupExit} from './closeup-x.js?v=x1';
 import {createCloseupGlow} from './closeup-glow.js?v=glow1';
 import {prepareMatcha} from './matcha.js?v=barista-handoff1';
 export function createMatchaCloseup({state,refresh,clearInput,focusGame,onWhisk=()=>{}}){
  const root=document.createElement('div');root.className='station-closeup coffee-3d matcha-closeup';root.hidden=true;
  root.innerHTML='<section class="coffee-focus" tabindex="-1" role="dialog" aria-modal="true" aria-label="Matcha station"><div class="coffee-scene"><canvas aria-label="Matcha bowl and bamboo whisk. Drag back and forth over the bowl to whisk."></canvas><div class="coffee-drop" aria-hidden="true"></div></div><p class="coffee-instruction" role="status" hidden></p></section>';
- document.body.append(root);const canvas=root.querySelector('canvas'),drop=root.querySelector('.coffee-drop'),focusTarget=root.querySelector('section'),message=root.querySelector('p');
+ document.body.append(root);addCloseupExit(root,()=>close());const canvas=root.querySelector('canvas'),drop=root.querySelector('.coffee-drop'),focusTarget=root.querySelector('section'),message=root.querySelector('p');
  message.hidden=true;
  const guidance=createContextGuidance(root.querySelector('.coffee-scene'));
  let active=false,glow,renderer,scene,camera,tea,whisk,powder,cupFill,raf,last=0,drag=null,phase=0,bowlGroup,cupGroup,scoop,jug,bowlSteam,cupSteam;
