@@ -99,6 +99,8 @@ const cafeAudio=createCafeAudio($('soundBtn'));
 // Title music plays until the player leaves the opening screen; a resumed launch skips straight to the café.
 if(!launchRequest){cafeAudio.setTitleScreen(true);$('loading')?.addEventListener('keydown',()=>cafeAudio.start())}
 const lessonMarker=createLessonMarker(),lessonCard=createLessonCard(),kitchenTipCard=createLessonCard(),lessonGlow=createCloseupGlow(THREE);
+// The lesson's current step sits right under the top-centre clock / "Brewster in training" sign (auds, Dec 11).
+$('roundClock').append(lessonCard.element);lessonCard.element.classList.add('under-clock');
 const patienceTip=createPatienceTip({isSeen:()=>!needsGuidance(PATIENCE_TIP_KIND),markSeen:()=>finishGuidance(PATIENCE_TIP_KIND)});
 const onboardingCompletion=createOnboardingCompletion({notice:$('onboardingComplete'),clock:$('roundClock'),isSeen:()=>!needsGuidance('onboarding-complete'),markSeen:()=>finishGuidance('onboarding-complete')});
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'default'});
