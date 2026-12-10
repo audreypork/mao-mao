@@ -4,11 +4,12 @@ import {machineSlotState} from './machines.js?v=machine-rewards1';
 import {inWorkArea} from './staff-area.js?v=worker-area1';
 
 function stationType(s){return s.type??s.id}
-function route(ctx,counter,rotation){
+function route(ctx,counter,rotation,anySide=false){
  const piece=ctx.layout.find(p=>p.id===counter&&!p.stored);if(!piece)return null;
  // The open-top bin is usable from every side, unlike a machine's working face.
- const rotations=piece.kind==='bin'?[0,1,2,3]:[rotation];let best=null;
- for(const side of rotations){const target=ctx.approach(ctx.layout,piece,side),path=target&&ctx.workerPath(ctx.person,ctx.layout,target);if(path&&(!best||path.length<best.length))best={piece,target,length:path.length}}
+ // A bare countertop is too: a drink can be set down from whichever side is open.
+ const rotations=piece.kind==='bin'||anySide?[0,1,2,3]:[rotation];let best=null;
+ for(const side of rotations){const target=ctx.approach(ctx.layout,anySide?{...piece,rotation:side}:piece,side),path=target&&ctx.workerPath(ctx.person,ctx.layout,target);if(path&&(!best||path.length<best.length))best={piece,target,length:path.length}}
  if(best)return best;
  // Reach around an exposed front corner without walking through furniture.
  // A closed corner (both adjoining squares occupied or outside) blocks the reach.
@@ -27,9 +28,9 @@ export function serviceCornerTargets(layout,piece,rotation){
   if(open(column,row)&&(open(piece.column+dx,piece.row+dz)||open(piece.column+sx,piece.row+sz))&&!targets.some(t=>t.column===column&&t.row===row))targets.push({column,row});
  }}return targets;
 }
-function go(ctx,counter,rotation,label){
+function go(ctx,counter,rotation,label,anySide=false){
  const {person}=ctx;person.task??={phase:'plan'};person.task.destinationLabel=label;
- const path=route(ctx,counter,rotation);if(!path){const piece=ctx.layout.find(p=>p.id===counter&&!p.stored),at=ctx.approach(ctx.layout,piece,rotation);person.blocked=at&&!inWorkArea(person.workArea,at)?label+' (outside my work area)':label;return false}
+ const path=route(ctx,counter,rotation,anySide);if(!path){const piece=ctx.layout.find(p=>p.id===counter&&!p.stored),at=ctx.approach(ctx.layout,piece,rotation);person.blocked=at&&!inWorkArea(person.workArea,at)?label+' (outside my work area)':label;return false}
  const spot=standingSpot(ctx,path);if(!ctx.walk(spot))return false;ctx.facePiece(person,path.piece);return true;
 }
 // Where to stand: right up at the piece, or, when another worker already stands there
@@ -51,11 +52,15 @@ export function serviceSpot(piece,target){
  const gap=GRID.size/2+(piece.kind==='order-counter'?.05:.3);return{x:c.x+dx/d*gap,z:c.z+dz/d*gap};
 }
 function clearTask(ctx){const ticket=ctx.drinks.find(d=>d.id===ctx.person.task?.drinkId);if(ticket?.owner===ctx.person.id)ticket.owner=null;ctx.person.task=null}
-function freeCounter(ctx){return ctx.layout.find(p=>p.kind==='counter'&&!p.stored&&!ctx.kitchen.loose[p.id]&&!ctx.kitchen.stations.some(s=>s.counter===p.id)&&route(ctx,p.id,p.rotation))}
+// The nearest empty countertop reachable from any open side.
+function freeCounter(ctx){let best=null;for(const p of ctx.layout){if(p.kind!=='counter'||p.stored||ctx.kitchen.loose[p.id]||ctx.kitchen.stations.some(s=>s.counter===p.id))continue;const path=route(ctx,p.id,p.rotation,true);if(path&&(!best||path.length<best.length))best={piece:p,length:path.length}}return best?.piece}
+export const NO_FREE_COUNTER='No free counter!';
 function recoverDrink(ctx){
  const {person,kitchen}=ctx;if(!person.held){clearTask(ctx);return false}
- const counter=freeCounter(ctx);if(!counter){person.blocked='Need bench';return false}
- if(!go(ctx,counter.id,counter.rotation,'Cannot put this drink down'))return false;
+ // Setting a drink down may step outside the usual work area rather than stand holding it.
+ let counter=freeCounter(ctx);if(!counter&&person.workArea){person.workArea=null;counter=freeCounter(ctx)}
+ if(!counter){person.blocked=NO_FREE_COUNTER;return false}
+ if(!go(ctx,counter.id,counter.rotation,NO_FREE_COUNTER,true))return false;
  if(kitchen.loose[counter.id])return false;kitchen.loose[counter.id]=person.held;const ticket=ctx.drinks.find(d=>d.id===person.task?.drinkId);if(ticket){ticket.location='loose:'+counter.id;ticket.cup=person.held;ticket.machineId=null}person.held=null;clearTask(ctx);return true;
 }
 function serverCanFinish(cup,recipe){
