@@ -58,3 +58,13 @@
 .wasd-keys .k-w{grid-column:2;grid-row:1}.wasd-keys .k-a{grid-column:1;grid-row:2;animation-delay:.5s}.wasd-keys .k-s{grid-column:2;grid-row:2;animation-delay:1s}.wasd-keys .k-d{grid-column:3;grid-row:2;animation-delay:1.5s}
 @keyframes wasd-press{0%,20%,100%{transform:translateY(0);box-shadow:0 3px 0 #c9b48f,0 4px 6px #493e3426;background:#fffaf0}8%,14%{transform:translateY(3px);box-shadow:0 0 0 #c9b48f,0 1px 2px #493e3426;background:#ffe7a8}}
 @media(prefers-reduced-motion:reduce){.wasd-keys kbd{animation:none}}
+
+/* Wrong drink on the window: the bubble shakes, the wrong drink gets a soft red halo and a pill says why. */
+.customer-order.is-wrong{animation:order-wrong-shake .5s ease-in-out}
+.customer-order .order-items>span{border-radius:18px;transition:background .2s}
+.customer-order .order-items>span.wrong-item{background:#f6d8cf;box-shadow:0 0 0 6px #f6d8cf;animation:order-wrong-pulse .9s ease-in-out 3}
+.customer-order .order-wrong-note{padding:4px 12px;border-radius:99px;background:#f6d8cf;color:#b5503e;font:var(--weight-body) 14px/1.2 var(--font-body);--tracking:var(--tracking-body);white-space:nowrap}
+.customer-order .order-wrong-note[hidden]{display:none}
+@keyframes order-wrong-shake{0%,100%{translate:0}20%{translate:-8px}40%{translate:7px}60%{translate:-5px}80%{translate:3px}}
+@keyframes order-wrong-pulse{50%{background:#f2c3b6;box-shadow:0 0 0 9px #f2c3b6}}
+@media(prefers-reduced-motion:reduce){.customer-order.is-wrong,.customer-order .order-items>span.wrong-item{animation:none}}

@@ -34,6 +34,7 @@ const savedGame=launchRequest?.game??null;
 let saveMenu=null,gameStarted=false,changingGame=false;
 import {isDrink,isHotDrink,drinkColor,drinkName} from './drinks.js?v=barista-handoff1';
 import {tickAutoMatcha} from './matcha.js?v=barista-handoff1';
+import {createWrongOrderWatch} from './wrong-order.js?v=2';
 import {matchaLessonHint,matchaLessonPaused} from './matcha-onboarding.js?v=1';
 import {milkLessonHint,milkLessonPaused} from './milk-onboarding.js?v=lesson-copy1';
 import {createPauseMenu,createAudioSliders} from './pause-menu.js?v=back-chevron1';
@@ -74,7 +75,7 @@ import {tickAutoMilk,takeFridgeMilk} from './milk.js?v=ready-milk1';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
 import {createStationCloseups} from './closeups.js?v=lesson-copy2';
-import {createCafeAudio} from './audio.js?v=goal-done4';
+import {createCafeAudio} from './audio.js?v=wrong-order1';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=cat-customiser6';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=matcha-lesson1';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=tray-cups1';
@@ -766,7 +767,19 @@ function updateCustomers(dt){if(round.phase!=='playing'){nextOrderBubble.hidden=
  updateOrderBubble(nextOrderBubble,customers.upcoming,customerModels[customers.people.findIndex(p=>p.phase==='queued')]?.model,{next:true,hidden:edit.active||stationCloseups.active||!!phone?.active||!!shop?.active||catCustomisation.active});
  for(let i=0;i<angryBadges.length;i++){const el=angryBadges[i];el.hidden=edit.active||customers.people[i].phase!=='angry';if(!el.hidden){const model=customerModels[i].model,v=new THREE.Vector3(model.position.x,inFirstPerson()?2.05:2.68,model.position.z).project(camera);el.hidden=inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1);el.style.left=((v.x+1)*viewport.width/2)+'px';el.style.top=((1-v.y)*innerHeight/2)+'px'}}
  updateOrderBubble(orderBadge,customers.people[customers.active],customerModels[customers.active]?.model,{hidden:edit.active||customers.active<0});
+ updateWrongOrder();
  updatePatienceTip();}
+// auds: a wrong drink on the window makes the rat squeak and shake, and the bubble shows which drink is wrong and why.
+const wrongWatch=createWrongOrderWatch(),wrongShow={index:-1,until:0,timer:0};
+function updateWrongOrder(){
+ const wrong=round.phase==='playing'?wrongWatch.check(customers.people[customers.active],countertops.loose['order-counter']):null;
+ if(wrong){cafeAudio.wrongOrder?.();wrongShow.index=customers.active;wrongShow.until=time+.6;
+  const items=[...orderBadge.querySelectorAll('.order-items>span')];items.forEach((el,i)=>el.classList.toggle('wrong-item',i===wrong.index));
+  let note=orderBadge.querySelector('.order-wrong-note');if(!note){note=document.createElement('span');note.className='order-wrong-note';orderBadge.querySelector('.patience-meter').before(note)}note.textContent=wrong.note;note.hidden=false;
+  orderBadge.classList.remove('is-wrong');void orderBadge.offsetWidth;orderBadge.classList.add('is-wrong');
+  clearTimeout(wrongShow.timer);wrongShow.timer=setTimeout(()=>{orderBadge.classList.remove('is-wrong');note.hidden=true;orderBadge.querySelectorAll('.wrong-item').forEach(el=>el.classList.remove('wrong-item'))},2600)}
+ customerModels.forEach((c,i)=>{c.model.rotation.z=i===wrongShow.index&&time<wrongShow.until?Math.sin(time*48)*.09*(wrongShow.until-time)/.6:0});
+}
 // Points at the first rat whose patience is really ticking, once per saved game.
 let patienceTipTime=0;
 function updatePatienceTip(){const now=performance.now(),dt=patienceTipTime?Math.min(.5,(now-patienceTipTime)/1000):0;patienceTipTime=now;const person=customers.people[customers.active],waiting=round.phase==='playing'&&person?.phase==='waiting';

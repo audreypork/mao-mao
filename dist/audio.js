@@ -183,6 +183,17 @@ export function createCafeAudio(button){
   for(const [from,to] of [[350,650],[1000,1200]]){const filter=ctx.createBiquadFilter();filter.type='bandpass';filter.Q.value=5;filter.frequency.setValueAtTime(from,at);filter.frequency.linearRampToValueAtTime(to,at+.3);voice.connect(filter);filter.connect(envelope);filters.push(filter)}
   envelope.connect(fx);voice.start(at);voice.stop(at+.48);voice.onended=()=>{voice.disconnect();filters.forEach(f=>f.disconnect());envelope.disconnect()};
  }
+ // Wrong drink: a squeaky rat "uh-uh", two short falling vowel blips (synthesized, no sample).
+ function wrongOrder(){
+  if(muted||!ctx)return;
+  for(const [start,from,to] of [[0,520,430],[.2,430,300]]){
+   const at=ctx.currentTime+start,voice=ctx.createOscillator(),envelope=ctx.createGain(),filter=ctx.createBiquadFilter();
+   voice.type='sawtooth';voice.frequency.setValueAtTime(from,at);voice.frequency.linearRampToValueAtTime(to,at+.15);
+   filter.type='bandpass';filter.Q.value=4;filter.frequency.value=1300;
+   envelope.gain.setValueAtTime(0,at);envelope.gain.linearRampToValueAtTime(levels.voice*.9,at+.02);envelope.gain.exponentialRampToValueAtTime(.0001,at+.16);
+   voice.connect(filter);filter.connect(envelope);envelope.connect(fx);voice.start(at);voice.stop(at+.18);voice.onended=()=>{voice.disconnect();filter.disconnect();envelope.disconnect()};
+  }
+ }
  function slurp(){
   const at=ctx.currentTime,source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
   source.buffer=noise;filter.type='bandpass';filter.Q.value=3;filter.frequency.setValueAtTime(650,at);filter.frequency.exponentialRampToValueAtTime(1150,at+.18);filter.frequency.exponentialRampToValueAtTime(430,at+.48);
@@ -314,7 +325,7 @@ export function createCafeAudio(button){
   if(muted&&value>0)toggleSound();
  }
  function goalDone(){if(muted||!ctx)return;playSample('goalDone',.7)}
- return {goalDone,get muted(){return muted},get musicVolume(){return musicVolume},get sfxVolume(){return sfxVolume},setVolume,toggleSound,setTitleScreen,start,shiftMusic,stopCoffeeSounds,stopCloverSpeech,async cloverSpeak(syllable=0){
+ return {goalDone,wrongOrder,get muted(){return muted},get musicVolume(){return musicVolume},get sfxVolume(){return sfxVolume},setVolume,toggleSound,setTitleScreen,start,shiftMusic,stopCoffeeSounds,stopCloverSpeech,async cloverSpeak(syllable=0){
   // Original short vowel-like dog chatter, pitched per syllable; no sampled voices.
   const generation=cloverGeneration;try{await start();if(generation!==cloverGeneration||!ctx||ctx.state!=='running'||muted||document.hidden)return;
    const at=ctx.currentTime,osc=ctx.createOscillator(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
