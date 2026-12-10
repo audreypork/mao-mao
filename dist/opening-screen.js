@@ -57,12 +57,20 @@ window.maoOpening={
       // Loading done: straight into the main menu, once the running cat has had a moment on screen.
       // Always let the bar visibly run to the end before handing over.
       const wait=walkShownAt&&!heldOnce?Math.max(300,MIN_RUN-(performance.now()-walkShownAt)):0;
-      if(wait>0){const fill=progress.querySelector?.('span');if(fill){fill.style.transition='width .28s ease-out';fill.style.width='100%'}if(!holding){holding=true;setTimeout(()=>{holding=false;heldOnce=true;window.maoOpening.ready()},wait)}return}
+      if(wait>0){
+        // Build the menu's garden behind the loader now, and open the menu once it has drawn (at most 1.5s), so buttons and art arrive together.
+        window.maoOpening.showScene?.();
+        const fill=progress.querySelector?.('span');if(fill){fill.style.transition='width .28s ease-out';fill.style.width='100%'}
+        if(!holding){holding=true;const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+          Promise.all([sleep(wait),Promise.race([sceneDrawn,sleep(1500)])]).then(()=>{holding=false;heldOnce=true;window.maoOpening.ready()})}
+        return}
       stopWalk();
       screen.classList.add('is-loaded');
       progress.setAttribute('aria-valuenow','100');
       status.textContent='Your little café is ready.';
       window.maoOpening.showScene?.();
+      // Garden first, then the front cat pops up a beat later.
+      heroCue=performance.now()+380;titleScene?.revealHero?.(380);
       play.hidden=false;play.disabled=false;choices.hidden=false;settings.hidden=false;document.getElementById('openingSaved').disabled=!window.maoOpening.hasSaves?.();
       play.focus({preventScroll:true});
   }
@@ -79,18 +87,20 @@ play.addEventListener('click',()=>{
 retry.addEventListener('click',()=>location.reload());
 
 // The garden behind the main menu is decoration: if it can't load, the menu still works.
-let titleScene=null;
+let titleScene=null,heroCue=null,markSceneDrawn=()=>{};
+const sceneDrawn=new Promise(resolve=>markSceneDrawn=resolve);
 window.maoOpening.showScene=()=>{
   if(titleScene||leaving)return;
   const host=document.createElement('div');host.className='title-scene';host.setAttribute('aria-hidden','true');screen.prepend(host);
   titleScene={dispose(){host.remove()}};
-  import('./title-scene.js?v=cat-customiser6').then(({createTitleScene})=>{
+  import('./title-scene.js?v=hero-pop1').then(({createTitleScene})=>{
     if(leaving||!titleScene)return;
-    titleScene=createTitleScene(host,{reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches}).start();
+    titleScene=createTitleScene(host,{reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,holdHero:true}).start();
+    if(heroCue!==null)titleScene.revealHero(Math.max(0,heroCue-performance.now()));
     const dispose=titleScene.dispose;titleScene.dispose=()=>{dispose();host.remove()};
     // Fade and slide the garden in once its first frames are drawn, so building it never shows as a jump.
-    requestAnimationFrame(()=>requestAnimationFrame(()=>host.classList.add('is-shown')));
-  }).catch(error=>console.warn('Title garden unavailable',error));
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{host.classList.add('is-shown');markSceneDrawn()}));
+  }).catch(error=>{markSceneDrawn();console.warn('Title garden unavailable',error)});
 };
 window.maoOpening.stopScene=()=>{titleScene?.dispose();titleScene=null};
 
@@ -102,7 +112,7 @@ const walkReady=import('./loading-walk.js?v=mystery-cup1').then(({createLoadingW
   walk=createLoadingWalk(document.getElementById('openingWalk'),{reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});
   walkShownAt=performance.now();
   // Fetch the menu's garden while the cat runs, so the menu doesn't wait on the download.
-  import('./title-scene.js?v=cat-customiser6').catch(()=>{});
+  import('./title-scene.js?v=hero-pop1').catch(()=>{});
 }).catch(error=>console.warn('Loading walk unavailable',error));
 Promise.race([walkReady,new Promise(resolve=>setTimeout(resolve,1500))]).then(()=>{
   if(titleMusic&&titleMusic.paused&&titleMusic.readyState===0){titleMusic.preload='auto';titleMusic.load();titleMusic.tryPlay()}
