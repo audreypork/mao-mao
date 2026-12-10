@@ -5,8 +5,8 @@ export function createSaveMenu({store,getGame,canSave,canLoad=()=>true,onLaunch,
  document.body.append(dialog);const slots=dialog.querySelector('.save-slots'),status=dialog.querySelector('.save-status'),confirmation=dialog.querySelector('.save-confirm');
  let startup=false,pending=null,previousFocus=null;
  function confirm(text,action,label='Confirm'){pending=action;confirmation.querySelector('p').textContent=text;dialog.querySelector('.save-confirm-yes').textContent=label;confirmation.hidden=false;dialog.querySelector('.save-confirm-no').focus()}
- function run(action){try{action()}catch(error){status.textContent=error.message||'Could not save. Check that browser storage is available.'}}
- function save(id,occupied){const action=()=>{if(!canSave())throw Error('Save your game during kitchen preparation, between shifts.');store.save(id,getGame(),{overwrite:occupied});render();status.textContent='Game '+(id+1)+' saved.'};if(occupied)confirm('Overwrite Game '+(id+1)+' with your current café?',action,'Overwrite');else run(action)}
+ function run(action){try{action()}catch(error){status.textContent=(error.message||'Could not save. Check that browser storage is available').replace(/\.$/,'')}}
+ function save(id,occupied){const action=()=>{if(!canSave())throw Error('Save your game during kitchen preparation, between shifts.');store.save(id,getGame(),{overwrite:occupied});render();status.textContent='Game '+(id+1)+' saved'};if(occupied)confirm('Overwrite Game '+(id+1)+' with your current café?',action,'Overwrite');else run(action)}
  function launch(type,id,occupied){
   const action=()=>{if(!canLoad())throw Error('Load your game during kitchen preparation, between shifts.');onLaunch(type,id)};
   if(type==='new'&&occupied)confirm('Replace Game '+(id+1)+' with a new café? The previous save will be overwritten.',action,'Replace');
