@@ -42,7 +42,7 @@ import {needsGuidance,finishGuidance,guidanceSnapshot,restoreGuidance} from './s
 import {customerOrderArt} from './customer-order-art.js?v=barista-handoff1';
 import {orderDrinkPortrait} from './order-drink-portrait.js?v=order-bubble1';
 import {outputArt} from './station-output.js?v=barista-handoff1';
-import {createPhone} from './phone.js?v=figma-fonts1';
+import {createPhone} from './phone.js?v=cute-select1';
 import {createHiringCelebration,createStaffPose} from './hiring-celebration.js?v=cat-customiser4';
 let phone=null,machinePop=null;
 import {createMatchaUnlock} from './matcha-unlock.js?v=place-sell1';
