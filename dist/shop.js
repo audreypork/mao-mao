@@ -149,6 +149,6 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
   actions.append(buy);
  }
  function close(reason='programmatic'){root.close();onClose(reason)}
- root.querySelector('.shop-continue').onclick=()=>close('done');root.addEventListener('cancel',e=>{e.preventDefault();close()});
+ root.querySelector('.shop-continue').onclick=()=>close('done');root.addEventListener('cancel',e=>{e.preventDefault();close()});root.addEventListener('keydown',e=>{if(e.key!=='Escape'||!root.open)return;e.preventDefault();e.stopPropagation();if(!picker.hidden){showPicker(false);buyButton.focus();return}close()});
  return{get active(){return root.open},setVote(next,nextLooks={},nextRole='host'){vote=next;looks=nextLooks;role=nextRole;if(root.open)render()},setTab(next){if(next!==tab)jump(next)},open(){message.textContent='';render();root.showModal();jump(tab);nav.querySelector('[aria-current="location"]').focus()},close};
 }
