@@ -30,7 +30,18 @@ export function serviceCornerTargets(layout,piece,rotation){
 function go(ctx,counter,rotation,label){
  const {person}=ctx;person.task??={phase:'plan'};person.task.destinationLabel=label;
  const path=route(ctx,counter,rotation);if(!path){const piece=ctx.layout.find(p=>p.id===counter&&!p.stored),at=ctx.approach(ctx.layout,piece,rotation);person.blocked=at&&!inWorkArea(person.workArea,at)?label+' — outside my work area':label;return false}
- const point=serviceSpot(path.piece,path.target);if(!ctx.walk(point?{...path.target,point}:path.target))return false;ctx.facePiece(person,path.piece);return true;
+ const spot=standingSpot(ctx,path);if(!ctx.walk(spot))return false;ctx.facePiece(person,path.piece);return true;
+}
+// Where to stand: right up at the piece, or, when another worker already stands there
+// (a barista at its machine), reach in from the free side square beside them.
+function standingSpot(ctx,path){
+ const others=ctx.others??[],point=serviceSpot(path.piece,path.target),front=point??centerOf(path.target.column,path.target.row);
+ const taken=at=>others.some(o=>Math.hypot(o.x-at.x,o.z-at.z)<(o.clear??.5));
+ if(!taken(front))return point?{...path.target,point}:path.target;
+ for(const side of serviceCornerTargets(ctx.layout,path.piece,path.piece.kind==='counter'?path.piece.rotation:path.target.rotation??path.piece.rotation)){
+  const c=centerOf(side.column,side.row);if(!taken(c)&&ctx.workerPath(ctx.person,ctx.layout,side))return side;
+ }
+ return point?{...path.target,point}:path.target;
 }
 // Step right up to the piece like the player does, staying inside the approach square.
 // Corner reaches keep to the square's centre so nobody cuts across furniture.
