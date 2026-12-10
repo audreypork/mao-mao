@@ -35,7 +35,7 @@ let saveMenu=null,gameStarted=false,changingGame=false;
 import {isDrink,isHotDrink,drinkColor,drinkName} from './drinks.js?v=barista-handoff1';
 import {tickAutoMatcha} from './matcha.js?v=barista-handoff1';
 import {createWrongOrderWatch} from './wrong-order.js?v=3';
-import {matchaLessonHint,matchaLessonPaused} from './matcha-onboarding.js?v=1';
+import {matchaLessonHint,matchaLessonPaused} from './matcha-onboarding.js?v=2';
 import {milkLessonHint,milkLessonPaused} from './milk-onboarding.js?v=lesson-copy1';
 import {createPauseMenu,createAudioSliders} from './pause-menu.js?v=back-chevron1';
 let pauseMenu=null;
@@ -65,7 +65,7 @@ import {moveCharacter,clearOfPlayer,findPlayerSpawn} from './player-movement.js?
 import {createMultiplayer} from './multiplayer.js?v=tray-cups1-solo1';
 import {MULTIPLAYER_ENABLED} from './features.js?v=solo1';
 import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease,recoverHeldItem} from './multiplayer-state.js?v=tray-cups1';
-import {useStation} from './station-actions.js?v=tray-cups1';
+import {useStation} from './station-actions.js?v=matcha-milk1';
 import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser8';
 let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
 import {createEmotes} from './emotes.js?v=flop-fix2';
@@ -77,7 +77,7 @@ import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
 import {createStationCloseups} from './closeups.js?v=lesson-copy2';
 import {createCafeAudio} from './audio.js?v=pickup-snap2';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=cat-customiser6';
-import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=matcha-lesson1';
+import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=matcha-milk1';
 import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=no-overlap1';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=tray-cups1';
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=levels1';
@@ -789,7 +789,8 @@ function updateWrongOrder(){
 // Points at the first rat whose patience is really ticking, once per saved game.
 let patienceTipTime=0;
 function updatePatienceTip(){const now=performance.now(),dt=patienceTipTime?Math.min(.5,(now-patienceTipTime)/1000):0;patienceTipTime=now;const person=customers.people[customers.active],waiting=round.phase==='playing'&&person?.phase==='waiting';
- const eligible=waiting&&!orderBadge.hidden&&$('onboardingComplete').hidden&&!recipeTrainingPaused()&&!edit.active&&!stationCloseups.active&&!phone?.active&&!shop?.active&&!pauseMenu?.active&&!catCustomisation.active&&!document.hidden;
+ // auds: only once the bar has actually turned red.
+ const eligible=waiting&&customerMood(person).range==='unhappy'&&!orderBadge.hidden&&$('onboardingComplete').hidden&&!recipeTrainingPaused()&&!edit.active&&!stationCloseups.active&&!phone?.active&&!shop?.active&&!pauseMenu?.active&&!catCustomisation.active&&!document.hidden;
  patienceTip.update({eligible,personKey:waiting?customers.active+':'+customers.served:null,anchor:eligible?orderBadge.querySelector('.patience-meter').getBoundingClientRect():null,dt})}
 
 // The host owns all shared state. The guest owns only movement and a leased close-up.
