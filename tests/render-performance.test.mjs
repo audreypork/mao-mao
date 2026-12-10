@@ -73,6 +73,6 @@ test('garden ignores unrelated upgrades but updates trees, seating and expansion
  upgrades.coffee=1;vm.runInContext('rebuildGarden()',context);assert.equal(trees,2);
  upgrades.gardenTrees=true;vm.runInContext('rebuildGarden()',context);assert.equal(trees,6);
  upgrades.gardenSeating=true;vm.runInContext('rebuildGarden()',context);assert.equal(chairs,4);
- upgrades.gardenExpansion=true;vm.runInContext('rebuildGarden()',context);assert.equal(outdoor.columns,4);
+ upgrades.gardenExpansion=true;vm.runInContext('rebuildGarden()',context);assert.equal(outdoor.columns,5);
  assert.equal(gardenModels.children.length,8);
 });

@@ -76,15 +76,16 @@
 .hiring-redesign .phone-status .phone-battery{width:27px}
 .hiring-redesign button{transition:background-color .16s ease,color .16s ease,box-shadow .16s ease,transform .16s ease}
 @media(hover:hover){
- .hiring-redesign .primary:hover:not(:disabled){background:#456543;box-shadow:none}
- .hiring-redesign .secondary:hover:not(:disabled){background:#c5d4b5;box-shadow:none}
+ /* Same hover as every hand-cut button in the game: a touch lighter, lift and grow (buttons.css) */
+ .hiring-redesign .primary:hover:not(:disabled){background:var(--btn-green-hover,#648963)}
+ .hiring-redesign .secondary:hover:not(:disabled){background:#e3ebd6}
  .hiring-redesign .back-link:hover:not(:disabled){color:#29492d}
  .hiring-redesign .phone-close:hover:not(:disabled),.hiring-redesign .staff-remove:hover:not(:disabled){background:#d7e1c9;color:#29492d}
  .hiring-redesign .staff-row-heading:hover:not(:disabled){background:#fffaf0;box-shadow:none}
 }
 .hiring-redesign button:active:not(:disabled){transform:none;box-shadow:none}
-.hiring-redesign .primary:active:not(:disabled){background:#3c5b3b}
-.hiring-redesign .secondary:active:not(:disabled){background:#b8caa5}
+.hiring-redesign .primary:active:not(:disabled){background:#4c6e4b}
+.hiring-redesign .secondary:active:not(:disabled){background:#cbd8bb}
 @media(prefers-reduced-motion:reduce){.hiring-redesign button{transition:none}.hiring-redesign button:hover:not(:disabled),.hiring-redesign button:active:not(:disabled){transform:none}}
 
 /* Three readable choices; artwork and feedback stay inside their rounded cards. */
