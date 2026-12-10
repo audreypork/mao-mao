@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {initialCustomers,tickCustomers} from '../dist/customers.js';
 import {phoneHarness} from './helpers/phone-dom.mjs';
-import {createShiftSummary,shiftReceipt,tallySteps} from '../dist/shift-summary.js';
+import {createShiftSummary,shiftReceipt,tallySteps,tallyTimes} from '../dist/shift-summary.js';
 
 test('receipt tracks actual payments by drink, including partial orders and patience pricing',()=>{
  const customers=initialCustomers(),kitchen={loose:{},returns:[]};
@@ -48,6 +48,7 @@ test('shift results use a visual goal with gentle copy and no shortfall line',()
 
 test('the tally adds each drink line in turn, then takes off wages, with a click per line',()=>{
  assert.deepEqual(tallySteps({rows:[{name:'Latte',count:2,earned:12},{name:'Matcha',count:1,earned:10}],costs:5}).map(s=>[s.name,s.amount,s.total]),[['Latte × 2','$12',12],['Matcha × 1','$10',22],['Wages','−$5',17]]);
+ assert.deepEqual(tallyTimes([{},{},{},{},{},{},{cost:true}]),[300,420,540,660,1000,1120,1460]);
  const h=phoneHarness(createShiftSummary),ticks=[];let goals=0;
  try{
   const ui=h.make({onOK(){},onTally:(step,kind)=>ticks.push(kind),onGoal:()=>goals++});
@@ -55,9 +56,9 @@ test('the tally adds each drink line in turn, then takes off wages, with a click
   ui.phone.show({earned:22,shiftCosts:5,target:20,result:'passed'},customers);
   const amount=ui.nodes.get('.shift-goal-numbers strong'),fill=ui.nodes.get('.shift-goal-track').querySelector('span');
   assert.equal(amount.textContent,'$0');assert.deepEqual(ticks,[]);
-  h.advance(400);assert.deepEqual(ticks,['sale']);assert.equal(amount.textContent,'$12');assert.equal(fill.style.width,'60%');
-  h.advance(290);assert.equal(amount.textContent,'$22');assert.equal(fill.style.width,'100%');assert.equal(goals,1);
-  h.advance(290);assert.deepEqual(ticks,['sale','sale','cost']);assert.equal(amount.textContent,'$17');
+  h.advance(300);assert.deepEqual(ticks,['sale']);assert.equal(amount.textContent,'$12');assert.equal(fill.style.width,'60%');
+  h.advance(120);assert.equal(amount.textContent,'$22');assert.equal(fill.style.width,'100%');assert.equal(goals,1);
+  h.advance(340);assert.deepEqual(ticks,['sale','sale','cost']);assert.equal(amount.textContent,'$17');
   ui.phone.close();ui.phone.show({earned:22,shiftCosts:5,target:20,result:'passed'},customers);ui.phone.close();h.advance(5000);
   assert.equal(ticks.length,3);
  }finally{h.restore()}
