@@ -40,7 +40,7 @@ export function matchaLessonHint(kitchen,{near=null,fridgeOpen=false}={}){
   }
   if(!prep.poured)return prep.automatic?hint('matcha','It’s whisking...'):hint('matcha','Make the matcha','Press F to use');
   if(held)return hint('counter','Put down what you’re holding');
-  return hint('matcha','Pick up your matcha','Press F to pick up');
+  return hint('matcha','Pick up your matcha','Press F to get your matcha');
  }
  if(held==='clean')return hint('matcha','Go to matcha station','Press F to put the cup down');
  if(held)return hint('counter','Put down what you’re holding');

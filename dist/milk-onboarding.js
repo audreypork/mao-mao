@@ -19,8 +19,8 @@ export function milkLessonHint(kitchen,{near=null,fridgeOpen=false,extraHeld=nul
  const hint=(target,text,action)=>({target,canInteract:!!action,text:near===target&&action? action:text});
  if(held==='latte')return hint('order-counter','Walk to Rat','Press F to serve');
  if(extraHeld==='latte')return hint('order-counter','Help your friend serve the Rat');
- if(brews.some(b=>b.drink==='latte'))return hint('coffee','Pick up your coffee','Press F to pick up');
- const ready=loose.find(([,item])=>item==='latte');if(ready)return hint(ready[0],'Pick up your coffee','Press F to pick up');
+ if(brews.some(b=>b.drink==='latte'))return hint('coffee','Pick up your coffee','Press F to get your coffee');
+ const ready=loose.find(([,item])=>item==='latte');if(ready)return hint(ready[0],'Pick up your coffee','Press F to get your coffee');
  if(held==='milk')return hint('coffee','Walk to coffee machine','Press F to add');
  if(held==='coffee')return hint('coffee','Walk to coffee machine','Press F to put it back');
  if(held&&held!=='clean')return hint('counter','Put down what you’re holding');
