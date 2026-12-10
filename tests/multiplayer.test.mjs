@@ -34,6 +34,8 @@ test('manual coffee transfers back to host extraction, another player serves it 
 test('unfinished washing transfers without being reset; codes and positions are bounded',()=>{
  const state=kitchen();state.sinkCup='dirty';const remote=structuredClone(state);remote.washRemaining=1.2;remote.washDetail={soaped:true,marks:Array(6).fill(.5),rinse:0};
  applyStationPatch(state,'sink',stationPatch(remote,'sink'));assert.equal(state.washRemaining,1.2);assert.equal(state.washDetail.soaped,true);
+ const keyed=kitchen();keyed.sinkCup='dirty';const remoteKeys=structuredClone(keyed);remoteKeys.washDetail={soaped:true,marks:[0,0,0,1,1,1,1,1],keys:['up','down','left','right','up','up','down','left'],rinse:0};
+ applyStationPatch(keyed,'sink',stationPatch(remoteKeys,'sink'));assert.deepEqual(keyed.washDetail.keys,remoteKeys.washDetail.keys);
  assert.equal(validCode('CATCAFE'),true);assert.equal(validCode(''),false);assert.equal(validCode('<script>'),false);
  assert.equal(validPose({x:0,z:1,angle:2}),true);assert.equal(validPose({x:NaN,z:1,angle:2}),false);
 });
