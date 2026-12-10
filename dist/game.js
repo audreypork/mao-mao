@@ -320,12 +320,15 @@ function updateKitchenDragHint(){
  if(hint.hidden){kitchenTipCard.hide();return}
  kitchenTipCard.show({...KITCHEN_TIP,picture:kitchenTipPicture()});placeKitchenTipCard();
 }
-// auds (Dec 10): the card floats beside your cat, where you're already looking.
+// auds (Dec 10): the card sits on the floor just in front of the movable counter nearest your cat, so it reads as "move this one". Empty counters first, so the card never hides a machine.
 function placeKitchenTipCard(){
  const card=kitchenTipCard.element;card.classList.add('beside-cat');
- const rect=canvas.getBoundingClientRect(),p=new THREE.Vector3(player.x,1.3,player.z).project(camera);
+ const movable=layout.filter(p=>p.kind==='counter'&&!p.stored&&!p.fixed&&furniture.get(p.id)),empty=movable.filter(p=>!countertops.stations.some(st=>st.counter===p.id)),counters=empty.length?empty:movable;
+ const near=counters.map(p=>({p,m:furniture.get(p.id)})).sort((a,b)=>Math.hypot(a.m.position.x-player.x,a.m.position.z-player.z)-Math.hypot(b.m.position.x-player.x,b.m.position.z-player.z))[0];
+ const anchor=near?near.m.position:{x:player.x,y:0,z:player.z};
+ const rect=canvas.getBoundingClientRect(),p=new THREE.Vector3(anchor.x,0,anchor.z+.9).project(camera);
  const x=rect.left+(p.x+1)*rect.width/2,y=rect.top+(1-p.y)*rect.height/2,w=card.offsetWidth,h=card.offsetHeight;
- const left=Math.max(16,Math.min(innerWidth-w-16,x+56)),top=Math.max(110,Math.min(innerHeight-h-140,y-h/2));
+ const left=Math.max(16,Math.min(innerWidth-w-16,x-w/2)),top=Math.max(110,Math.min(innerHeight-h-140,y+10));
  card.style.left=left+'px';card.style.top=top+'px';
 }
 function updateMilkLessonHint(){
