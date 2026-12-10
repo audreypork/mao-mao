@@ -29,7 +29,7 @@ function rig(skin,shirt,trousers,shoes){
  return{model,body,limbs};
 }
 const ink='#302720';
-export const CAT_EXPRESSIONS=['relaxed','happy','curious','sleepy','button','sparkle','wink','googly','blep','gremlin','dead'];
+export const CAT_EXPRESSIONS=['relaxed','happy','curious','sleepy','button','sparkle','wink','googly','blep','gremlin','dead','sad'];
 function face(head,skin,cat=false,customMuzzle=false){
  if(!cat){for(const side of [-1,1]){oval(head,ink,side*.15,.018,.34,.052,.068,.021);oval(head,'#f7e4cd',side*.15-.011,.041,.36,.009,.012,.004);oval(head,'#da9987',side*.24,-.075,.286,.036,.018,.008)}oval(head,skin,0,-.075,.364,.027,.018,.016);curve(head,ink,[[-.024,-.125,.344],[0,-.136,.342],[.024,-.125,.344]],.0045);return}
  for(const side of [-1,1])furPatch(head,'#e99389',side*.25,-.085,.040,.018);
@@ -79,17 +79,19 @@ function face(head,skin,cat=false,customMuzzle=false){
     curve(eye,ink,[[-.070,-.01,.022],[-.037,.034,.028],[0,.048,.031],[.037,.034,.028],[.070,-.01,.022]],.010);
    }else{
     // A gently lowered upper lid and fuller pupils keep the whites from reading as surprise.
-    const height=name==='sleepy'?.044:name==='curious'?(side<0?.092:.067):.075;
+    const height=name==='sleepy'||name==='sad'?.044:name==='curious'?(side<0?.092:.067):.075;
     const shape=new THREE.Shape();shape.moveTo(-.095,.015);shape.quadraticCurveTo(0,height*.70,.095,.015);shape.bezierCurveTo(.10,-height,-.10,-height,-.095,.015);
     const white=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.017,bevelEnabled:true,bevelSize:.005,bevelThickness:.006,bevelSegments:3,steps:1,curveSegments:20}),material('#fff8ed'));eye.add(white);
     const py=name==='sleepy'?-.013:-.014,ph=name==='sleepy'?.024:.045;
     oval(eye,ink,name==='curious'?.018:-side*.004,py,.026,.044,ph,.012);
     oval(eye,'#ffffff',(name==='curious'?.018:-side*.004)-.011,py+.014,.037,.007,.008,.002);
     if(name==='curious')curve(root,ink,[[x-.055,.135,.33],[x,.15+(side<0?.025:0),.34],[x+.055,.14,.33]],.006);
+    // Worried brows: the inner ends lift toward the middle of the face.
+    if(name==='sad')curve(root,ink,[[x+side*.06,.098,.345],[x,.118,.352],[x-side*.05,.148,.345]],.008);
    }
   }
   if(customMuzzle)continue;
-  const smile=name==='happy'?.029:name==='relaxed'?.013:0;
+  const smile=name==='happy'?.029:name==='relaxed'?.013:name==='sad'?-.016:0;
   curve(root,ink,[[0,-.09,.376],[0,-.112,.368],[-.025,-.132,.364],[-.050,-.128+smile,.358]],.0045);
   curve(root,ink,[[0,-.112,.368],[.025,-.132,.364],[.050,-.128+smile,.358]],.0045);
  }
