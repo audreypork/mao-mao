@@ -79,15 +79,15 @@ function face(head,skin,cat=false,customMuzzle=false){
     curve(eye,ink,[[-.070,-.01,.022],[-.037,.034,.028],[0,.048,.031],[.037,.034,.028],[.070,-.01,.022]],.010);
    }else{
     // A gently lowered upper lid and fuller pupils keep the whites from reading as surprise.
-    const height=name==='sleepy'||name==='sad'?.044:name==='curious'?(side<0?.092:.067):.075;
+    const height=name==='sleepy'?.044:name==='sad'?.07:name==='curious'?(side<0?.092:.067):.075;
     const shape=new THREE.Shape();shape.moveTo(-.095,.015);shape.quadraticCurveTo(0,height*.70,.095,.015);shape.bezierCurveTo(.10,-height,-.10,-height,-.095,.015);
     const white=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.017,bevelEnabled:true,bevelSize:.005,bevelThickness:.006,bevelSegments:3,steps:1,curveSegments:20}),material('#fff8ed'));eye.add(white);
     const py=name==='sleepy'?-.013:-.014,ph=name==='sleepy'?.024:.045;
     oval(eye,ink,name==='curious'?.018:-side*.004,py,.026,.044,ph,.012);
     oval(eye,'#ffffff',(name==='curious'?.018:-side*.004)-.011,py+.014,.037,.007,.008,.002);
+    // Sad eyes droop toward their outer corners instead of using brows.
+    if(name==='sad')eye.rotation.z=-side*.45;
     if(name==='curious')curve(root,ink,[[x-.055,.135,.33],[x,.15+(side<0?.025:0),.34],[x+.055,.14,.33]],.006);
-    // Worried brows: the inner ends lift toward the middle of the face.
-    if(name==='sad')curve(root,ink,[[x+side*.06,.098,.345],[x,.118,.352],[x-side*.05,.148,.345]],.008);
    }
   }
   if(customMuzzle)continue;
