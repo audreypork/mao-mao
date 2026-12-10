@@ -350,7 +350,7 @@ export function createCafeAudio(button){
   // Start buttons pop (the title Start adds the cat-smile shine) and whoosh once their screen leaves (game.js);
   // the start-shift mug whooshes; main buttons click; minor controls get the light click.
   try{if(kind==='whoosh'){await start();if(ctx?.state==='running'&&!muted&&!document.hidden)playSample('whoosh',.5);return}
-   if(kind==='start'||kind==='title'){await start();if(!ctx||ctx.state!=='running'||muted||document.hidden)return;if(!samples.titlePop)await sampleLoads.titlePop;playSample('titlePop',.55);if(kind==='title')playSample('smile',.3,ctx.currentTime+.05);return}
+   if(kind==='start'||kind==='title'||kind==='pop'){await start();if(!ctx||ctx.state!=='running'||muted||document.hidden)return;if(!samples.titlePop)await sampleLoads.titlePop;playSample('titlePop',.55);if(kind==='title')playSample('smile',.3,ctx.currentTime+.05);return}
    const name=kind==='key'?'whoosh':kind==='select'?'select':'click';await start();if(!ctx||ctx.state!=='running'||muted||document.hidden)return;if(!samples[name])await sampleLoads[name];if(kind==='key')playSample(name,.5);else if(kind==='select')playSample(name,.8);else{playSample(name,.9);pop(170,.12)}}catch{/* Buttons must never depend on audio. */}
  },sinkWater,async trash(){
   try{await start();if(!ctx||ctx.state!=='running'||muted||document.hidden)return;quietDropUntil=ctx.currentTime+.4;playSample('bin',.5)}catch{/* The bin must never depend on audio. */}
@@ -389,6 +389,8 @@ export function createCafeAudio(button){
   if(paused)sinkWater(false);
   const now=ctx?.currentTime??0,current={held:state.held,out:state.loose?.['order-counter'],brew:state.brew?.remaining??null,sink:state.sinkCup,brew2:state.brew2?.remaining??null,sink2:state.sinkCup2,money:customers.money,returns:state.returns.length,phases:customers.people.map(p=>p.phase)};
   const machines=state.machineVersion?state.stations.filter(m=>m.slots):null;
+  // Milk dropped into a coffee machine or matcha (by you or staff) starts a steam timer: pour sound when one appears.
+  current.milkIn=machines?machines.flatMap(m=>[...(m.milk?.remaining>0?[m.id+':milk']:[]),...(m.slots??[]).flatMap((slot,i)=>slot.production?.milkRemaining>0?[m.id+':'+i]:[])]):[...(state.milk?.remaining>0?['milk']:[]),...(state.matcha?.milkRemaining>0?['matcha']:[])];
   if(machines)current.outputs=Object.fromEntries(machines.flatMap(m=>m.slots.map((slot,i)=>[m.id+':'+i,slot.production==='clean'||!!(slot.production&&(slot.production.poured||(!slot.production.manual&&slot.production.remaining===0)))])));
   const audible=ctx?.state==='running'&&!muted&&!paused;
   if(ctx){machine('milk',audible&&((machines?machines.some(m=>m.milk?.remaining>0||m.slots?.some(s=>s.production?.milkRemaining>0)):state.milk?.remaining>0)||(state.staff?.members??(state.staff?.hired?[state.staff]:[])).some(p=>p.onDuty&&p.task?.phase==='steam')));machine('steam',audible&&(machines?machines.filter(m=>m.type==='coffee').flatMap(m=>m.slots.map(s=>s.production)):[state.brew,state.brew2]).some(b=>b&&b.remaining>0&&!b.manual&&!b.waiting));machine('wash',audible&&(machines?machines.some(m=>m.type==='sink'&&m.slots.some(s=>s.production==='dirty')&&(m.level>1||washing)):washing&&(current.sink==='dirty'||current.sink2==='dirty')))}
@@ -397,6 +399,7 @@ export function createCafeAudio(button){
    if(current.money>previous.money)happyCustomer();
    const coffeeToOut=['coffee','matcha'].includes(previous.held)&&(current.out===previous.held&&previous.out!==previous.held||current.money>previous.money);
    if(previous.held&&current.held&&addColdMilk(previous.held)===current.held)milkPour();
+   if(current.milkIn.some(key=>!previous.milkIn?.includes(key)))milkPour();
    if(!previous.held&&current.held){itemPop(true);if(current.held==='milk')rustle(.12,.10,650)}
    if(previous.held&&!current.held&&!coffeeToOut)itemPop(false);
    if(machines?Object.entries(current.outputs).some(([id,ready])=>ready&&previous.outputs?.[id]===false):(current.brew===0&&previous.brew>0)||(current.sink==='clean'&&previous.sink==='dirty')||(current.brew2===0&&previous.brew2>0)||(current.sink2==='clean'&&previous.sink2==='dirty'))pop(190,levels.ready);
