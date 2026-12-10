@@ -1,9 +1,9 @@
 import {withTrayPickup,isTrayCup} from './tray.js?v=tray-cups1';
 import {matchaSlot,machineView} from './machines.js?v=machine-rewards1';
 import {coffeeLessonHint} from './coffee-onboarding.js?v=no-stops1';
-import {matchaLessonHint} from './matcha-onboarding.js?v=5';
+import {matchaLessonHint} from './matcha-onboarding.js?v=6';
 import {milkLessonHint} from './milk-onboarding.js?v=get-coffee1';
-import {iceDrink,isDrink} from './drinks.js?v=barista-handoff1';
+import {iceDrink,isDrink} from './drinks.js?v=matcha-heart1';
 import {startAutoMilk,returnFridgeMilk,addFridgeMilk} from './milk.js?v=ready-milk1';
 import {stationAt,interactCup} from './stations.js?v=counter-front1';
 // One synchronous transaction, shared by the host's and guest's action requests.

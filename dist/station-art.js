@@ -2,7 +2,7 @@ import {createCupContents} from './cup-contents.js?v=mystery-cup1';
 import {createCupShell,createCupDirt} from './cup-model.js?v=mystery-cup1';
 import {createSteam} from './drink-steam.js?v=barista-handoff1';
 import {cupGlass} from './cup-glass.js?v=barista-handoff1';
-import {isHotDrink} from './drinks.js?v=barista-handoff1';
+import {isHotDrink} from './drinks.js?v=matcha-heart1';
 export function stationArt({THREE,group,box,cylinder,torus,pipe,M,mat,label}){
  const steel=mat('stationSteel','#aab8b5',.27,.65),dark=mat('basin','#536b69',.35,.3);
  // Soft rounded edges for the coffee machine and grinder, matching the coffee close-up.

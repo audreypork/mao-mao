@@ -1,4 +1,4 @@
-import {isDrink} from './drinks.js?v=barista-handoff1';
+import {isDrink} from './drinks.js?v=matcha-heart1';
 import {machineView} from './machines.js?v=machine-rewards1';
 // Only the station being used may be changed by its remote operator.
 export const SESSION_VERSION=29;

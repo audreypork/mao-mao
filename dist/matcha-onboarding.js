@@ -1,26 +1,59 @@
 import {fridgeAvailable} from './fridge.js?v=machine-rewards1';
-import {containsIngredient,canAddIngredient} from './recipes.js?v=barista-handoff1';
-import {isDrink} from './drinks.js?v=barista-handoff1';
+import {containsIngredient,canAddIngredient,availableRecipes} from './recipes.js?v=barista-handoff1';
+import {isDrink} from './drinks.js?v=matcha-heart1';
 // auds: the first order after the matcha station arrives is a matcha latte, with its own lesson card.
 // Stored with the kitchen so saves keep it; retried next shift if it was never finished.
 const hasMatchaStation=kitchen=>!!kitchen.stations?.some(s=>(s.type??s.id)==='matcha'&&s.counter!==null);
+// auds (Dec 10): matcha drinks arrive one at a time, each with its own lesson card the first time it's ordered:
+// matcha latte (the shift the station arrives), then plain matcha, then dirty matcha latte, one per shift.
+export const MATCHA_LADDER=['matcha-latte','matcha','dirty-matcha-latte'];
+const MATCHA_TITLES={'matcha-latte':'Make a matcha latte',matcha:'Make a plain matcha','dirty-matcha-latte':'Make a dirty matcha latte'};
+export const matchaLessonTitle=drink=>MATCHA_TITLES[drink]??'Make a matcha';
+const lessonDrink=lesson=>lesson.drink??(lesson.milk?'matcha-latte':'matcha');
+export function learnedMatcha(kitchen){
+ const lesson=kitchen.matchaLesson;if(!lesson)return null;
+ const learned=new Set(lesson.learned??[]);if(lesson.complete)learned.add(lessonDrink(lesson));
+ return [...learned];
+}
+// Matcha drinks customers may order. Before any matcha lesson (older saves, tests) every recipe is allowed.
+export function matchaOnMenu(kitchen,drink){
+ const base=drink?.replace('iced-','');if(!MATCHA_LADDER.includes(base))return true;
+ const learned=learnedMatcha(kitchen);return !learned||learned.includes(base);
+}
 export function firstMatchaOrder(kitchen){
- if(!hasMatchaStation(kitchen)||kitchen.matchaLesson?.complete)return false;
- kitchen.matchaLesson={complete:false,started:false,milk:fridgeAvailable(kitchen)};
- return true;
+ if(!hasMatchaStation(kitchen))return false;
+ const lesson=kitchen.matchaLesson,learned=learnedMatcha(kitchen)??[];
+ // An unfinished lesson is retried next shift with the same drink.
+ if(lesson&&!lesson.complete){lesson.started=false;return lessonDrink(lesson)}
+ const available=availableRecipes(kitchen),drink=MATCHA_LADDER.find(d=>!learned.includes(d)&&available.includes(d));
+ if(!drink)return false;
+ kitchen.matchaLesson={drink,complete:false,started:false,milk:containsIngredient(drink,'milk'),learned};
+ return drink;
 }
 export function matchaLessonPaused(kitchen,customers){
  const lesson=kitchen.matchaLesson;if(!lesson||lesson.complete)return false;
  const customer=customers.people[0];
- if(['matcha','matcha-latte'].includes(customer?.order)&&customer.phase==='waiting')lesson.started=true;
+ if(customer?.order===lessonDrink(lesson)&&customer.phase==='waiting')lesson.started=true;
  if(lesson.started&&customer?.phase!=='waiting'){lesson.complete=true;return false}
  return !!lesson.started;
 }
 const matchaPreps=kitchen=>kitchen.machineVersion?kitchen.stations.filter(m=>m.type==='matcha').flatMap(m=>m.slots.map(s=>s.production)).filter(Boolean):[kitchen.matcha].filter(Boolean);
+const coffeePreps=kitchen=>kitchen.machineVersion?kitchen.stations.filter(m=>m.type==='coffee').flatMap(m=>m.slots.map(s=>s.production)).filter(Boolean):[kitchen.brew,kitchen.brew2].filter(Boolean);
 export function matchaLessonHint(kitchen,{near=null,fridgeOpen=false}={}){
  const lesson=kitchen.matchaLesson;if(!lesson?.started||lesson.complete)return null;
- const held=kitchen.held,wantsMilk=lesson.milk;
+ const held=kitchen.held,wantsMilk=lesson.milk,wantsCoffee=containsIngredient(lessonDrink(lesson),'coffee');
  const hint=(target,text,action)=>({target,canInteract:!!action,text:near===target&&action?action:text});
+ // Dirty matcha latte: make the matcha latte you already know, then add a coffee shot at the coffee machine.
+ if(wantsCoffee){
+  const brew=coffeePreps(kitchen).find(b=>containsIngredient(b.drink,'matcha'));
+  if(brew){
+   if(!brew.manual&&brew.remaining<=0)return held?hint('counter','Put down what you’re holding'):hint('coffee','Pick up your drink','Press F to get your drink');
+   if(!brew.manual)return hint('coffee','It’s brewing...');
+   return (brew.prep??0)>0?hint('coffee','Finish making the coffee'):hint('coffee','Make the coffee','Press F to use');
+  }
+  if(isDrink(held)&&containsIngredient(held,'matcha')&&containsIngredient(held,'milk')&&!containsIngredient(held,'coffee'))return hint('coffee','Walk to coffee machine','Press F to add coffee');
+  if(isDrink(held)&&containsIngredient(held,'coffee')&&!containsIngredient(held,'matcha'))return hint('matcha','Go to matcha station','Press F to add matcha');
+ }
  const needsMilk=drink=>wantsMilk&&!containsIngredient(drink,'milk')&&canAddIngredient(drink,'milk')&&!containsIngredient(drink,'ice');
  // auds: steamed milk goes in AT the station. Fridge milk on a carried matcha makes it cold, so a plain
  // matcha in hand goes back on the station instead.

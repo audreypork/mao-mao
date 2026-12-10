@@ -166,10 +166,21 @@ test('previous machine saves retain capacity and cup progress after tier migrati
 
 test('owned matcha stations can buy $60 automation without an $80 profit record',async()=>{
  const {machineCatalogue}=await import('../dist/machine-shop.js');
- const s=fresh();s.upgrades.matcha=true;add(s,'matcha','matcha',1,'counter-2');
+ const s=fresh();s.upgrades.matcha=true;add(s,'matcha','matcha',1,'counter-2');s.matchaSold=10;
  const item=machineCatalogue(s,4,60).find(i=>i.id==='machine:upgrade:matcha');assert.ok(!item.locked);assert.equal(item.price,60);
  const wallet={money:39};assert.equal(purchaseMachine(s,wallet,item.id,null,4,60).ok,false);assert.equal(wallet.money,39);
  wallet.money=60;assert.equal(purchaseMachine(s,wallet,item.id,null,4,60).ok,true);assert.equal(wallet.money,0);assert.equal(s.stations.at(-1).level,2);
+});
+
+test('the first matcha upgrade stays locked until 10 matcha drinks are sold by hand',async()=>{
+ const {machineCatalogue}=await import('../dist/machine-shop.js');
+ const s=fresh();s.upgrades.matcha=true;add(s,'matcha','matcha',1,'counter-2');
+ const find=()=>machineCatalogue(s,4,60).find(i=>i.id==='machine:upgrade:matcha');
+ assert.equal(find().locked,'Sell 10 more matchas');
+ const wallet={money:500};assert.equal(purchaseMachine(s,wallet,find().id,null,4,60).ok,false);assert.equal(wallet.money,500);
+ s.matchaSold=9;assert.equal(find().locked,'Sell 1 more matcha');
+ s.matchaSold=10;assert.equal(find().locked,undefined);assert.equal(purchaseMachine(s,wallet,find().id,null,4,60).ok,true);
+ assert.equal(find().locked,undefined,'later matcha levels are never locked');
 });
 
 test('automatic coffee and matcha return original cups without affecting other slots or machines',()=>{

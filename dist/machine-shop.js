@@ -3,6 +3,10 @@ import {createMachine,slotCount,bindMachineAliases} from './machines.js?v=machin
 const names={coffee:'Coffee machine',matcha:'Matcha station',sink:'Sink',cups:'Cup station',counter:'Counter',bin:'Bin',fridge:'Fridge','ice-dispenser':'Ice dispenser'};
 const fixtures=['fridge','ice-dispenser','counter','bin'];
 const about={bin:'Throw away waste',fridge:'Keeps milk cold','ice-dispenser':'Ice for cold drinks',counter:'Work surface',cups:'5 clean cups'};
+// auds: the matcha station arrives with enough cash to automate it straight away. Make players earn it first:
+// the first matcha upgrade unlocks after selling a few matcha drinks by hand (counted on the kitchen, so saves keep it).
+export const MATCHA_UPGRADE_SALES=10;
+export function matchaUpgradeLock(kitchen,machine){if(machine.type!=='matcha'||machine.level!==1)return null;const left=MATCHA_UPGRADE_SALES-(kitchen.matchaSold??0);return left>0?'Sell '+left+' more matcha'+(left===1?'':'s'):null}
 export const resaleValue=m=>m.purchaseValue??((m.id==='coffee'||m.id==='sink'||fixtures.includes(m.kind)||m.id==='cups')?0:30);
 const artFor=type=>type==='matcha'||type==='cups'||fixtures.includes(type)?type:type+'0';
 export function machineCatalogue(kitchen,roundNumber=null,bestProfit=0,layout=[]){
@@ -17,7 +21,7 @@ export function machineCatalogue(kitchen,roundNumber=null,bestProfit=0,layout=[]
  // What a machine does AT each level: 1 manual, 2 automatic, 3 faster, 4 two at once, 5 three at once.
  const makes={coffee:'Makes coffee',sink:'Washes cups',matcha:'Whisks matcha'};
  const benefit=(type,level)=>level===1?makes[type]??'Makes drinks':level===2?(makes[type]??'Makes drinks')+' automatically':level===3?'Works 50% faster':(verb[type]??'Make')+' '+(level-2)+' '+(thing[type]??'drinks')+' at once';
- for(const m of kitchen.stations.filter(m=>m.slots))items.push({id:'machine:upgrade:'+m.id,title:names[m.type],description:benefit(m.type,m.level),currentLevel:m.level,nextDescription:m.level<5?benefit(m.type,m.level+1):null,nextArt:m.type==='matcha'?'matcha-auto':m.type+Math.min(3,m.level),ownedMachine:true,sellId:m.id,sellPrice:resaleValue(m),maxed:m.level===5,price:m.type==='matcha'&&m.level===1?60:[0,25,75,100,150][m.level],tab:'Stations',art:m.type==='matcha'?(m.level===1?'matcha':'matcha-auto'):m.type+Math.min(3,m.level-1),machine:true});
+ for(const m of kitchen.stations.filter(m=>m.slots))items.push({id:'machine:upgrade:'+m.id,title:names[m.type],description:benefit(m.type,m.level),currentLevel:m.level,nextDescription:m.level<5?benefit(m.type,m.level+1):null,nextArt:m.type==='matcha'?'matcha-auto':m.type+Math.min(3,m.level),ownedMachine:true,sellId:m.id,sellPrice:resaleValue(m),maxed:m.level===5,...(matchaUpgradeLock(kitchen,m)?{locked:matchaUpgradeLock(kitchen,m)}:{}),price:m.type==='matcha'&&m.level===1?60:[0,25,75,100,150][m.level],tab:'Stations',art:m.type==='matcha'?(m.level===1?'matcha':'matcha-auto'):m.type+Math.min(3,m.level-1),machine:true});
  for(const p of kitchen.stations.filter(m=>m.id==='cups')){const five=kitchen.upgrades?.cups===5;items.push({id:five?'machine:owned:'+p.id:'cups',title:'Cup holder',description:(five?5:3)+' clean cups',nextDescription:five?null:'5 clean cups',currentLevel:five?2:1,maxLevel:2,ownedMachine:true,maxed:five,price:30,sellId:p.id,sellPrice:resaleValue(p),tab:'Stations',art:'cups',machine:true});}
  // Fixtures you can own several of share one card: how many you have, buy another, sell one.
  for(const kind of fixtures){

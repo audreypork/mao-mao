@@ -1,3 +1,4 @@
+import {matchaLessonTitle} from './matcha-onboarding.js?v=6';
 // The lesson's step card under the cash bar: a goal heading, the current step and a small picture of
 // the thing to use. Pictures come from the game's own shop portraits and order-card drink art.
 export function lessonGoal(kitchen){
@@ -5,11 +6,11 @@ export function lessonGoal(kitchen){
  if(coffee&&!coffee.complete)return coffee.washing?'Clean up':'Make a coffee';
  if(kitchen.iceLesson?.started&&!kitchen.iceLesson.complete)return 'Make an iced coffee';
  if(kitchen.milkLesson&&!kitchen.milkLesson.complete)return 'Make a milk coffee';
- if(kitchen.matchaLesson?.started&&!kitchen.matchaLesson.complete)return 'Make a matcha';
+ if(kitchen.matchaLesson?.started&&!kitchen.matchaLesson.complete)return matchaLessonTitle(kitchen.matchaLesson.drink??(kitchen.matchaLesson.milk?'matcha-latte':'matcha'));
  return '';
 }
 // Each later lesson keeps one picture for its whole card.
-const GOAL_PICTURE={'Make an iced coffee':'ice-dispenser','Make a milk coffee':'fridge','Make a matcha':'matcha'};
+const GOAL_PICTURE={'Make an iced coffee':'ice-dispenser','Make a milk coffee':'fridge','Make a matcha latte':'matcha','Make a plain matcha':'matcha','Make a dirty matcha latte':'matcha'};
 
 // auds's lesson card pattern: one card per goal with a fixed picture and a plain title, and one line under it
 // (with a pulsing diamond) that changes as you do each part. Finishing a goal ticks the card off.

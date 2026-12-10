@@ -18,7 +18,7 @@ test('rounds 1–5 increase pressure, with equipment-gated larger orders',()=>{
  }
 });
 test('installed matcha gives one triple on the second ticket only from the $100-target stage',()=>{
- const kitchen=initialStations();kitchen.stations.push({id:'matcha',counter:'counter-2'});
+ const kitchen=initialStations();kitchen.stations.push({id:'matcha',counter:'counter-2'});kitchen.matchaLesson={drink:'matcha',complete:true,learned:[]};
  for(let round=1;round<=6;round++){
   const orders=tickets(kitchen,round);
   assert.equal(orders.filter(p=>p.totalItems===3).length,round>=5?1:0);

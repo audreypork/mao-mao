@@ -1,5 +1,5 @@
 import {ingredients,recipeForCup} from './recipes.js?v=barista-handoff1';
-import {isDrink} from './drinks.js?v=barista-handoff1';
+import {isDrink} from './drinks.js?v=matcha-heart1';
 // auds: a wrong drink on the serving window makes the rat squeak and shake, and the order bubble
 // outlines the wrong cup in red. No text (auds).
 export function wrongOrder(person,drink){

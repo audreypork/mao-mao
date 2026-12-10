@@ -1,5 +1,5 @@
 import {ingredients,cupFromIngredients,isColdMilkCup} from './recipes.js?v=barista-handoff1';
-import {drinkColor,hasFoam} from './drinks.js?v=barista-handoff1';
+import {drinkColor,hasFoam} from './drinks.js?v=matcha-heart1';
 import {cupInnerRadius,CUP_INSIDE} from './cup-model.js?v=mystery-cup1';
 // Production records describe the eventual drink. While a station is preparing
 // its ingredient, show the ingredients that are physically already in the cup.
