@@ -1,5 +1,6 @@
 import {createContextGuidance} from './station-guidance.js?v=barista-handoff1';
 import * as THREE from 'three';
+import {addCloseupExit} from './closeup-x.js?v=x1';
 import {createCloseupGlow} from './closeup-glow.js?v=glow1';
 import {milkCarton} from './milk-art.js?v=barista-handoff1';
 import {takeFridgeMilk} from './milk.js?v=ready-milk1';
@@ -8,9 +9,9 @@ import {takeFridgeMilk} from './milk.js?v=ready-milk1';
 export function createMilkCloseup({state,refresh,clearInput,focusGame,onFridgeDoor=()=>{}}){
  const stylesheet=document.createElement('link');stylesheet.rel='stylesheet';stylesheet.href=new URL('./milk.css',import.meta.url).href;document.head.append(stylesheet);
  const root=document.createElement('div');root.className='station-closeup coffee-3d milk-closeup';root.hidden=true;
- root.innerHTML='<section class="coffee-focus" tabindex="-1" role="dialog" aria-modal="true" aria-label="Choose milk"><div class="coffee-scene"><button class="milk-exit" type="button">Exit fridge</button><canvas aria-label="Click the milk carton to pick it up."></canvas></div></section>';
+ root.innerHTML='<section class="coffee-focus" tabindex="-1" role="dialog" aria-modal="true" aria-label="Choose milk"><div class="coffee-scene"><canvas aria-label="Click the milk carton to pick it up."></canvas></div></section>';
  document.body.append(root);const canvas=root.querySelector('canvas'),area=root.querySelector('.coffee-scene'),focusTarget=root.querySelector('section');
- const exitButton=root.querySelector('.milk-exit');exitButton.onclick=close;
+ const exitButton=addCloseupExit(root,()=>close());
  const guidance=createContextGuidance(root.querySelector('.coffee-scene'));
  let renderer,glow,scene,camera,active=false,raf,last=0,elapsed=0,carton,door;
  const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
