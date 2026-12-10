@@ -18,7 +18,7 @@ export function applyStationPatch(state,type,patch,id=stationKey(type)){
  const checks={
   brew:v=>v===null||(v&&typeof v==='object'&&number(v.remaining,0,3)&&typeof v.manual==='boolean'&&number(v.prep,0,6)&&(!v.drink||isDrink(v.drink))),
   sinkCup:v=>v===null||['dirty','clean'].includes(v),washRemaining:v=>number(v,0,2),
-  washDetail:v=>v===null||(v&&Array.isArray(v.marks)&&v.marks.length===6&&v.marks.every(n=>number(n,0,1))&&number(v.rinse,0,1)&&typeof v.soaped==='boolean'),
+  washDetail:v=>v===null||(v&&Array.isArray(v.marks)&&v.marks.length>=1&&v.marks.length<=12&&(v.keys===undefined||(Array.isArray(v.keys)&&v.keys.every(k=>['up','down','left','right'].includes(k))))&&v.marks.every(n=>number(n,0,1))&&number(v.rinse,0,1)&&typeof v.soaped==='boolean'),
   milkSupply:v=>typeof v==='boolean',
   milk:v=>v===null||(v&&v.type==='regular'&&number(v.amount,0,1)&&number(v.temperature,0,85)&&number(v.texture,0,1)&&number(v.poured,0,1)&&typeof v.steamed==='boolean'&&(v.remaining===undefined||number(v.remaining,0,3))),
   matcha:v=>v===null||(v&&number(v.step,0,3)&&number(v.progress,0,1)&&typeof v.ready==='boolean'&&(v.drink===undefined||isDrink(v.drink))&&(v.automatic===undefined||typeof v.automatic==='boolean')&&(v.remaining===undefined||number(v.remaining,0,4))&&(v.poured===undefined||typeof v.poured==='boolean')&&(v.milkRemaining===undefined||number(v.milkRemaining,0,3))&&(v.milkTemperature===undefined||number(v.milkTemperature,20,65)))
