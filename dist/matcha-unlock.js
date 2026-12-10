@@ -4,7 +4,7 @@ export function createMatchaUnlock({portrait,ownsMachine=()=>false,onCelebrate=(
  const dialog=document.createElement('dialog');
  dialog.className='clover-celebration matcha-unlock';
  dialog.setAttribute('aria-labelledby','matcha-unlock-title');
- dialog.innerHTML=`<div class="clover-confetti" aria-hidden="true">${Array.from({length:40},(_,i)=>`<i style="--x:${(i*37)%100}%;--turn:${i*71}deg;--delay:${(i%7)*.055}s;--color:${['#e6b557','#d7806d','#85a76f','#89b8c0','#be94bd'][i%5]}"></i>`).join('')}</div><svg class="unlock-arc" viewBox="0 0 520 120" aria-hidden="true"><path id="unlockArc" d="M30 112Q260 -4 490 112" fill="none"/><text text-anchor="middle"><textPath href="#unlockArc" startOffset="50%">NEW UNLOCK</textPath></text></svg><div class="clover-gift-hero"><img alt="Matcha station"></div><h2 id="matcha-unlock-title">Matcha station!</h2><button type="button" autofocus>Continue</button>`;
+ dialog.innerHTML=`<div class="clover-confetti" aria-hidden="true">${Array.from({length:40},(_,i)=>`<i style="--x:${(i*37)%100}%;--turn:${i*71}deg;--delay:${(i%7)*.055}s;--color:${['#e6b557','#d7806d','#85a76f','#89b8c0','#be94bd'][i%5]}"></i>`).join('')}</div><svg class="unlock-arc" viewBox="0 0 520 130" aria-hidden="true"><path id="unlockArc" d="M20 125Q260 -15 500 125" fill="none"/><text text-anchor="middle"><textPath href="#unlockArc" startOffset="50%">NEW UNLOCK</textPath></text></svg><div class="clover-gift-hero"><img alt="Matcha station"></div><h2 id="matcha-unlock-title">Matcha station!</h2><button type="button" autofocus>Continue</button>`;
  document.body.append(dialog);
  let queue=[],currentRound=null;
  function next(){
