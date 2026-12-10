@@ -23,8 +23,8 @@ export function createCafeAudio(button){
  function stopCoffeeSounds(){coffeeGeneration++;for(const source of coffeeSources){source.stop();source.disconnect()}coffeeSources.clear()}
  // Recorded station sounds (Pixabay Content License): grinder by Dragon Studio (coffee-pour.mp3 is kept for milk pouring later), machine hum by
  // alex_jauk, sink washing by freesound_community. Trimmed with fades in dist/sfx/; decoded once and played through the SFX bus. Synth versions remain as a
- // fallback until they load.
- const sampleFiles={grind:'coffee-grind.mp3',machine:'coffee-machine-loop.mp3',wash:'sink-wash-loop.mp3',fridgeOpen:'fridge-open.mp3',fridgeClose:'fridge-close.mp3',served:'served-sparkle.mp3',whoosh:'button-whoosh.mp3',shine:'shift-end-shine.mp3',select:'customiser-click.mp3',bell:'shift-start-bell.mp3',pour:'coffee-pour.mp3',titlePop:'title-pop.mp3',smile:'cat-smile-shine.mp3',bin:'bin-drop.mp3',glug:'drink-glug.mp3',pickUp:'pick-up.mp3',putDown:'put-down.mp3',stationUse:'station-use.mp3',register:'register.mp3',water:'sink-water-loop.mp3',click:'button-click.mp3'},samples={},sampleLoads={};let samplesRequested=false,quietDropUntil=0,waterSource=null,waterGain=null;
+ // fallback until they load. Lesson goal tick (goal-done.mp3) chosen by auds (Pixabay, alexis_gaming_cam).
+ const sampleFiles={grind:'coffee-grind.mp3',machine:'coffee-machine-loop.mp3',wash:'sink-wash-loop.mp3',fridgeOpen:'fridge-open.mp3',fridgeClose:'fridge-close.mp3',served:'served-sparkle.mp3',whoosh:'button-whoosh.mp3',shine:'shift-end-shine.mp3',select:'customiser-click.mp3',bell:'shift-start-bell.mp3',pour:'coffee-pour.mp3',titlePop:'title-pop.mp3',smile:'cat-smile-shine.mp3',bin:'bin-drop.mp3',glug:'drink-glug.mp3',pickUp:'pick-up.mp3',putDown:'put-down.mp3',stationUse:'station-use.mp3',register:'register.mp3',water:'sink-water-loop.mp3',click:'button-click.mp3',goalDone:'goal-done.mp3'},samples={},sampleLoads={};let samplesRequested=false,quietDropUntil=0,waterSource=null,waterGain=null;
  function loadSamples(){
   if(samplesRequested||typeof fetch!=='function')return;samplesRequested=true;
   for(const [name,file] of Object.entries(sampleFiles))sampleLoads[name]=fetch(new URL('./sfx/'+file,import.meta.url)).then(response=>response.arrayBuffer()).then(data=>ctx.decodeAudioData(data)).then(buffer=>{samples[name]=buffer}).catch(()=>{});
@@ -192,6 +192,17 @@ export function createCafeAudio(button){
   for(const [from,to] of [[350,650],[1000,1200]]){const filter=ctx.createBiquadFilter();filter.type='bandpass';filter.Q.value=5;filter.frequency.setValueAtTime(from,at);filter.frequency.linearRampToValueAtTime(to,at+.3);voice.connect(filter);filter.connect(envelope);filters.push(filter)}
   envelope.connect(fx);voice.start(at);voice.stop(at+.48);voice.onended=()=>{voice.disconnect();filters.forEach(f=>f.disconnect());envelope.disconnect()};
  }
+ // Wrong drink: a squeaky rat "uh-uh", two short falling vowel blips (synthesized, no sample).
+ function wrongOrder(){
+  if(muted||!ctx)return;
+  for(const [start,from,to] of [[0,520,430],[.2,430,300]]){
+   const at=ctx.currentTime+start,voice=ctx.createOscillator(),envelope=ctx.createGain(),filter=ctx.createBiquadFilter();
+   voice.type='sawtooth';voice.frequency.setValueAtTime(from,at);voice.frequency.linearRampToValueAtTime(to,at+.15);
+   filter.type='bandpass';filter.Q.value=4;filter.frequency.value=1300;
+   envelope.gain.setValueAtTime(0,at);envelope.gain.linearRampToValueAtTime(levels.voice*.9,at+.02);envelope.gain.exponentialRampToValueAtTime(.0001,at+.16);
+   voice.connect(filter);filter.connect(envelope);envelope.connect(fx);voice.start(at);voice.stop(at+.18);voice.onended=()=>{voice.disconnect();filter.disconnect();envelope.disconnect()};
+  }
+ }
  function slurp(){
   // Customers sip quietly: auds wanted the glug really light.
   if(playSample('glug',.12))return;
@@ -324,7 +335,8 @@ export function createCafeAudio(button){
   try{localStorage.setItem(kind==='music'?'cafe-music-volume':'cafe-sfx-volume',String(value))}catch{}
   if(muted&&value>0)toggleSound();
  }
- return {get muted(){return muted},get musicVolume(){return musicVolume},get sfxVolume(){return sfxVolume},setVolume,toggleSound,setTitleScreen,start,shiftMusic,stopCoffeeSounds,stopCloverSpeech,async cloverSpeak(syllable=0){
+ function goalDone(){if(muted||!ctx)return;playSample('goalDone',.7)}
+ return {goalDone,wrongOrder,get muted(){return muted},get musicVolume(){return musicVolume},get sfxVolume(){return sfxVolume},setVolume,toggleSound,setTitleScreen,start,shiftMusic,stopCoffeeSounds,stopCloverSpeech,async cloverSpeak(syllable=0){
   // Original short vowel-like dog chatter, pitched per syllable; no sampled voices.
   const generation=cloverGeneration;try{await start();if(generation!==cloverGeneration||!ctx||ctx.state!=='running'||muted||document.hidden)return;
    const at=ctx.currentTime,osc=ctx.createOscillator(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
