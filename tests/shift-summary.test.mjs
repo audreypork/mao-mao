@@ -55,9 +55,9 @@ test('the tally adds each drink line in turn, then takes off wages, with a click
   ui.phone.show({earned:22,shiftCosts:5,target:20,result:'passed'},customers);
   const amount=ui.nodes.get('.shift-goal-numbers strong'),fill=ui.nodes.get('.shift-goal-track').querySelector('span');
   assert.equal(amount.textContent,'$0');assert.deepEqual(ticks,[]);
-  h.advance(700);assert.deepEqual(ticks,['sale']);assert.equal(amount.textContent,'$12');assert.equal(fill.style.width,'60%');
-  h.advance(560);assert.equal(amount.textContent,'$22');assert.equal(fill.style.width,'100%');assert.equal(goals,1);
-  h.advance(560);assert.deepEqual(ticks,['sale','sale','cost']);assert.equal(amount.textContent,'$17');
+  h.advance(400);assert.deepEqual(ticks,['sale']);assert.equal(amount.textContent,'$12');assert.equal(fill.style.width,'60%');
+  h.advance(290);assert.equal(amount.textContent,'$22');assert.equal(fill.style.width,'100%');assert.equal(goals,1);
+  h.advance(290);assert.deepEqual(ticks,['sale','sale','cost']);assert.equal(amount.textContent,'$17');
   ui.phone.close();ui.phone.show({earned:22,shiftCosts:5,target:20,result:'passed'},customers);ui.phone.close();h.advance(5000);
   assert.equal(ticks.length,3);
  }finally{h.restore()}

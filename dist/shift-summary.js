@@ -16,7 +16,7 @@ export function tallySteps(receipt){
  if(receipt.costs){total-=receipt.costs;steps.push({name:'Wages',amount:'−$'+receipt.costs,total,cost:true})}
  return steps;
 }
-const TALLY_DELAY=650,TALLY_GAP=560,TALLY_TWEEN=460;
+const TALLY_DELAY=350,TALLY_GAP=290,TALLY_TWEEN=250;
 const easeOut=t=>1-Math.pow(1-t,3);
 export function createShiftSummary({onOK,createCelebration,getPlayer,onTally,onGoal}={}){
  const dialog=document.createElement('dialog');dialog.className='shift-summary';dialog.setAttribute('aria-labelledby','shift-summary-title');
@@ -55,7 +55,7 @@ export function createShiftSummary({onOK,createCelebration,getPlayer,onTally,onG
   steps.forEach((step,index)=>timers.push(setTimeout(()=>{
    const row=rows[index];row.classList.add('is-in');row.scrollIntoView?.({block:'nearest',behavior:'smooth'});
    onTally?.(index,step.cost?'cost':'sale');tween(shown,step.total);shown=step.total;
-   amount.animate?.([{transform:'scale(1)'},{transform:'scale(1.14)'},{transform:'scale(1)'}],{duration:380,easing:'cubic-bezier(.34,1.56,.64,1)'});
+   amount.animate?.([{transform:'scale(1)'},{transform:'scale(1.14)'},{transform:'scale(1)'}],{duration:260,easing:'cubic-bezier(.34,1.56,.64,1)'});
    if(index===steps.length-1)timers.push(setTimeout(()=>dialog.classList.remove('is-tallying'),TALLY_TWEEN));
   },TALLY_DELAY+index*TALLY_GAP)));
  }};
