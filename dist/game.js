@@ -26,7 +26,7 @@ import {createOnboardingCompletion} from './onboarding-completion.js?v=barista-h
 import {startCoffeeLesson,coffeeLessonPaused,coffeeLessonHint} from './coffee-onboarding.js?v=lesson-glow1';
 import {createCountertopSync} from './countertop-sync.js?v=worker-counter-wages1';
 import {disposeModel} from './scene-resources.js?v=barista-handoff1';
-import {createSaveStore,consumeGameLaunch,queueGameLaunch} from './save-games.js?v=cafe-name5';
+import {createSaveStore,consumeGameLaunch,queueGameLaunch} from './save-games.js?v=sad-face6';
 import {createSaveMenu} from './save-menu.js?v=confirm3';
 const saveStore=createSaveStore({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)});
 // The page reloads to load a save; note where the title music is so the next page carries on from there (opening-screen.js).
@@ -37,8 +37,8 @@ let saveMenu=null,gameStarted=false,changingGame=false;
 import {isDrink,isHotDrink,drinkColor,drinkName} from './drinks.js?v=barista-handoff1';
 import {tickAutoMatcha} from './matcha.js?v=barista-handoff1';
 import {createWrongOrderWatch} from './wrong-order.js?v=3';
-import {matchaLessonHint,matchaLessonPaused} from './matcha-onboarding.js?v=2';
-import {milkLessonHint,milkLessonPaused} from './milk-onboarding.js?v=lesson-copy1';
+import {matchaLessonHint,matchaLessonPaused} from './matcha-onboarding.js?v=5';
+import {milkLessonHint,milkLessonPaused} from './milk-onboarding.js?v=get-coffee1';
 import {createPauseMenu,createAudioSliders} from './pause-menu.js?v=back-chevron1';
 let pauseMenu=null;
 import {deliverFriendFridge} from './friend-gift.js?v=gift-check1';
@@ -46,7 +46,7 @@ import {needsGuidance,finishGuidance,guidanceSnapshot,restoreGuidance} from './s
 import {createPatienceTip,PATIENCE_TIP_KIND} from './patience-tip.js?v=2';
 import {createLessonMarker} from './lesson-marker.js?v=2';
 import {createCloseupGlow} from './closeup-glow.js?v=lesson1';
-import {createLessonCard,lessonGoal,lessonCardModel} from './lesson-card.js?v=5';
+import {createLessonCard,lessonGoal,lessonCardModel} from './lesson-card.js?v=9';
 import {customerOrderArt} from './customer-order-art.js?v=barista-handoff1';
 import {orderDrinkPortrait} from './order-drink-portrait.js?v=order-bubble1';
 import {outputArt} from './station-output.js?v=barista-handoff1';
@@ -67,7 +67,7 @@ import {moveCharacter,clearOfPlayer,findPlayerSpawn} from './player-movement.js?
 import {createMultiplayer} from './multiplayer.js?v=tray-cups1-solo1';
 import {MULTIPLAYER_ENABLED} from './features.js?v=solo1';
 import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease,recoverHeldItem} from './multiplayer-state.js?v=tray-cups1';
-import {useStation} from './station-actions.js?v=matcha-milk1';
+import {useStation} from './station-actions.js?v=get-coffee1';
 import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser8';
 let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
 import {createEmotes} from './emotes.js?v=flop-fix2';
@@ -79,7 +79,7 @@ import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
 import {createStationCloseups} from './closeups.js?v=lesson-copy2';
 import {createCafeAudio} from './audio.js?v=milk-pour1';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=sad-face3';
-import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=matcha-milk1';
+import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=sad-face6';
 import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=no-overlap1';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=tray-cups1';
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=levels1';
@@ -708,7 +708,7 @@ function updateRoundGoal(){
  $('roundGoal').classList.toggle('goal-met',met);
  $('roundGoal').setAttribute('aria-label','$'+earned+' in sales; $'+goal+' profit goal. Wages deducted at the end of the day.');
  setText('roundGoalCount','$'+earned.toLocaleString('en-AU'));
- setText('roundGoalTarget','Goal $'+goal.toLocaleString('en-AU'));
+ setText('roundGoalTarget','$'+goal.toLocaleString('en-AU'));
  const fill=Math.round(Math.max(0,Math.min(1,goal>0?earned/goal:1))*1000)/10+'%';if($('roundGoalBar').style.width!==fill)$('roundGoalBar').style.width=fill;
  setText('roundShiftLabel','Shift '+(completedShifts(round)+1));const shiftTarget=earningsTarget(nextRoundNumber(round));setText('roundShiftTarget','$'+shiftTarget);$('roundShiftTarget').parentElement.setAttribute('aria-label','Target $'+shiftTarget);
  document.body.classList.toggle('round-playing',playing);
