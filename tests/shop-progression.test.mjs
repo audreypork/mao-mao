@@ -66,7 +66,7 @@ test('every garden upgrade requires purchased kitchen renovation, regardless of 
   assert.equal(purchaseUpgrade(u,wallet,'kitchen-expand',true,true,1).ok,true);
   assert.equal(upgradeStatus(u,item,1),'buy');
   assert.equal(purchaseUpgrade(u,wallet,id,true,true,1).ok,true);
-  assert.equal(wallet.money,1000-item.price);assert.equal(upgradeStatus(u,item,1),'owned');
+  assert.equal(wallet.money,1500-item.price);assert.equal(upgradeStatus(u,item,1),'owned');
  }
 });
 
@@ -89,10 +89,10 @@ test('matcha and automatic matcha share one stable upgrade-tree slot',()=>{
 
 test('matcha unlocks on completed shift profit, not the wallet or day',()=>{
  const item=UPGRADES.find(x=>x.id==='matcha'),u=initialUpgrades();
- assert.equal(upgradeStatus(u,item,59),'locked');
- assert.equal(purchaseUpgrade(u,{money:2000},'matcha',true,true,59).ok,false);
- assert.equal(upgradeStatus(u,item,60),'buy');
- assert.equal(purchaseUpgrade(u,{money:2000},'matcha',true,true,60).ok,true);
+ assert.equal(upgradeStatus(u,item,49),'locked');
+ assert.equal(purchaseUpgrade(u,{money:2000},'matcha',true,true,49).ok,false);
+ assert.equal(upgradeStatus(u,item,50),'buy');
+ assert.equal(purchaseUpgrade(u,{money:2000},'matcha',true,true,50).ok,true);
 });
 
 test('matcha automation has no extra profit gate after buying the station',()=>{

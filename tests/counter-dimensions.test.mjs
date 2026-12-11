@@ -4,12 +4,13 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import * as THREE from '../dist/vendor/three.module.js';
 import * as dimensions from '../dist/counter-dimensions.js';
+import {softBox,softSlab} from '../dist/soft-shapes.js';
 import {moveCharacter} from '../dist/player-movement.js';
 import {initialLayout,collisionBounds,centerOf,occupied,GRID} from '../dist/layout.js';
 import {staffPath} from '../dist/staff.js';
 test('all counter meshes share the midpoint top with cups above it',()=>{
  const source=fs.readFileSync(new URL('../dist/game.js',import.meta.url),'utf8'),material=new THREE.MeshBasicMaterial();
- const context=vm.createContext({...dimensions,group:()=>new THREE.Group(),M:{cream:material,olive:material,oliveDark:material,woodDark:material,brass:material},counterPaint:{main:material,dark:material},mat:()=>material,
+ const context=vm.createContext({...dimensions,THREE,softBox,softSlab,group:()=>new THREE.Group(),M:{cream:material,olive:material,oliveDark:material,woodDark:material,brass:material},counterPaint:{main:material,dark:material},mat:()=>material,
  box(w,h,d,m,x,y,z,parent){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);mesh.position.set(x,y,z);parent.add(mesh);return mesh}});
  vm.runInContext(source.slice(source.indexOf('function buildCounter()'),source.indexOf('function buildFridge()')),context);
  for(const call of ['buildCounter()',"buildOrderCounter('order-counter')","buildOrderCounter('return-counter')"]){const model=vm.runInContext(call,context);assert.ok(Math.abs(new THREE.Box3().setFromObject(model).max.y-(.78+1.14)/2)<1e-7)}

@@ -8,7 +8,7 @@ body .round-goal .goal-bar{display:flex;gap:2px;height:12px;background:none;over
 .round-goal .goal-bar>span>i{display:block;width:0;height:100%;border-radius:5px;background:#7ea468;transition:width .5s ease-out}
 body .round-goal.goal-met .goal-bar{background:none}
 .round-goal.goal-met .goal-bar>.goal-target-track{background:#cfe0c2}
-#roundGoalCount.goal-negative{color:#c0523a}
+#roundGoalCount.goal-negative{color:#b84d33}
 @media(prefers-reduced-motion:reduce){.round-goal .goal-bar>span>i{transition:none}}
 
 /* Hover labels, only while paused (the counter sits on top of the pause blur then). */

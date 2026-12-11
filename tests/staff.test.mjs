@@ -8,7 +8,7 @@ import {tickAutoMatcha} from '../dist/matcha.js';
 import {initialLayout,occupied,tileAt} from '../dist/layout.js';
 import {createPhone,HIRING_LINE} from '../dist/phone.js';
 import {phoneHarness} from './helpers/phone-dom.mjs';
-const round={phase:'finished',earned:100};
+const round={phase:'finished',earned:105};
 function kitchen(){const k=initialStations();migrateMachines(k);k.stations.push(createMachine('coffee','coffee-2',{counter:'counter-2'}),createMachine('matcha','matcha',{counter:'counter-4'}));return k}
 test('one hire per shift respects assigned machine capacity, even when short on cash',()=>{
  const k=kitchen(),r={...round,shiftsCompleted:0};assert.equal(hireBarista(k,{phase:'finished',earned:99},100).ok,false);assert.equal(hireBarista(k,{...r,phase:'playing'},100).ok,false);
@@ -178,4 +178,17 @@ test('a lone barista never serves, even an iced order with nobody else on shift'
  const k=kitchen(),layout=initialLayout();layout.push({id:'ice',kind:'ice-dispenser',column:3,row:2,rotation:0},{id:'fridge',kind:'fridge',column:4,row:2,rotation:0});k.fridgePlaced=true;k.iceDispenserPlaced=true;
  hireBarista(k,round,100);const worker=staffMembers(k)[0];startStaffShift(k,{money:100},layout);const customers={people:[{phase:'waiting',order:'iced-coffee'}]};
  for(let i=0;i<120;i++){advance(k,layout,customers,.5);assert.ok(!worker.task?.service,'no serving task');assert.notEqual(k.loose['order-counter'],'iced-coffee')}
+});
+
+test('a dog sitting out frees their station for a new hire; switching back on never doubles up',()=>{
+ const k=kitchen();hireBarista(k,round,100);const [bean]=staffMembers(k),station=bean.machineId;
+ for(const m of staffStations(k,'barista'))if(m.id!==station)k.stations.splice(k.stations.indexOf(m),1);
+ const r={...round,shiftsCompleted:1};assert.equal(hireBarista(k,r,100).ok,false,'only station is taken');
+ k.staff.hiredRound=null;assert.equal(sitOutStaff(k,round,bean.id).ok,true);
+ assert.equal(hireBarista(k,r,100).ok,true,'sitting-out dog frees the station');const miso=staffMembers(k)[1];assert.equal(miso.machineId,station);
+ const back=sitOutStaff(k,round,bean.id,false);assert.equal(back.ok,false);assert.match(back.message,new RegExp(miso.name));assert.equal(bean.sittingOut,true);
+ assert.equal(confirmStaff(k,round,100).ok,true);const wallet={money:100};startStaffShift(k,wallet);assert.equal(bean.onDuty,false);assert.equal(miso.onDuty,true);
+ endStaffShift(k,wallet);assert.equal(bean.sittingOut,true,'still benched next shift while their station is taken');
+ k.stations.push(createMachine('coffee','coffee-9',{counter:'counter-3'}));
+ assert.deepEqual(sitOutStaff(k,round,bean.id,false),{ok:true,moved:true});assert.equal(bean.machineId,'coffee-9');assert.equal(bean.sittingOut,undefined);
 });

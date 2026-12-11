@@ -204,13 +204,13 @@
 .shop-card.is-previewing .shop-level span.next svg{fill:#8fb37a;stroke:#8fb37a}
 /* Upgrade preview in pink (same pink as the hiring phone's hearts). */
 .shop-card.is-previewing .shop-level span.next svg{fill:#f0a3a6;stroke:#f0a3a6}
-.shop-card.is-previewing .shop-description{color:#b4545a}
-.shop-next{background:#fbe0e1;color:#b4545a}
+.shop-card.is-previewing .shop-description{color:#b84d33}
+.shop-next{background:#fbe3da;color:#b84d33}
 
 /* Hover preview, round 2 (auds Dec 10): Next text slides in, stronger pink star */
 .shop-description.shop-sliding{display:grid;overflow:hidden}
 .shop-sliding>span{grid-area:1/1;transition:transform .32s cubic-bezier(.34,1.4,.64,1),opacity .22s}
-.shop-then{transform:translateY(110%);opacity:0;color:#b4545a}
+.shop-then{transform:translateY(110%);opacity:0;color:#b84d33}
 .shop-card.is-previewing .shop-now{transform:translateY(-110%);opacity:0}
 .shop-card.is-previewing .shop-then{transform:none;opacity:1}
 .shop-card.is-previewing .shop-description{color:inherit}
