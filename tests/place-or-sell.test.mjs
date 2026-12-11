@@ -41,7 +41,7 @@ test('setup tray completes once and does not return for later purchases',()=>{
  const context=vm.createContext({...placementHelpers,layout,countertops:kitchen,inventoryItems,resaleValue,inventoryOpen:false,round,
   edit:{active:true,dragging:false},catCustomisation:null,phone:null,shop:null,multiplayer:null,shiftSummary:null,matchaUnlock:null,pauseMenu:null,purchasePlacement:false,
   document:{body:{classList:{contains:k=>classes.has(k),toggle:(k,v)=>v?classes.add(k):classes.delete(k)}}},resize(){},
-  $:id=>{if(!nodes.has(id))nodes.set(id,{children:[],classList:{toggle(){}}});return nodes.get(id)},canvas:{getBoundingClientRect:()=>({left:0,top:0,width:900,height:600})},holdInventoryItem(){}});
+  $:id=>{if(!nodes.has(id))nodes.set(id,{children:[],classList:{toggle(){}}});return nodes.get(id)},canvas:{getBoundingClientRect:()=>({left:0,top:0,width:900,height:600})},holdInventoryItem(){},updateSelection(){}});
  vm.runInContext(source.slice(source.indexOf('function updateInventory(){'),source.indexOf('const planning=')),context);vm.runInContext('updateInventory()',context);
  assert.equal(round.setupPlacementComplete,true);assert.equal(nodes.get('starterInventory').hidden,true);
  purchaseMachine(kitchen,{money:100},'machine:new:coffee',layout);vm.runInContext('updateInventory()',context);
