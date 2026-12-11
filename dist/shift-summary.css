@@ -1,14 +1,11 @@
-.shift-summary{--shift-ink:#3f5c48;--shift-fill:#7f9f78;--tracking:var(--tracking-body);width:min(760px,calc(100vw - 32px));max-height:calc(100dvh - 24px);overflow:hidden;box-sizing:border-box;border:0;border-radius:36px;background:linear-gradient(170deg,#fbf6e4,#eef0df);color:var(--shift-ink);padding:22px 30px 26px;font:var(--weight-body) 15px var(--font-body);text-align:center;box-shadow:inset 0 0 0 2px #fffaf0,0 18px 70px #28352d55}
+.shift-summary{--shift-ink:#3f5c48;--shift-fill:#7f9f78;--tracking:var(--tracking-body);width:min(800px,calc(100vw - 32px));max-height:calc(100dvh - 24px);overflow:hidden;box-sizing:border-box;border:0;border-radius:36px;background:linear-gradient(170deg,#fbf6e4,#eef0df);color:var(--shift-ink);padding:22px 30px 26px;font:var(--weight-body) 15px var(--font-body);text-align:center;box-shadow:inset 0 0 0 2px #fffaf0,0 18px 70px #28352d55}
 .shift-summary::backdrop{background:#28352d70;backdrop-filter:blur(6px)}
-.shift-summary[open]{display:grid;grid-template-columns:270px 1fr;grid-template-rows:auto auto 1fr;grid-template-areas:"hero amount" "hero track" "hero receipt" "button button";column-gap:34px;align-items:start}
-.shift-summary .shift-goal{display:contents}
-.shift-hero{grid-area:hero;align-self:center;display:flex;flex-direction:column;align-items:center}
-.shift-hero>.shift-stage{width:100%;height:270px;margin:0}
-.shift-summary .shift-hero>h2{text-align:center;white-space:nowrap;margin:2px 0 0;font-size:32px}
-.shift-summary .shift-goal-numbers{grid-area:amount;justify-content:flex-start;padding:4px 0 0 2px}
-.shift-summary .shift-goal-numbers strong{font-size:34px}
-.shift-goal-track{grid-area:track}
-.shift-receipt-paper{grid-area:receipt}
+.shift-summary[open]{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;grid-template-areas:"hero receipt" "hero button";column-gap:36px;align-items:start}
+.shift-hero{grid-area:hero;align-self:center;display:flex;flex-direction:column;align-items:stretch}
+.shift-hero>.shift-stage{width:100%;height:260px;margin:0}
+.shift-summary .shift-hero>h2{text-align:center;white-space:nowrap;margin:2px 0 12px;font-size:32px}
+.shift-summary .shift-goal-numbers strong{font-size:30px}
+.shift-summary .shift-receipt-paper{grid-area:receipt;margin-top:4px}
 .shift-summary>button{grid-area:button}
 .shift-stage{container-type:size}
 .shift-stage .hiring-celebration__star{width:88%;top:50%}
@@ -48,7 +45,7 @@
 .shift-summary button{width:100%;margin-top:14px;min-height:54px;border:0;border-radius:30px;background:#537a55;color:#fffaf0;font:var(--weight-body) 18px var(--font-body);cursor:pointer;transition:background .15s}
 .shift-summary button:hover{background:#466a48}
 .shift-summary button:focus-visible{outline:3px solid #7f9f78;outline-offset:4px}
-@media(max-height:760px){.shift-summary{padding-top:14px;padding-bottom:18px}.shift-receipt-paper{margin-top:12px;padding-top:14px;padding-bottom:14px}.shift-receipt p{margin-bottom:4px;font-size:14px}.shift-summary button{min-height:48px;margin-top:10px}}
+@media(max-height:760px){.shift-hero>.shift-stage{height:200px}.shift-summary{padding-top:14px;padding-bottom:18px}.shift-receipt-paper{margin-top:12px;padding-top:14px;padding-bottom:14px}.shift-receipt p{margin-bottom:4px;font-size:14px}.shift-summary button{min-height:48px;margin-top:10px}}
 
 @keyframes shift-star-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.shift-goal-star svg,.shift-receipt-total.is-in,.shift-receipt-paper.is-stamped{animation:none}}
