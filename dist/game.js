@@ -10,7 +10,7 @@ import {grantMachineRewards} from './machine-rewards.js?v=gift-check1';
 import {animateSteam} from './drink-steam.js?v=barista-handoff1';
 import {catPortrait,catReadingPortrait,ratPortrait,dirtyCupPortrait} from './cat-portrait.js?v=lesson-card5';
 import {setMugCat,startMugSteam} from './start-mug.js?v=mug1';
-import {createShiftSummary} from './shift-summary.js?v=tally5';
+import {createShiftSummary} from './shift-summary.js?v=receipt7';
 import {iceDispenserArt,deliverIceDispenser} from './ice-dispenser.js?v=gift-check1';
 import {bestShiftProfit,shiftProfit} from './progression.js?v=barista-handoff1';
 import {completedShifts} from './shifts.js?v=barista-handoff1';
@@ -81,7 +81,7 @@ import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
 import {createStationCloseups} from './closeups.js?v=grind-dial2';
 import {isExitKey} from './closeup-x.js?v=x1';
-import {createCafeAudio} from './audio.js?v=order-rail2';
+import {createCafeAudio} from './audio.js?v=stamp2';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=sad-face3';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=lesson-staff2';
 import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=no-overlap1';
@@ -952,7 +952,7 @@ function initialiseMultiplayer(){
 
 function showShiftSummary(){clearInput();if(document.pointerLockElement)document.exitPointerLock();shiftSummary.show(round,customers)}
 // Unlocks are celebrated, placed, and only then followed by the Upgrades screen.
-shiftSummary=createShiftSummary({onOK:()=>{if(!matchaUnlock?.show(round))openUpgradeShop()},onTally:(step,kind)=>cafeAudio.tallyPop(step,kind),onGoal:()=>cafeAudio.goalDone(),createCelebration:options=>createHiringCelebration({...options,getSpecies:()=>'cat',portrait:person=>catPortrait(person.look,'cat')}),getPlayer:()=>({name:'You',look:catCustomisation.look})});
+shiftSummary=createShiftSummary({onOK:()=>{if(!matchaUnlock?.show(round))openUpgradeShop()},getCafeName:()=>cafeName,onTally:(step,kind)=>cafeAudio.tallyPop(step,kind),onGoal:()=>cafeAudio.goalDone(),createCelebration:options=>createHiringCelebration({...options,getSpecies:()=>'cat',portrait:person=>catPortrait(person.look,'cat')}),getPlayer:()=>({name:'You',look:catCustomisation.look})});
 matchaUnlock=createMatchaUnlock({ownsMachine:id=>!!countertops.machineUnlocks?.[id]||layout.some(p=>p.kind===id)||countertops.stations.some(m=>(m.type??m.id)===id),portrait:id=>upgradePortrait({id}),onCelebrate:()=>{clearInput();if(document.pointerLockElement)document.exitPointerLock();cafeAudio.purchase()},
  onDone:()=>afterUnlock({pendingItems:multiplayer?.role==='guest'?0:inventoryItems(layout,countertops).length,startPlacing:()=>{placementReturn.start();setArrange(true);updateInventory()},openUpgrades:openUpgradeShop})});
 phone=createPhone({savedState:savedGame?.phone,getState:()=>({round,money:customers.money,members:staffMembers(countertops),candidates:recruitCandidates(countertops,round),hiredThisShift:countertops.staff?.hiredRound===countertops.staff?.shortlistRound,recruitmentDone:countertops.staff?.hiredRound===countertops.staff?.shortlistRound||countertops.staff?.selectionRound===countertops.staff?.shortlistRound,stations:[...staffStations(countertops),...staffStations(countertops,'server'),...staffStations(countertops,'washer')],busy:!gameStarted||!!shiftSummary?.active||!!matchaUnlock?.active||placementReturn.pending||!!saveMenu?.active||(multiplayer?.role==='guest'&&!multiplayer.connected)||!!shop?.active||!!catCustomisation?.active||!!multiplayer?.active||!!pauseMenu?.active||stationCloseups.active}),portrait:person=>catPortrait(staffLook(person),staffSpecies(person)),onPause:()=>{clearInput();if(document.pointerLockElement)document.exitPointerLock()},onRing:()=>cafeAudio.phoneRing(),onStopRing:()=>cafeAudio.stopPhoneRing(),onSpeak:i=>cafeAudio.cloverSpeak(i),onStopSpeaking:()=>cafeAudio.stopCloverSpeech(),onJob:(id,machineId)=>planningCommand({command:'assign-barista',id,machineId}),onStartShift:()=>beginRound(true),onSkip:()=>planningCommand({command:'skip-recruitment'}),createProfilePose:options=>createStaffPose({...options,getLook:staffLook,portrait:person=>catPortrait(staffLook(person),staffSpecies(person))}),createCelebration:options=>createHiringCelebration({...options,getLook:staffLook,portrait:person=>catPortrait(staffLook(person),staffSpecies(person)),profile:false}),onHire:(candidateId,machineId)=>planningCommand({command:'hire-barista',candidateId,machineId}),onRemove:id=>planningCommand({command:'remove-staff',id}),onSitOut:(id,sittingOut)=>planningCommand({command:'sit-out-staff',id,sittingOut}),onDone:()=>planningCommand({command:'confirm-staff'})});

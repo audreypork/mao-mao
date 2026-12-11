@@ -350,7 +350,7 @@ export function createCafeAudio(button){
  function tallyPop(step=0,kind='sale'){
   if(muted||!ctx||ctx.state!=='running'||document.hidden)return;const buffer=samples.tallyPop;if(!buffer)return;
   try{const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;
-   source.playbackRate.value=kind==='cost'?.82:Math.min(1.35,.96+step*.045)*(.97+Math.random()*.06);gain.gain.value=.3;
+   source.playbackRate.value=kind==='stamp'?.66:kind==='cost'?.82:Math.min(1.35,.96+step*.045)*(.97+Math.random()*.06);gain.gain.value=kind==='stamp'?.42:.3;
    source.connect(gain);gain.connect(fx);source.onended=()=>{source.disconnect();gain.disconnect()};source.start();
   }catch{/* Sound must never block the summary. */}
  }
