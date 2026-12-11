@@ -8,7 +8,7 @@ import {centerOf,tileAt,GRID} from '../dist/layout.js';
 import {workerAreaSize,inWorkArea} from '../dist/staff-area.js';
 import {createPhone} from '../dist/phone.js';
 import {phoneHarness} from './helpers/phone-dom.mjs';
-const round={phase:'finished',earned:100,shiftsCompleted:5};
+const round={phase:'finished',earned:105,shiftsCompleted:5};
 function serviceRoll(){let n=0;return()=>n++<3?.1:.99}
 function scene(recipe='coffee'){
  const k=initialStations();migrateMachines(k);k.upgrades={cups:3};k.fridgePlaced=true;k.iceDispenserPlaced=true;

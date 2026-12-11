@@ -2,7 +2,7 @@ import {staffRole,staffRoleName,staffRoleDescription} from './staff-roles.js';
 import {bindCuteSelect} from './cute-select.js?v=cute1';
 import {workerAreaSize} from './staff-area.js?v=worker-area1';
 const cloverPortrait=new URL('./hiring-assets/clover.svg',import.meta.url).href;
-import {HIRING_TARGET,baristaWage,totalStaffWages,bestShiftEarnings} from './staff.js?v=earliest1';
+import {HIRING_TARGET,baristaWage,totalStaffWages,bestShiftEarnings} from './staff.js?v=walk2';
 export const HIRING_LINE="Hey, hey!\n\nYou're getting so busy. I have a few friends that could help 😌";
 const LINES=[HIRING_LINE,'Hehe yes. You can hire staff from me any time!!!'];
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

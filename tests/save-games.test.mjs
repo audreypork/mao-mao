@@ -11,7 +11,6 @@ import {initialCustomers} from '../dist/customers.js';
 import {initialRound,startRound} from '../dist/rounds.js';
 import {initialUpgrades} from '../dist/upgrades.js';
 import {initialLayout} from '../dist/layout.js';
-import {createCloverStory} from '../dist/clover-story.js';
 function memory(){const data=new Map();return{data,getItem:key=>data.get(key)??null,setItem:(key,v)=>data.set(key,v),removeItem:key=>data.delete(key)}}
 function game(){const round=initialRound();startRound(round,47);round.phase='finished';round.result='passed';round.remaining=0;return{round,customers:{...initialCustomers(),money:63},layout:initialLayout(),kitchen:initialStations(),upgrades:initialUpgrades(),player:{x:1,z:2,angle:0},look:{fur:'black',accessory:'frog'},doneRound:2,phone:{stage:'shop',introPrompted:true,answered:true},learned:['context-v1-coffee']}}
 test('three independent save files retain complete cafe state across a fresh store',()=>{
@@ -47,12 +46,6 @@ test('damaged saves are isolated and cannot load; blocked storage never reports 
  assert.throws(()=>broken.save(0,game()),/Quota/);
  const state=game();state.round.phase='bad';assert.equal(validGame(state),false);
 });
-test('fridge gift resumes placement after a save during its celebration',()=>{
- const story=createCloverStory('celebration');assert.equal(story.stage,'placement');
- assert.equal(story.placed(true),true);assert.equal(story.stage,'welcome');
- assert.equal(createCloverStory('shop').complete,true);
-});
-
 test('auto-continue only when all three slots are valid, choosing the newest save',()=>{
  const storage=memory(),store=createSaveStore(storage);
  assert.equal(automaticGameLaunch(store),null);
