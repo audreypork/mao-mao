@@ -14,7 +14,7 @@ import {createShiftSummary} from './shift-summary.js?v=tally5';
 import {iceDispenserArt,deliverIceDispenser} from './ice-dispenser.js?v=gift-check1';
 import {bestShiftProfit,shiftProfit} from './progression.js?v=barista-handoff1';
 import {completedShifts} from './shifts.js?v=barista-handoff1';
-import {closeRecruitment,recruitCandidates,hireBarista,assignStaff,removeStaff,sitOutStaff,confirmStaff,staffMembers,staffStations,staffPosition,staffWorkArea,staffCollisionPositions,startStaffShift,endStaffShift,tickStaff} from './staff.js?v=free-counter1';
+import {closeRecruitment,recruitCandidates,hireBarista,assignStaff,removeStaff,sitOutStaff,confirmStaff,staffMembers,staffStations,staffPosition,staffWorkArea,staffCollisionPositions,startStaffShift,endStaffShift,tickStaff} from './staff.js?v=lesson-staff2';
 import {syncFridgeState} from './fridge.js?v=machine-rewards1';
 import {renderMachineContents,createMachineTimers} from './machine-render.js?v=mystery-cup1';
 import {migrateMachines,bindMachineAliases,machineView,forMachines} from './machines.js?v=machine-rewards1';
@@ -81,7 +81,7 @@ import {createStationCloseups} from './closeups.js?v=grind-dial2';
 import {isExitKey} from './closeup-x.js?v=x1';
 import {createCafeAudio} from './audio.js?v=tally-pop2';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=sad-face3';
-import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=free-counter2';
+import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=lesson-staff2';
 import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=no-overlap1';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=tray-cups1';
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=levels1';
@@ -1018,7 +1018,7 @@ function tickWorld(dt){
  const coffeeChanged=forMachines(countertops,'coffee',view=>tickCoffee(view,step),remoteLease?.key),milkChanged=forMachines(countertops,'coffee',view=>tickAutoMilk(view,step),remoteLease?.key);if(coffeeChanged||milkChanged)refreshCups();
  if(forMachines(countertops,'sink',view=>tickAutoSink(view,step),remoteLease?.key))refreshCups();
  if(forMachines(countertops,'matcha',view=>tickAutoMatcha(view,step),remoteLease?.key))refreshCups();
- if(!recipeTrainingPaused()&&tickStaff(countertops,customers,step,[remoteLease?.key,stationCloseups.active?stationCloseups.machineId:null],remotePlayer.held,layout,[player,...(multiplayer?.connected?[remotePlayer]:[])]))refreshCups();
+ if(tickStaff(countertops,customers,step,[remoteLease?.key,stationCloseups.active?stationCloseups.machineId:null],remotePlayer.held,layout,[player,...(multiplayer?.connected?[remotePlayer]:[])]))refreshCups();
  if(!onboardingPaused()&&tickCustomers(customers,countertops,step,remotePlayer.held,recipeTrainingPaused()))refreshCups();
  if(recoveredItems.length&&countertops.returns.length<3){countertops.returns.push(recoveredItems.shift());refreshCups()}
  if(tickRound(round,dt,customers.money,onboardingPaused()||recipeTrainingPaused(),customers.served)){endStaffShift(countertops,customers);deliverFridgeWithoutCall();cafeAudio.roundCue('end');remoteLease=null;stationCloseups.close();clearInput();remotePlayer.held=null;remotePlayer.trayDrink=null;resetRoundCups(countertops);refreshCups();showShiftSummary()}
