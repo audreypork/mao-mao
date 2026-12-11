@@ -12,8 +12,8 @@ export const DEFAULT_KEYS=Object.freeze({up:'w',down:'s',left:'a',right:'d',use:
 const CANONICAL={up:'w',down:'s',left:'a',right:'d',use:'f',swap:'q'};
 const ARROW={up:'arrowup',down:'arrowdown',left:'arrowleft',right:'arrowright'};
 const STORE='mao-key-bindings-v1';
-// Keys the game already uses for something else (menus, dash, emotes, view, close-ups) can't be bound.
-export const RESERVED_KEYS=new Set(['escape',' ','tab','enter','backspace','v','r','i','m','x','1','2','3','shift','control','alt','meta','capslock','contextmenu','os','fn','dead','unidentified','process']);
+// Keys the game already uses for something else (menus, dash, emotes, view, close-ups, B for the recipe book) can't be bound.
+export const RESERVED_KEYS=new Set(['escape',' ','tab','enter','backspace','v','r','i','m','x','b','1','2','3','shift','control','alt','meta','capslock','contextmenu','os','fn','dead','unidentified','process']);
 
 function storage(){try{return globalThis.localStorage??null}catch{return null}}
 function load(){
