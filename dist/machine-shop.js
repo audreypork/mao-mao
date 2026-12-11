@@ -33,6 +33,8 @@ export function machineCatalogue(kitchen,roundNumber=null,bestProfit=0,layout=[]
  const rank=i=>i.ownedMachine?(i.stack?1:0):2;items.sort((a,b)=>rank(a)-rank(b));
  return items;
 }
+// Machines you own that you could level up right now with the money you have.
+export function affordableUpgrades(kitchen,money,roundNumber=null,bestProfit=0,layout=[]){return machineCatalogue(kitchen,roundNumber,bestProfit,layout).filter(i=>i.ownedMachine&&!i.stack&&!i.maxed&&!i.locked&&i.price<=money)}
 export function purchaseMachine(kitchen,wallet,id,layout=null,roundNumber=null,bestProfit=0){
  if(id.startsWith('machine:sell:'))return sellMachine(kitchen,wallet,id.slice(13),layout);
  const item=machineCatalogue(kitchen,roundNumber,bestProfit,layout??[]).find(i=>i.id===id);if(!item||item.maxed)return{ok:false,message:'Machine upgrade unavailable.'};
