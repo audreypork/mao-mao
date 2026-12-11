@@ -1,24 +1,24 @@
 import * as THREE from 'three';
-import {createExterminatorCat} from './exterminator-art.js?v=ext1';
+import {createExterminatorRat} from './exterminator-art.js?v=ext1';
 import {cash} from './money-format.js?v=ext1';
 
 // auds (Dec 11): when a day ends below $0 the exterminator cat pops its head in from the side of the screen.
 // First visit is on the house (cash back to $0). Later visits: sell machines or fixtures until you're out of the red.
-import {EXTERMINATOR_LINE} from './exterminator-rules.js?v=ext1';
+import {EXTERMINATOR_LINES,fillLine} from './exterminator-rules.js?v=ext1';
 export {exterminatorDue,forgiveDebt,settleDebt,debtSellables} from './exterminator-rules.js?v=ext1';
 
 const CART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 6.5h1.8c.4 0 .8.3.9.7l1.5 7.3c.1.5.5.8 1 .8h7.1c.5 0 .9-.3 1-.8l1.1-4.3"/><path d="M4.6 9.4h7.4"/><circle cx="7.4" cy="19.3" r="1.5"/><circle cx="13.3" cy="19.3" r="1.5"/></svg>';
 
-export function createExterminatorVisit({camera,canvas,getMoney,getSellables,getAnchor,onSell,onForgive,onSettled}){
+export function createExterminatorVisit({camera,canvas,getMoney,getSellables,getAnchor,getCafeName=()=>'',onSell,onForgive,onSettled,onSpeak,onStopSpeaking}){
  const href=new URL('./exterminator.css?v=ext1',import.meta.url).href;
  if(![...document.querySelectorAll('link[rel="stylesheet"]')].some(l=>l.href===href)){const link=document.createElement('link');link.rel='stylesheet';link.href=href;document.head.append(link)}
  const shield=document.createElement('div');shield.className='ext-shield';shield.hidden=true;
  const peek=document.createElement('div');peek.className='ext-peek';peek.hidden=true;
- peek.innerHTML='<div class="ext-cat"><canvas aria-hidden="true"></canvas></div><div class="ext-say" role="status"><p class="ext-line"></p><div class="ext-body"></div></div>';
+ peek.innerHTML='<div class="ext-cat"><canvas aria-hidden="true"></canvas></div><div class="ext-say" role="status"><p class="ext-line"></p><div class="ext-body"></div><span class="ext-more" aria-hidden="true" hidden></span></div>';
  const tags=document.createElement('div');tags.className='ext-tags';tags.hidden=true;
  document.body.append(shield,tags,peek);
- const line=peek.querySelector('.ext-line'),body=peek.querySelector('.ext-body');let cvs=peek.querySelector('canvas');
- let active=false,visit=null,done=null,renderer=null,scene=null,cam=null,rig=null,raf=0,t0=0,armed=null,leaving=0;
+ const line=peek.querySelector('.ext-line'),body=peek.querySelector('.ext-body'),more=peek.querySelector('.ext-more'),say=peek.querySelector('.ext-say');let cvs=peek.querySelector('canvas');
+ let active=false,talk=null,visit=null,done=null,renderer=null,scene=null,cam=null,rig=null,raf=0,t0=0,armed=null,leaving=0;
  const point=new THREE.Vector3();
 
  function startRender(){
@@ -28,10 +28,10 @@ export function createExterminatorVisit({camera,canvas,getMoney,getSellables,get
   scene=new THREE.Scene();scene.add(new THREE.HemisphereLight('#fff4df','#a9a0a4',2.3));
   const key=new THREE.DirectionalLight('#fff4e6',3);key.position.set(-3,5,6);scene.add(key);
   const fill=new THREE.DirectionalLight('#dbe8ff',.8);fill.position.set(4,3,-2);scene.add(fill);
-  cam=new THREE.PerspectiveCamera(30,1,.1,20);cam.position.set(0,.95,3.6);cam.lookAt(0,.85,0);
-  rig=createExterminatorCat();rig.setExpression?.('happy');scene.add(rig.model);rig.accessory?.update?.(0);
+  cam=new THREE.PerspectiveCamera(30,1,.1,20);cam.position.set(.1,.95,2.7);cam.lookAt(.1,.95,0);
+  rig=createExterminatorRat();rig.setExpression?.('happy');scene.add(rig.model);rig.accessory?.update?.(0);
   // Leaning in from the right edge, one paw up.
-  rig.model.rotation.set(0,-.45,.7);rig.model.position.set(1.0,-.1,0);
+  rig.model.rotation.set(0,-.55,.62);rig.model.position.set(1.05,.05,0);
   rig.limbs.leftArm.rotation.set(-.2,0,-2.3);
   const size=()=>{const r=cvs.getBoundingClientRect();renderer.setSize(r.width||320,r.height||360,false);cam.aspect=(r.width||320)/(r.height||360);cam.updateProjectionMatrix()};size();
   const loop=now=>{if(!renderer)return;const t=(now-t0)/1000;rig.head.rotation.z=-.06+Math.sin(t*2.2)*.05;rig.limbs.leftArm.rotation.z=-2.3+Math.sin(t*6)*.18*Math.max(0,1-t/1.6);rig.update?.(1/60);renderer.render(scene,cam);raf=requestAnimationFrame(loop)};t0=performance.now();raf=requestAnimationFrame(loop);
@@ -41,16 +41,40 @@ export function createExterminatorVisit({camera,canvas,getMoney,getSellables,get
  function coins(owed){return `<div class="ext-coins"><span class="ext-coin was">${cash(-owed)}</span><span class="ext-coin">${cash(0)}</span></div>`}
  function button(text,fn){const b=document.createElement('button');b.type='button';b.className='btn btn-primary ext-ok';b.textContent=text;b.onclick=fn;return b}
 
- function showFirst(){line.textContent=EXTERMINATOR_LINE;body.innerHTML=`<p class="ext-sub">First time? This one's on me</p>${coins(visit.owed)}`;body.append(button('Thanks',()=>{onForgive?.();finish()}));}
- function showBroke(){line.textContent=EXTERMINATOR_LINE;body.innerHTML=`<p class="ext-sub">Nothing to sell? We're square this time</p>${coins(-getMoney())}`;body.append(button('Thanks',()=>{onForgive?.();finish()}));}
+ // Animal Crossing style talking (like Clover): each bubble types out with little voice blips.
+ // Click the bubble to finish a line, click again for the next one. The last line keeps its buttons.
+ const reduced=()=>matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ function stopTalk(){if(talk){clearTimeout(talk.timer);talk=null}onStopSpeaking?.()}
+ function speak(lines,then){
+  stopTalk();body.replaceChildren();body.hidden=true;more.hidden=true;
+  const vars={cafe:getCafeName(),owed:cash(visit?.owed??0)};lines=lines.map(l=>fillLine(l,vars));
+  const t={lines,page:0,index:0,typing:false,timer:0,then};talk=t;
+  const lineDone=()=>{t.typing=false;clearTimeout(t.timer);line.textContent=t.lines[t.page];onStopSpeaking?.();say.classList.remove('is-typing');
+   if(t.page<t.lines.length-1){more.hidden=false;return}more.hidden=true;talk=null;body.hidden=false;t.then?.()};
+  // Letters appear on a clock (28ms each, longer after punctuation), so a slow frame never slows the line down.
+  const type=()=>{if(talk!==t)return;const text=t.lines[t.page],elapsed=performance.now()-t.begin;let at=0,shown=0;for(const ch of text){if(at>elapsed)break;shown++;at+=/[.!?,]/.test(ch)?170:28}
+   for(let i=t.index;i<shown;i++)if(/[a-z]/i.test(text[i])&&(i+1)%2===0)onSpeak?.(i+1);
+   t.index=shown;line.textContent=text.slice(0,shown);if(shown>=text.length){lineDone();return}t.timer=setTimeout(type,24)};
+  t.start=()=>{t.index=0;t.begin=performance.now();line.textContent='';more.hidden=true;if(reduced()){lineDone();return}t.typing=true;say.classList.add('is-typing');type()};
+  t.click=()=>{if(t.typing){lineDone();return}if(t.page<t.lines.length-1){t.page++;t.start()}};
+  t.start();
+ }
+ say.addEventListener('click',e=>{if(e.target.closest('button'))return;talk?.click()});
+ function coins(owed){return `<div class="ext-coins"><span class="ext-coin was">${cash(-owed)}</span><span class="ext-coin">${cash(0)}</span></div>`}
+ function button(text,fn){const b=document.createElement('button');b.type='button';b.className='btn btn-primary ext-ok';b.textContent=text;b.onclick=fn;return b}
+ function forgive(lines){tags.replaceChildren();tags.hidden=true;const owed=-getMoney();speak(lines,()=>{body.innerHTML=coins(owed);body.append(button('Thanks',()=>{onForgive?.();finish()}))})}
+ function debtBar(){const money=getMoney(),paid=Math.max(0,Math.min(1,1-(-money)/visit.owed));return `<div class="ext-debt"><div class="ext-debt-top"><strong>${cash(money)}</strong><span>of ${cash(visit.owed)}</span></div><div class="ext-track"><i style="width:${(paid*100).toFixed(1)}%"></i></div></div>`}
+ function showFirst(){forgive(EXTERMINATOR_LINES.first)}
+ function showSell(){
+  if(!getSellables().length){forgive(EXTERMINATOR_LINES.broke);return}
+  speak(EXTERMINATOR_LINES.sell,()=>{body.innerHTML=debtBar();renderTags()});
+ }
+ // After each sale: the bar moves, and she leaves once you're out of the red.
  function showDebt(){
   const money=getMoney();
-  if(money>=0){line.textContent="We're square, see ya";body.innerHTML='';tags.replaceChildren();tags.hidden=true;onSettled?.();leaving=setTimeout(finish,1700);return}
-  if(!getSellables().length){showBroke();tags.hidden=true;return}
-  line.textContent=EXTERMINATOR_LINE;
-  const paid=Math.max(0,Math.min(1,1-(-money)/visit.owed));
-  body.innerHTML=`<div class="ext-debt"><div class="ext-debt-top"><strong>${cash(money)}</strong><span>of ${cash(visit.owed)}</span></div><div class="ext-track"><i style="width:${(paid*100).toFixed(1)}%"></i></div></div>`;
-  renderTags();
+  if(money>=0){tags.replaceChildren();tags.hidden=true;onSettled?.();speak(EXTERMINATOR_LINES.square,()=>{leaving=setTimeout(finish,1500)});return}
+  if(!getSellables().length){forgive(EXTERMINATOR_LINES.soldOut);return}
+  body.innerHTML=debtBar();renderTags();
  }
  function renderTags(){
   tags.replaceChildren();armed=null;tags.hidden=false;
@@ -81,13 +105,13 @@ export function createExterminatorVisit({camera,canvas,getMoney,getSellables,get
   active=true;shield.hidden=false;peek.hidden=false;document.body.classList.add('exterminator-visit');
   peek.classList.remove('is-in','is-out');void peek.offsetWidth;requestAnimationFrame(()=>peek.classList.add('is-in'));
   startRender();
-  if(visit.first)showFirst();else showDebt();
+  if(visit.first)showFirst();else showSell();
   return true;
  }
  function finish(){
-  if(!active)return;clearTimeout(leaving);tags.hidden=true;tags.replaceChildren();peek.classList.remove('is-in');peek.classList.add('is-out');
+  if(!active)return;clearTimeout(leaving);stopTalk();tags.hidden=true;tags.replaceChildren();peek.classList.remove('is-in');peek.classList.add('is-out');
   setTimeout(()=>{stopRender();peek.hidden=true;shield.hidden=true;peek.classList.remove('is-out')},380);
   active=false;document.body.classList.remove('exterminator-visit');const next=done;done=null;visit=null;next?.();
  }
- return{start,update,finish,refresh:()=>{if(active&&!visit?.first&&tags.hidden===false)showDebt()},get active(){return active}};
+ return{start,update,finish,get active(){return active}};
 }

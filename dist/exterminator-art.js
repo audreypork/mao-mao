@@ -1,18 +1,13 @@
 import * as THREE from 'three';
-import {createCatBarista} from './character-art.js?v=sad-face3';
+import {createBusinessMouseCustomer} from './character-art.js?v=sad-face3';
 
-// The exterminator cat who visits when a day ends in the red.
-// Built from the game's own cat rig, plus one new prop: a rat net.
-const soft=color=>new THREE.MeshStandardMaterial({color,roughness:.72,metalness:0});
+// The exterminator who visits when a day ends in the red: a rat (auds, Dec 11), built from the game's
+// rat customer rig, in a terracotta work shirt and a yellow hard hat.
 const shiny=color=>new THREE.MeshStandardMaterial({color,roughness:.38,metalness:.08});
-function cyl(parent,mat,r1,r2,h,x,y,z){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,24),mat);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
-
-function net(r){
- const g=new THREE.Group();g.position.set(.38,.1,.15);g.rotation.z=.05;r.body.add(g);
- cyl(g,soft('#b0835a'),.025,.025,1.4,0,.5,0);
- const ring=new THREE.Mesh(new THREE.TorusGeometry(.26,.025,10,32),shiny('#caa35c'));ring.position.set(0,1.38,0);g.add(ring);
- const bag=new THREE.Mesh(new THREE.SphereGeometry(.25,24,16,0,Math.PI*2,Math.PI/2,Math.PI/2),new THREE.MeshStandardMaterial({color:'#f7efe0',roughness:.9,transparent:true,opacity:.75,side:THREE.DoubleSide}));bag.position.set(0,1.38,0);bag.rotation.x=Math.PI/2;bag.scale.set(1,1,1.5);g.add(bag);
+function hardHat(r,color){
+ const g=new THREE.Group();g.position.set(0,.3,0);r.head.add(g);
+ const dome=new THREE.Mesh(new THREE.SphereGeometry(.4,32,16,0,Math.PI*2,0,Math.PI/2),shiny(color));dome.scale.set(1,1.05,1.2);g.add(dome);
+ const brim=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.04,32),shiny(color));brim.position.set(0,.01,.06);brim.scale.set(1,1,1.25);g.add(brim);
+ const ridge=new THREE.Mesh(new THREE.CapsuleGeometry(.05,.5,6,12),shiny(color));ridge.rotation.x=Math.PI/2;ridge.position.set(0,.4,0);ridge.scale.set(1,1.2,.6);g.add(ridge);
 }
-
-// Mittens: black cat, mustard overalls, beanie, rat net over the shoulder.
-export function createExterminatorCat(){const r=createCatBarista();r.setFurColors(['#454951','#30333b','#92949b']);r.setShirtColor('#e9d8b8');r.setPantsColor('#caa35c');r.setApronColor('#caa35c');r.setShoesColor('#493b32');r.accessory.set('beanie');r.setBodySize(40);net(r);return r}
+export function createExterminatorRat(){const r=createBusinessMouseCustomer(3);r.setShirtColor('#ac604b');r.setPantsColor('#414242');r.setApronColor('#ac604b');hardHat(r,'#e5b54a');return r}

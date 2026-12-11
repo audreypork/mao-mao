@@ -361,11 +361,11 @@ export function createCafeAudio(button){
    source.connect(gain);gain.connect(fx);source.onended=()=>{source.disconnect();gain.disconnect()};source.start();
   }catch{/* Sound must never block the summary. */}
  }
- return {goalDone,orderTicket,tallyPop,wrongOrder,get muted(){return muted},get musicVolume(){return musicVolume},get sfxVolume(){return sfxVolume},setVolume,toggleSound,setTitleScreen,start,shiftMusic,stopCoffeeSounds,stopCloverSpeech,async cloverSpeak(syllable=0){
+ return {goalDone,orderTicket,tallyPop,wrongOrder,get muted(){return muted},get musicVolume(){return musicVolume},get sfxVolume(){return sfxVolume},setVolume,toggleSound,setTitleScreen,start,shiftMusic,stopCoffeeSounds,stopCloverSpeech,async cloverSpeak(syllable=0,voice=1){
   // Original short vowel-like dog chatter, pitched per syllable; no sampled voices.
   const generation=cloverGeneration;try{await start();if(generation!==cloverGeneration||!ctx||ctx.state!=='running'||muted||document.hidden)return;
    const at=ctx.currentTime,osc=ctx.createOscillator(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
-   const pitch=[235,310,265,355,285,245][Math.floor(syllable/2)%6];osc.type='triangle';osc.frequency.setValueAtTime(pitch,at);osc.frequency.exponentialRampToValueAtTime(pitch*.72,at+.065);
+   const pitch=[235,310,265,355,285,245][Math.floor(syllable/2)%6]*voice;osc.type='triangle';osc.frequency.setValueAtTime(pitch,at);osc.frequency.exponentialRampToValueAtTime(pitch*.72,at+.065);
    filter.type='bandpass';filter.frequency.value=[850,1200,1650][syllable%3];filter.Q.value=1.2;gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(.22,at+.009);gain.gain.exponentialRampToValueAtTime(.001,at+.075);
    osc.connect(filter);filter.connect(gain);gain.connect(fx);cloverSources.add(osc);osc.onended=()=>{cloverSources.delete(osc);osc.disconnect();filter.disconnect();gain.disconnect()};osc.start(at);osc.stop(at+.085);
   }catch{/* Chatter must never interrupt the conversation. */}

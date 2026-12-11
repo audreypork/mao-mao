@@ -85,7 +85,7 @@ import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
 import {createStationCloseups} from './closeups.js?v=keys2';
 import {isExitKey} from './closeup-x.js?v=x1';
-import {createCafeAudio} from './audio.js?v=keys2';
+import {createCafeAudio} from './audio.js?v=ext1';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=sad-face3';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=earliest1';
 import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=no-overlap1';
@@ -754,7 +754,8 @@ exterminator=createExterminatorVisit({camera,canvas,getMoney:()=>customers.money
  getAnchor:id=>{const model=stationModels.get(id)??furniture.get(id);return model?.visible?model.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,stationModels.has(id)?1.15:1.05,0)):null},
  onSell:id=>{const result=buyNow('machine:sell:'+id);if(result.ok){syncFurniture();syncStations();updateInventory();updateRoundUI()}return result},
  onForgive:()=>{forgiveDebt(round,customers);updateRoundUI()},
- onSettled:()=>{settleDebt(round);updateRoundUI()}});
+ onSettled:()=>{settleDebt(round);updateRoundUI()},
+ getCafeName:()=>cafeName,onSpeak:i=>cafeAudio.cloverSpeak(i,1.3),onStopSpeaking:()=>cafeAudio.stopCloverSpeech()});
 // A day that ended below $0 brings the exterminator before the next shift.
 function visitExterminator(next){if(multiplayer?.role==='guest')return false;const due=exterminatorDue(round,customers.money);if(!due)return false;clearInput();machinePop?.close();if(shop?.active)shop.close();return exterminator.start(due,next)}
 let guestCustomised=false;

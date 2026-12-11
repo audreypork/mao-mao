@@ -1,5 +1,14 @@
 // Rules for the exterminator's visit when a day ends below $0 (no DOM, no three.js, so tests can load it).
 export const EXTERMINATOR_LINE="Yo I've come to collect";
+// What the rat says, one bubble at a time (auds's lines, Dec 11). {cafe} and {owed} are filled in.
+export const EXTERMINATOR_LINES={
+ first:[EXTERMINATOR_LINE,'If you keep this up, {cafe} will be bankrupt',"I'll waive your debt this time... but next time I won't be so nice"],
+ sell:[EXTERMINATOR_LINE,"Told you I wouldn't be so nice",'Sell something to cover the {owed}'],
+ broke:[EXTERMINATOR_LINE,"Nothing to sell? Fine, we're square this time"],
+ soldOut:["Nothing left to sell? Fine, we're square this time"],
+ square:["We're square, see ya"]
+};
+export function fillLine(text,{cafe='your café',owed=''}={}){return text.replaceAll('{cafe}',cafe||'your café').replaceAll('{owed}',owed)}
 
 export function exterminatorDue(round,money){
  if(!(money<0)||round?.phase==='playing')return null;
