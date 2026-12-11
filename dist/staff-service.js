@@ -2,6 +2,7 @@ import {GRID,occupied,centerOf} from './layout.js?v=counter-front1';
 import {ingredients,RECIPES,recipeForCup,missingIngredients,addColdMilk,addIngredient,containsIngredient,isColdMilkCup} from './recipes.js?v=barista-handoff1';
 import {machineSlotState} from './machines.js?v=buy-another2';
 import {inWorkArea} from './staff-area.js?v=worker-area1';
+import {staffRole} from './staff-roles.js';
 
 function stationType(s){return s.type??s.id}
 function route(ctx,counter,rotation,anySide=false){
@@ -94,23 +95,56 @@ function takeDrink(ctx,source,ticket){
 function canFinishIced(ctx,cup,recipe){const missing=missingIngredients(cup,recipe)??[],need=[missing.includes('milk')&&!ingredientFixture(ctx,'fridge')&&'milk fridge',missing.includes('ice')&&!ingredientFixture(ctx,'ice-dispenser')&&'ice dispenser',!route(ctx,'order-counter',1)&&'serving counter'].filter(Boolean);if(need.length)ctx.icedBlocked='Iced order: cannot reach '+need.join(' or ');return !need.length}
 function ingredientFixture(ctx,kind){return ctx.layout.find(p=>p.kind===kind&&!p.stored&&route(ctx,p.id,p.rotation))}
 
+// A half-made drink (a coffee shot for a dirty matcha) that the next barista can't reach:
+// the server carries it to a free counter that barista can reach, so the order isn't stuck.
+function ferryPlan(ctx){
+ const {person,kitchen,drinks,team=[]}=ctx;
+ for(const d of drinks){
+  const [id,i]=(d.location??'').split(':');if(!d.ready||id==='loose'||id==='staff'||i===undefined)continue;
+  const m=kitchen.stations.find(x=>x.id===id),index=Number(i),p=m?.slots?.[index]?.production,cup=m&&machineSlotState(m,index).output;
+  if(!m?.counter||!cup||p?.staffOwner||p?.drinkId!==d.id||ctx.lockedIds.includes(m.id))continue;
+  const job=['coffee','matcha'].find(j=>RECIPES[d.recipe]?.includes(j)&&!ingredients(cup)?.includes(j));if(!job)continue;
+  const next=team.filter(b=>b.onDuty&&b.motion&&staffRole(b)==='barista'&&(kitchen.stations.find(x=>x.id===b.machineId)?.type??b.machineId)===job);
+  if(!next.length)continue;const helped=b=>({...ctx,person:b});
+  if(next.some(b=>route(helped(b),m.counter,m.rotation)))continue;
+  if(!route(ctx,m.counter,m.rotation))continue;
+  for(const counter of ctx.layout){if(counter.kind!=='counter'||counter.stored||kitchen.loose[counter.id]||kitchen.stations.some(x=>x.counter===counter.id))continue;
+   if(!route(ctx,counter.id,counter.rotation,true)||!next.some(b=>route(helped(b),counter.id,counter.rotation,true)))continue;
+   d.owner=person.id;person.task={phase:'ferry',drinkId:d.id,recipe:d.recipe,source:{kind:'machine',id:m.id,counter:m.counter,rotation:m.rotation,index,cup},to:counter.id};return true;
+  }
+ }
+ return false;
+}
+function ferry(ctx,ticket){
+ const {person,kitchen}=ctx,task=person.task;
+ if(!person.held){if(!go(ctx,task.source.counter,task.source.rotation,'Cannot reach the coffee shot'))return false;if(!takeDrink(ctx,task.source,ticket)){ticket.owner=null;clearTask(ctx);return false}return true}
+ const counter=ctx.layout.find(p=>p.id===task.to&&!p.stored);if(!counter||kitchen.loose[counter.id])return recoverDrink(ctx);
+ if(!go(ctx,counter.id,counter.rotation,NO_FREE_COUNTER,true))return false;
+ kitchen.loose[counter.id]=person.held;ticket.location='loose:'+counter.id;ticket.cup=person.held;ticket.machineId=null;ticket.owner=null;person.held=null;person.task=null;return true;
+}
 export function tickServer(ctx){
  const {person,kitchen,customers,drinks}=ctx;
  let ticket=drinks.find(d=>d.id===person.task?.drinkId);
  if(person.task&&!ticket)return recoverDrink(ctx);
  if(!person.task){
   if(person.held)return recoverDrink(ctx);
-  let found=false;
-  for(const d of [...drinks].sort((a,b)=>Number(customers.people[b.customerIndex]?.phase==='waiting')-Number(customers.people[a.customerIndex]?.phase==='waiting'))){if(d.owner&&d.owner!==person.id)continue;const source=drinkSource(ctx,d);if(!source)continue;if(customers.people[d.customerIndex]?.phase!=='waiting'&&source.kind==='loose'&&missingIngredients(source.cup,d.recipe)?.length===0)continue;found=true;
-   if(!route(ctx,source.counter,source.rotation))continue;
+  let found=false,earlier=false;
+  for(const d of [...drinks].sort((a,b)=>Number(customers.people[b.customerIndex]?.phase==='waiting')-Number(customers.people[a.customerIndex]?.phase==='waiting'))){if(d.owner&&d.owner!==person.id||d.location==='loose:order-counter')continue;
+   // auds (Dec 11): the server always serves the earliest order first. While that drink is not ready, later
+   // drinks for waiting customers wait too; a future order's cup may still be cleared off a machine onto a bench.
+   const waiting=customers.people[d.customerIndex]?.phase==='waiting';if(waiting&&earlier)continue;
+   const source=drinkSource(ctx,d);if(!source){earlier=true;continue}if(!waiting&&source.kind==='loose'&&missingIngredients(source.cup,d.recipe)?.length===0)continue;found=true;
+   if(!route(ctx,source.counter,source.rotation)){earlier=true;continue}
    // A barista covering for a missing server only starts a cup it can finish and serve.
    if(ctx.icedOnly&&!canFinishIced(ctx,source.cup,d.recipe))continue;
    // Reserve the ticket, not a copy of its cup. Revalidate after walking.
    ticket=d;d.owner=person.id;person.task={phase:'fetch',drinkId:d.id,recipe:d.recipe,source,service:true};break;
   }
+  if(!person.task&&!ctx.icedOnly&&ferryPlan(ctx))ticket=drinks.find(d=>d.id===person.task.drinkId);
   if(!person.task){if(found)person.blocked='Cannot reach finished drink';return false}
  }
  const task=person.task;
+ if(task.phase==='ferry')return ferry(ctx,ticket);
  if(task.phase==='fetch'){
   const source=drinkSource(ctx,ticket);if(!source){clearTask(ctx);return false}task.source=source;
   if(!go(ctx,source.counter,source.rotation,'Cannot reach finished drink'))return false;

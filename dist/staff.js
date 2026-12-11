@@ -1,6 +1,6 @@
 import {createRouteCache} from './performance-budget.js?v=performance1';
 import {staffRole} from './staff-roles.js';
-import {tickServer,tickWasher,canReachPiece} from './staff-service.js?v=staff-access1';
+import {tickServer,tickWasher,canReachPiece} from './staff-service.js?v=earliest1';
 import {preparationCustomers} from './order-queue.js?v=lesson-staff2';
 import {workerAreaSize,rollWorkerArea,squareWorkArea,inWorkArea} from './staff-area.js?v=recruit-rarity1';
 import {rollSpeed,rollSpecialty} from './recruit-rarity.js';
@@ -246,6 +246,8 @@ function sources(kitchen,recipe,job,lockedIds,ticket=null){
  const list=[],valid=cup=>{const parts=ingredients(cup);return parts&&(!isColdMilkCup(cup)||RECIPES[recipe].includes('ice'))&&!parts.includes(job)&&parts.every(i=>RECIPES[recipe].includes(i))};
  for(const machine of kitchen.stations){if(!machine.counter||lockedIds.includes(machine.id))continue;
   if((machine.type??machine.id)==='cups'&&machine.cups>0&&valid('clean'))list.push({kind:'holder',id:machine.id,counter:machine.counter,rotation:machine.rotation,cup:'clean'});
+  // auds (Dec 11): clean cups come only from the cup station; the washer restocks it from the sink.
+  if((machine.type??machine.id)==='sink')continue;
   for(let index=0;index<(machine.slots?.length??0);index++){const p=machine.slots[index].production,resume=!!ticket&&p?.drinkId===ticket.id&&ingredients(p.drink)?.includes(job),cup=resume?p.drink:machineSlotState(machine,index).output;if(cup&&(resume||valid(cup)))list.push({kind:'machine',id:machine.id,counter:machine.counter,rotation:machine.rotation,index,cup,resume})}
  }
  for(const [counter,cup] of Object.entries(kitchen.loose))if(!['order-counter','return-counter'].includes(counter)&&valid(cup))list.push({kind:'loose',counter,cup});
@@ -334,7 +336,7 @@ function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,play
   const orders=ticket?[ticket.recipe]:[];
   for(const recipe of orders){const source=sources(kitchen,recipe,machine.type,lockedIds,ticket).find(s=>workerPath(person,layout,approach(layout,layout.find(p=>p.id===s.counter),s.rotation)));
    if(source&&workerPath(person,layout,home)){person.task={recipe,drinkId:ticket.id,job:machine.type,phase:'fetch',source};break}}
-  if(person.task.phase==='plan'){person.blocked=kitchen.stations.some(m=>m.type==='sink'&&m.slots?.some(s=>s.production==='dirty'))?'Waiting for clean cups':"Can't reach cups!"}
+  if(person.task.phase==='plan'){const shot=ticket&&sources(kitchen,ticket.recipe,machine.type,lockedIds,ticket).some(s=>s.kind==='machine');person.blocked=shot?"Can't reach the coffee shot!":kitchen.stations.some(m=>m.type==='sink'&&m.slots?.some(s=>s.production==='dirty'))?'Waiting for clean cups':"Can't reach cups!"}
   return false;
  }
  if(task.phase==='fetch'){
