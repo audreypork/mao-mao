@@ -32,13 +32,5 @@ function headBandana(rig,color){
  for(const s of[-1,1]){const corner=add(knot,cloth(rounded([[0,-.04],[0,.04],[.18,.08],[.16,-.04]],.026),.014,.014),color,s*.045,.01,0);corner.rotation.set(0,s<0?Math.PI:0,0);corner.rotateZ(.75)}
  return parts}
 
-// Neckerchief: a soft roll round the collar with a triangle point over the chest.
-function neckerchief(rig,color){
- const body=rig.body.getObjectByName('cat-physique')??rig.body,g=new THREE.Group();g.position.set(0,.955,.0);body.add(g);
- const roll=add(g,new THREE.TorusGeometry(.215,.042,14,40),color);roll.rotation.x=Math.PI/2;roll.scale.set(1.05,.85,1);
- const point=add(g,cloth(rounded([[-.22,0],[.22,0],[0,-.25]],.045),.012,.016),color,0,-.03,.225);point.rotation.x=-.22;
- oval(g,color,0,-.04,.25,.055,.05,.04);
- return[g]}
-
-export const STAFF_WEAR=['bandana','neckerchief','bandana-set'];
-export function addStaffWear(rig,kind,color){if(rig.staffWear)for(const o of rig.staffWear)o.removeFromParent();rig.staffWear=kind==='bandana'?headBandana(rig,color):kind==='neckerchief'?neckerchief(rig,color):kind==='bandana-set'?[...headBandana(rig,color),...neckerchief(rig,color)]:[];return rig}
+export const STAFF_WEAR=['bandana'];
+export function addStaffWear(rig,kind,color){if(rig.staffWear)for(const o of rig.staffWear)o.removeFromParent();rig.staffWear=kind==='bandana'?headBandana(rig,color):[];return rig}
