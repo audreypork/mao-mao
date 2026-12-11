@@ -2,7 +2,7 @@ import {createEmotes} from './emotes.js?v=flop-fix2';
 import {createIdle} from './idle.js?v=idle3';
 import * as THREE from 'three';
 import {addStaffWear,STAFF_WEAR} from './staff-wear.js?v=staff-wear1';
-import {createCatBarista} from './character-art.js?v=sad-face3';
+import {createCatBarista} from './character-art.js?v=blink-open1';
 export const CAT_COLOURS=[['ginger','Ginger',['#eea34b','#cd8038','#f8cf8c']],['cream','Cream',['#e7d6b5','#c4aa83','#faf0d9']],['grey','Grey',['#9aadb7','#6c7c88','#d8dfe0']],['chocolate','Chocolate',['#976e59','#67483c','#d6b69c']],['black','Black',['#454951','#30333b','#92949b']],['white','White',['#eeeae0','#c9c5bd','#fff8e9']]];
 export const COLOURS=[['charcoal','Charcoal','#414242'],['cream','Cream','#e9d8b8'],['sage','Sage','#77966d'],['blue','Blue','#647f9b'],['denim','Denim','#416c91'],['berry','Berry','#a55473'],['terracotta','Terracotta','#ac604b'],['mustard','Mustard','#caa35c'],['lavender','Lavender','#a78bbb']];
 export const ACCESSORIES=[['none','None'],['bow','Bow'],['spinner','Rainbow spinner'],['frog','Frog ears'],['beanie','Beanie'],['cap','Cap'],['kitten','Cat on a cat'],['fishing','Fish cork hat']];
