@@ -1,9 +1,9 @@
-import {bestShiftProfit,shiftProfit} from './progression.js?v=barista-handoff1';
+import {bestShiftProfit,shiftProfit} from './progression.js?v=tester3';
 import {completedShifts} from './shifts.js?v=barista-handoff1';
 import {resetMachines} from './machines.js?v=machine-rewards1';
 export const ROUND_SECONDS=90;
 export function roundDuration(number=1){return earningsTarget(number)>=100?120:ROUND_SECONDS}
-export function earningsTarget(number){return [25,40,60,80,100,115,130,150][Math.max(0,Math.min(7,number-1))]}
+export function earningsTarget(number){return [20,40,60,80,100,115,130,150][Math.max(0,Math.min(7,number-1))]}
 export function nextRoundNumber(round){return round.result==='failed'||round.retrying?round.number:round.number+1}
 export function roundResultText(round){return round.result?'Shift '+completedShifts(round)+' complete. You made $'+shiftProfit(round)+' of your $'+round.target+' target and served '+round.served+' customers':''}
 export function initialRound(){return{phase:'ready',number:0,shiftsCompleted:0,remaining:roundDuration(),startingMoney:0,earned:0,target:earningsTarget(1),served:0,result:null}}
@@ -25,4 +25,4 @@ export function restartRound(round,wallet,kitchen){
  round.phase='ready';round.remaining=roundDuration(round.number);round.served=0;round.earned=0;round.result=null;round.retrying=true;
  resetRoundCups(kitchen);return true;
 }
-export function resetRoundCups(kitchen){resetMachines(kitchen);kitchen.loose={};kitchen.returns=[];kitchen.held=null;kitchen.trayDrink=null;kitchen.guestTrayDrink=null;kitchen.milk=null;kitchen.milkSupply=false;kitchen.brew=null;kitchen.brew2=null;kitchen.matcha=null;kitchen.sinkCup=null;kitchen.sinkCup2=null;kitchen.washRemaining2=2;kitchen.washDetail=null;kitchen.washRemaining=2;kitchen.servingBusy=false;const cups=kitchen.stations.find(s=>s.id==='cups');if(cups)cups.cups=kitchen.upgrades?.cups??3}
+export function resetRoundCups(kitchen){resetMachines(kitchen);kitchen.perfectShots=0;kitchen.loose={};kitchen.returns=[];kitchen.held=null;kitchen.trayDrink=null;kitchen.guestTrayDrink=null;kitchen.milk=null;kitchen.milkSupply=false;kitchen.brew=null;kitchen.brew2=null;kitchen.matcha=null;kitchen.sinkCup=null;kitchen.sinkCup2=null;kitchen.washRemaining2=2;kitchen.washDetail=null;kitchen.washRemaining=2;kitchen.servingBusy=false;const cups=kitchen.stations.find(s=>s.id==='cups');if(cups)cups.cups=kitchen.upgrades?.cups??3}

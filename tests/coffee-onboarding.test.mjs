@@ -18,8 +18,8 @@ test('first Play pauses the clock and guides cup, machine, brewing, pickup and s
  interactCup(kitchen,'counter-1');assert.equal(coffeeLessonHint(kitchen).target,'order-counter');
  tickCustomers(customers,kitchen,0);assert.equal(customers.people[0].elapsed,0);
  interactCup(kitchen,'order-counter');tickCustomers(customers,kitchen,0);assert.equal(coffeeLessonPaused(kitchen,customers),true);assert.equal(coffeeLessonHint(kitchen).target,null);
- // No Clean up card while the Rat is still drinking: there is nothing to clean yet.
- assert.equal(lessonCardModel(kitchen,{goal:lessonGoal(kitchen)}),null);
+ // While the Rat is still drinking, the Clean up card says to wait for it (playtest, Dec 11).
+ assert.equal(lessonCardModel(kitchen,{goal:lessonGoal(kitchen)}).sub,'Wait for Rat to finish drinking');
  for(const dt of [1.2,3,1.3]){tickCustomers(customers,kitchen,dt,null,true);coffeeLessonPaused(kitchen,customers)}
  // The dirty cup is the one the first Rat just finished.
  assert.deepEqual(kitchen.returns,['dirty']);

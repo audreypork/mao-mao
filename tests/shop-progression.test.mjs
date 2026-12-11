@@ -5,7 +5,7 @@ import {initialUpgrades,UPGRADES,purchaseUpgrade,upgradeStatus,catalogueItems} f
 
 test('first automation purchase leaves insufficient money for the other',()=>{
  for(const first of ['coffee1','sink1']){
-  const u=initialUpgrades(),wallet={money:30};
+  const u=initialUpgrades(),wallet={money:25};
   assert.equal(purchaseUpgrade(u,wallet,first,true,true,1).ok,true);
   assert.equal(wallet.money,5);
   assert.equal(purchaseUpgrade(u,wallet,first==='coffee1'?'sink1':'coffee1',true,true,1).ok,false);

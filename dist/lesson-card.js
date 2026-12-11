@@ -32,10 +32,10 @@ export function lessonCardModel(kitchen,{near=null,moved=true,goal='',step=null}
    else sub=near==='cups'?'Press F to pick up a cup':'Go to the cup station';
    return{id:'coffee',title:'Make a coffee',sub,picture:'coffee'};
   }
-  // One clean-up card: pick up the cup your first Rat brings back, then wash it. Older saves may still have
-  // the abandoned mystery drink, so that path stays. With no dirty cup yet the Rat is still drinking: no card.
+  // One clean-up card: wait for your first Rat to finish, pick up the cup it brings back, then wash it.
+  // Older saves may still have the abandoned mystery drink, so that path stays.
   const dirtyCup=held==='dirty'||kitchen.sinkCup==='dirty'||kitchen.returns?.includes('dirty');
-  if(!dirtyCup&&(!lesson.trash||lesson.trash==='emptied'))return null;
+  if(!dirtyCup&&(!lesson.trash||lesson.trash==='emptied'))return{id:'clean',title:'Clean up',sub:'Wait for Rat to finish drinking',picture:'dirty-cup'};
   let sub;
   if(lesson.trash&&lesson.trash!=='emptied'){
    if(lesson.trash==='waiting')sub='Eww what’s that?';

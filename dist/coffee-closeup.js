@@ -103,7 +103,7 @@ export function createCoffeeCloseup({state,refresh,clearInput,focusGame,onCoffee
  function finishShot(){const b=state.brew,quality=shotQuality(b.beats);b.prep=5;b.manual=false;b.remaining=0;b.shot=quality;delete b.beats;guidance.complete();refresh();
   if(quality==='perfect'){onPerfectShot();onCoffeeSound('perfect-shot')}
   if(!active)return;
-  if(quality==='perfect')setTimeout(()=>active&&popWord('Perfect shot! +$1 tip',project(cupModel.position.clone().add(new THREE.Vector3(0,.75,0))),true),120);
+  if(quality==='perfect')setTimeout(()=>active&&popWord('Perfect shot!',project(cupModel.position.clone().add(new THREE.Vector3(0,.75,0))),true),120);
   result={perfect:quality==='perfect',timer:setTimeout(()=>{result=null;if(active)close()},quality==='perfect'?1050:400)}}
  hotspot.onclick=null;
  area.addEventListener('pointerdown',e=>{if(e.button!==0)return;if(active&&!motion&&!result&&state.brew?.manual&&step()===3){e.preventDefault();twist={pointer:e.pointerId,startX:e.clientX,progress:0};area.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';return}if(startHold()){e.preventDefault();area.setPointerCapture(e.pointerId);hold.pointer=e.pointerId}});
