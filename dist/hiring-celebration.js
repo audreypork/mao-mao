@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import {staffSpecies} from './staff-roles.js?v=dog-staff1';
 import {createCatBarista,createDogBarista} from './character-art.js?v=sad-face3';
 import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser9';
+import {createCupShell} from './cup-model.js?v=mystery-cup1';
+import {createCupContents} from './cup-contents.js?v=barista-handoff1';
 
 const DURATION=900;
 const ease=t=>1-Math.pow(1-t,3);
@@ -19,13 +21,13 @@ export function createHiringCelebration({parent,getLook=person=>person.look,getS
  stage.innerHTML=`${profile?'':`<div class="hiring-celebration__stars" aria-hidden="true"><span class="hiring-celebration__star hiring-celebration__star--sage">${star}</span><span class="hiring-celebration__star hiring-celebration__star--peach">${star}</span><span class="hiring-celebration__star hiring-celebration__star--butter">${star}</span></div>`}<canvas class="hiring-celebration__canvas" aria-hidden="true"></canvas><img class="hiring-celebration__portrait" alt="" hidden>`;
  stage.setAttribute('role','img');parent.append(stage);
  let canvas=stage.querySelector('canvas');const fallback=stage.querySelector('img');
- let renderer=null,scene=null,camera=null,rig=null,raf=0,active=false,disposed=false,completed=false,done=null;
+ let renderer=null,scene=null,camera=null,rig=null,cup=null,raf=0,active=false,disposed=false,completed=false,done=null;
  let geometries=new Set(),materials=new Set();
  function release(){
   cancelAnimationFrame(raf);raf=0;
   geometries.forEach(item=>item.dispose());materials.forEach(item=>item.dispose());geometries.clear();materials.clear();
   renderer?.renderLists.dispose();renderer?.dispose();renderer?.forceContextLoss();
-  rig=null;scene=null;camera=null;renderer=null;
+  rig=null;cup=null;scene=null;camera=null;renderer=null;
  }
  function stop(){active=false;done=null;release();stage.hidden=true;stage.classList.remove('is-playing','is-settled','is-reduced');fallback.hidden=true;fallback.removeAttribute('src');}
  function resize(){
@@ -42,7 +44,7 @@ export function createHiringCelebration({parent,getLook=person=>person.look,getS
   if(source){fallback.src=source;fallback.hidden=false;}
   // Even without a portrait, the stars and cheer remain a complete, non-blocking celebration.
  }
- function setup(person){
+ function setup(person,prop){
   renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
   scene=new THREE.Scene();scene.add(new THREE.HemisphereLight('#fff4df','#a9a0a4',2.3));
@@ -57,8 +59,12 @@ export function createHiringCelebration({parent,getLook=person=>person.look,getS
    if(mesh.geometry){if(!geometryCopies.has(mesh.geometry)){const copy=mesh.geometry.clone();geometryCopies.set(mesh.geometry,copy);geometries.add(copy)}mesh.geometry=geometryCopies.get(mesh.geometry)}
    if(mesh.material){const copy=source=>{if(!materialCopies.has(source)){const value=source.clone();materialCopies.set(source,value);materials.add(value)}return materialCopies.get(source)};mesh.material=Array.isArray(mesh.material)?mesh.material.map(copy):copy(mesh.material)}
   });
-  const groundGeometry=new THREE.CircleGeometry(.56,48),groundMaterial=new THREE.MeshBasicMaterial({color:'#b4c3a0',transparent:true,opacity:.35,depthWrite:false});
+  const groundGeometry=new THREE.CircleGeometry(.56,48),groundMaterial=new THREE.MeshBasicMaterial({color:prop?'#7a5236':'#b4c3a0',transparent:true,opacity:prop?.22:.35,depthWrite:false});
   geometries.add(groundGeometry);materials.add(groundMaterial);const ground=new THREE.Mesh(groundGeometry,groundMaterial);ground.rotation.x=-Math.PI/2;ground.position.y=.005;ground.scale.y=.7;scene.add(ground);
+  // Welcome Polaroid (auds, Dec 11): the new hire poses holding a latte in both paws.
+  if(prop){cup=new THREE.Group();const contents=createCupContents(THREE);contents.setCup(prop);cup.add(createCupShell(THREE),contents);
+   cup.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)materials.add(o.material)});
+   cup.scale.setScalar(1.7);cup.position.set(0,.58,.42);cup.rotation.y=-.5;rig.model.add(cup)}
   scene.add(rig.model);rig.accessory?.update(0);resize();
  }
  function pose(progress,reduced=false){
@@ -68,19 +74,20 @@ export function createHiringCelebration({parent,getLook=person=>person.look,getS
   rig.body.position.y=0;rig.body.rotation.z=0;
   rig.head.rotation.z=-.055;
   // Rotate the intact shoulder joints gently; do not distort either arm's mesh.
-  rig.limbs.leftArm.rotation.set(-.12,0,-.25-wave*.18);
-  rig.limbs.rightArm.rotation.set(-.08,0,.08);
+  if(cup){rig.limbs.leftArm.rotation.set(-1.15,0,.32);rig.limbs.rightArm.rotation.set(-1.15,0,-.32)}
+  else{rig.limbs.leftArm.rotation.set(-.12,0,-.25-wave*.18);
+  rig.limbs.rightArm.rotation.set(-.08,0,.08)}
   rig.tail.rotation.z=.08;
  }
- function play(person,{reducedMotion=false,onComplete,expression='happy',breathe=false}={}){
+ function play(person,{reducedMotion=false,onComplete,expression='happy',idle=false,prop=null}={}){
   if(disposed)return;
   stop();active=true;completed=false;done=onComplete;stage.hidden=false;
   const freshCanvas=canvas.cloneNode();canvas.replaceWith(freshCanvas);canvas=freshCanvas;canvas.hidden=false;
   stage.setAttribute('aria-label',`${person.name||'Your new teammate'} in a full-body standing pose.`);
   stage.classList.add(reducedMotion?'is-reduced':'is-playing');
-  try{setup(person);rig?.setExpression(expression)}catch{release();fallbackPortrait(person)}
+  try{setup(person,prop);rig?.setExpression(expression)}catch{release();fallbackPortrait(person)}
   pose(reducedMotion?1:0,reducedMotion);if(renderer)renderer.render(scene,camera);
-  if(reducedMotion){complete();if(breathe&&renderer)breatheLoop();return;}
+  if(reducedMotion){complete();if(idle&&renderer)idleLoop();return;}
   const start=performance.now();
   const draw=now=>{
    if(!active)return;const progress=clamp((now-start)/DURATION);pose(progress);
@@ -89,11 +96,16 @@ export function createHiringCelebration({parent,getLook=person=>person.look,getS
   };
   raf=requestAnimationFrame(draw);
  }
- // Idle breathing for the profile screen (auds, Dec 11): a slow, tiny rise and fall so the recruit feels alive.
- function breatheLoop(){
-  const start=performance.now(),base=rig.model.scale.y,head=rig.head.rotation.z;
-  const draw=now=>{if(!active||!rig)return;const t=(now-start)/1000,b=Math.sin(t*Math.PI*2/3.4);
-   rig.model.scale.y=base*(1+.014*b);rig.head.rotation.z=head+.015*Math.sin(t*Math.PI*2/3.4-.6);
+ // Profile idle (auds, Dec 11): no breathing. Olive blinks now and then and wags his tail in little bursts.
+ function idleLoop(){
+  const start=performance.now(),tailZ=rig.tail.rotation.z,tailY=rig.tail.rotation.y;let last=start;
+  // Turned a little to the left so the wagging tail peeks out from behind him.
+  rig.model.rotation.y=-.5;rig.setExpression?.update?.(0);
+  const draw=now=>{if(!active||!rig)return;const dt=(now-last)/1000;last=now;const t=(now-start)/1000;
+   rig.setExpression?.update?.(dt);
+   // Wag for ~1.6 s every 4 s, easing in and out so it never snaps.
+   const cycle=t%4,burst=cycle<1.6?Math.sin(cycle/1.6*Math.PI):0;
+   const wag=burst*Math.sin(t*Math.PI*2*2.6);rig.tail.rotation.z=tailZ+.75*wag;rig.tail.rotation.y=tailY+.5*wag;
    if(renderer)renderer.render(scene,camera);raf=requestAnimationFrame(draw)};
   raf=requestAnimationFrame(draw);
  }

@@ -435,3 +435,31 @@
 .hiring-redesign .staffing-phone{border:0;border-radius:22px;height:min(640px,calc(100dvh - 150px));box-shadow:inset 0 3px 0 #dfe8d2}
 .hiring-redesign .phone-island{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.hiring-redesign.cafe-phone-dialog{transform:rotate(-2deg);animation:none}}
+
+/* Welcome = Polaroid (auds, Dec 11): Olive's new staff photo, taped up. Replaces the star burst, rays, confetti and floating hearts.
+   Inset well clear of the phone's edges. */
+.hiring-redesign .hire-success .hiring-celebration__star{display:none}
+.hiring-redesign .hire-success .welcome-stage{flex:0 1 auto;width:auto;align-self:center;aspect-ratio:.82;height:min(360px,100%);margin:26px auto 18px;padding:14px 14px 50px;background:#fffdf6;border-radius:12px;transform:rotate(2.5deg);box-shadow:0 8px 0 #e2dcc6,0 18px 30px #3f5c4826;animation:welcome-pop .5s .25s both cubic-bezier(.2,1.4,.4,1)}
+/* Pin (auds: a pin, not tape): chunky round head with a highlight and a little shadow on the photo. */
+.hiring-redesign .hire-success .polaroid-pin{position:absolute;left:50%;top:-6px;width:26px;height:26px;margin-left:-13px;border-radius:50%;z-index:3;background:radial-gradient(circle at 35% 32%,#ffd9db 0 18%,#e56f7a 20% 70%,#c9525e 72%);box-shadow:0 3px 0 #b44652,3px 6px 6px #3f5c4840}
+.hiring-redesign .hire-success .polaroid-caption{position:absolute;left:18px;right:18px;bottom:12px;display:flex;align-items:baseline;justify-content:space-between;color:#3f5c48}
+.hiring-redesign .hire-success .polaroid-name{font:600 24px/1 var(--font-heading,'Grandstander'),sans-serif;letter-spacing:-.05em}
+.hiring-redesign .hire-success .polaroid-date{font:500 15px/1 var(--font-body,'Fredoka'),sans-serif;letter-spacing:-.03em;color:#64745b}
+.hiring-redesign .hire-success .welcome-stage .hiring-stage{position:relative;width:100%;height:100%;border-radius:4px;overflow:hidden;
+ /* A warm café kitchen behind him (no green): window light, peach wall, cream counter top over a terracotta front. */
+ background:
+  radial-gradient(ellipse 60% 40% at 72% 22%,#fff6e4 0 35%,#fff6e400 70%),
+  linear-gradient(#f3e3c6 0 0) 62% 14%/44% 30% no-repeat,
+  linear-gradient(#f9efdc 0 0) 62% 12%/50% 36% no-repeat,
+  linear-gradient(#0000 0 58%,#f6ecda 58% 62%,#c9714c 62% 84%,#a95a3a 84% 85%,#f1e6d1 85% 100%),
+  linear-gradient(#efd8b4,#e6c79c)}
+.hiring-redesign .hire-success .hiring-stage::after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;
+ /* Film fuzz: fine grain plus a soft, warm vignette, so it reads as an instant photo. */
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .18 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+ box-shadow:inset 0 0 40px #6b3f2133;mix-blend-mode:multiply;opacity:.55}
+.hiring-redesign .hire-success .hiring-stage .hiring-celebration__canvas{filter:blur(.35px) sepia(.12) saturate(.95)}
+.hiring-redesign .hire-success .welcome-stage{background:#fffdf6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='1'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .35 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23p)'/%3E%3C/svg%3E")}
+.hiring-redesign .hire-success .hiring-celebration__canvas{transform:scale(.95);transform-origin:50% 60%}
+@media(prefers-reduced-motion:reduce){.hiring-redesign .hire-success .welcome-stage{animation:none}}
+/* auds (Dec 11): the × read low next to the back chevron; lift it so the two sit on one line. */
+.hiring-redesign[data-screen="profile"] .phone-close{transform:translateY(-3px)}
