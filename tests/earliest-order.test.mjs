@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {initialStations} from '../dist/stations.js';
 import {migrateMachines} from '../dist/machines.js';
 import {recruitCandidates,hireBarista,staffMembers,confirmStaff,startStaffShift,tickStaff} from '../dist/staff.js';
-const round={phase:'finished',earned:100,shiftsCompleted:5};
+const round={phase:'finished',earned:105,shiftsCompleted:5};
 function serviceRoll(){let n=0;return()=>n++<3?.1:.99}
 function scene(items){
  const k=initialStations();migrateMachines(k);k.upgrades={cups:3};k.fridgePlaced=true;k.iceDispenserPlaced=true;

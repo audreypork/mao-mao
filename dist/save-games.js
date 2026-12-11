@@ -1,7 +1,7 @@
 import {completedShifts} from './shifts.js?v=barista-handoff1';
 import {migrateFridgeSave} from './fridge.js?v=machine-rewards1';
 import {migrateMachines,validMachines} from './machines.js?v=buy-another2';
-import {restartRound} from './rounds.js?v=buy-another2';
+import {restartRound} from './rounds.js?v=goals15';
 import {initialCustomers} from './customers.js?v=levels1';
 export const SAVE_SLOTS=3;
 const PREFIX='purr-game-v1-';

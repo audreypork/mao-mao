@@ -15,7 +15,7 @@ const neckGroup=rig=>{const body=rig.body.getObjectByName('cat-physique')??rig.b
 
 // Bow tie: two soft dotted wings and a knot at the collar, like café waiting staff.
 function bowTie(rig,color){
- const g=neckGroup(rig),bow=new THREE.Group();bow.position.set(0,-.045,.24);bow.rotation.x=-.25;bow.scale.setScalar(1.45);g.add(bow);
+ const g=neckGroup(rig),bow=new THREE.Group();bow.position.set(0,-.10,.25);bow.rotation.x=-.18;bow.scale.setScalar(1.45);g.add(bow);
  for(const s of[-1,1]){const wing=add(bow,cloth(rounded([[0,-.04],[0,.04],[.15,.085],[.15,-.085]],.04),.03,.02),color);wing.scale.x=s;
   dots(wing,[[.07,.03],[.105,-.035],[.05,-.04]],.013,.04)}
  oval(bow,color,0,0,.02,.045,.05,.04);
