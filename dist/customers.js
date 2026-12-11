@@ -53,7 +53,9 @@ export function tickCustomers(customers,kitchen,dt,extraHeld=null,freezePatience
   if(p.phase==='waiting'&&p.elapsed>=(p.patience??CUSTOMER_PATIENCE)){customers.active=-1;p.phase='angry';p.elapsed=0;changed=true}
   else if(p.phase==='waiting'&&isDrink(kitchen.loose['order-counter'])&&(p.items??[p.order??'coffee']).includes((recipeForCup(kitchen.loose['order-counter'])??(kitchen.loose['order-counter']==='iced-matcha'?'iced-matcha':null)))){
    completeStaffDrink(kitchen,p);const drink=kitchen.loose['order-counter'],bonus=hasMilk(drink)?1:0;delete kitchen.loose['order-counter'];
-   const tip=specialtyTip(kitchen,drink),payment=(DRINK_PRICES[drink]??((containsIngredient(drink,'matcha')?10:customerMood(p).price)+bonus))+tip;customers.specialtyTips=(customers.specialtyTips??0)+tip;customers.money+=payment;recordDrinkSale(customers,drink,payment);if(containsIngredient(drink,'matcha'))kitchen.matchaSold=(kitchen.matchaSold??0)+1;customers.paidBy=i;p.delivered=(p.delivered??0)+1;changed=true;
+   // auds (Dec 11, playtest): a perfect shot's +$1 tip is paid when that coffee reaches the Rat, not at the machine.
+   const shotTip=(kitchen.perfectShots??0)>0&&containsIngredient(drink,'coffee')?1:0;if(shotTip){kitchen.perfectShots--;customers.perfectShotTips=(customers.perfectShotTips??0)+1}
+   const tip=specialtyTip(kitchen,drink)+shotTip,payment=(DRINK_PRICES[drink]??((containsIngredient(drink,'matcha')?10:customerMood(p).price)+bonus))+tip;customers.specialtyTips=(customers.specialtyTips??0)+tip-shotTip;customers.money+=payment;recordDrinkSale(customers,drink,payment);if(containsIngredient(drink,'matcha'))kitchen.matchaSold=(kitchen.matchaSold??0)+1;customers.paidBy=i;p.delivered=(p.delivered??0)+1;changed=true;
    if(p.items){p.items.splice(p.items.indexOf(drink),1);if(p.items.length)p.order=p.items[0]}
    if(!p.items?.length){customers.served++;customers.active=-1;p.phase='walking';p.elapsed=0}
   }

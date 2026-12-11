@@ -1,5 +1,5 @@
 import {drinkName} from './drinks.js?v=matcha-heart2';
-import {shiftProfit} from './progression.js?v=barista-handoff1';
+import {shiftProfit} from './progression.js?v=tester3';
 export function recordDrinkSale(customers,drink,amount){
  const sales=customers.drinkSales??={};
  const entry=sales[drink]??={count:0,earned:0};entry.count++;entry.earned+=amount;
