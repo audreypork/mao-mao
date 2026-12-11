@@ -1,4 +1,4 @@
-import {machineCatalogue} from './machine-shop.js?v=matcha-lock2';
+import {machineCatalogue,affordableUpgrades} from './machine-shop.js?v=buy-another3';
 import {upgradeVoters} from './cooperation.js?v=counter-front1';
 import {catPortrait} from './cat-portrait.js?v=cat-customiser4';
 import {UPGRADES,upgradeStatus,catalogueItems,SHOP_SECTIONS,LOCKED_SHOP_SECTIONS,kitchenUnlocked,KITCHEN_LOCK_MESSAGE,upgradeLockReason} from './upgrades.js?v=matcha75';
@@ -35,6 +35,8 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
    button.setAttribute('aria-current',selected?'location':'false');button.classList.toggle('is-locked',locked);
    button.title=reason??'';button.setAttribute('aria-label',name+(locked?' — '+reason:''));
    button.querySelector('.section-lock').hidden=!locked;
+   // auds: a bouncing yellow arrow on the tab that has an upgrade you can afford.
+   const ready=!locked&&!!kitchen&&affordableUpgrades(kitchen,wallet.money,getRound(),getProfit(),getLayout()).some(item=>item.tab===name);button.querySelector('.upgrade-arrow').hidden=!ready;
   }
  }
  function showTab(){for(const section of scroller.children)section.hidden=section.dataset.section!==tab}
@@ -45,7 +47,7 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
  }
  for(const name of SHOP_SECTIONS){
   const button=document.createElement('button');button.dataset.section=name;button.id='shop-tab-'+name.toLowerCase();
-  button.innerHTML='<span></span><span class="section-lock" aria-hidden="true"><svg class="cute-lock" viewBox="0 0 24 24" aria-hidden="true"><path class="shackle" d="M8 11V8.5a4 4 0 0 1 8 0V11"/><rect class="body" x="4.5" y="10" width="15" height="11.5" rx="4.5"/><circle class="hole" cx="12" cy="15.6" r="2"/></svg></span>';
+  button.innerHTML='<span></span><span class="section-lock" aria-hidden="true"><svg class="cute-lock" viewBox="0 0 24 24" aria-hidden="true"><path class="shackle" d="M8 11V8.5a4 4 0 0 1 8 0V11"/><rect class="body" x="4.5" y="10" width="15" height="11.5" rx="4.5"/><circle class="hole" cx="12" cy="15.6" r="2"/></svg></span><span class="upgrade-arrow" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M12 3.5 20 12.5h-4.6V20a1 1 0 0 1-1 1H9.6a1 1 0 0 1-1-1v-7.5H4L12 3.5Z"/></svg></span>';
   button.querySelector('span').textContent=name;button.setAttribute('aria-controls',sectionId(name));
   button.onclick=()=>{message.textContent='';jump(name,true)};nav.append(button);
  }
@@ -71,7 +73,8 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
    if(locked){const notice=document.createElement('p');notice.className='shop-section-notice';notice.textContent=reason;section.append(notice)}
    const items=document.createElement('div');items.className='shop-items';section.append(items);scroller.append(section);
   const machines=kitchen?machineCatalogue(kitchen,getRound(),getProfit(),getLayout()).filter(item=>item.tab===name):[];
-  if(name==='Stations')buyable=machines.filter(item=>item.id.startsWith('machine:new:')&&!item.stack);
+  // auds: the Buy list offers another of anything, fixtures you already own included.
+  if(name==='Stations')buyable=machines.filter(item=>item.id.startsWith('machine:new:'));
   const sectionItems=[...catalogueItems(upgrades,name).filter(item=>!kitchen||(!item.key&&!item.tree&&item.id!=='counter'&&item.id!=='cups')),...machines.filter(item=>!(item.id.startsWith('machine:new:')&&!item.stack))];
   const sameKind=item=>sectionItems.filter(other=>other.ownedMachine&&!other.stack&&other.title===item.title);
   const isOwned=item=>item.ownedMachine||['owned','equipped','equip'].includes(item.machine?'buy':upgradeStatus(upgrades,item,getProfit()));
@@ -102,6 +105,7 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
    if(status==='locked'&&item.ownedMachine){card.classList.add('is-upgrade-locked');button.innerHTML='<svg class="cute-lock" viewBox="0 0 24 24" aria-hidden="true"><path class="shackle" d="M8 11V8.5a4 4 0 0 1 8 0V11"/><rect class="body" x="4.5" y="10" width="15" height="11.5" rx="4.5"/><circle class="hole" cx="12" cy="15.6" r="2"/></svg><span></span>';button.querySelector('span').textContent=item.locked}
    if(!canBuy(item.id)&&status==='buy')button.textContent='Needs an empty counter';button.classList.toggle('shop-owned-label',['Owned','Fully upgraded','✓'].includes(button.textContent));
    button.disabled=!canBuy(item.id)||['locked','owned','equipped'].includes(status)||(status==='buy'&&wallet.money<item.price);
+   button.classList.toggle('shop-upgrade',!!item.ownedMachine&&!item.stack&&!item.maxed&&!item.locked);
    const votersForItem=upgradeVoters(vote,item.id);
    if(votersForItem.length){const voters=document.createElement('div');voters.className='shop-voters';for(const voter of votersForItem){const badge=document.createElement('span');badge.className='shop-voter';badge.title=(voter===role?'You':'Friend')+' voted for this upgrade';const avatar=document.createElement('img');avatar.alt=badge.title;try{avatar.src=catPortrait(looks[voter])}catch{avatar.alt=(voter===role?'Your':'Friend’s')+' cat vote';badge.textContent='🐱'}badge.append(avatar);voters.append(badge)}card.querySelector('.shop-portrait').append(voters);}
    if(!item.stack&&item.sellId&&item.sellPrice>0){const sell=document.createElement('button');sell.className='shop-sell-icon';sell.innerHTML=CART_MINUS_SVG;sell.title='Sell $'+item.sellPrice;sell.setAttribute('aria-label','Sell '+item.title.toLowerCase()+' for $'+item.sellPrice);sell.onclick=event=>confirmSell(card,item.title,item.sellPrice,()=>{const result=onBuy('machine:sell:'+item.sellId,event);render();message.textContent=result.ok?'':result.message});const actions=document.createElement('div');actions.className='shop-actions';button.replaceWith(actions);actions.append(sell,button)}

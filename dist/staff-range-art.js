@@ -11,12 +11,12 @@ export function createStaffRangeArt({scene,canvas,getCamera,getWorkers,getArea,g
  const caption=document.createElement('div');caption.hidden=true;caption.className='staff-name-tag';caption.style.cssText='position:fixed;pointer-events:none;z-index:20;transform:translate(-50%,-100%);white-space:nowrap;color:#304834;font:var(--weight-heading,600) 20px var(--font-heading,Grandstander),sans-serif;letter-spacing:var(--tracking-heading,-.05em);text-shadow:0 0 6px #fffaf0,0 0 2px #fffaf0';document.body.append(caption);
  const headBox=new THREE.Box3(),head=new THREE.Vector3();
  const broadPhase=new THREE.Sphere(new THREE.Vector3(),1.1);
- const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let cursor=null;
+ const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let cursor=null,hovered=null;
  canvas.addEventListener('pointermove',e=>{cursor={x:e.clientX,y:e.clientY}});
  canvas.addEventListener('pointerleave',()=>{cursor=null;root.visible=false;caption.hidden=true});
  window.addEventListener('blur',()=>{cursor=null;root.visible=false;caption.hidden=true});
- return{update(enabled){
-  root.visible=false;caption.hidden=true;if(!enabled||(!cursor&&document.pointerLockElement!==canvas))return;
+ return{get hovered(){return hovered},update(enabled){
+  root.visible=false;caption.hidden=true;hovered=null;if(!enabled||(!cursor&&document.pointerLockElement!==canvas))return;
   const rect=canvas.getBoundingClientRect();
   pointer.set(document.pointerLockElement===canvas?0:(cursor.x-rect.left)/rect.width*2-1,document.pointerLockElement===canvas?0:1-(cursor.y-rect.top)/rect.height*2);
   ray.setFromCamera(pointer,getCamera());
@@ -28,7 +28,7 @@ export function createStaffRangeArt({scene,canvas,getCamera,getWorkers,getArea,g
    const hit=ray.intersectObjects(meshes,false)[0];if(hit&&hit.distance<nearest){nearest=hit.distance;selected=worker.id}
   }
   if(!selected)return;const obstruction=ray.intersectObjects(getOccluders(),true)[0];if(obstruction&&obstruction.distance<nearest)return;const area=getArea(selected),tiles=areaTiles(area),layout=getLayout();root.visible=tiles.length>0;
-  if(root.visible){caption.hidden=false;const worker=workers.find(w=>w.id===selected);caption.textContent=worker?.name??'Barista';headBox.setFromObject(worker.model);head.set((headBox.min.x+headBox.max.x)/2,headBox.max.y+.12,(headBox.min.z+headBox.max.z)/2).project(getCamera());caption.style.left=(rect.left+(head.x+1)/2*rect.width)+'px';caption.style.top=(rect.top+(1-head.y)/2*rect.height)+'px'}
+  if(root.visible){hovered=selected;caption.hidden=false;const worker=workers.find(w=>w.id===selected);caption.textContent=worker?.name??'Barista';headBox.setFromObject(worker.model);head.set((headBox.min.x+headBox.max.x)/2,headBox.max.y+.12,(headBox.min.z+headBox.max.z)/2).project(getCamera());caption.style.left=(rect.left+(head.x+1)/2*rect.width)+'px';caption.style.top=(rect.top+(1-head.y)/2*rect.height)+'px'}
   cells.forEach(({cell,mesh},i)=>{const tile=tiles[i];cell.visible=!!tile;if(!tile)return;const at=centerOf(tile.column,tile.row);cell.position.set(at.x,.113,at.z);mesh.material=occupied(layout,tile.column,tile.row)?blocked:fill});
  }};
 }

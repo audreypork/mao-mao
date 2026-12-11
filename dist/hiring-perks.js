@@ -13,8 +13,8 @@ export function hiringIcon(kind,{size=3,count=1}={}){
 export function hiringPerks(person){
  const size=workerAreaSize(person),role=staffRole(person),count=person.speed>2.5?3:person.speed<2?1:2,speed=['Normal','Medium','Fast'][count-1];
  return [
-  {icon:'area',size,label:`${size}×${size} work area`,short:`${size}×${size}`},
-  {icon:'speed',count,label:`${speed} speed`,short:speed},
-  ...(role==='barista'&&['coffee','matcha'].includes(person.specialty)?[{icon:person.specialty,label:`${person.specialty==='coffee'?'Coffee':'Matcha'} specialty +$1`,short:''}]:role==='barista'?[]:[{icon:role,label:staffRoleDescription(person),short:staffRoleName(person)}])
+  {icon:'area',size,label:`${size}×${size} work area`,short:`${size}×${size}`,tip:`Works within ${size}×${size} tiles`},
+  {icon:'speed',count,label:`${speed} speed`,short:speed,tip:['Walks at a steady pace','Walks quickly','Zooms around the café'][count-1]},
+  ...(role==='barista'&&['coffee','matcha'].includes(person.specialty)?[{icon:person.specialty,label:`${person.specialty==='coffee'?'Coffee':'Matcha'} specialty +$1`,short:'',tip:`+$1 on every ${person.specialty} drink`}]:role==='barista'?[]:[{icon:role,label:staffRoleDescription(person),short:staffRoleName(person),tip:staffRoleDescription(person)}])
  ];
 }

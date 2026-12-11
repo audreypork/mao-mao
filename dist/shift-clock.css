@@ -14,3 +14,16 @@ body .round-clock{display:flex;flex-direction:column;align-items:center;gap:0;wi
 .training-tag strong{display:block;font:var(--weight-heading) 21px/1 var(--font-heading);--tracking:var(--tracking-heading);letter-spacing:var(--tracking-heading)}
 .training-tag small{display:block;margin-top:1px;font-size:13px;line-height:1;color:#8a8f74}
 .onboarding-complete-hint{border:0}.onboarding-complete-hint::before{border:0}
+/* auds (Dec 11): just the word TRAINING under the reading cat, no card. */
+.training-tag{margin-top:-6px;padding:0;border-radius:0;background:none;box-shadow:none}
+.training-tag strong{font-size:22px;text-transform:uppercase;letter-spacing:.06em;--tracking:.06em;color:#4b6548;text-shadow:0 0 10px #fffaf0,0 0 4px #fffaf0}
+.round-clock .training-cat{height:108px;object-fit:cover;object-position:50% 0}
+.round-clock .training-tag{margin-top:4px}
+.round-clock .training-tag strong{font-size:24px;text-shadow:0 0 6px #fffaf0,0 0 2px #fffaf0}
+/* auds (Dec 11, v3): TRAINING curves over the reading cat's head; the cat peeks over the step card. */
+.round-clock .training-tag{display:none}
+.training-arc{display:block;width:200px;height:58px;margin:0 0 -62px;overflow:visible;position:relative;z-index:1;filter:drop-shadow(0 0 3px #fffaf0) drop-shadow(0 0 6px #fffaf0)}
+.training-arc text{font:var(--weight-heading) 25px var(--font-heading);letter-spacing:.08em;fill:#4b6548}
+.round-clock .training-cat{width:160px;height:146px;margin:0}
+/* No lesson card showing (station close-ups, between steps): hide the TRAINING cat too, so it never floats on its own. */
+.round-clock:has(> .lesson-card.under-clock[hidden]) .training-sign{display:none}
