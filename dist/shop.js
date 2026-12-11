@@ -1,4 +1,5 @@
 import {machineCatalogue,affordableUpgrades} from './machine-shop.js?v=buy-another3';
+import {cash} from './money-format.js?v=ext1';
 import {upgradeVoters} from './cooperation.js?v=counter-front1';
 import {catPortrait} from './cat-portrait.js?v=cat-customiser4';
 import {UPGRADES,upgradeStatus,catalogueItems,SHOP_SECTIONS,LOCKED_SHOP_SECTIONS,kitchenUnlocked,KITCHEN_LOCK_MESSAGE,upgradeLockReason} from './upgrades.js?v=matcha75';
@@ -59,7 +60,7 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
   e.preventDefault();buttons[next].click();buttons[next].focus();
  });
  function render(){const scrollTop=scroller.scrollTop,focusedSlot=document.activeElement?.closest('.shop-card')?.dataset.slot;
-  root.querySelector('.shop-wallet-amount').textContent='$'+wallet.money.toLocaleString('en-AU');updateNav();scroller.replaceChildren();
+  root.querySelector('.shop-wallet-amount').textContent=cash(wallet.money);updateNav();scroller.replaceChildren();
   for(const name of SHOP_SECTIONS){
    const section=document.createElement('section');section.className='shop-section';section.id=sectionId(name);section.dataset.section=name;section.setAttribute('aria-labelledby',section.id+'-title');
    const heading=document.createElement('h2');heading.id=section.id+'-title';heading.textContent=name;section.append(heading);

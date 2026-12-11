@@ -1,4 +1,5 @@
 import {completedShifts} from './shifts.js?v=barista-handoff1';
+import {cash} from './money-format.js?v=ext1';
 import {migrateFridgeSave} from './fridge.js?v=machine-rewards1';
 import {migrateMachines,validMachines} from './machines.js?v=buy-another2';
 import {restartRound} from './rounds.js?v=buy-another2';
@@ -9,13 +10,13 @@ const copy=value=>JSON.parse(JSON.stringify(value));
 export function validGame(s){
  if(!s||typeof s!=='object'||!s.round||!s.customers||!s.kitchen||!s.upgrades||!s.player||!s.look)return false;
  if(!['ready','playing','finished'].includes(s.round.phase)||!Number.isInteger(s.round.number)||s.round.number<0||!Number.isFinite(s.round.remaining)||s.round.remaining<0)return false;
- if(!Number.isFinite(s.customers.money)||s.customers.money<0||!Array.isArray(s.customers.people)||s.customers.people.length!==4)return false;
+ if(!Number.isFinite(s.customers.money)||!Array.isArray(s.customers.people)||s.customers.people.length!==4)return false;
  if(!Array.isArray(s.layout)||s.layout.length<1||s.layout.length>40||!Array.isArray(s.kitchen.stations)||!s.kitchen.loose||!Array.isArray(s.kitchen.returns))return false;
  if(!['x','z','angle'].every(k=>Number.isFinite(s.player[k])))return false;
  if(!s.layout.every(p=>p&&typeof p.id==='string'&&['counter','order-counter','return-counter','bin','fridge','ice-dispenser'].includes(p.kind)&&Number.isFinite(p.column)&&Number.isFinite(p.row)&&Number.isFinite(p.rotation)))return false;
  return validMachines(s.kitchen)&&s.kitchen.stations.every(st=>st&&typeof st.id==='string'&&['coffee','cups','sink','matcha'].includes(st.type??st.id)&&(st.counter===null||s.layout.some(p=>p.id===st.counter)));
 }
-export function savedGameLabel(game){const count=completedShifts(game.round);const money='$'+game.customers.money.toLocaleString('en-AU');return count?money+' after '+count+' '+(count===1?'shift':'shifts'):money+', no shifts yet'}
+export function savedGameLabel(game){const count=completedShifts(game.round);const money=cash(game.customers.money);return count?money+' after '+count+' '+(count===1?'shift':'shifts'):money+', no shifts yet'}
 export function createSaveStore(storage){
  const key=id=>{if(!Number.isInteger(id)||id<0||id>=SAVE_SLOTS)throw Error('Choose one of the three save slots.');return PREFIX+id};
  function read(id){

@@ -124,3 +124,9 @@ test('milk saved in the removed temperature menu resumes steaming on load',()=>{
  assert.equal(loaded.kitchen.stations.find(m=>m.type==='coffee').milk.remaining,3);
  assert.equal(loaded.customers.money,state.customers.money);
 });
+test('a café that ended the day in the red still saves and loads (the exterminator visits on load)',()=>{
+ const storage=memory(),store=createSaveStore(storage),state=game();state.customers.money=-40;
+ assert.equal(validGame(state),true);store.save(0,state);
+ assert.equal(createSaveStore(storage).load(0).customers.money,-40);
+ assert.equal(savedGameLabel(state).startsWith('−$40'),true);
+});
