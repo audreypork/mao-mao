@@ -2,7 +2,7 @@
 // café garden rushes past behind it until the game is ready.
 // Built only from the game's own models: cat rig, station cups, the carried tray, garden trees, chairs and path stones.
 import * as THREE from 'three';
-import {createCatBarista} from './character-art.js?v=staff-cap1';
+import {createCatBarista} from './character-art.js?v=sad-face3';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
 import {stationArt} from './station-art.js?v=mystery-cup1';
 

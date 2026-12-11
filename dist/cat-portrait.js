@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=staff-cap1';
+import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=sad-face3';
 import {createCupShell,createCupDirt} from './cup-model.js?v=mystery-cup1';
 import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser9';
 const cache=new Map();let renderer;
