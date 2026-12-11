@@ -18,13 +18,13 @@
 .machine-pop-then{transform:translateY(110%);opacity:0}
 .machine-pop.is-previewing .machine-pop-now{transform:translateY(-110%);opacity:0}
 .machine-pop.is-previewing .machine-pop-then{transform:none;opacity:1}
-.machine-pop-then{color:#b4545a}
-.machine-pop-next{display:inline-block;margin-right:4px;padding:1px 8px;border-radius:10px;background:#fbe0e1;color:#b4545a;font-weight:600;font-size:13px;vertical-align:1px}
+.machine-pop-then{color:#b84d33}
+.machine-pop-next{display:inline-block;margin-right:4px;padding:1px 8px;border-radius:10px;background:#fbe3da;color:#b84d33;font-weight:600;font-size:13px;vertical-align:1px}
 .machine-pop-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .machine-pop-actions .btn{min-height:46px;padding:0 10px;white-space:nowrap}
 .machine-pop-actions .btn:disabled{opacity:.45;cursor:default}
 .machine-pop-actions .is-maxed{background:#dce7c7;color:#46614f;opacity:1}
-.machine-pop-message{margin:8px 4px 0;font-size:14px;color:#b4545a}
+.machine-pop-message{margin:8px 4px 0;font-size:14px;color:#b84d33}
 .machine-pop-message:empty{display:none}
 @media(prefers-reduced-motion:reduce){.machine-pop-description>span{transition:none}.machine-pop.is-entering,.machine-pop.is-previewing .machine-pop-stars span.next svg{animation:none}}
 /* Flat buttons here: no offset shadow (auds: the shadow was too much) */

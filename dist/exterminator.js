@@ -11,7 +11,7 @@ export {exterminatorDue,forgiveDebt,settleDebt,debtSellables} from './exterminat
 const CART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 6.5h1.8c.4 0 .8.3.9.7l1.5 7.3c.1.5.5.8 1 .8h7.1c.5 0 .9-.3 1-.8l1.1-4.3"/><path d="M4.6 9.4h7.4"/><circle cx="7.4" cy="19.3" r="1.5"/><circle cx="13.3" cy="19.3" r="1.5"/></svg>';
 
 export function createExterminatorVisit({camera,canvas,getMoney,getSellables,getAnchor,getCafeName=()=>'',onSell,onForgive,onSettled,onSpeak,onStopSpeaking}){
- const href=new URL('./exterminator.css?v=ext4',import.meta.url).href;
+ const href=new URL('./exterminator.css?v=ext5',import.meta.url).href;
  if(![...document.querySelectorAll('link[rel="stylesheet"]')].some(l=>l.href===href)){const link=document.createElement('link');link.rel='stylesheet';link.href=href;document.head.append(link)}
  const shield=document.createElement('div');shield.className='ext-shield';shield.hidden=true;
  const peek=document.createElement('div');peek.className='ext-peek';peek.hidden=true;

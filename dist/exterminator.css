@@ -15,11 +15,11 @@
 .ext-more[hidden]{display:none}
 @keyframes ext-more{50%{transform:translateY(-3px)}}
 .ext-body:empty{display:none}
-.ext-owed{color:#c0523a}
+.ext-owed{color:#b84d33}
 .ext-sub{margin:-4px 0 0;font-size:17px;opacity:.85}
 .ext-coins{display:flex;gap:12px;align-items:center;justify-content:center}
 .ext-coin{display:inline-flex;align-items:center;padding:7px 14px 3px;border-radius:999px;background:#f4ecd8;font:var(--weight-heading) 26px var(--font-heading);letter-spacing:var(--tracking-heading)}
-.ext-coin.was{color:#c0523a;font-size:19px;opacity:.6;text-decoration:line-through;text-decoration-thickness:3px;transform:rotate(-4deg)}
+.ext-coin.was{color:#b84d33;font-size:19px;opacity:.6;text-decoration:line-through;text-decoration-thickness:3px;transform:rotate(-4deg)}
 .ext-say .ext-ok{width:100%;min-height:48px}
 /* Sell tags float over the real machines in the café */
 .ext-tags{position:fixed;inset:0;z-index:45;pointer-events:none}
@@ -36,5 +36,5 @@
 /* Nothing else to click while the exterminator is here */
 /* auds: HUD stays visible but faded and unclickable while he's here; cash stays clear. */
 body.exterminator-visit #roundPanel,body.exterminator-visit .round-panel,body.exterminator-visit .money-controls>button,body.exterminator-visit #openSettings{pointer-events:none;opacity:.4;transition:opacity .3s}
-#moneyAmount.is-debt{color:#c0523a}
+#moneyAmount.is-debt{color:#b84d33}
 @media(prefers-reduced-motion:reduce){.ext-peek.is-in,.ext-peek.is-in .ext-say{transition:none}.ext-sell{animation:none}}

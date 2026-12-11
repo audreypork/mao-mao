@@ -15,7 +15,7 @@
 .order-ticket .ticket-meter{display:block;width:100%;min-width:96px;height:8px;border-radius:99px;background:#efe2cd;overflow:hidden}
 .order-ticket .ticket-meter i{display:block;height:100%;border-radius:99px;background:#5f9a57;transition:width .3s,background .3s}
 .order-ticket[data-mood="neutral"] .ticket-meter i{background:#d49a35}
-.order-ticket[data-mood="unhappy"] .ticket-meter i,.order-ticket[data-mood="angry"] .ticket-meter i{background:#cf5f4b}
+.order-ticket[data-mood="unhappy"] .ticket-meter i,.order-ticket[data-mood="angry"] .ticket-meter i{background:#d0643f}
 .order-ticket.now{transform:rotate(1.5deg)}
 .order-ticket.next{order:-1;margin-right:14px;padding:22px 14px 24px;transform:rotate(-4deg)}
 .order-ticket.next .ticket-drinks img{height:66px}.order-ticket.next .ticket-drinks svg{width:62px;height:62px}
