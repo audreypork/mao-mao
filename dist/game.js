@@ -12,7 +12,8 @@ import {animateSteam} from './drink-steam.js?v=barista-handoff1';
 import {catPortrait,catReadingPortrait,ratPortrait,dirtyCupPortrait} from './cat-portrait.js?v=lesson-card5';
 import {setMugCat,startMugSteam} from './start-mug.js?v=mug1';
 import {createShiftSummary} from './shift-summary.js?v=two-col2';
-import {iceDispenserArt,deliverIceDispenser} from './ice-dispenser.js?v=gift-check1';
+import {deliverIceDispenser} from './ice-dispenser.js?v=gift-check1';
+import {iceDispenserArt} from './ice-dispenser-art.js?v=soft1';
 import {bestShiftProfit,shiftProfit} from './progression.js?v=goals15';
 import {completedShifts} from './shifts.js?v=barista-handoff1';
 import {closeRecruitment,staffAccessProblems,recruitCandidates,hireBarista,assignStaff,removeStaff,sitOutStaff,confirmStaff,staffMembers,staffStations,staffPosition,staffWorkArea,staffCollisionPositions,startStaffShift,endStaffShift,tickStaff} from './staff.js?v=walk2';
@@ -65,7 +66,7 @@ import {createTouchControls} from './touch.js?v=barista-handoff1';
 import {inventoryItems,kitchenReady} from './inventory.js?v=place-sell1';
 import {trayArt} from './tray-art.js?v=on-brand6';
 import {createPlacementReturn,afterUnlock,roomFor,noRoomMessage} from './placement-return.js?v=place-first1';
-import {upgradePortrait} from './shop-art.js?v=mystery-cup1';
+import {upgradePortrait} from './shop-art.js?v=soft1';
 import {applyKitchenEdit,moveUpgradeVote,agreedUpgrade} from './cooperation.js?v=counter-front1';
 import {cupVisualKey} from './network-performance.js?v=milk-first1';
 import {moveCharacter,clearOfPlayer,findPlayerSpawn} from './player-movement.js?v=worker-counter-wages1';
@@ -78,6 +79,7 @@ let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
 import {createEmotes} from './emotes.js?v=flop-fix2';
 import {createIdle} from './idle.js?v=idle2';
 import {milkCarton,milkJug} from './milk-art.js?v=soft1';
+import {softBox} from './soft-shapes.js?v=soft1';
 import {tickAutoMilk,takeFridgeMilk} from './milk.js?v=ready-milk1';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
@@ -208,7 +210,9 @@ function buildCounter(){const g=group();g.userData.cabinet=box(1.46,CABINET_HEIG
  return g;
 }
 function buildOrderCounter(id){const g=group(),out=id==='order-counter',paint=out?M.olive:mat('returnTerracotta','#b96e52');box(1.40,COUNTER_TOP-.235,.65,paint,0,(COUNTER_TOP-.025)/2,-.375,g);box(1.49,.13,.745,M.cream,0,COUNTER_TOP-.065,-.375,g);box(1.32,.12,.59,out?M.oliveDark:M.woodDark,0,.16,-.375,g);return g}
-function buildFridge(){const g=group();box(1.41,2.16,1.34,M.cream,0,1.17,-.025,g);box(1.29,2.04,.05,M.white,0,1.17,.657,g);box(.07,.65,.09,M.brass,.49,1.17,.717,g);return g}
+// Rounded fridge to match the close-up (milk-closeup.js): soft cream body, small freezer door over the big door, brass handles.
+function softPart(w,h,d,m,x,y,z,parent,r){const o=box(w,h,d,m,x,y,z,parent);o.geometry.dispose();o.geometry=softBox(THREE,w,h,d,r);return o}
+function buildFridge(){const g=group();softPart(1.41,2.16,1.34,M.cream,0,1.17,-.025,g,.12);softPart(1.27,.6,.08,M.white,0,1.88,.65,g,.05);softPart(1.27,1.36,.08,M.white,0,.86,.65,g,.05);softPart(.07,.32,.08,M.brass,.48,1.74,.72,g,.03);softPart(.07,.6,.08,M.brass,.48,1.2,.72,g,.03);return g}
 function buildBin(){const g=group();const enamel=mat('binEnamel','#526b79',.48);cylinder(.40,.33,.73,enamel,0,.48,0,g);cylinder(.425,.425,.07,M.chrome,0,.87,0,g);cylinder(.34,.34,.012,M.black,0,.912,0,g);torus(.38,.035,enamel,0,.925,0,g).rotation.x=Math.PI/2;box(.24,.06,.12,M.chrome,0,.18,.34,g);return g}
 for(const piece of layout){const model=piece.kind==='bin'?buildBin():piece.kind==='fridge'?buildFridge():piece.kind==='ice-dispenser'?iceDispenserArt({group,box,label,M}):piece.kind==='order-counter'?buildOrderCounter(piece.id):buildCounter();model.userData.pieceId=piece.id;model.traverse(child=>child.userData.pieceId=piece.id);furniture.set(piece.id,model)}
 // Extend only joined edges to the grid midpoint. Outer edges keep their overhang.

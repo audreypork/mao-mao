@@ -8,7 +8,7 @@ import {createContextGuidance} from './station-guidance.js?v=barista-handoff1';
 import * as THREE from 'three';
 import {addCloseupExit} from './closeup-x.js?v=x1';
 import {createCloseupGlow} from './closeup-glow.js?v=glow1';
-import {prepareMatcha} from './matcha.js?v=milk-first1';
+import {prepareMatcha,finishMatcha} from './matcha.js?v=milk-first1';
 import {roundRect,softBox,softCyl} from './soft-shapes.js?v=soft1';
 export function createMatchaCloseup({state,refresh,clearInput,focusGame,onWhisk=()=>{}}){
  const root=document.createElement('div');root.className='station-closeup coffee-3d matcha-closeup';root.hidden=true;
@@ -86,5 +86,8 @@ export function createMatchaCloseup({state,refresh,clearInput,focusGame,onWhisk=
   // Glow the thing to grab; while dragging, glow where it goes (brighter once it's close enough to drop). No glow while whisking.
   const m=state.matcha;let lit=[];const goal=!m||(m.step===2&&m.whiskPlaced&&!m.ready)?null:m.ready?(m.poured?null:cupGroup):bowlGroup;if(goal){const held=drag&&!drag.stirring?project(drag.object.position):null;lit=[[goal,held&&Math.hypot(held.x-at.x,held.y-at.y)<dropRadius()?1:.7]]}glow.update(lit,now);if(object)guidance.show(message.textContent,project(object.position.clone().add(new THREE.Vector3(0,.18,0))));else guidance.hide();bowlSteam.visible=!!state.matcha&&state.matcha.step>=2&&!state.matcha.poured;cupSteam.visible=!!state.matcha?.poured&&isHotDrink(state.matcha.drink??'matcha');animateSteam(scene,now/1000);renderer.render(scene,camera);raf=requestAnimationFrame(draw)}
  new ResizeObserver(resize).observe(canvas);
- return{get active(){return active},close,open(){guidance.begin('matcha');clearInput();active=true;root.hidden=false;init();resize();sync();focusTarget.focus();last=performance.now();raf=requestAnimationFrame(draw)}};
+ return{get active(){return active},close,open(){
+  // auds (Dec 11): no "drag your cup towards you" step: a finished matcha goes straight into your paws.
+  if(state.matcha?.poured){if(finishMatcha(state))refresh();return}
+  guidance.begin('matcha');clearInput();active=true;root.hidden=false;init();resize();sync();focusTarget.focus();last=performance.now();raf=requestAnimationFrame(draw)}};
 }
