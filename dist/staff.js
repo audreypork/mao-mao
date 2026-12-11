@@ -293,15 +293,18 @@ function walk(person,layout,target,dt,players,reach=0,staff=staffActors){
 }
 function facePiece(person,piece){if(!piece)return;const at=centerOf(piece.column,piece.row);person.motion.angle=Math.atan2(at.x-person.motion.x,at.z-person.motion.z)}
 function waitingOrders(customers){return preparationCustomers(customers).flatMap(({customer:p})=>p.items??[p.order]).filter(r=>RECIPES[r])}
+// auds (Dec 12): a cup already set aside for another order (e.g. a shot pulled for rat 1's iced coffee)
+// is that order's. Another dog never takes it for its own drink; it starts a fresh cup or works on something else.
 function sources(kitchen,recipe,job,lockedIds,ticket=null){
+ const taken=new Set((kitchen.staff?.drinks??[]).filter(d=>d.id!==ticket?.id&&d.location).map(d=>d.location));
  const list=[],valid=cup=>{const parts=ingredients(cup);return parts&&(!isColdMilkCup(cup)||RECIPES[recipe].includes('ice'))&&!parts.includes(job)&&parts.every(i=>RECIPES[recipe].includes(i))};
  for(const machine of kitchen.stations){if(!machine.counter||lockedIds.includes(machine.id))continue;
   if((machine.type??machine.id)==='cups'&&machine.cups>0&&valid('clean'))list.push({kind:'holder',id:machine.id,counter:machine.counter,rotation:machine.rotation,cup:'clean'});
   // auds (Dec 11): clean cups come only from the cup station; the washer restocks it from the sink.
   if((machine.type??machine.id)==='sink')continue;
-  for(let index=0;index<(machine.slots?.length??0);index++){const p=machine.slots[index].production,resume=!!ticket&&p?.drinkId===ticket.id&&ingredients(p.drink)?.includes(job),cup=resume?p.drink:machineSlotState(machine,index).output;if(cup&&(resume||valid(cup)))list.push({kind:'machine',id:machine.id,counter:machine.counter,rotation:machine.rotation,index,cup,resume})}
+  for(let index=0;index<(machine.slots?.length??0);index++){const p=machine.slots[index].production,resume=!!ticket&&p?.drinkId===ticket.id&&ingredients(p.drink)?.includes(job),cup=resume?p.drink:machineSlotState(machine,index).output;if(cup&&(resume||valid(cup))&&!taken.has(machine.id+':'+index)&&!(p?.drinkId&&p.drinkId!==ticket?.id&&kitchen.staff?.drinks?.some(d=>d.id===p.drinkId)))list.push({kind:'machine',id:machine.id,counter:machine.counter,rotation:machine.rotation,index,cup,resume})}
  }
- for(const [counter,cup] of Object.entries(kitchen.loose))if(!['order-counter','return-counter'].includes(counter)&&valid(cup))list.push({kind:'loose',counter,cup});
+ for(const [counter,cup] of Object.entries(kitchen.loose))if(!['order-counter','return-counter'].includes(counter)&&valid(cup)&&!taken.has('loose:'+counter))list.push({kind:'loose',counter,cup});
  return list.filter(s=>!ticket?.location||(s.kind==='machine'?s.id+':'+s.index:s.kind==='loose'?'loose:'+s.counter:'holder:'+s.id)===ticket.location).sort((a,b)=>ingredients(b.cup).length-ingredients(a.cup).length);
 }
 function takeSource(kitchen,source,lockedIds){
@@ -345,16 +348,27 @@ export function tickStaff(kitchen,customers,dt,lockedIds=[],extraHeld=null,layou
   // auds (Dec 11): baristas only make their own drinks; serving is the server's job.
   let ticket=drinks.find(d=>d.id===person.task?.drinkId);
   if(person.task&&!ticket&&person.task.phase!=='return'){if(person.held)person.task.phase='return';else person.task=null}
-  if(!person.task){ticket=drinks.find(d=>canWorkDrink(d,person,kitchen));if(ticket){ticket.owner=person.id;person.task={recipe:ticket.recipe,drinkId:ticket.id,job:person.job,phase:'plan'}}}
   if(person.stepAside){person.workArea=null;changed=stepAside(person,layout,dt,players)||changed;continue}
-  if(!person.task){changed=returnHome(kitchen,layout,person,dt,players)||changed;continue}
-  const worked=workStation(kitchen,customers,person,Math.max(0,dt),lockedIds,extraHeld,layout,players,ticket);changed=worked||changed;
+  // auds (Dec 12): earliest order first, but a dog that can't start that drink yet (its machine is full,
+  // no cup it may use) lets go of it and starts the next drink it can make; it only waits if there is none.
+  let worked=false,firstBlock=null;
+  if(person.task)worked=workStation(kitchen,customers,person,Math.max(0,dt),lockedIds,extraHeld,layout,players,ticket);
+  else for(const d of drinks){if(!canWorkDrink(d,person,kitchen))continue;
+   ticket=d;d.owner=person.id;person.task={recipe:d.recipe,drinkId:d.id,job:person.job,phase:'plan'};person.blocked=null;
+   worked=workStation(kitchen,customers,person,Math.max(0,dt),lockedIds,extraHeld,layout,players,ticket);
+   if(!stuckPlanning(person))break;firstBlock??=person.blocked;releasePlan(person,ticket);ticket=null}
+  if(stuckPlanning(person)){firstBlock??=person.blocked;releasePlan(person,ticket)}
+  if(!person.task&&firstBlock)person.blocked=firstBlock;
+  if(!person.task&&!person.blocked){changed=returnHome(kitchen,layout,person,dt,players)||changed;continue}
+  changed=worked||changed;
   if(!worked&&person.blocked)changed=waitAtHome(kitchen,layout,person,dt,players)||changed;
   if(ticket&&!person.task)ticket.owner=null;
  }
  resolveStaffBlocks(team.filter(p=>p.onDuty&&p.motion),layout);
  return changed;
 }
+const stuckPlanning=person=>person.task?.phase==='plan'&&!!person.blocked;
+function releasePlan(person,ticket){if(ticket?.owner===person.id)ticket.owner=null;person.task=null}
 function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,players,ticket){
  const machine=kitchen.stations.find(m=>m.id===person.machineId&&m.counter),piece=layout.find(p=>p.id===machine?.counter),home=approach(layout,piece,machine?.rotation);
  person.workArea=staffWorkArea(kitchen,layout,person);
