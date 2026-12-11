@@ -5,7 +5,8 @@ import {milkLessonHint,milkLessonPaused} from '../dist/milk-onboarding.js';
 import {takeFridgeMilk,startAutoMilk} from '../dist/milk.js';
 test('milk training starts at arrival, persists through preparation, and ends on serving',()=>{
  const kitchen={fridgePlaced:true,iceLesson:{complete:true},held:null,loose:{},stations:[{id:'coffee',counter:'counter-1'}],returns:[]},customers=initialCustomers(kitchen);
- assert.equal(milkLessonPaused(kitchen,customers),false);assert.equal(milkLessonHint(kitchen),null);
+ // auds (Dec 11): the lesson starts as soon as the new order pops up, while the Rat is still walking in.
+ assert.equal(customers.people[0].phase,'arriving');assert.equal(milkLessonPaused(kitchen,customers),true);assert.equal(milkLessonHint(kitchen).target,'cups');
  tickCustomers(customers,kitchen,1.7);assert.equal(milkLessonPaused(kitchen,customers),true);
  // auds (Dec 11): from the start: cup, coffee machine, milk from the fridge, then make the coffee.
  assert.equal(milkLessonHint(kitchen).target,'cups');assert.equal(milkLessonHint(kitchen).text,'Go to the cup station');
