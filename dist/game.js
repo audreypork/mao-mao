@@ -61,7 +61,7 @@ import {customerOrderArt} from './customer-order-art.js?v=barista-handoff1';
 import {orderDrinkPortrait} from './order-drink-portrait.js?v=order-bubble1';
 import {createOrderRail} from './order-rail.js?v=rail2';
 import {outputArt} from './station-output.js?v=barista-handoff1';
-import {createPhone} from './phone.js?v=polaroid2';
+import {createPhone} from './phone.js?v=escback1';
 import {createHiringCelebration,createStaffPose,renderPlayerPaw} from './hiring-celebration.js?v=idle-gaps1';
 let phone=null,machinePop=null,exterminator=null;
 import {createMatchaUnlock} from './matcha-unlock.js?v=unlock-book1';
