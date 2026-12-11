@@ -420,16 +420,27 @@ function captureMouseLook(){
  // Prefer native capture; retain click-to-look when the browser rejects it.
  try{const request=canvas.requestPointerLock();request?.catch(()=>{if(mouseLook.pending)failMouseLook()})}catch{failMouseLook()}
 }
+// Mouse look: slower than before and eased. Mouse motion queues a turn that the camera catches up to over ~0.1s, which smooths out jittery mouse input without feeling floaty.
+const MOUSE_LOOK_SENSITIVITY=.0024,MOUSE_LOOK_CATCH_UP=22,lookPending={x:0,y:0};
+function queueLook(dx,dy){lookPending.x+=dx*MOUSE_LOOK_SENSITIVITY;lookPending.y+=dy*MOUSE_LOOK_SENSITIVITY}
+function tickLookSmoothing(dt){
+ if(!canMouseLook()){lookPending.x=lookPending.y=0;return}
+ if(!lookPending.x&&!lookPending.y)return;
+ const k=1-Math.exp(-dt*MOUSE_LOOK_CATCH_UP),x=lookPending.x*k,y=lookPending.y*k;
+ lookPending.x-=x;lookPending.y-=y;
+ if(Math.abs(lookPending.x)<1e-5&&Math.abs(lookPending.y)<1e-5){lookBy(x+lookPending.x,y+lookPending.y,1);lookPending.x=lookPending.y=0}else lookBy(x,y,1);
+}
 function lookBy(dx,dy,sensitivity=.0025){firstPerson.yaw-=dx*sensitivity;firstPerson.pitch=THREE.MathUtils.clamp(firstPerson.pitch-dy*sensitivity,-1.15,.8);player.angle=firstPerson.yaw+Math.PI}
 document.addEventListener('mousemove',e=>{
  if(!canMouseLook())return;
- if(mouseLook.active&&document.pointerLockElement===canvas){lookBy(e.movementX,e.movementY,.00375);return}
+ if(mouseLook.active&&document.pointerLockElement===canvas){queueLook(e.movementX,e.movementY);return}
  if(mouseLook.fallback&&e.target===canvas){
-  if(mouseLook.x!==null)lookBy(e.clientX-mouseLook.x,e.clientY-mouseLook.y,.00375);
+  if(mouseLook.x!==null)queueLook(e.clientX-mouseLook.x,e.clientY-mouseLook.y);
   mouseLook.x=e.clientX;mouseLook.y=e.clientY;
  }else if(mouseLook.fallback){mouseLook.x=mouseLook.y=null}
 });
 function tickCursorLook(dt){
+ tickLookSmoothing(dt);
  if(!mouseLook.fallback||!canMouseLook()||mouseLook.x===null)return;
  const r=canvas.getBoundingClientRect(),edge=32;
  const turn=(value,min,max)=>value<min+edge?-(1-(value-min)/edge):value>max-edge?1-(max-value)/edge:0;

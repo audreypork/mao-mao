@@ -20,15 +20,15 @@ test('movement before clicking never rotates the camera',()=>{
 test('capture rejection enables click-to-look and a new click still retries',async()=>{
  let requests=0;const c=controls(()=>{requests++;return Promise.reject(new Error('blocked'))});
  c.down(100);await new Promise(resolve=>setImmediate(resolve));
- c.move(100);c.move(200);assert.equal(c.context.firstPerson.yaw,-.375);assert.equal(c.hint.hidden,true);assert.equal(c.classes.has('mouse-look'),true);
+ c.move(100);c.move(200);c.run('tickLookSmoothing(1)');assert.ok(Math.abs(c.context.firstPerson.yaw+.24)<1e-9);assert.equal(c.hint.hidden,true);assert.equal(c.classes.has('mouse-look'),true);
  c.down(100);await new Promise(resolve=>setImmediate(resolve));assert.equal(requests,2);
 });
 test('captured movement can rotate past a full circle without buttons or screen movement',()=>{
  const c=controls(()=>{});c.down(100);c.document.pointerLockElement=c.canvas;c.events.pointerlockchange();
  for(let i=0;i<200;i++)c.move(100);
- assert.ok(Math.abs(c.context.firstPerson.yaw+7.5)<1e-10);
+ c.run('tickCursorLook(1)');assert.ok(Math.abs(c.context.firstPerson.yaw+4.8)<1e-9);
  assert.equal(c.hint.hidden,true);assert.equal(c.classes.has('mouse-look'),true);
- c.document.pointerLockElement=null;c.events.pointerlockchange();const yaw=c.context.firstPerson.yaw;c.move(1000,1);
+ c.document.pointerLockElement=null;c.events.pointerlockchange();const yaw=c.context.firstPerson.yaw;c.move(1000,1);c.run('tickCursorLook(1)');
  assert.equal(c.context.firstPerson.yaw,yaw);assert.equal(c.hint.hidden,true);
 });
 test('menus and cancelled requests cannot enable mouse capture',()=>{
@@ -53,4 +53,13 @@ test('backup turns through a full circle at the edge and releases for menus and 
 test('failed capture change does not cancel the backup and leaving the canvas stops edge turning',()=>{
  const c=controls();c.down();c.events.pointerlockchange();assert.equal(c.run('mouseLook.fallback'),true);
  c.move(799);c.events.mouseleave();assert.equal(c.run('mouseLook.x'),null);
+});
+
+test('mouse look eases toward the mouse instead of snapping, and menus drop any queued turn',()=>{
+ const c=controls(()=>{});c.down(100);c.document.pointerLockElement=c.canvas;c.events.pointerlockchange();
+ c.move(100);assert.equal(c.context.firstPerson.yaw,0);
+ c.run('tickCursorLook(1/60)');const first=c.context.firstPerson.yaw;assert.ok(first<0&&first>-.024);
+ for(let i=0;i<30;i++)c.run('tickCursorLook(1/60)');assert.ok(Math.abs(c.context.firstPerson.yaw+.024)<1e-6);
+ c.move(100);c.context.stationCloseups.active=true;c.run('tickCursorLook(1)');c.context.stationCloseups.active=false;
+ const yaw=c.context.firstPerson.yaw;c.run('tickCursorLook(1)');assert.equal(c.context.firstPerson.yaw,yaw);
 });
