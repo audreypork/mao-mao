@@ -331,3 +331,7 @@
 .money-controls #openPhone .phone-lock .shackle{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
 .money-controls #openPhone .phone-lock .body{fill:currentColor}
 .money-controls #openPhone .phone-lock .hole{fill:#efe5cf}
+/* auds (Dec 11): corner badges smaller so they don't touch the next button; lock glyph truly centred */
+.money-controls #openPhone .phone-lock,#openShop .upgrade-arrow{top:-8px;right:-6px;width:24px;height:24px}
+.money-controls #openPhone .phone-lock svg{position:absolute;left:50%;top:50%;width:14px;height:14px;transform:translate(-50%,-50%)}
+#openShop .upgrade-arrow svg{width:15px;height:15px}
