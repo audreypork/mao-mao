@@ -22,7 +22,7 @@ export function createAudioSliders({getVolume=()=>1,setVolume=()=>{},preview=()=
 // Game keys like Space, Q, V, R and Esc can't be taken (the keycap shakes).
 export function createKeyBindings({onChange=()=>{}}={}){
  const box=document.createElement('div');box.className='key-bindings';
- box.innerHTML='<div class="key-list"></div><button type="button" class="key-reset">Reset keys</button>';
+ box.innerHTML='<div class="key-list"></div><button type="button" class="key-reset">Reset</button>';
  const list=box.querySelector('.key-list'),reset=box.querySelector('.key-reset');
  box.caps={};let listening=null;
  for(const [action,name] of ACTIONS){
