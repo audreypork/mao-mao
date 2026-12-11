@@ -14,7 +14,8 @@ import {upgradeRecipe} from './recipe-levels.js?v=levels1';
 import {catPortrait,catReadingPortrait,ratPortrait,dirtyCupPortrait} from './cat-portrait.js?v=lesson-card5';
 import {setMugCat,startMugSteam} from './start-mug.js?v=mug1';
 import {createShiftSummary} from './shift-summary.js?v=two-col2';
-import {iceDispenserArt,deliverIceDispenser} from './ice-dispenser.js?v=gift-check1';
+import {deliverIceDispenser} from './ice-dispenser.js?v=gift-check1';
+import {iceDispenserArt} from './ice-dispenser-art.js?v=soft1';
 import {bestShiftProfit,shiftProfit} from './progression.js?v=goals15';
 import {completedShifts} from './shifts.js?v=barista-handoff1';
 import {closeRecruitment,staffAccessProblems,recruitCandidates,hireBarista,assignStaff,removeStaff,sitOutStaff,confirmStaff,staffMembers,staffStations,staffPosition,staffWorkArea,staffCollisionPositions,startStaffShift,endStaffShift,tickStaff} from './staff.js?v=walk2';
@@ -28,7 +29,7 @@ import {nearbyDrinkFixture} from './fridge-interaction.js?v=barista-handoff1';
 import {facingPiece} from './interaction-target.js?v=facing1';
 import {createOnboardingCompletion} from './onboarding-completion.js?v=barista-handoff1';
 import {startCoffeeLesson,coffeeLessonPaused,coffeeLessonHint} from './coffee-onboarding.js?v=rat-cleanup1';
-import {createCountertopSync} from './countertop-sync.js?v=worker-counter-wages1';
+import {createCountertopSync} from './countertop-sync.js?v=soft1';
 import {disposeModel} from './scene-resources.js?v=barista-handoff1';
 import {createSaveStore,consumeGameLaunch,queueGameLaunch} from './save-games.js?v=walk2';
 import {createSaveMenu} from './save-menu.js?v=save-only6';
@@ -67,7 +68,7 @@ import {createTouchControls} from './touch.js?v=barista-handoff1';
 import {inventoryItems,kitchenReady} from './inventory.js?v=place-sell1';
 import {trayArt} from './tray-art.js?v=on-brand6';
 import {createPlacementReturn,afterUnlock,roomFor,noRoomMessage} from './placement-return.js?v=place-first1';
-import {upgradePortrait} from './shop-art.js?v=mystery-cup1';
+import {upgradePortrait} from './shop-art.js?v=soft1';
 import {applyKitchenEdit,moveUpgradeVote,agreedUpgrade} from './cooperation.js?v=counter-front1';
 import {cupVisualKey} from './network-performance.js?v=milk-first1';
 import {moveCharacter,clearOfPlayer,findPlayerSpawn} from './player-movement.js?v=worker-counter-wages1';
@@ -79,11 +80,12 @@ import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser11'
 let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
 import {createEmotes} from './emotes.js?v=flop-fix2';
 import {createIdle} from './idle.js?v=idle2';
-import {milkCarton,milkJug} from './milk-art.js?v=barista-handoff1';
+import {milkCarton,milkJug} from './milk-art.js?v=soft1';
+import {softBox,softCyl,softSlab} from './soft-shapes.js?v=soft1';
 import {tickAutoMilk,takeFridgeMilk} from './milk.js?v=ready-milk1';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
-import {createStationCloseups} from './closeups.js?v=keys2';
+import {createStationCloseups} from './closeups.js?v=soft1';
 import {isExitKey} from './closeup-x.js?v=x1';
 import {createCafeAudio} from './audio.js?v=keys2';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=sad-face3';
@@ -205,13 +207,24 @@ const gardenDoor=group(LEFT_WALL_X,GARDEN_DOOR.floor,GARDEN_DOOR.z1);
  const lock=group(WALL/2+.05,.78,-w+.11,gardenDoor);box(.03,.11,.1,M.brass,0,0,0,lock);torus(.035,.011,M.chrome,0,.07,0,lock).rotation.y=Math.PI/2;gardenDoor.userData.lock=lock}
 function syncGardenDoor(){const open=!!(upgrades.gardenExpansion||upgrades.gardenSeating||upgrades.gardenTrees);gardenDoor.rotation.y=open?1.25:0;gardenDoor.userData.lock.visible=!open}
 // Every furniture piece occupies one square. Two drawers identify a counter module.
-function buildCounter(){const g=group();g.userData.cabinet=box(1.46,CABINET_HEIGHT,1.40,counterPaint.main,0,CABINET_CENTER,0,g);g.userData.top=box(1.49,.13,1.49,M.cream,0,COUNTER_TOP-.065,0,g);box(1.32,.12,1.32,counterPaint.dark,0,.16,0,g);
- for(const oldY of [.43,.79]){const ratio=CABINET_HEIGHT/.91,y=.105+(oldY-.105)*ratio;box(1.37,.33*ratio,.025,counterPaint.dark,0,y,.709,g);box(1.31,.275*ratio,.025,counterPaint.main,0,y,.728,g);box(.34,.04,.058,M.brass,0,y+.058*ratio,.751,g)}
+// Soft rounded counters (like the station close-ups). syncCountertops calls reshape so joined sides stay flush and seamless.
+function buildCounter(){const g=group();g.userData.cabinet=box(1.46,CABINET_HEIGHT,1.40,counterPaint.main,0,CABINET_CENTER,0,g);g.userData.top=box(1.49,.13,1.49,M.cream,0,COUNTER_TOP-.065,0,g);softPart(1.32,.12,1.32,counterPaint.dark,0,.16,0,g,.03);
+ for(const oldY of [.43,.79]){const ratio=CABINET_HEIGHT/.91,y=.105+(oldY-.105)*ratio;softPart(1.37,.33*ratio,.03,counterPaint.dark,0,y,.707,g,.025);softPart(1.31,.275*ratio,.03,counterPaint.main,0,y,.727,g,.025);softPart(.34,.045,.06,M.brass,0,y+.058*ratio,.751,g,.02)}
+ g.userData.reshape=({left,right,back,front,joined})=>{const {top,cabinet}=g.userData;
+  top.geometry.dispose();top.geometry=softSlab(THREE,-left,right,-back,front,.13,.035,.12,joined);top.position.set(0,top.position.y,0);top.scale.set(1,1,1);
+  const l=joined.left?left:.73,r=joined.right?right:.73,b=joined.back?back:.70,f=joined.front?front:.70;
+  cabinet.geometry.dispose();cabinet.geometry=softSlab(THREE,-l,r,-b,f,CABINET_HEIGHT,.03,.08,joined);cabinet.position.set(0,cabinet.position.y,0);cabinet.scale.set(1,1,1)};
+ g.userData.reshape({left:.745,right:.745,back:.745,front:.745,joined:{}});
  return g;
 }
-function buildOrderCounter(id){const g=group(),out=id==='order-counter',paint=out?M.olive:mat('returnTerracotta','#b96e52');box(1.40,COUNTER_TOP-.235,.65,paint,0,(COUNTER_TOP-.025)/2,-.375,g);box(1.49,.13,.745,M.cream,0,COUNTER_TOP-.065,-.375,g);box(1.32,.12,.59,out?M.oliveDark:M.woodDark,0,.16,-.375,g);return g}
-function buildFridge(){const g=group();box(1.41,2.16,1.34,M.cream,0,1.17,-.025,g);box(1.29,2.04,.05,M.white,0,1.17,.657,g);box(.07,.65,.09,M.brass,.49,1.17,.717,g);return g}
-function buildBin(){const g=group();const enamel=mat('binEnamel','#526b79',.48);cylinder(.40,.33,.73,enamel,0,.48,0,g);cylinder(.425,.425,.07,M.chrome,0,.87,0,g);cylinder(.34,.34,.012,M.black,0,.912,0,g);torus(.38,.035,enamel,0,.925,0,g).rotation.x=Math.PI/2;box(.24,.06,.12,M.chrome,0,.18,.34,g);return g}
+function buildOrderCounter(id){const g=group(),out=id==='order-counter',paint=out?M.olive:mat('returnTerracotta','#b96e52');softPart(1.40,COUNTER_TOP-.235,.65,paint,0,(COUNTER_TOP-.025)/2,-.375,g,.06);softPart(1.49,.13,.745,M.cream,0,COUNTER_TOP-.065,-.375,g,.07);softPart(1.32,.12,.59,out?M.oliveDark:M.woodDark,0,.16,-.375,g,.03);return g}
+// Swap a box's geometry for a soft rounded one.
+function softPart(w,h,d,m,x,y,z,parent,r){const o=box(w,h,d,m,x,y,z,parent);o.geometry.dispose();o.geometry=softBox(THREE,w,h,d,r);return o}
+// Rounded fridge to match the close-up (milk-closeup.js): soft cream body, small freezer door over the big door, brass handles.
+function buildFridge(){const g=group();softPart(1.41,2.16,1.34,M.cream,0,1.17,-.025,g,.12);softPart(1.27,.6,.08,M.white,0,1.88,.65,g,.05);softPart(1.27,1.36,.08,M.white,0,.86,.65,g,.05);softPart(.07,.32,.08,M.brass,.48,1.74,.72,g,.03);softPart(.07,.6,.08,M.brass,.48,1.2,.72,g,.03);return g}
+// Soft rounded bin: rounded base and rim edges, rounded pedal.
+function softRound(r1,r2,h,m,x,y,z,parent,r){const o=cylinder(r1,r2,h,m,x,y,z,parent);o.geometry.dispose();o.geometry=softCyl(THREE,r1,r2,h,r);return o}
+function buildBin(){const g=group();const enamel=mat('binEnamel','#526b79',.48);softRound(.40,.33,.73,enamel,0,.48,0,g,.06);softRound(.425,.425,.07,M.chrome,0,.87,0,g,.03);cylinder(.34,.34,.012,M.black,0,.912,0,g,40);torus(.38,.035,enamel,0,.925,0,g).rotation.x=Math.PI/2;softPart(.24,.06,.12,M.chrome,0,.18,.34,g,.03);return g}
 for(const piece of layout){const model=piece.kind==='bin'?buildBin():piece.kind==='fridge'?buildFridge():piece.kind==='ice-dispenser'?iceDispenserArt({group,box,label,M}):piece.kind==='order-counter'?buildOrderCounter(piece.id):buildCounter();model.userData.pieceId=piece.id;model.traverse(child=>child.userData.pieceId=piece.id);furniture.set(piece.id,model)}
 // Extend only joined edges to the grid midpoint. Outer edges keep their overhang.
 const syncCounterModels=createCountertopSync();

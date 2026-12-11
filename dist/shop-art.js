@@ -1,5 +1,5 @@
 import {applyCanvasFont} from './fonts.js?v=fonts1';
-import {iceDispenserArt} from './ice-dispenser.js?v=machine-rewards1';
+import {iceDispenserArt} from './ice-dispenser-art.js?v=soft1';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
 import {trayArt} from './tray-art.js?v=on-brand6';

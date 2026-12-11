@@ -4,7 +4,7 @@ import {createCatBarista} from './character-art.js?v=sad-face3';
 import {stationArt} from './station-art.js?v=mystery-cup1';
 import {gardenTree} from './garden-art.js?v=barista-handoff1';
 import {GRID,centerOf,CUSTOMER_ENTRY} from './layout.js?v=counter-front1';
-import {createCountertopSync} from './countertop-sync.js?v=worker-counter-wages1';
+import {createCountertopSync} from './countertop-sync.js?v=soft1';
 const scene=new THREE.Scene();scene.background=new THREE.Color('#eee9dc');
 const renderer=new THREE.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setSize(1280,1100);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
 const aspect=1280/1100,half=7.4,camera=new THREE.OrthographicCamera(-half*aspect,half*aspect,half,-half,.1,100);const target=new THREE.Vector3(-1.25,.25,0);camera.position.set(Math.sin(.68)*Math.cos(.74)*20,Math.sin(.74)*20,Math.cos(.68)*Math.cos(.74)*20).add(target);camera.lookAt(target);
