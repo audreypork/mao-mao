@@ -79,7 +79,7 @@ import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
 import {createStationCloseups} from './closeups.js?v=grind-dial2';
 import {isExitKey} from './closeup-x.js?v=x1';
-import {createCafeAudio} from './audio.js?v=tally2';
+import {createCafeAudio} from './audio.js?v=tally-pop2';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=sad-face3';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=matcha-intro1';
 import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=no-overlap1';
