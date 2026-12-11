@@ -21,7 +21,7 @@ import {deliverIceDispenser} from './ice-dispenser.js?v=gift-check1';
 import {iceDispenserArt} from './ice-dispenser-art.js?v=soft1';
 import {bestShiftProfit,shiftProfit} from './progression.js?v=goals200';
 import {completedShifts} from './shifts.js?v=barista-handoff1';
-import {closeRecruitment,staffAccessProblems,recruitCandidates,hireBarista,assignStaff,removeStaff,sitOutStaff,confirmStaff,staffMembers,staffStations,staffPosition,staffWorkArea,staffCollisionPositions,startStaffShift,endStaffShift,tickStaff} from './staff.js?v=hire100';
+import {closeRecruitment,staffAccessProblems,recruitCandidates,hireBarista,assignStaff,removeStaff,sitOutStaff,confirmStaff,staffMembers,staffInKitchen,staffStations,staffPosition,staffWorkArea,staffCollisionPositions,startStaffShift,endStaffShift,tickStaff} from './staff.js?v=hire100';
 import {syncFridgeState} from './fridge.js?v=machine-rewards1';
 import {renderMachineContents,createMachineTimers} from './machine-render.js?v=milk-first1';
 import {migrateMachines,bindMachineAliases,machineView,forMachines} from './machines.js?v=buy-another3';
@@ -861,7 +861,7 @@ const staffRangeArt=createStaffRangeArt({scene,canvas,getCamera:()=>camera,getWo
 function updateStaff(dt){
  const team=staffMembers(countertops),used=[];
  for(const [id,entry] of staffRigs)if(!team.some(p=>p.id===id)){scene.remove(entry.rig.model);disposeModel(entry.rig.model,new Set(Object.values(mats)));entry.bubble?.remove();staffRigs.delete(id)}
- for(const person of team){if(!person.present){const hidden=staffRigs.get(person.id);if(hidden){hidden.rig.model.visible=false;hidden.bubble.hidden=true}continue;}let entry=staffRigs.get(person.id);if(!entry){const rig=staffSpecies(person)==='cat'?createCatBarista():createDogBarista();applyCatLook(rig,staffLook(person));scene.add(rig.model);const bubble=document.createElement('div');bubble.className='staff-blocked-bubble';bubble.setAttribute('role','status');bubble.hidden=true;document.body.append(bubble);entry={rig,bubble,arrived:time};staffRigs.set(person.id,entry)}
+ for(const person of team){if(!staffInKitchen(person)){const hidden=staffRigs.get(person.id);if(hidden){hidden.rig.model.visible=false;hidden.bubble.hidden=true}continue;}let entry=staffRigs.get(person.id);if(!entry){const rig=staffSpecies(person)==='cat'?createCatBarista():createDogBarista();applyCatLook(rig,staffLook(person));scene.add(rig.model);const bubble=document.createElement('div');bubble.className='staff-blocked-bubble';bubble.setAttribute('role','status');bubble.hidden=true;document.body.append(bubble);entry={rig,bubble,arrived:time};staffRigs.set(person.id,entry)}
  const at=round.phase==='playing'&&person.motion?person.motion:staffPosition(countertops,layout,{...person,machineId:person.displayMachineId??person.machineId},used);entry.rig.model.visible=!!at;if(!at){entry.bubble.hidden=true;continue}used.push(at);
  const bubblePoint=new THREE.Vector3(at.x,2.2,at.z).project(camera);// Between shifts, a dog that can't reach part of its job says so over its head while you rearrange.
  const setupProblem=round.phase!=='playing'?cachedStaffAccessProblem().find(p=>p.id===person.id):null;if(round.phase!=='playing')person.blocked=setupProblem?.message??null;
