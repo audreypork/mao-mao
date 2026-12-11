@@ -59,3 +59,28 @@ body.round-playing .money-controls #openRecipes{display:none}
 .money-controls #openSettings.hud-gear:active svg{transform:rotate(100deg) scale(.88);transition-duration:.1s}
 .money-controls #openSettings.hud-gear:focus{outline:none}.money-controls #openSettings.hud-gear:focus-visible svg{color:#7a5640;transform:scale(1.08)}
 @media(prefers-reduced-motion:reduce){.money-controls #openSettings.hud-gear svg{transition:color .2s}}
+/* Recipe levels (auds, Dec 11): five stars like the Upgrades shop, the price now → next, and the
+   same yellow "Upgrade $X" button as the Upgrades panel. */
+.recipe-title{min-width:0}
+.recipe-stars{display:flex;gap:2px;margin:12px 0 0}
+.recipe-stars span{display:block;width:30px;height:30px}
+.recipe-stars svg{display:block;width:100%;height:100%;fill:#eadfc8;stroke:#eadfc8;stroke-width:2.6;stroke-linejoin:round}
+.recipe-stars span.earned svg{fill:#e2ad45;stroke:#e2ad45}
+.recipe-book:has(.recipe-upgrade:not(:disabled):hover,.recipe-upgrade:not(:disabled):focus-visible) .recipe-stars span.next svg{fill:#f1cf86;stroke:#f1cf86;animation:recipe-star-pulse 1s ease-in-out infinite alternate}
+@keyframes recipe-star-pulse{to{transform:scale(1.15)}}
+.recipe-stars.just-upgraded span.earned:last-of-type svg,.recipe-stars.just-upgraded span.earned:has(+ .next) svg{animation:recipe-star-pop .5s cubic-bezier(.34,1.8,.5,1)}
+@keyframes recipe-star-pop{from{transform:scale(.3) rotate(-40deg)}}
+.recipe-price{display:flex;align-items:center;gap:8px;margin:8px 0 0;font:600 22px var(--font-body);letter-spacing:-.03em;color:#684833}
+.recipe-price s{opacity:.45}
+.recipe-price .recipe-arrow{width:22px;height:22px;margin:0}
+.recipe-book .recipe-upgrade{position:absolute;right:34px;bottom:30px;width:auto;min-width:0;min-height:44px;margin:0;padding:10px 22px;border:0;background:#f2c14e;color:#5e3d1b;font:600 17px var(--font-body);letter-spacing:.02em;cursor:pointer}
+.recipe-book .recipe-upgrade[hidden]{display:none}
+.recipe-book .recipe-upgrade:not(:disabled):hover{background:#f6cb63}
+.recipe-book .recipe-upgrade:not(:disabled):active{background:#e5b23e}
+.recipe-book .recipe-upgrade:disabled{background:#efe2bd;color:#a08452;cursor:default}
+.recipe-tile-level{display:flex;gap:0}
+.recipe-tile-level i{display:block;width:15px;height:15px}
+.recipe-tile-level svg{display:block;width:100%;height:100%;fill:#e6dac0;stroke:#e6dac0;stroke-width:2.6;stroke-linejoin:round}
+.recipe-tile-level i.on svg{fill:#e2ad45;stroke:#e2ad45}
+.recipe-tile.on .recipe-tile-level i:not(.on) svg{fill:#f3d98f;stroke:#f3d98f}
+@media(prefers-reduced-motion:reduce){.recipe-stars svg{animation:none!important}}

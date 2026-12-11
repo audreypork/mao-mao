@@ -9,7 +9,8 @@ import {renderStaffBlockage} from './staff-blockage.js?v=staff-access1';
 import {createStaffRangeArt} from './staff-range-art.js?v=staff-access1';
 import {grantMachineRewards} from './machine-rewards.js?v=gift-check1';
 import {animateSteam,createSteam} from './drink-steam.js?v=barista-handoff1';
-import {createRecipeBook} from './recipe-book.js?v=recipe-book2';
+import {createRecipeBook} from './recipe-book.js?v=levels1';
+import {upgradeRecipe} from './recipe-levels.js?v=levels1';
 import {catPortrait,catReadingPortrait,ratPortrait,dirtyCupPortrait} from './cat-portrait.js?v=lesson-card5';
 import {setMugCat,startMugSteam} from './start-mug.js?v=mug1';
 import {createShiftSummary} from './shift-summary.js?v=two-col2';
@@ -86,7 +87,7 @@ import {createStationCloseups} from './closeups.js?v=keys2';
 import {isExitKey} from './closeup-x.js?v=x1';
 import {createCafeAudio} from './audio.js?v=keys2';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=sad-face3';
-import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=earliest1';
+import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=levels1';
 import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=no-overlap1';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=buy-another2';
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=matcha75';
@@ -1029,6 +1030,9 @@ pauseMenu=createPauseMenu({
 // during a shift it opens over the pause menu so the clock stops, and closing it goes back to the shift.
 recipeBook=createRecipeBook({
  getKitchen:()=>countertops,
+ getMoney:()=>customers.money,
+ canUpgrade:()=>round.phase!=='playing'&&!multiplayer?.connected,
+ onUpgrade:kind=>{if(round.phase==='playing')return{ok:false};const result=upgradeRecipe(countertops,customers,kind);if(result.ok){displayedMoney=customers.money;$('moneyAmount').textContent='$'+customers.money;cafeAudio.purchase()}return result},
  drinkPicture:kind=>orderDrinkPortrait(THREE,k=>art.cup(false,true,k),kind,320),
  stationPicture:step=>{const machine=countertops.stations.find(m=>m.type===step);const id=step==='cups'?'cups':step==='milk'?'fridge':step==='ice'?'ice-dispenser':step==='matcha'?(machine?.level>1?'matcha-auto':'matcha'):'coffee'+Math.max(0,(machine?.level??2)-1);return upgradePortrait({id})},
  drinkName,isHot:isHotDrink,THREE,steam:{createSteam,animateSteam},
