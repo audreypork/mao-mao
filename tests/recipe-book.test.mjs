@@ -34,3 +34,15 @@ test('captions are short with no full stops, and B is kept for the book',()=>{
  assert.equal(stepCaption('coffee',3),'Add coffee at the coffee machine');
  assert.ok(RESERVED_KEYS.has('b'));assert.equal(canBind('b'),false);
 });
+import {basePrice,levelledPrice,recipeUpgradeCost,upgradeRecipe,recipeBonus,RECIPE_MAX_LEVEL} from '../dist/recipe-levels.js';
+test('recipe levels: +20% of the base price per level, five levels, cost 3x base x level',()=>{
+ assert.deepEqual([0,1,2,3,4,5].map(l=>levelledPrice('coffee',l)),[5,6,7,8,9,10]);
+ assert.equal(levelledPrice('matcha-latte',5),24);
+ assert.deepEqual([0,1,2,3,4].map(l=>recipeUpgradeCost('coffee',l)),[15,30,45,60,75]);
+ assert.equal(recipeUpgradeCost('coffee',RECIPE_MAX_LEVEL),null);
+ assert.equal(basePrice('latte'),6);assert.equal(basePrice('dirty-matcha-latte'),17);
+ const kitchen={},wallet={money:40};
+ assert.equal(upgradeRecipe(kitchen,wallet,'coffee').ok,true);assert.equal(wallet.money,25);assert.equal(recipeBonus(kitchen,'coffee'),1);
+ assert.equal(upgradeRecipe(kitchen,wallet,'coffee').ok,false);assert.equal(wallet.money,25);
+ assert.equal(recipeBonus(kitchen,'latte'),0);
+});

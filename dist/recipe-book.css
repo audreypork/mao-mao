@@ -25,7 +25,7 @@
 .recipe-tile.on{background:#ffe7a8;color:#8a5a1c;transform:translateY(-4px) rotate(-1.5deg);box-shadow:0 5px 0 #e9c979}
 .recipe-tile:focus{outline:none}.recipe-tile:focus-visible{transform:translateY(-4px);box-shadow:0 5px 0 #e2d2b0}.recipe-tile.on:focus-visible{box-shadow:0 5px 0 #e9c979}
 .recipe-tile.locked{cursor:default;color:#b3a08b}
-.recipe-tile.mystery img,.recipe-tile.mystery .recipe-name{display:none}
+.recipe-tile.mystery img,.recipe-tile.mystery .recipe-name,.recipe-tile.mystery .recipe-tile-level{display:none}
 .recipe-mystery{display:none;font:var(--weight-heading) 64px/1 var(--font-heading);color:#cdb898;padding-top:6px}
 .recipe-tile.mystery .recipe-mystery{display:block}
 /* Right page: the drink and its steps */
@@ -61,7 +61,7 @@ body.round-playing .money-controls #openRecipes{display:none}
 .money-controls #openSettings.hud-gear:active svg{transform:rotate(100deg) scale(.88);transition-duration:.1s}
 .money-controls #openSettings.hud-gear:focus{outline:none}.money-controls #openSettings.hud-gear:focus-visible svg{color:#7a5640;transform:scale(1.08)}
 @media(prefers-reduced-motion:reduce){.money-controls #openSettings.hud-gear svg{transition:color .2s}}
-/* A recipe an unlock just added (auds): the tile starts as ???, flips to the real drink, confetti pops and confetti pops. */
+/* A recipe an unlock just added (auds): the tile starts as a big ?, flips to the real drink and confetti pops, one tile after another. */
 .recipe-tile.fresh{position:relative;overflow:visible}
 .recipe-tile.pop{animation:recipe-flip .7s calc(var(--delay,0s) + .3s) cubic-bezier(.34,1.56,.64,1) backwards}
 .recipe-tile.pop .recipe-confetti{position:absolute;left:50%;top:45%;width:0;height:0;pointer-events:none}
@@ -70,3 +70,28 @@ body.round-playing .money-controls #openRecipes{display:none}
 @keyframes recipe-flip{0%{transform:rotateY(0)}50%{transform:rotateY(90deg) scale(.9)}100%{transform:rotateY(0)}}
 @keyframes recipe-confetti{0%{opacity:0;transform:rotate(var(--a)) translateY(0) rotate(0)}8%,70%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-1 * var(--d))) rotate(200deg)}}
 @media(prefers-reduced-motion:reduce){.recipe-tile.pop,.recipe-tile.pop img{animation:none}.recipe-confetti{display:none}}
+/* Recipe levels (auds, Dec 11): five stars like the Upgrades shop, the price now → next, and the
+   same yellow "Upgrade $X" button as the Upgrades panel. */
+.recipe-title{min-width:0}
+.recipe-stars{display:flex;gap:2px;margin:12px 0 0}
+.recipe-stars span{display:block;width:30px;height:30px}
+.recipe-stars svg{display:block;width:100%;height:100%;fill:#eadfc8;stroke:#eadfc8;stroke-width:2.6;stroke-linejoin:round}
+.recipe-stars span.earned svg{fill:#e2ad45;stroke:#e2ad45}
+.recipe-book:has(.recipe-upgrade:not(:disabled):hover,.recipe-upgrade:not(:disabled):focus-visible) .recipe-stars span.next svg{fill:#f1cf86;stroke:#f1cf86;animation:recipe-star-pulse 1s ease-in-out infinite alternate}
+@keyframes recipe-star-pulse{to{transform:scale(1.15)}}
+.recipe-stars.just-upgraded span.earned:last-of-type svg,.recipe-stars.just-upgraded span.earned:has(+ .next) svg{animation:recipe-star-pop .5s cubic-bezier(.34,1.8,.5,1)}
+@keyframes recipe-star-pop{from{transform:scale(.3) rotate(-40deg)}}
+.recipe-price{display:flex;align-items:center;gap:8px;margin:8px 0 0;font:600 22px var(--font-body);letter-spacing:-.03em;color:#684833}
+.recipe-price s{opacity:.45}
+.recipe-price .recipe-arrow{width:22px;height:22px;margin:0}
+.recipe-book .recipe-upgrade{position:absolute;right:34px;bottom:30px;width:auto;min-width:0;min-height:44px;margin:0;padding:10px 22px;border:0;background:#f2c14e;color:#5e3d1b;font:600 17px var(--font-body);letter-spacing:.02em;cursor:pointer}
+.recipe-book .recipe-upgrade[hidden]{display:none}
+.recipe-book .recipe-upgrade:not(:disabled):hover{background:#f6cb63}
+.recipe-book .recipe-upgrade:not(:disabled):active{background:#e5b23e}
+.recipe-book .recipe-upgrade:disabled{background:#efe2bd;color:#a08452;cursor:default}
+.recipe-tile-level{display:flex;gap:0}
+.recipe-tile-level i{display:block;width:15px;height:15px}
+.recipe-tile-level svg{display:block;width:100%;height:100%;fill:#e6dac0;stroke:#e6dac0;stroke-width:2.6;stroke-linejoin:round}
+.recipe-tile-level i.on svg{fill:#e2ad45;stroke:#e2ad45}
+.recipe-tile.on .recipe-tile-level i:not(.on) svg{fill:#f3d98f;stroke:#f3d98f}
+@media(prefers-reduced-motion:reduce){.recipe-stars svg{animation:none!important}}
