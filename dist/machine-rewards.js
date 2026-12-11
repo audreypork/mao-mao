@@ -1,5 +1,5 @@
 import {createMachine,bindMachineAliases} from './machines.js?v=buy-another2';
-import {unlockedByProfit} from './progression.js?v=goals15';
+import {unlockedByProfit} from './progression.js?v=goals200';
 import {deliverFriendFridge} from './friend-gift.js?v=goals15';
 import {deliverIceDispenser} from './ice-dispenser.js?v=gift-check1';
 // Ownership may drop to zero; unlocks and claimed gifts never do.

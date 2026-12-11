@@ -1,9 +1,9 @@
-import {bestShiftProfit,shiftProfit} from './progression.js?v=goals15';
+import {bestShiftProfit,shiftProfit} from './progression.js?v=goals200';
 import {completedShifts} from './shifts.js?v=barista-handoff1';
 import {resetMachines} from './machines.js?v=buy-another2';
 export const ROUND_SECONDS=90;
 export function roundDuration(number=1){return earningsTarget(number)>=100?120:ROUND_SECONDS}
-export function earningsTarget(number){return [15,30,50,75,105,140,150,150][Math.max(0,Math.min(7,number-1))]}
+export function earningsTarget(number){return [15,30,50,75,100,120,150,200][Math.max(0,Math.min(7,number-1))]}
 export function nextRoundNumber(round){return round.result==='failed'||round.retrying?round.number:round.number+1}
 export function roundResultText(round){return round.result?'Shift '+completedShifts(round)+' complete. You made $'+shiftProfit(round)+' of your $'+round.target+' target and served '+round.served+' customers':''}
 export function initialRound(){return{phase:'ready',number:0,shiftsCompleted:0,remaining:roundDuration(),startingMoney:0,earned:0,target:earningsTarget(1),served:0,result:null}}

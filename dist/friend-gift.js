@@ -1,4 +1,4 @@
-import {unlockedByProfit} from './progression.js?v=goals15';
+import {unlockedByProfit} from './progression.js?v=goals200';
 import {syncFridgeState} from './fridge.js?v=machine-rewards1';
 // Equipment unlocks use best completed-shift profit, independent of day count.
 export function fridgeGiftEligible(round){return !!round&&unlockedByProfit(round,'fridge')}
