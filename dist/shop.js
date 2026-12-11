@@ -1,9 +1,10 @@
 import {machineCatalogue,affordableUpgrades} from './machine-shop.js?v=buy-another3';
+import {cash} from './money-format.js?v=ext1';
 import {upgradeVoters} from './cooperation.js?v=counter-front1';
 import {catPortrait} from './cat-portrait.js?v=cat-customiser4';
-import {UPGRADES,upgradeStatus,catalogueItems,SHOP_SECTIONS,LOCKED_SHOP_SECTIONS,kitchenUnlocked,KITCHEN_LOCK_MESSAGE,upgradeLockReason} from './upgrades.js?v=matcha75';
-import {upgradePortrait} from './shop-art.js?v=mystery-cup1';
-export {catalogueItems} from './upgrades.js?v=matcha75';
+import {UPGRADES,upgradeStatus,catalogueItems,SHOP_SECTIONS,LOCKED_SHOP_SECTIONS,kitchenUnlocked,KITCHEN_LOCK_MESSAGE,upgradeLockReason} from './upgrades.js?v=reno500';
+import {upgradePortrait} from './shop-art.js?v=soft1';
+export {catalogueItems} from './upgrades.js?v=reno500';
 export const CART_MINUS_SVG='<svg class="shop-cart-minus" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 6.5h1.8c.4 0 .8.3.9.7l1.5 7.3c.1.5.5.8 1 .8h7.1c.5 0 .9-.3 1-.8l1.1-4.3"/><path d="M4.6 9.4h7.4"/><circle cx="7.4" cy="19.3" r="1.5"/><circle cx="13.3" cy="19.3" r="1.5"/><circle class="badge" cx="18" cy="6" r="5"/><path class="minus" d="M15.6 6h4.8"/></svg>';
 const STAR_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.00,4.00 14.88,8.64 20.18,9.94 16.66,14.11 17.05,19.56 12.00,17.50 6.95,19.56 7.34,14.11 3.82,9.94 9.12,8.64"/></svg>';
 export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=>{},canBuy=()=>true,getRound=()=>0,getProfit=()=>0,getLayout=()=>[]}){
@@ -59,7 +60,7 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
   e.preventDefault();buttons[next].click();buttons[next].focus();
  });
  function render(){const scrollTop=scroller.scrollTop,focusedSlot=document.activeElement?.closest('.shop-card')?.dataset.slot;
-  root.querySelector('.shop-wallet-amount').textContent='$'+wallet.money.toLocaleString('en-AU');updateNav();scroller.replaceChildren();
+  root.querySelector('.shop-wallet-amount').textContent=cash(wallet.money);updateNav();scroller.replaceChildren();
   for(const name of SHOP_SECTIONS){
    const section=document.createElement('section');section.className='shop-section';section.id=sectionId(name);section.dataset.section=name;section.setAttribute('aria-labelledby',section.id+'-title');
    const heading=document.createElement('h2');heading.id=section.id+'-title';heading.textContent=name;section.append(heading);

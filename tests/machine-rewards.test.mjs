@@ -9,7 +9,7 @@ import {initialLayout} from '../dist/layout.js';
 import {initialRound} from '../dist/rounds.js';
 import {initialCustomers} from '../dist/customers.js';
 import {createSaveStore} from '../dist/save-games.js';
-function cafe(){const upgrades=initialUpgrades(),kitchen=initialStations();kitchen.upgrades=upgrades;migrateMachines(kitchen);return{upgrades,kitchen,layout:initialLayout(),round:{...initialRound(),number:1,phase:'finished',earned:80},customers:initialCustomers(),player:{x:0,z:0,angle:0},look:{}}}
+function cafe(){const upgrades=initialUpgrades(),kitchen=initialStations();kitchen.upgrades=upgrades;migrateMachines(kitchen);return{upgrades,kitchen,layout:initialLayout(),round:{...initialRound(),number:1,phase:'finished',earned:120},customers:initialCustomers(),player:{x:0,z:0,angle:0},look:{}}}
 const count=g=>g.kitchen.stations.length+g.layout.length;
 function reload(g){const data=new Map(),storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};createSaveStore(storage).save(0,g);const loaded=createSaveStore(storage).load(0);loaded.kitchen.upgrades=loaded.upgrades;return loaded}
 test('fresh unlock grants one free matcha, fridge and ice unit for existing placement',()=>{

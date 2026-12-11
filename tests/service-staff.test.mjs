@@ -8,7 +8,7 @@ import {centerOf,tileAt,GRID} from '../dist/layout.js';
 import {workerAreaSize,inWorkArea} from '../dist/staff-area.js';
 import {createPhone} from '../dist/phone.js';
 import {phoneHarness} from './helpers/phone-dom.mjs';
-const round={phase:'finished',earned:100,shiftsCompleted:5};
+const round={phase:'finished',earned:105,shiftsCompleted:5};
 function serviceRoll(){let n=0;return()=>n++<3?.1:.99}
 function scene(recipe='coffee'){
  const k=initialStations();migrateMachines(k);k.upgrades={cups:3};k.fridgePlaced=true;k.iceDispenserPlaced=true;
@@ -206,6 +206,15 @@ test('before a shift, a dog that cannot reach part of its job is named, so Start
  assert.ok(problems.some(p=>p.id===server.id&&/^Can't reach the serving counter!$/.test(p.message)),JSON.stringify(problems));
  assert.ok(problems.every(p=>!/•|\.$/.test(p.message)));
  void washer;
+});
+test('a second fridge the barista can reach clears the fridge warning',()=>{
+ const s=scene();const barista=hire(s,'barista');assert.equal(confirmStaff(s.k,round,200).ok,true);
+ const problem=()=>staffAccessProblems(s.k,s.layout).find(p=>p.id===barista.id)?.message;
+ Object.assign(s.layout.find(p=>p.id==='cup-counter'),{column:3,row:1,rotation:3});
+ assert.equal(problem(),"Can't reach the milk fridge!");
+ // auds's bug: buying another fridge (fridge-2) beside the station still said the fridge was out of reach.
+ s.layout.push({id:'fridge-2',kind:'fridge',column:1,row:2,rotation:1});
+ assert.equal(problem(),undefined);
 });
 test('before a shift, a barista whose work area misses the cups or fridge is flagged',()=>{
  const s=scene();const barista=hire(s,'barista');assert.equal(confirmStaff(s.k,round,200).ok,true);

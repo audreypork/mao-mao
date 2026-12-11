@@ -37,7 +37,7 @@ test('the celebration reports when its last Continue is pressed',()=>{
  globalThis.document={createElement:()=>dialog,body:{append(){}}};
  try{
   const ui=createMatchaUnlock({portrait:id=>id,onDone:()=>done++});
-  assert.equal(ui.show({phase:'finished',earned:80,pendingMachineGifts:{fridge:true,'ice-dispenser':true}}),true);
+  assert.equal(ui.show({phase:'finished',earned:120,pendingMachineGifts:{fridge:true,'ice-dispenser':true}}),true);
   const button=nodes.get('button');
   button.onclick();assert.equal(done,0,'more unlocks still to show');
   button.onclick();assert.equal(done,0);
@@ -68,7 +68,7 @@ test('a full café is reported instead of holding an item that cannot go anywher
 });
 
 test('game: shift end celebrates first, then places, then returns to Upgrades',()=>{
- assert.match(source,/createShiftSummary\(\{onOK:\(\)=>\{if\(!matchaUnlock\?\.show\(round\)\)openUpgradeShop\(\)\}[,}]/);
+ assert.match(source,/createShiftSummary\(\{onOK:\(\)=>\{const next=\(\)=>\{if\(!matchaUnlock\?\.show\(round\)\)openUpgradeShop\(\)\};if\(!visitExterminator\(next\)\)next\(\)\}[,}]/,'the exterminator (if due) comes before the unlock and Upgrades');
  assert.match(source,/onDone:\(\)=>afterUnlock\(/);
  assert.match(source,/placementReturn\.start\(\);openPurchasedInventory/);
  assert.match(source,/busy:[^,]*placementReturn\.pending/,'Clover waits until the item is placed');

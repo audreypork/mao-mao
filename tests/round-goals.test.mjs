@@ -6,14 +6,14 @@ import {initialStations} from '../dist/stations.js';
 
 test('shifts use 90 seconds before the $100 target and 120 seconds from that target, and pass at the exact earnings target, with a fresh target after advancing',()=>{
  const round=initialRound();
- for(const [i,target] of [20,40,60,80,100,115,130,150,150].entries()){
+ for(const [i,target] of [15,30,50,75,100,120,150,200,200].entries()){
   assert(startRound(round,10));assert.equal(round.number,i+1);assert.equal(round.remaining,target>=100?120:90);
   assert.equal(round.target,target);assert.equal(round.served,0);assert.equal(round.result,null);
   assert.equal(tickRound(round,(target>=100?120:90)-1,10+target,false,1),false);assert.equal(round.result,null);
   assert.equal(tickRound(round,1,10+target,false,1),true);assert.equal(round.result,'passed');assert.equal(round.earned,target);
   assert.equal(roundResultText(round),'Shift '+(i+1)+' complete. You made $'+target+' of your $'+target+' target and served 1 customers');
  }
- assert.equal(earningsTarget(99),150);
+ assert.equal(earningsTarget(99),200);
 });
 test('missing the target fails and retries the same round without discarding money',()=>{
  const round=initialRound();startRound(round,20);
@@ -42,7 +42,7 @@ test('a full multi-drink order counts once immediately, even on the last frame a
  tickCustomers(customers,kitchen,1.2);tickCustomers(customers,kitchen,3);tickCustomers(customers,kitchen,1.3);
  for(let i=0;i<3;i++){kitchen.returns.pop();tickCustomers(customers,kitchen,0)}
  assert.equal(customers.served,5);
- const snapshot=JSON.parse(JSON.stringify({round,customers}));assert.equal(snapshot.round.result,'passed');assert.equal(snapshot.round.target,20);assert.equal(snapshot.customers.served,5);
+ const snapshot=JSON.parse(JSON.stringify({round,customers}));assert.equal(snapshot.round.result,'passed');assert.equal(snapshot.round.target,15);assert.equal(snapshot.customers.served,5);
 });
 
 test('restart returns to setup for the same round and restores attempt resources',()=>{
@@ -61,13 +61,13 @@ test('restart returns to setup for the same round and restores attempt resources
 
 test('starting cash and customer count do not satisfy the sales target; extra sales still count',()=>{
  const round=initialRound();startRound(round,500);
- tickRound(round,90,519,false,10);assert.equal(round.result,'failed');assert.equal(round.earned,19);
+ tickRound(round,90,514,false,10);assert.equal(round.result,'failed');assert.equal(round.earned,14);
  startRound(round,400);assert.equal(round.earned,0);
- tickRound(round,40,425,false,2);assert.equal(round.phase,'playing');assert.equal(round.earned,25);
- tickRound(round,50,440,false,3);assert.equal(round.result,'passed');assert.equal(round.earned,40);
+ tickRound(round,40,410,false,2);assert.equal(round.phase,'playing');assert.equal(round.earned,10);
+ tickRound(round,50,430,false,3);assert.equal(round.result,'passed');assert.equal(round.earned,30);
 });
 
-test('the $100-target shift and later retries retain two minutes regardless of days played',()=>{
+test('the $100-target shift and later retries retain two minutes regardless of shifts played',()=>{
  const round=initialRound(),wallet={money:500},kitchen=initialStations();
  round.number=4;round.result='passed';round.shiftsCompleted=10;startRound(round,wallet.money);
  assert.equal(round.target,100);assert.equal(round.remaining,120);

@@ -16,7 +16,7 @@ test('preview remains stable and begins patience only after promotion and arriva
 });
 test('staff prepare the next coffee while the current order waits; tickets survive promotion',()=>{
  const {kitchen:k,customers:c,layout}=scene();k.stations.push(createMachine('matcha','matcha',{counter:'counter-2'}));
- const round={phase:'finished',earned:100};recruitCandidates(k,round,()=>.999);hireBarista(k,round,200);const worker=staffMembers(k)[0];assignStaff(k,round,worker.id,'coffee');startStaffShift(k,{money:200},layout);
+ const round={phase:'finished',earned:105};recruitCandidates(k,round,()=>.999);hireBarista(k,round,200);const worker=staffMembers(k)[0];assignStaff(k,round,worker.id,'coffee');startStaffShift(k,{money:200},layout);
  c.people[0]={phase:'waiting',elapsed:0,order:'matcha',totalItems:1};c.upcoming={phase:'queued',elapsed:0,order:'coffee',totalItems:1};
  for(let i=0;i<400&&!k.brew?.drink;i++){tickStaff(k,c,.1,[],null,layout);forMachines(k,'coffee',v=>tickCoffee(v,.1))}
  for(let i=0;i<40;i++){tickStaff(k,c,.1,[],null,layout);forMachines(k,'coffee',v=>tickCoffee(v,.1))}

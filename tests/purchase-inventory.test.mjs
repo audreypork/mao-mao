@@ -1,3 +1,4 @@
+import {cash} from '../dist/money-format.js';
 import {bestShiftProfit} from '../dist/progression.js';
 import {bindMachineAliases,migrateMachines} from '../dist/machines.js';
 import {purchaseMachine} from '../dist/machine-shop.js';
@@ -19,7 +20,7 @@ function setup(){
  const context=vm.createContext({
   layout,countertops,upgrades,customers:{money:500},round:{phase:'finished',number:3,result:'passed',earned:60},
   placementReturn:createPlacementReturn(),planning:{},purchaseSerial:0,displayedMoney:0,dashCooldown:0,inventoryOpen:false,
-  bestShiftProfit,bindMachineAliases,migrateMachines,purchaseMachine,ensureNetworkModels(){},purchaseUpgrade,nextRoundNumber,availableStationCounters,spareCounterTile:()=>({column:1,row:3}),
+  cash,bestShiftProfit,bindMachineAliases,migrateMachines,purchaseMachine,ensureNetworkModels(){},purchaseUpgrade,nextRoundNumber,availableStationCounters,spareCounterTile:()=>({column:1,row:3}),
   art:{station:model},buildCounter:model,stationModels:new Map(),furniture:new Map(),
   counterPaint:{main:{color:{set(){}}},dark:{color:{set(){}}}},
   syncStations(){},syncFurniture(){},resetRoundCups(){},refreshCups(){},clearInput(){},

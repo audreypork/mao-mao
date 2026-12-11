@@ -1,13 +1,17 @@
 import {applyCanvasFont} from './fonts.js?v=fonts1';
 import * as THREE from 'three';
+import {softBox} from './soft-shapes.js?v=soft1';
+// Soft rounded carton (like the coffee and sink close-ups): rounded body, bevelled gable roof and cap, no hard box edges.
 export function milkCarton(){
- const g=new THREE.Group(),cream=new THREE.MeshStandardMaterial({color:'#fff6de'}),blue=new THREE.MeshStandardMaterial({color:'#568dad'});
- const add=(w,h,d,m,x,y,z)=>{const a=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);a.position.set(x,y,z);a.castShadow=true;g.add(a);return a};
- add(.25,.39,.22,cream,0,.195,0);add(.254,.14,.224,blue,0,.15,0);
- const triangle=new THREE.Shape();triangle.moveTo(-.125,.39);triangle.lineTo(0,.51);triangle.lineTo(.125,.39);triangle.closePath();const roofGeometry=new THREE.ExtrudeGeometry(triangle,{depth:.22,bevelEnabled:false});roofGeometry.translate(0,0,-.11);g.add(new THREE.Mesh(roofGeometry,cream));
- add(.025,.035,.23,blue,0,.515,0);
+ const g=new THREE.Group(),cream=new THREE.MeshStandardMaterial({color:'#fff6de',roughness:.6}),blue=new THREE.MeshStandardMaterial({color:'#568dad',roughness:.6});
+ const add=(geometry,m,x,y,z)=>{const a=new THREE.Mesh(geometry,m);a.position.set(x,y,z);a.castShadow=true;a.receiveShadow=true;g.add(a);return a};
+ add(softBox(THREE,.25,.39,.22,.035),cream,0,.195,0);add(softBox(THREE,.256,.14,.226,.03),blue,0,.15,0);
+ // Gable roof with soft bevelled edges, sitting snug on the rounded body.
+ const triangle=new THREE.Shape();triangle.moveTo(-.112,.372);triangle.lineTo(0,.488);triangle.lineTo(.112,.372);triangle.closePath();
+ const roofGeometry=new THREE.ExtrudeGeometry(triangle,{depth:.19,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:4,curveSegments:4});roofGeometry.translate(0,0,-.095);roofGeometry.computeVertexNormals();add(roofGeometry,cream,0,0,0);
+ add(softBox(THREE,.03,.04,.2,.014),blue,0,.505,0);
  const c=document.createElement('canvas');c.width=256;c.height=256;const ctx=c.getContext('2d');ctx.fillStyle='#568dad';ctx.fillRect(0,0,256,256);ctx.fillStyle='#fff6de';ctx.textAlign='center';applyCanvasFont(ctx,'heading',48);ctx.fillText('MILK',128,111);applyCanvasFont(ctx,'body',28);ctx.fillText('REGULAR',128,160);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
- const label=new THREE.Mesh(new THREE.PlaneGeometry(.23,.14),new THREE.MeshBasicMaterial({map:tex}));label.position.set(0,.15,.114);g.add(label);g.userData.labelTexture=tex;return g;
+ const label=new THREE.Mesh(new THREE.PlaneGeometry(.215,.125),new THREE.MeshBasicMaterial({map:tex}));label.position.set(0,.15,.1145);g.add(label);g.userData.labelTexture=tex;return g;
 }
 export function milkJug(){const g=new THREE.Group(),steel=new THREE.MeshStandardMaterial({color:'#b8c9c7',metalness:.65,roughness:.25});
  const profile=[[0,0],[.19,0],[.24,.40],[.22,.42],[.20,.39],[.16,.04],[0,.04]].map(p=>new THREE.Vector2(...p));g.add(new THREE.Mesh(new THREE.LatheGeometry(profile,40),steel));

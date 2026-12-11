@@ -161,3 +161,15 @@
 
 /* Saved games confirm: Nevermind is a tertiary text button */
 .save-menu .save-confirm .save-confirm-no,.save-menu .save-confirm .save-confirm-no:not(:disabled):hover,.save-menu .save-confirm .save-confirm-no:not(:disabled):active,.save-menu .save-confirm .save-confirm-no:focus-visible{box-shadow:none}
+
+/* Top-left HUD (phone, recipes, upgrades, cash): on hover each piece hops up a little and tilts, alternating
+   left/right so the row feels hand-placed. Soft shadow grows with the lift; no outlines. */
+.money-controls>.money-badge{pointer-events:auto;cursor:default}
+.money-controls>button:not(.hud-gear),.money-controls>.money-badge{transition:transform .28s cubic-bezier(.34,1.7,.5,1),box-shadow .28s ease}
+@media(hover:hover){
+.money-controls>button:not(.hud-gear):not(:disabled):hover,.money-controls>.money-badge:hover{transform:translateY(-4px) rotate(var(--hud-tilt,-3deg));box-shadow:0 9px 20px #453d3521}
+.money-controls>#openRecipes{--hud-tilt:3deg}
+.money-controls>.money-badge{--hud-tilt:2deg}
+}
+.money-controls>button:not(.hud-gear):not(:disabled):active{transform:translateY(-1px) rotate(0) scale(.96);transition-duration:.1s}
+@media(prefers-reduced-motion:reduce){.money-controls>button:not(.hud-gear),.money-controls>.money-badge{transition:box-shadow .2s}.money-controls>button:not(.hud-gear):hover,.money-controls>.money-badge:hover{transform:none}}
