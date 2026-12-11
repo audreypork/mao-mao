@@ -78,6 +78,8 @@ export function removeStaff(kitchen,round,id){
  const members=staffMembers(kitchen);if(!members.some(p=>p.id===id))return{ok:false};
  kitchen.staff={...kitchen.staff,members:members.filter(p=>p.id!==id),nextId:kitchen.staff?.nextId??members.length+1};return{ok:true};
 }
+// auds (Dec 11): a dog switched off for the shift isn't drawn in the kitchen at all.
+export function staffInKitchen(person){return !!person?.present&&!person.sittingOut}
 // auds (Dec 11): a dog sitting out frees their station, so a new hire (or a teammate) can take it.
 // The working dog at a station; sitting-out dogs don't count.
 export function stationHolder(members,machineId,exceptId=null){return members.find(p=>p.id!==exceptId&&!p.sittingOut&&p.machineId===machineId)??null}

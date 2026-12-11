@@ -123,3 +123,11 @@ test('a café that ended the day in the red still saves and loads (the extermina
  assert.equal(createSaveStore(storage).load(0).customers.money,-40);
  assert.equal(savedGameLabel(state).startsWith('−$40'),true);
 });
+
+test('saved games show when each slot was saved, adding the year only for older saves',async()=>{
+ const {savedWhen}=await import('../dist/save-menu.js');
+ const now=new Date(2026,11,11,23,0);
+ assert.equal(savedWhen('nope',now),'');
+ assert.ok(!savedWhen(new Date(2026,11,11,9,5).toISOString(),now).includes('2026'));
+ assert.ok(savedWhen(new Date(2025,0,3,9,5).toISOString(),now).includes('2025'));
+});

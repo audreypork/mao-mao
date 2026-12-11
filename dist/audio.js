@@ -353,6 +353,19 @@ export function createCafeAudio(button){
  function goalDone(){if(muted||!ctx)return;playSample('goalDone',.7)}
  // Order rail tickets (auds): the game's own button whoosh when a finished ticket flies off, button click when a new one lands.
  function orderTicket(kind){try{if(muted||!ctx||ctx.state!=='running'||document.hidden)return;if(kind==='done')playSample('whoosh',.4);else playSample('click',.55)}catch{/* Tickets must never depend on audio. */}}
+ // The total's rubber stamp: when the shift made a profit, the cash register's "cha-CHING" with the CHING landing on the stamp's
+ // touch; otherwise the low pop thunk on the touch. hitIn = seconds until the stamp touches the paper. CHING_AT was measured in
+ // register.mp3 (the bell's attack peaks 0.14s in, after the drawer's "cha"); output latency is taken off so the ear hears it on time.
+ const CHING_AT=.14,POP_AT=.01;
+ function stampHit(profit,hitIn=0){
+  if(muted||!ctx||ctx.state!=='running'||document.hidden)return;
+  const money=profit>0&&samples.register,buffer=money?samples.register:samples.tallyPop;if(!buffer)return;
+  try{const source=ctx.createBufferSource(),gain=ctx.createGain(),rate=money?1:.66;source.buffer=buffer;source.playbackRate.value=rate;gain.gain.value=money?.55:.42;
+   const now=ctx.currentTime,at=now+hitIn-(money?CHING_AT:POP_AT)/rate-(ctx.outputLatency||ctx.baseLatency||0);
+   source.connect(gain);gain.connect(fx);source.onended=()=>{source.disconnect();gain.disconnect()};
+   if(at>=now)source.start(at);else source.start(now,Math.min(buffer.duration,(now-at)*rate));
+  }catch{/* Sound must never block the summary. */}
+ }
  // auds's pop recording plays for each line of the end-of-shift tally, softly, nudged up in pitch line by line so it never sounds the same twice.
  function tallyPop(step=0,kind='sale'){
   if(muted||!ctx||ctx.state!=='running'||document.hidden)return;const buffer=samples.tallyPop;if(!buffer)return;
@@ -361,7 +374,7 @@ export function createCafeAudio(button){
    source.connect(gain);gain.connect(fx);source.onended=()=>{source.disconnect();gain.disconnect()};source.start();
   }catch{/* Sound must never block the summary. */}
  }
- return {goalDone,orderTicket,tallyPop,wrongOrder,get muted(){return muted},get musicVolume(){return musicVolume},get sfxVolume(){return sfxVolume},setVolume,toggleSound,setTitleScreen,start,shiftMusic,stopCoffeeSounds,stopCloverSpeech,async cloverSpeak(syllable=0,voice=1){
+ return {goalDone,orderTicket,tallyPop,stampHit,wrongOrder,get muted(){return muted},get musicVolume(){return musicVolume},get sfxVolume(){return sfxVolume},setVolume,toggleSound,setTitleScreen,start,shiftMusic,stopCoffeeSounds,stopCloverSpeech,async cloverSpeak(syllable=0,voice=1){
   // Original short vowel-like dog chatter, pitched per syllable; no sampled voices.
   const generation=cloverGeneration;try{await start();if(generation!==cloverGeneration||!ctx||ctx.state!=='running'||muted||document.hidden)return;
    const at=ctx.currentTime,osc=ctx.createOscillator(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
