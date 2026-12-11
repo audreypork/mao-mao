@@ -417,7 +417,7 @@
 .hiring-redesign .staff-hire-note{display:flex;align-items:center;gap:6px}
 .hiring-redesign .hire-note-text{position:relative}
 .hiring-redesign .hire-note-text::after{content:"";position:absolute;left:-2px;right:-2px;top:55%;height:1.25px;border-radius:1px;background:#6f8a6899;transform:scaleX(0);transform-origin:left}
-.hiring-redesign .hire-note-tick{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:10px;line-height:1;font-weight:600;color:#fff;background:#557854;transform:scale(0)}
+.hiring-redesign .hire-note-tick{display:grid;place-items:center;font-size:15px;line-height:1;font-weight:700;color:#557854;transform:scale(0)}
 .hiring-redesign .staff-hire-note.done .hire-note-text::after{animation:hire-note-strike .35s .25s both ease-out}
 .hiring-redesign .staff-hire-note.done .hire-note-tick{animation:hire-note-tick .3s .55s both cubic-bezier(.2,1.6,.4,1)}
 @keyframes hire-note-strike{to{transform:scaleX(1)}}
