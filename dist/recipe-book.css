@@ -1,0 +1,97 @@
+/* Recipe book (auds, Dec 2026): a chunky brown hardcover book, tilted, with a solid cover edge and
+   page-stack thickness. Soft fills only, no outlines. The × sits top right of the screen. */
+.recipe-book{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;display:none;place-items:center;overflow:hidden;color:#684833;font-family:var(--font-body)}
+.recipe-book[open]{display:grid}
+.recipe-book::backdrop{background:#30291e70;backdrop-filter:blur(8px)}
+.recipe-book-body{position:relative;width:min(1120px,calc(100vw - 120px));height:min(660px,calc(100vh - 140px));transform:rotate(-1.2deg);animation:recipe-pop .5s cubic-bezier(.34,1.6,.5,1)}
+@keyframes recipe-pop{from{transform:scale(.8) rotate(-4deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.recipe-book-body{animation:none}}
+.recipe-cover{position:absolute;inset:0;border-radius:30px 34px 30px 34px;background:#a86d45;box-shadow:0 14px 0 #7a4b2d,0 34px 60px #2a1a0e66}
+.recipe-pages{position:absolute;inset:22px 26px 30px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:100%}
+.recipe-page{position:relative;min-width:0;padding:34px 40px}
+.recipe-left{border-radius:18px 6px 6px 20px;box-shadow:0 6px 0 #efe2c6,0 11px 0 #dcc8a2;background:linear-gradient(90deg,#fffaf0 82%,#f1e6cf)}
+.recipe-right{border-radius:6px 18px 20px 6px;box-shadow:0 6px 0 #efe2c6,0 11px 0 #dcc8a2;background:linear-gradient(270deg,#fffaf0 82%,#f1e6cf)}
+.recipe-book h1,.recipe-book h2{margin:0;font:var(--weight-heading) 40px var(--font-heading);letter-spacing:-.05em;color:#684833}
+.recipe-book h2{font-size:48px;line-height:1.05}
+.recipe-ribbon{position:absolute;top:-30px;right:70px;width:30px;height:120px;background:#e56f7a;clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%)}
+/* Left page: every drink as a tile */
+.recipe-left{display:flex;flex-direction:column;min-height:0}
+.recipe-grid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,minmax(0,1fr));gap:14px;min-height:0;margin-top:22px}
+.recipe-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;margin:0;padding:12px 6px 10px;border:0;border-radius:20px 16px 22px 18px;background:#f4ead6;color:#684833;font:inherit;font-size:16px;letter-spacing:-.03em;line-height:1.1;text-align:center;cursor:pointer;transition:transform .18s cubic-bezier(.34,1.6,.5,1),background .15s,box-shadow .18s}
+.recipe-tile:nth-child(2n){border-radius:16px 22px 18px 20px}
+.recipe-tile img{height:84px;min-height:0;max-width:100%;object-fit:contain}
+.recipe-tile span{padding-top:2px}
+@media(hover:hover){.recipe-tile:not(:disabled):not(.on):hover{transform:translateY(-3px);background:#f8efdc}}
+.recipe-tile.on{background:#ffe7a8;color:#8a5a1c;transform:translateY(-4px) rotate(-1.5deg);box-shadow:0 5px 0 #e9c979}
+.recipe-tile:focus{outline:none}.recipe-tile:focus-visible{transform:translateY(-4px);box-shadow:0 5px 0 #e2d2b0}.recipe-tile.on:focus-visible{box-shadow:0 5px 0 #e9c979}
+.recipe-tile.locked{cursor:default;color:#b3a08b}
+.recipe-tile.mystery img,.recipe-tile.mystery .recipe-name,.recipe-tile.mystery .recipe-tile-level{display:none}
+.recipe-mystery{display:none;font:var(--weight-heading) 64px/1 var(--font-heading);color:#cdb898;padding-top:6px}
+.recipe-tile.mystery .recipe-mystery{display:block}
+/* Right page: the drink and its steps */
+.recipe-hero{display:flex;align-items:center;gap:24px;padding-right:70px}
+.recipe-book h2.long{font-size:36px}
+.recipe-cup{position:relative;display:block;flex:none}
+.recipe-cup img{display:block;height:190px}
+.recipe-steam{position:absolute;left:50%;bottom:62%;width:180px;height:230px;transform:translateX(-58%);pointer-events:none;opacity:0;transition:opacity .3s}
+.recipe-cup.hot .recipe-steam{opacity:1}
+.recipe-steps{display:flex;align-items:flex-start;gap:4px;margin-top:40px}
+.recipe-step{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;width:136px;font-size:16px;line-height:1.15;text-align:center;letter-spacing:-.03em}
+.recipe-pic{display:grid;place-items:center;width:132px;height:124px;border-radius:24px 20px 26px 22px;background:#f4ead6}
+.recipe-step:nth-child(4n+3) .recipe-pic{border-radius:20px 26px 22px 24px}
+.recipe-pic img{max-width:108px;max-height:100px}
+.recipe-arrow{flex:none;width:30px;height:30px;margin-top:48px;color:#d8b98a}
+.recipe-steps.many{gap:2px}
+.recipe-steps.many .recipe-step{width:76px;gap:8px;font-size:13px}
+.recipe-steps.many .recipe-pic{width:76px;height:76px;border-radius:18px 15px 20px 16px}
+.recipe-steps.many .recipe-pic img{max-width:62px;max-height:60px}
+.recipe-steps.many .recipe-arrow{width:16px;height:16px;margin-top:30px}
+@media(max-height:760px){.recipe-page{padding:26px 32px}.recipe-grid{gap:10px;margin-top:14px}.recipe-tile img{height:72px}.recipe-cup img{height:150px}.recipe-steps{margin-top:26px}}
+/* HUD book button (next to Upgrades) */
+.money-controls #openRecipes>svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+body.round-playing .money-controls #openRecipes{display:none}
+
+
+/* Settings gear (auds, Dec 11): a big plain gear in the top right, like the title screen's. Still lives
+   in .money-controls so it hides with the rest of the HUD during shifts and first setup. */
+.money-controls #openSettings.hud-gear{position:fixed;top:28px;right:32px;order:0;display:grid;place-items:center;width:64px;height:64px;min-height:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:#684833;cursor:pointer;pointer-events:auto}
+.money-controls #openSettings.hud-gear svg{display:block;width:52px;height:52px;margin:auto;fill:currentColor;stroke:none;filter:drop-shadow(0 3px 0 #4a3222);transition:transform .5s cubic-bezier(.34,1.8,.5,1),color .2s}
+.money-controls #openSettings.hud-gear:hover{background:none;transform:none}
+.money-controls #openSettings.hud-gear:hover svg{transform:rotate(67.5deg) scale(1.06);color:#7a5640}
+.money-controls #openSettings.hud-gear:active svg{transform:rotate(100deg) scale(.88);transition-duration:.1s}
+.money-controls #openSettings.hud-gear:focus{outline:none}.money-controls #openSettings.hud-gear:focus-visible svg{color:#7a5640;transform:scale(1.08)}
+@media(prefers-reduced-motion:reduce){.money-controls #openSettings.hud-gear svg{transition:color .2s}}
+/* A recipe an unlock just added (auds): the tile starts as a big ?, flips to the real drink and confetti pops, one tile after another. */
+.recipe-tile.fresh{position:relative;overflow:visible}
+.recipe-tile.pop{animation:recipe-flip .7s calc(var(--delay,0s) + .3s) cubic-bezier(.34,1.56,.64,1) backwards}
+.recipe-tile.pop .recipe-confetti{position:absolute;left:50%;top:45%;width:0;height:0;pointer-events:none}
+.recipe-confetti i{position:absolute;left:-4px;top:-4px;width:8px;height:11px;border-radius:2px;background:var(--c);opacity:0;animation:recipe-confetti .9s var(--delay) cubic-bezier(.2,.7,.3,1) both}
+.recipe-confetti i:nth-child(3n){border-radius:50%;width:9px;height:9px}
+@keyframes recipe-flip{0%{transform:rotateY(0)}50%{transform:rotateY(90deg) scale(.9)}100%{transform:rotateY(0)}}
+@keyframes recipe-confetti{0%{opacity:0;transform:rotate(var(--a)) translateY(0) rotate(0)}8%,70%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-1 * var(--d))) rotate(200deg)}}
+@media(prefers-reduced-motion:reduce){.recipe-tile.pop,.recipe-tile.pop img{animation:none}.recipe-confetti{display:none}}
+/* Recipe levels (auds, Dec 11): five stars like the Upgrades shop, the price now → next, and the
+   same yellow "Upgrade $X" button as the Upgrades panel. */
+.recipe-title{min-width:0}
+.recipe-stars{display:flex;gap:2px;margin:12px 0 0}
+.recipe-stars span{display:block;width:30px;height:30px}
+.recipe-stars svg{display:block;width:100%;height:100%;fill:#eadfc8;stroke:#eadfc8;stroke-width:2.6;stroke-linejoin:round}
+.recipe-stars span.earned svg{fill:#e2ad45;stroke:#e2ad45}
+.recipe-book:has(.recipe-upgrade:not(:disabled):hover,.recipe-upgrade:not(:disabled):focus-visible) .recipe-stars span.next svg{fill:#f1cf86;stroke:#f1cf86;animation:recipe-star-pulse 1s ease-in-out infinite alternate}
+@keyframes recipe-star-pulse{to{transform:scale(1.15)}}
+.recipe-stars.just-upgraded span.earned:last-of-type svg,.recipe-stars.just-upgraded span.earned:has(+ .next) svg{animation:recipe-star-pop .5s cubic-bezier(.34,1.8,.5,1)}
+@keyframes recipe-star-pop{from{transform:scale(.3) rotate(-40deg)}}
+.recipe-price{display:flex;align-items:center;gap:8px;margin:8px 0 0;font:600 22px var(--font-body);letter-spacing:-.03em;color:#684833}
+.recipe-price s{opacity:.45}
+.recipe-price .recipe-arrow{width:22px;height:22px;margin:0}
+.recipe-book .recipe-upgrade{position:absolute;right:34px;bottom:30px;width:auto;min-width:0;min-height:44px;margin:0;padding:10px 22px;border:0;background:#f2c14e;color:#5e3d1b;font:600 17px var(--font-body);letter-spacing:.02em;cursor:pointer}
+.recipe-book .recipe-upgrade[hidden]{display:none}
+.recipe-book .recipe-upgrade:not(:disabled):hover{background:#f6cb63}
+.recipe-book .recipe-upgrade:not(:disabled):active{background:#e5b23e}
+.recipe-book .recipe-upgrade:disabled{background:#efe2bd;color:#a08452;cursor:default}
+.recipe-tile-level{display:flex;gap:0}
+.recipe-tile-level i{display:block;width:15px;height:15px}
+.recipe-tile-level svg{display:block;width:100%;height:100%;fill:#e6dac0;stroke:#e6dac0;stroke-width:2.6;stroke-linejoin:round}
+.recipe-tile-level i.on svg{fill:#e2ad45;stroke:#e2ad45}
+.recipe-tile.on .recipe-tile-level i:not(.on) svg{fill:#f3d98f;stroke:#f3d98f}
+@media(prefers-reduced-motion:reduce){.recipe-stars svg{animation:none!important}}
