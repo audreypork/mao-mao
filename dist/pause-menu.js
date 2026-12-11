@@ -17,20 +17,20 @@ export function createAudioSliders({getVolume=()=>1,setVolume=()=>{},preview=()=
  box.sync=()=>box.inputs.forEach(input=>input.sync());box.sync();
  return box;
 }
-// Key bindings (auds, Dec 2026): chunky keycaps laid out like the keys on a keyboard, the four move keys
-// as an upside-down T and Use on its own. Click a keycap, press the new key. Esc cancels. A key that
-// another action had swaps over. Game keys like Space, Q, V, R and Esc can't be taken (the keycap shakes).
+// Key bindings (auds, Dec 2026): a plain list, one row per action, name on the left and a chunky keycap
+// on the right. Click a row, press the new key. Esc cancels. A key that another action had swaps over.
+// Game keys like Space, Q, V, R and Esc can't be taken (the keycap shakes).
 export function createKeyBindings({onChange=()=>{}}={}){
  const box=document.createElement('div');box.className='key-bindings';
- box.innerHTML='<div class="key-group key-move"><span class="key-group-name">Move</span><div class="key-cross"></div></div><div class="key-group key-use"><span class="key-group-name">Use</span><div class="key-single"></div></div><p class="key-note" aria-live="polite"></p><button type="button" class="key-reset">Reset keys</button>';
- const cross=box.querySelector('.key-cross'),single=box.querySelector('.key-single'),note=box.querySelector('.key-note'),reset=box.querySelector('.key-reset');
+ box.innerHTML='<div class="key-list"></div><p class="key-note" aria-live="polite"></p><button type="button" class="key-reset">Reset keys</button>';
+ const list=box.querySelector('.key-list'),note=box.querySelector('.key-note'),reset=box.querySelector('.key-reset');
  box.caps={};let listening=null;
  for(const [action,name] of ACTIONS){
   const cap=document.createElement('button');cap.type='button';cap.className='key-cap key-'+action;cap.dataset.action=action;
-  cap.innerHTML='<kbd></kbd><span class="key-cap-name"></span>';cap.querySelector('.key-cap-name').textContent=action==='use'?'\u00a0':name;
+  cap.innerHTML='<span class="key-cap-name"></span><kbd></kbd>';cap.querySelector('.key-cap-name').textContent=name;
   cap.onclick=()=>listen(listening===action?null:action);
   cap.addEventListener('blur',()=>{if(listening===action)listen(null)});
-  (action==='use'?single:cross).append(cap);box.caps[action]=cap;
+  list.append(cap);box.caps[action]=cap;
  }
  function sync(){
   const keys=getKeys();
