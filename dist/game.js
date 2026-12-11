@@ -48,7 +48,8 @@ import {needsGuidance,finishGuidance,guidanceSnapshot,restoreGuidance} from './s
 import {createPatienceTip,PATIENCE_TIP_KIND} from './patience-tip.js?v=2';
 import {createLessonMarker} from './lesson-marker.js?v=2';
 import {createCloseupGlow} from './closeup-glow.js?v=lesson1';
-import {createLessonCard,lessonGoal,lessonCardModel} from './lesson-card.js?v=tester3';
+import {binTipHint,createBinTipClock} from './bin-tip.js?v=1';
+import {createLessonCard,lessonGoal,lessonCardModel} from './lesson-card.js?v=bin-tip1';
 import {customerOrderArt} from './customer-order-art.js?v=barista-handoff1';
 import {orderDrinkPortrait} from './order-drink-portrait.js?v=order-bubble1';
 import {createOrderRail} from './order-rail.js?v=rail2';
@@ -339,12 +340,13 @@ function placeKitchenTipCard(){
 function updateMilkLessonHint(){
  const hint=$('milkLessonHint'),target=nearCounter(),station=countertops.stations.find(s=>s.counter===target?.id);
  const context={near:station?.type??station?.id??(target?.kind==='counter'?target?.id:target?.kind),extraHeld:remotePlayer.held};
- const step=coffeeLessonHint(countertops,context)??iceLessonHint(countertops,context)??milkLessonHint(countertops,{near:station?.type??station?.id??target?.kind,fridgeOpen:stationCloseups.type==='fridge'&&stationCloseups.active,extraHeld:remotePlayer.held})??matchaLessonHint(countertops,{near:station?.type??station?.id??target?.kind,fridgeOpen:stationCloseups.type==='fridge'&&stationCloseups.active});
+ const step=coffeeLessonHint(countertops,context)??iceLessonHint(countertops,context)??milkLessonHint(countertops,{near:station?.type??station?.id??target?.kind,fridgeOpen:stationCloseups.type==='fridge'&&stationCloseups.active,extraHeld:remotePlayer.held})??matchaLessonHint(countertops,{near:station?.type??station?.id??target?.kind,fridgeOpen:stationCloseups.type==='fridge'&&stationCloseups.active})??(round.phase==='playing'?binTipHint(countertops,customers,{near:context.near,...binTipClock.tick(countertops,customers,performance.now())}):null);
  hint.hidden=!step||round.phase!=='playing'||edit.active||stationCloseups.active||!!phone?.active||!!shop?.active||!!catCustomisation?.active||!!pauseMenu?.active;
  if(!hint.hidden&&hint.textContent!==keyText(step.text))hint.textContent=keyText(step.text);
  updateLessonMarker(hint.hidden?null:step,context.near);
  const model=step?lessonCardModel(countertops,{near:context.near,moved:lessonMoved(),goal:lessonGoal(countertops),step}):null,id=model?.id??'';
- if(lessonLast.id&&id!==lessonLast.id)lessonLast.pending={goal:keyText(lessonLast.title),text:'',picture:lessonLast.picture};
+ // The bin tip only ticks off when you actually used the bin (not when a Rat ends up ordering that drink).
+ if(lessonLast.id&&id!==lessonLast.id&&(lessonLast.id!=='bin'||countertops.binLearned))lessonLast.pending={goal:keyText(lessonLast.title),text:'',picture:lessonLast.picture};
  if(model&&(id!==lessonLast.id||lessonLast.keys!==moveLabel()))lessonLast.picture=lessonCardPicture(model.picture);lessonLast.keys=moveLabel();lessonLast.id=id;if(model)lessonLast.title=model.title;
  if(lessonLast.pending&&round.phase==='playing'&&!edit.active&&!stationCloseups.active&&!phone?.active&&!shop?.active&&!catCustomisation?.active&&!pauseMenu?.active){lessonCard.complete(lessonLast.pending);cafeAudio.goalDone();lessonLast.pending=null}
  if(hint.hidden||!model){lessonCard.hide();return}lessonCard.show({goal:keyText(model.title),text:keyText(model.sub),picture:lessonLast.picture});
@@ -353,6 +355,7 @@ function updateMilkLessonHint(){
 function lessonMoved(){const lesson=countertops.coffeeLesson;if(!lesson||lesson.complete||lesson.moved)return true;lesson.start??={x:player.x,z:player.z};if(Math.hypot(player.x-lesson.start.x,player.z-lesson.start.z)>1.2||countertops.held)lesson.moved=true;return !!lesson.moved}
 function lessonCardPicture(key){if(key==='wasd')return{html:wasdKeys()};if(key==='rat'){try{return{src:ratPortrait(0)}}catch{return null}}if(key==='dirty-cup'){try{return{src:dirtyCupPortrait()}}catch{return null}}return lessonPicture(key)}
 // The goal the card last showed, so finishing it can tick it off (picture flips into a check, with a sound).
+const binTipClock=createBinTipClock();
 const lessonLast={id:'',title:'',picture:null,pending:null};
 // Chunky keycaps that press down in turn, for the walking step. Labels are the player's own move keys.
 function wasdKeys(){const cap=(cls,action)=>`<kbd class="${cls}">${actionLabel(action).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')}</kbd>`;return '<span class="wasd-keys">'+cap('k-w','up')+cap('k-a','left')+cap('k-s','down')+cap('k-d','right')+'</span>'}
@@ -477,7 +480,7 @@ function performAction(){
  if(multiplayer?.role==='guest'){multiplayer.send({type:'action',pose:localPose(),onboarding:['coffee','sink','matcha','milk','fridge'].filter(type=>needsGuidance('context-v1-'+type))});return}
  const key=target.kind==='fridge'?'fridge':stationAt(countertops,target.id)?.id;
  if(remoteLease&&remoteLease.key===key){multiplayer.notice('Your friend is using this station');return}
- const heldBefore=countertops.held;const type=useStation(countertops,target,remotePlayer.held);refreshCups();if(target.kind==='bin'&&countertops.held!==heldBefore)cafeAudio.trash();if(type){localStationType=type;if(['coffee','matcha','sink'].includes(type))cafeAudio.stationUse();stationCloseups.open(type,key)}
+ const heldBefore=countertops.held;const type=useStation(countertops,target,remotePlayer.held);refreshCups();if(target.kind==='bin'&&countertops.held!==heldBefore){cafeAudio.trash();if(isDrink(heldBefore))countertops.binLearned=true}if(type){localStationType=type;if(['coffee','matcha','sink'].includes(type))cafeAudio.stationUse();stationCloseups.open(type,key)}
 }
 window.addEventListener('keydown',e=>{if(saveMenu?.active||!gameStarted)return;if(shiftSummary?.active||matchaUnlock?.active||catCustomisation?.active||phone?.active||shop?.active||!!planning.vote||multiplayer?.active)return;if(stationCloseups.active){if(e.key==='Escape'||isExitKey(e))stationCloseups.close();return}if(e.key==='Escape'){if(edit.active){if(edit.dragging)cancelPieceDrag();return}}if(onboardingPaused())return;if(['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName)||e.target.isContentEditable)return;const k=canonicalKey(e.key);if(!k)return;if(emotes.active&&['1','2','3','w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','f',' '].includes(k)){e.preventDefault();return}if(['1','2','3'].includes(k)&&!e.repeat&&!edit.dragging){e.preventDefault();clearInput();emotes.start(k==='1'?'cheer':k==='2'?'flop':'wink');updateViewMode();return}if(k==='v'&&!e.repeat){e.preventDefault();firstPerson.enabled=!firstPerson.enabled;clearInput(true);updateViewMode();captureMouseLook();return}if(edit.active&&k==='i'){e.preventDefault();if(!e.repeat)storeSelectedItem();return}if(edit.active&&k==='r'){e.preventDefault();if(!e.repeat)rotateSelected();return}if(e.code==='Space'){e.preventDefault();if(!e.repeat)performDash();return}if(k==='q'&&!e.repeat){e.preventDefault();swapCarriedDrinks();return}if(k==='f'){e.preventDefault();if(round.phase!=='playing')return;keys.add('f');if(!e.repeat)performAction();return}if(['arrowup','arrowleft','arrowdown','arrowright','w','a','s','d','r'].includes(k)){e.preventDefault();if(k==='r'){resetView();return}keys.add(k)}});
 window.addEventListener('keyup',e=>keys.delete(canonicalKey(e.key)));
