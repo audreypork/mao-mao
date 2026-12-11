@@ -1,3 +1,4 @@
+import {canonicalKey} from './controls.js?v=keys1';
 import {addIngredient,containsIngredient,addColdMilk} from './recipes.js?v=barista-handoff1';
 import {phoneRingtoneSamples} from './phone-ringtone.js?v=barista-handoff1';
 // Synthesized Foley and café ambience, with two licensed music tracks (no in-game synth music):
@@ -334,7 +335,7 @@ export function createCafeAudio(button){
  async function start(){try{if(muted||document.hidden)return;if(!ctx){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio){button.hidden=true;return}ctx=new Audio();setTimeout(loadSamples,0);master=ctx.createGain();master.gain.value=.5*sfxVolume;master.connect(ctx.destination);music=ctx.createGain();music.gain.value=1.5;music.connect(master);fx=ctx.createGain();fx.gain.value=.55;fx.connect(master);noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;timer=setInterval(schedule,80)}playHome();startAmbience();if(ctx.state!=='running')await ctx.resume();startAmbience();schedule()}catch{/* Audio must never interrupt play. */}}
  function toggleSound(){muted=!muted;try{localStorage.setItem('cafe-muted',String(muted))}catch{}renderButton();if(muted){stopPhoneRing();stopMachines();pauseMusic();ctx?.suspend().catch(()=>{})}else start()}
  button.addEventListener('click',()=>{toggleSound();document.getElementById('world').focus()});
- window.addEventListener('pointerdown',e=>{if(!button.contains(e.target))start()});window.addEventListener('keydown',e=>{if(e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])')||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.toLowerCase()==='m'){if(!e.repeat){e.preventDefault();toggleSound()}return}if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','f','F'].includes(e.key))start()});
+ window.addEventListener('pointerdown',e=>{if(!button.contains(e.target))start()});window.addEventListener('keydown',e=>{if(e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])')||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.toLowerCase()==='m'){if(!e.repeat){e.preventDefault();toggleSound()}return}if(['arrowup','arrowdown','arrowleft','arrowright','f'].includes(canonicalKey(e.key)))start()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPhoneRing();stopMachines();pauseMusic();ctx?.suspend().catch(()=>{})}else start()});window.addEventListener('pagehide',()=>{clearInterval(timer);ctx?.close().catch(()=>{})});renderButton();
  function setVolume(kind,value){
   value=Math.max(0,Math.min(1,+value||0));
@@ -343,6 +344,8 @@ export function createCafeAudio(button){
   if(muted&&value>0)toggleSound();
  }
  function goalDone(){if(muted||!ctx)return;playSample('goalDone',.7)}
+ // Order rail tickets (auds): the game's own button whoosh when a finished ticket flies off, button click when a new one lands.
+ function orderTicket(kind){try{if(muted||!ctx||ctx.state!=='running'||document.hidden)return;if(kind==='done')playSample('whoosh',.4);else playSample('click',.55)}catch{/* Tickets must never depend on audio. */}}
  // auds's pop recording plays for each line of the end-of-shift tally, softly, nudged up in pitch line by line so it never sounds the same twice.
  function tallyPop(step=0,kind='sale'){
   if(muted||!ctx||ctx.state!=='running'||document.hidden)return;const buffer=samples.tallyPop;if(!buffer)return;
@@ -351,7 +354,7 @@ export function createCafeAudio(button){
    source.connect(gain);gain.connect(fx);source.onended=()=>{source.disconnect();gain.disconnect()};source.start();
   }catch{/* Sound must never block the summary. */}
  }
- return {goalDone,tallyPop,wrongOrder,get muted(){return muted},get musicVolume(){return musicVolume},get sfxVolume(){return sfxVolume},setVolume,toggleSound,setTitleScreen,start,shiftMusic,stopCoffeeSounds,stopCloverSpeech,async cloverSpeak(syllable=0){
+ return {goalDone,orderTicket,tallyPop,wrongOrder,get muted(){return muted},get musicVolume(){return musicVolume},get sfxVolume(){return sfxVolume},setVolume,toggleSound,setTitleScreen,start,shiftMusic,stopCoffeeSounds,stopCloverSpeech,async cloverSpeak(syllable=0){
   // Original short vowel-like dog chatter, pitched per syllable; no sampled voices.
   const generation=cloverGeneration;try{await start();if(generation!==cloverGeneration||!ctx||ctx.state!=='running'||muted||document.hidden)return;
    const at=ctx.currentTime,osc=ctx.createOscillator(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
