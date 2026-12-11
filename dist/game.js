@@ -17,8 +17,8 @@ import {completedShifts} from './shifts.js?v=barista-handoff1';
 import {closeRecruitment,recruitCandidates,hireBarista,assignStaff,removeStaff,sitOutStaff,confirmStaff,staffMembers,staffStations,staffPosition,staffWorkArea,staffCollisionPositions,startStaffShift,endStaffShift,tickStaff} from './staff.js?v=lesson-staff2';
 import {syncFridgeState} from './fridge.js?v=machine-rewards1';
 import {renderMachineContents,createMachineTimers} from './machine-render.js?v=mystery-cup1';
-import {migrateMachines,bindMachineAliases,machineView,forMachines} from './machines.js?v=machine-rewards1';
-import {purchaseMachine,canAddMachine,resaleValue,machineCatalogue} from './machine-shop.js?v=matcha-lock2';
+import {migrateMachines,bindMachineAliases,machineView,forMachines} from './machines.js?v=buy-another1';
+import {purchaseMachine,canAddMachine,resaleValue,machineCatalogue} from './machine-shop.js?v=buy-another1';
 import {createMachinePopover} from './machine-pop.js?v=pop9';
 import {iceLessonHint,iceLessonPaused} from './ice-onboarding.js?v=from-start1';
 import {nearbyDrinkFixture} from './fridge-interaction.js?v=barista-handoff1';
@@ -85,9 +85,9 @@ import {createCafeAudio} from './audio.js?v=cold-pour1';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=sad-face3';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=tester3';
 import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=no-overlap1';
-import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=tester3';
+import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=buy-another1';
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=matcha75';
-import {createShop} from './shop.js?v=matcha-lock1';
+import {createShop} from './shop.js?v=buy-another1';
 import {createCatCustomisation} from './cat-customisation.js?v=cat-customiser8';
 import {createCafeNaming,cleanCafeName} from './cafe-name.js?v=cafe-name13';
 let cafeName=cleanCafeName(savedGame?.cafeName).trim();const cafeNaming=createCafeNaming({onCancel:()=>{gameStarted=false;clearInput();window.maoOpening.show()}});
@@ -524,8 +524,7 @@ function refreshCups(){
  const sharedMaterials=new Set(Object.values(mats));
  for(const model of cupModels)disposeModel(model,sharedMaterials);
  cupModels.length=0;
- const holder=countertops.stations.find(s=>s.id==='cups');
- for(let i=0;i<(holder?.cups??0);i++){const c=art.cup();stationModels.get('cups').add(c);c.position.set(((i%3)-1)*.32,.08,i<3?.18:-.20);c.rotation.y=-Math.PI/2;c.traverse(m=>m.userData.stationId='cups');cupModels.push(c)}
+ for(const holder of countertops.stations.filter(s=>(s.type??s.id)==='cups'))for(let i=0;i<(holder.cups??0);i++){const c=art.cup();stationModels.get(holder.id).add(c);c.position.set(((i%3)-1)*.32,.08,i<3?.18:-.20);c.rotation.y=-Math.PI/2;c.traverse(m=>m.userData.stationId=holder.id);cupModels.push(c)}
  for(const [id,kind] of Object.entries(countertops.loose)){const c=carriedItem(kind);furniture.get(id).add(c);const service=layout.find(p=>p.id===id).kind==='order-counter';c.position.set(0,COUNTER_CUP_Y,service?-.375:0);c.traverse(m=>m.userData.looseCup=true);cupModels.push(c)}
  for(let i=0;i<countertops.returns.length;i++){const kind=countertops.returns[i],c=carriedItem(mysteryLook(kind));furniture.get('return-counter').add(c);c.position.set((i-1)*.42,COUNTER_CUP_Y,-.375);c.traverse(m=>m.userData.looseCup=true);cupModels.push(c)}
  renderMachineContents({kitchen:countertops,models:stationModels,art,milkJug,items:cupModels});

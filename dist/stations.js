@@ -1,5 +1,5 @@
 import {RECIPES,ingredients,addIngredient,canAddIngredient,containsIngredient} from './recipes.js?v=barista-handoff1';
-import {machineSpeed,matchaSlot,machineView,machineSlots,forMachines} from './machines.js?v=machine-rewards1';
+import {machineSpeed,matchaSlot,machineView,machineSlots,forMachines} from './machines.js?v=buy-another1';
 import {pieceFront} from './layout.js?v=counter-front1';
 import {isDrink} from './drinks.js?v=matcha-heart2';
 import {addMatchaMilk,canAddMatchaMilk} from './matcha.js?v=barista-handoff1';

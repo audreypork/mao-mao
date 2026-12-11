@@ -1,4 +1,4 @@
-import {machineCatalogue} from './machine-shop.js?v=matcha-lock2';
+import {machineCatalogue} from './machine-shop.js?v=buy-another1';
 import {upgradeVoters} from './cooperation.js?v=counter-front1';
 import {catPortrait} from './cat-portrait.js?v=cat-customiser4';
 import {UPGRADES,upgradeStatus,catalogueItems,SHOP_SECTIONS,LOCKED_SHOP_SECTIONS,kitchenUnlocked,KITCHEN_LOCK_MESSAGE,upgradeLockReason} from './upgrades.js?v=matcha75';
@@ -71,7 +71,8 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
    if(locked){const notice=document.createElement('p');notice.className='shop-section-notice';notice.textContent=reason;section.append(notice)}
    const items=document.createElement('div');items.className='shop-items';section.append(items);scroller.append(section);
   const machines=kitchen?machineCatalogue(kitchen,getRound(),getProfit(),getLayout()).filter(item=>item.tab===name):[];
-  if(name==='Stations')buyable=machines.filter(item=>item.id.startsWith('machine:new:')&&!item.stack);
+  // auds: the Buy list offers another of anything, fixtures you already own included.
+  if(name==='Stations')buyable=machines.filter(item=>item.id.startsWith('machine:new:'));
   const sectionItems=[...catalogueItems(upgrades,name).filter(item=>!kitchen||(!item.key&&!item.tree&&item.id!=='counter'&&item.id!=='cups')),...machines.filter(item=>!(item.id.startsWith('machine:new:')&&!item.stack))];
   const sameKind=item=>sectionItems.filter(other=>other.ownedMachine&&!other.stack&&other.title===item.title);
   const isOwned=item=>item.ownedMachine||['owned','equipped','equip'].includes(item.machine?'buy':upgradeStatus(upgrades,item,getProfit()));

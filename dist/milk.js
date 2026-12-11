@@ -1,6 +1,6 @@
 import {RECIPES,ingredients,canAddIngredient,addIngredient,containsIngredient,addColdMilk} from './recipes.js?v=barista-handoff1';
 import {fridgeAvailable} from './fridge.js?v=machine-rewards1';
-import {forMachines,machineSpeed} from './machines.js?v=machine-rewards1';
+import {forMachines,machineSpeed} from './machines.js?v=buy-another1';
 import {coffeeSlots} from './stations.js?v=counter-front1';
 const milkSpeed=state=>state.machine?machineSpeed(state.machine):state.upgrades?.coffee>=3?2:1;
 // Milk is always steamed automatically at the coffee machine (no manual steaming).

@@ -1,6 +1,6 @@
 import {preparationCustomers} from './order-queue.js?v=lesson-staff2';
 import {ingredients,RECIPES,isColdMilkCup} from './recipes.js?v=barista-handoff1';
-import {machineSlotState} from './machines.js?v=machine-rewards1';
+import {machineSlotState} from './machines.js?v=buy-another1';
 const compatible=(cup,recipe)=>{const parts=ingredients(cup);return parts&&(!isColdMilkCup(cup)||RECIPES[recipe]?.includes('ice'))&&parts.every(i=>RECIPES[recipe]?.includes(i))};
 // Each ticket survives staff changes; cup locations are reconciled from physical inventory.
 export function syncStaffOrders(k,customers,team,extraHeld){

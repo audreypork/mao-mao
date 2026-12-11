@@ -65,7 +65,7 @@ export function validMachines(kitchen){
  const ids=new Set();
  return kitchen.stations.every(m=>{
   if(ids.has(m.id))return false;ids.add(m.id);
-  if(!m.slots)return !kitchen.machineVersion||m.id==='cups';
+  if(!m.slots)return !kitchen.machineVersion||(m.type??m.id)==='cups';
   return MACHINE_TYPES.includes(m.type)&&Number.isInteger(m.level)&&m.level>=1&&m.level<=5&&Array.isArray(m.slots)&&m.slots.length===((kitchen.machineVersion??1)<2?Math.min(3,Math.max(1,m.level-1)):slotCount(m.level))&&m.slots.every(s=>s&&Number.isFinite(s.remaining)&&s.remaining>=0&&s.remaining<=2&&(s.production===null||typeof s.production==='object'||['clean','dirty'].includes(s.production)));
  });
 }
