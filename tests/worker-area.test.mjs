@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {areaTiles,squareWorkArea,inWorkArea,workerAreaSize,rollWorkerArea} from '../dist/staff-area.js';
 import {recruitCandidates,staffMembers,staffWorkArea,staffPath,hireBarista,startStaffShift,tickStaff,staffWorldPositions} from '../dist/staff.js';
-import {initialLayout,centerOf} from '../dist/layout.js';
+import {initialLayout,centerOf,tileAt} from '../dist/layout.js';
 import {initialStations,tickCoffee} from '../dist/stations.js';
 import {migrateMachines} from '../dist/machines.js';
 import {moveCharacter,CAT_CLEARANCE,canPassActors} from '../dist/player-movement.js';
@@ -50,5 +50,8 @@ test('players cannot walk, dash or take a network-sized step through any worker'
  assert.equal(canPassActors({x:.4,z:0},{x:-.9,z:0},[{x:0,z:0}]),false);
 });
 test('a reassigned worker can enter its new area without ever leaving after entering',()=>{
- const area=squareWorkArea({column:4,row:2},3),path=staffPath([],centerOf(0,2),{column:4,row:2},area);assert.ok(path);assert.ok(path.length>3);
+ const area=squareWorkArea({column:4,row:2},3),path=staffPath([],centerOf(0,2),{column:4,row:2},area);assert.ok(path);
+ // Walk the route in small steps: once inside the area, it never leaves again.
+ let entered=false;for(let i=1;i<path.length;i++)for(let t=0;t<=1;t+=.02){const x=path[i-1].x+(path[i].x-path[i-1].x)*t,z=path[i-1].z+(path[i].z-path[i-1].z)*t,inside=inWorkArea(area,tileAt(x,z));if(entered)assert.ok(inside,'left the area after entering');entered||=inside}
+ assert.ok(entered);
 });

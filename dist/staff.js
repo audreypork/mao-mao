@@ -168,19 +168,46 @@ function approach(layout,piece,rotation){
 function clearOfActor(a,b,actor){const dx=b.x-a.x,dz=b.z-a.z,l=dx*dx+dz*dz,t=l?Math.max(0,Math.min(1,((actor.x-a.x)*dx+(actor.z-a.z)*dz)/l)):0;return Math.hypot(a.x+dx*t-actor.x,a.z+dz*t-actor.z)>=(actor.clear??CAT_CLEARANCE)-.05}
 // Like canPassActors, but each actor may carry its own clearance (staff dogs are wider than a cat's footprint).
 function canPass(from,to,actors){return actors.every(o=>{const c=o.clear??CAT_CLEARANCE,dx=to.x-from.x,dz=to.z-from.z,l=dx*dx+dz*dz,t=l?Math.max(0,Math.min(1,((o.x-from.x)*dx+(o.z-from.z)*dz)/l)):0,start=Math.hypot(from.x-o.x,from.z-o.z),end=Math.hypot(to.x-o.x,to.z-o.z),near=Math.hypot(from.x+dx*t-o.x,from.z+dz*t-o.z);return near>=c-1e-8||(start<c&&end>start+1e-8&&near>=start-1e-8)})}
+const STEPS=[[0,1,1],[1,0,1],[0,-1,1],[-1,0,1],[1,1,Math.SQRT2],[1,-1,Math.SQRT2],[-1,1,Math.SQRT2],[-1,-1,Math.SQRT2]];
+const BODY=CAT_CLEARANCE/2;
+// auds (Dec 11): staff walk like the cat: diagonally and in straight lines, not tile-by-tile zig-zags.
+// A straight leg is fine if a body's width stays on open floor (and in the work area) the whole way.
+function floorClear(layout,a,b,ok){const dist=Math.hypot(b.x-a.x,b.z-a.z),n=Math.max(1,Math.ceil(dist/.08));
+ for(let i=0;i<=n;i++){const x=a.x+(b.x-a.x)*i/n,z=a.z+(b.z-a.z)*i/n;
+  for(const [ox,oz] of [[0,0],[BODY,BODY],[BODY,-BODY],[-BODY,BODY],[-BODY,-BODY]]){const t=tileAt(x+ox,z+oz);if(!openTile(layout,t)||!ok(t))return false}}
+ return true}
 export function staffPath(layout,position,destination,bounds=null,avoid=[]){
  const within=p=>inWorkArea(bounds,p);
  if(!within(destination??{}))return null;
  if(!position||!destination||!openTile(layout,destination))return null;
  const start=tileAt(position.x,position.z);if(!openTile(layout,start))return null;
- const queue=[start],seen=new Map([[cellKey(start),null]]);let found=false;
- for(let i=0;i<queue.length;i++){const p=queue[i];if(cellKey(p)===cellKey(destination)){found=true;break}
-  for(const [dx,dz] of directions){const next={column:p.column+dx,row:p.row+dz},key=cellKey(next);if(openTile(layout,next)&&(avoid.every(actor=>clearOfActor(p===start?position:centerOf(p.column,p.row),centerOf(next.column,next.row),actor)))&&(within(next)||(!within(start)&&!within(p)))&&!seen.has(key)){seen.set(key,p);queue.push(next)}}
+ if(cellKey(start)===cellKey(destination))return[centerOf(start.column,start.row)];
+ const allowed=p=>within(p)||!within(start);
+ const legClear=(a,b)=>avoid.every(actor=>clearOfActor(a,b,actor));
+ const roomy=avoid.map(a=>({...a,clear:(a.clear??CAT_CLEARANCE)+.15}));
+ // With people around, the route starts from where the worker really stands (it may first need to
+ // step back to its own square's centre); legs from there use the same strict check as walking.
+ const ORIGIN={origin:true,column:start.column,row:start.row},first=avoid.length?ORIGIN:start;
+ const key=n=>n.origin?'@':cellKey(n),at=n=>n.origin?position:centerOf(n.column,n.row);
+ const cost=new Map([[key(first),0]]),from=new Map([[key(first),null]]),open=[first],done=new Set();let found=null;
+ while(open.length){let best=0;for(let i=1;i<open.length;i++)if(cost.get(key(open[i]))<cost.get(key(open[best])))best=i;
+  const p=open.splice(best,1)[0],pk=key(p);if(done.has(pk))continue;done.add(pk);if(pk===cellKey(destination)){found=p;break}
+  for(const [dx,dz] of p.origin?[[0,0],...STEPS]:STEPS){const next={column:p.column+dx,row:p.row+dz},nk=cellKey(next);if(done.has(nk)||!openTile(layout,next))continue;
+   // Diagonal steps never clip a corner: both side squares must be open too.
+   if(dx&&dz&&(!openTile(layout,{column:p.column+dx,row:p.row})||!openTile(layout,{column:p.column,row:p.row+dz})))continue;
+   if(!(within(next)||(!within(start)&&!within(p))))continue;
+   const a=at(p),b=centerOf(next.column,next.row);
+   if(p.origin?!canPass(a,b,avoid):!legClear(a,b))continue;
+   const c=cost.get(pk)+Math.hypot(b.x-a.x,b.z-a.z)+.001;if(c<(cost.get(nk)??Infinity)){cost.set(nk,c);from.set(nk,p);open.push(next)}}
  }
- if(!found)return null;const path=[];let at=destination;while(at){path.unshift(centerOf(at.column,at.row));at=seen.get(cellKey(at))}
- // Legs out of the first square were checked from where the worker really stands, so head straight there.
- if(avoid.length&&path.length>1)path[0]={x:position.x,z:position.z};return path;
+ if(!found)return null;const nodes=[];let n=found;while(n){nodes.unshift(n);n=from.get(key(n))}
+ const path=nodes.map(at);
+ // Pull the route tight: skip any corner the worker can walk straight past, with a little room to spare around people.
+ const smooth=[path[0]];for(let i=1;i<path.length;i++){const last=smooth[smooth.length-1],next=path[i+1];
+  if(next&&floorClear(layout,last,next,allowed)&&canPass(last,next,roomy))continue;smooth.push(path[i])}
+ return smooth;
 }
+export function staffLegClear(layout,a,b,bounds=null){const start=tileAt(a.x,a.z);return floorClear(layout,a,b,p=>inWorkArea(bounds,p)||!inWorkArea(bounds,start))}
 const routeCaches=new WeakMap();
 function prepareRoutes(layout){let cache=routeCaches.get(layout);if(!cache){cache=createRouteCache();routeCaches.set(layout,cache)}cache.prepare(layout,GRID.columns,GRID.rows);return cache}
 function workerPath(person,layout,target){if(!person.motion||!target)return null;const cache=routeCaches.get(layout)??prepareRoutes(layout);return cache.get(tileAt(person.motion.x,person.motion.z),target,person.workArea,()=>staffPath(layout,person.motion,target,person.workArea))}
@@ -188,7 +215,7 @@ function unreachableTask(person){if(staffRole(person)!=='barista')return person.
 // Other staff, set per worker by tickStaff. Staff never walk into each other. When one worker
 // is held up by another, the one in the way (or, if they block each other, the lower role and
 // then the later hire) steps into a free nearby square for a moment so both can carry on.
-let staffActors=[];export const STAFF_CLEARANCE=.85;export const EXCUSE_ME='Excuse me!';
+let staffActors=[];export const STAFF_CLEARANCE=CAT_CLEARANCE;export const EXCUSE_ME='Excuse me!';
 const GIVE_WAY_AFTER=.4,ASIDE_HOLD=1.2,ASIDE_TIMEOUT=3,SQUEEZE_AFTER=6,ROLE_RANK={server:0,washer:1,barista:2};
 function blockerOf(from,to,actors){return actors.find(o=>!canPass(from,to,[o]))}
 export function givesWay(a,b){const ra=ROLE_RANK[staffRole(a)],rb=ROLE_RANK[staffRole(b)];return ra!==rb?ra<rb:String(a.id)>String(b.id)}
@@ -209,8 +236,20 @@ function resolveStaffBlocks(team,layout){
  }
 }
 // An idle barista drifts back to the front of its own machine, out of everyone else's way.
+// auds (Dec 11): a dog that is idle, waiting or stuck waits right beside its own station, out of the walkway.
+function homeSquare(kitchen,layout,person){
+ if(person.machineId==='order-counter'){const piece=layout.find(p=>p.id==='order-counter'&&!p.stored);return approach(layout,piece,1)}
+ const machine=kitchen.stations.find(m=>m.id===person.machineId&&m.counter);return approach(layout,layout.find(p=>p.id===machine?.counter),machine?.rotation);
+}
+const STAY_PUT=/busy|occupied|full/i;
+function waitAtHome(kitchen,layout,person,dt,players){
+ if(person.moving||person.blocked===EXCUSE_ME||(person.blocked&&STAY_PUT.test(person.blocked)))return false;
+ if(!person.blocked&&(person.task||person.held))return false;
+ const message=person.blocked,moved=returnHome(kitchen,layout,person,dt,players);
+ if(message&&(!person.blocked||person.blocked===EXCUSE_ME))person.blocked=message;return moved;
+}
 function returnHome(kitchen,layout,person,dt,players){
- const machine=kitchen.stations.find(m=>m.id===person.machineId&&m.counter),home=approach(layout,layout.find(p=>p.id===machine?.counter),machine?.rotation);if(!home||!person.motion)return false;
+ const home=homeSquare(kitchen,layout,person);if(!home||!person.motion)return false;
  const c=centerOf(home.column,home.row);if(Math.hypot(person.motion.x-c.x,person.motion.z-c.z)<.01)return false;person.workArea=staffWorkArea(kitchen,layout,person);
  const moved=walk(person,layout,home,dt,players);if(!moved&&person.blocked===EXCUSE_ME)person.blocked=null;return moved;
 }
@@ -224,8 +263,8 @@ function walk(person,layout,target,dt,players,reach=0,staff=staffActors){
  const path=(everyone.length?staffPath(layout,person.motion,target,person.workArea,everyone):null)??workerPath(person,layout,target);if(!path){person.blocked=unreachableTask(person);return false}
  if(target.point)path.push({x:target.point.x,z:target.point.z});
  const destination=target.point??centerOf(target.column,target.row);if(reach&&Math.hypot(person.motion.x-destination.x,person.motion.z-destination.z)<=reach+1e-4)return true;
- // Recenter only along the current corridor, never cut diagonally through a corner.
- if(path.length>1){const next=path[1];if((Math.abs(next.x-person.motion.x)<.001||Math.abs(next.z-person.motion.z)<.001)&&Math.hypot(next.x-person.motion.x,next.z-person.motion.z)<=GRID.size+.001)path.shift()}
+ // Head straight for the next point when the floor allows, instead of first walking back to the square's centre.
+ if(path.length>1){const next=path[1],along=(Math.abs(next.x-person.motion.x)<.001||Math.abs(next.z-person.motion.z)<.001)&&Math.hypot(next.x-person.motion.x,next.z-person.motion.z)<=GRID.size+.001;if(along||staffLegClear(layout,person.motion,next,person.workArea))path.shift()}
  let budget=Math.max(0,dt)*(person.speed??WALK_SPEED);
  for(const point of path){const dx=point.x-person.motion.x,dz=point.z-person.motion.z,distance=Math.hypot(dx,dz);if(distance<.001)continue;if(budget<=0)return false;
   const amount=Math.min(Math.max(0,distance-(point===path[path.length-1]?reach:0)),budget),x=person.motion.x+dx/distance*amount,z=person.motion.z+dz/distance*amount;
@@ -288,7 +327,8 @@ export function tickStaff(kitchen,customers,dt,lockedIds=[],extraHeld=null,layou
   if(staffRole(person)!=='barista'){
    person.workArea=staffWorkArea(kitchen,layout,person);
    const context={kitchen,customers,person,dt,lockedIds,layout,drinks,team,approach,workerPath,facePiece,others:staffActors,walk:(target)=>walk(person,layout,target,dt,players,.05)};
-   changed=(staffRole(person)==='server'?tickServer(context):tickWasher(context))||changed;continue;
+   const worked=staffRole(person)==='server'?tickServer(context):tickWasher(context);changed=worked||changed;
+   if(!worked)changed=waitAtHome(kitchen,layout,person,dt,players)||changed;continue;
   }
   // auds (Dec 11): baristas only make their own drinks; serving is the server's job.
   let ticket=drinks.find(d=>d.id===person.task?.drinkId);
@@ -296,7 +336,8 @@ export function tickStaff(kitchen,customers,dt,lockedIds=[],extraHeld=null,layou
   if(!person.task){ticket=drinks.find(d=>canWorkDrink(d,person,kitchen));if(ticket){ticket.owner=person.id;person.task={recipe:ticket.recipe,drinkId:ticket.id,job:person.job,phase:'plan'}}}
   if(person.stepAside){person.workArea=null;changed=stepAside(person,layout,dt,players)||changed;continue}
   if(!person.task){changed=returnHome(kitchen,layout,person,dt,players)||changed;continue}
-  changed=workStation(kitchen,customers,person,Math.max(0,dt),lockedIds,extraHeld,layout,players,ticket)||changed;
+  const worked=workStation(kitchen,customers,person,Math.max(0,dt),lockedIds,extraHeld,layout,players,ticket);changed=worked||changed;
+  if(!worked&&person.blocked)changed=waitAtHome(kitchen,layout,person,dt,players)||changed;
   if(ticket&&!person.task)ticket.owner=null;
  }
  resolveStaffBlocks(team.filter(p=>p.onDuty&&p.motion),layout);
