@@ -96,15 +96,17 @@
 .round-clock .lesson-card.under-clock.is-done .lesson-card-tick{width:28px;opacity:1;scale:1}
 .round-clock .lesson-card.under-clock .lesson-card-sub{justify-content:center;margin-top:8px;gap:10px}
 .round-clock .lesson-card.under-clock .lesson-step-art{width:40px;height:40px;border-radius:50%}
-.round-clock .lesson-card.under-clock .lesson-step-art.is-wide{width:64px;height:48px;border-radius:0;background:none;overflow:visible}
-.lesson-step-art.is-wide .wasd-keys{width:64px;height:48px}
+.round-clock .lesson-card.under-clock .lesson-step-art.is-wide{width:auto;height:auto;margin-top:4px;border-radius:0;background:none;overflow:visible}
 @media(prefers-reduced-motion:reduce){.round-clock .lesson-card.under-clock .lesson-card-title,.round-clock .lesson-card.under-clock .lesson-card-tick{transition:none}}
 .lesson-card.snap *{transition:none!important}
-.lesson-card-head{gap:12px}
-.round-clock .lesson-card.under-clock .lesson-card-head .lesson-step-art.is-wide{width:64px;height:48px}
 /* Off-screen pointer (auds, Dec 11): one cream teardrop, its point facing the target, picture of the thing inside. */
-.lesson-marker.on-edge{width:60px;height:60px;margin:-30px 0 0 -30px;background:none;box-shadow:none;animation:none}
-.lesson-marker-drop{display:grid;place-items:center;width:56px;height:56px;border-radius:50% 50% 6px 50%;background:#fffaf0;box-shadow:0 6px 18px #493e3440;transform:rotate(calc(var(--marker-angle,0deg) + 45deg))}
-.lesson-marker-pic{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:none;overflow:hidden;transform:rotate(calc(-1 * (var(--marker-angle,0deg) + 45deg)))}
+.lesson-marker.on-edge{width:84px;height:84px;margin:-42px 0 0 -42px;background:none;box-shadow:none;animation:none}
+.lesson-marker-drop{display:grid;place-items:center;width:76px;height:76px;border-radius:50% 50% 8px 50%;background:#fffaf0;box-shadow:0 6px 18px #493e3440;transform:rotate(calc(var(--marker-angle,0deg) + 45deg))}
+.lesson-marker-pic{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:none;overflow:hidden;transform:rotate(calc(-1 * (var(--marker-angle,0deg) + 45deg)))}
 .lesson-marker-pic img{width:150%;height:150%;object-fit:contain}
 .lesson-marker .lesson-marker-pic:empty{background:#3f5c48}
+/* "Move around" keys (auds picked D): W over A S D, each cap with a letter and a small arrow. */
+.move-keys{--s:38px;display:grid;grid-template-columns:repeat(3,var(--s));grid-template-rows:var(--s) var(--s);gap:5px;justify-content:center}
+.move-keys kbd{width:var(--s);height:var(--s);border:0;font-family:var(--font-heading)!important;box-sizing:border-box;display:grid;place-items:center;align-content:center;gap:1px;border-radius:9px;background:#f6eedc;color:#3f5c48;box-shadow:0 3px 0 #d9c7a3;font:var(--weight-heading) 15px/1 var(--font-heading);--tracking:0}
+.move-keys b{font-weight:inherit;line-height:1}.move-keys i{display:block;width:8px;height:7px;color:#9fb39a}.lesson-step-art .move-keys i svg{display:block;width:8px;height:7px}
+.move-keys .k-w{grid-column:2;grid-row:1}.move-keys .k-a{grid-column:1;grid-row:2}.move-keys .k-s{grid-column:2;grid-row:2}.move-keys .k-d{grid-column:3;grid-row:2}

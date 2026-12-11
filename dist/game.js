@@ -45,9 +45,9 @@ let pauseMenu=null;
 import {deliverFriendFridge} from './friend-gift.js?v=gift-check1';
 import {needsGuidance,finishGuidance,guidanceSnapshot,restoreGuidance} from './station-guidance.js?v=barista-handoff1';
 import {createPatienceTip,PATIENCE_TIP_KIND} from './patience-tip.js?v=2';
-import {createLessonMarker} from './lesson-marker.js?v=4';
+import {createLessonMarker} from './lesson-marker.js?v=5';
 import {createCloseupGlow} from './closeup-glow.js?v=lesson1';
-import {createLessonCard,lessonGoal,lessonCardModel} from './lesson-card.js?v=14';
+import {createLessonCard,lessonGoal,lessonCardModel} from './lesson-card.js?v=15';
 import {customerOrderArt} from './customer-order-art.js?v=barista-handoff1';
 import {orderDrinkPortrait} from './order-drink-portrait.js?v=order-bubble1';
 import {outputArt} from './station-output.js?v=barista-handoff1';
@@ -345,7 +345,7 @@ function updateMilkLessonHint(){
  if(lessonLast.id&&id!==lessonLast.id)lessonLast.pending={goal:lessonLast.title,text:'',picture:lessonLast.picture};
  if(model&&id!==lessonLast.id)lessonLast.picture=lessonCardPicture(model.picture);lessonLast.id=id;if(model)lessonLast.title=model.title;
  if(lessonLast.pending&&round.phase==='playing'&&!edit.active&&!stationCloseups.active&&!phone?.active&&!shop?.active&&!catCustomisation?.active&&!pauseMenu?.active){lessonCard.complete(lessonLast.pending);cafeAudio.goalDone();lessonLast.pending=null}
- if(hint.hidden||!model){lessonCard.hide();return}lessonCard.show({goal:model.title,text:model.sub,picture:lessonLast.picture,stepPicture:model.id==='move'?{html:WASD_KEYS,wide:true}:lessonStepPicture(step.target)});
+ if(hint.hidden||!model){lessonCard.hide();return}lessonCard.show({goal:model.title,text:model.sub,picture:lessonLast.picture,stepPicture:model.id==='move'?{html:MOVE_KEYS,wide:true}:lessonStepPicture(step.target)});
 }
 // The first card asks you to walk: it's done once you've moved a little (or picked something up).
 function lessonMoved(){const lesson=countertops.coffeeLesson;if(!lesson||lesson.complete||lesson.moved)return true;lesson.start??={x:player.x,z:player.z};if(Math.hypot(player.x-lesson.start.x,player.z-lesson.start.z)>1.2||countertops.held)lesson.moved=true;return !!lesson.moved}
@@ -356,6 +356,9 @@ function lessonCardPicture(key){if(key==='wasd')return{html:WASD_KEYS};if(key===
 // The goal the card last showed, so finishing it can tick it off (picture flips into a check, with a sound).
 const lessonLast={id:'',title:'',picture:null,pending:null};
 // Chunky keycaps that press down in turn, for the walking step.
+// The "Move around" card's keys: big W/A/S/D caps with a little arrow under each letter (auds picked D, Dec 11).
+const MOVE_ARROW=d=>`<i><svg viewBox="0 0 10 8" style="transform:rotate(${d}deg)"><path d="M5 0L10 8H0z" fill="currentColor"/></svg></i>`;
+const MOVE_KEYS='<span class="move-keys">'+[['w','W',0],['a','A',-90],['s','S',180],['d','D',90]].map(([c,k,d])=>`<kbd class="k-${c}"><b>${k}</b>${MOVE_ARROW(d)}</kbd>`).join('')+'</span>';
 const WASD_KEYS='<span class="wasd-keys"><kbd class="k-w">W</kbd><kbd class="k-a">A</kbd><kbd class="k-s">S</kbd><kbd class="k-d">D</kbd></span>';
 // Shop portraits for stations; the serving windows show the drink from the order card.
 function lessonPicture(target){if(!target||target==='counter')return null;if(target==='order-counter'||target==='return-counter')return{html:customerOrderArt(isDrink(countertops.held)?countertops.held:'coffee')};const machine=countertops.stations.find(m=>m.id===target||m.type===target);const id=machine?(machine.slots?(machine.type==='matcha'?'matcha':machine.type+(machine.level-1)):machine.id):target;try{return{src:upgradePortrait({id})}}catch{return null}}
