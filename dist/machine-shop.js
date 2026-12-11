@@ -1,5 +1,5 @@
 import {syncFridgeState} from './fridge.js?v=machine-rewards1';
-import {createMachine,slotCount,bindMachineAliases} from './machines.js?v=machine-rewards1';
+import {createMachine,slotCount,bindMachineAliases} from './machines.js?v=milk-first1';
 const names={coffee:'Coffee machine',matcha:'Matcha station',sink:'Sink',cups:'Cup station',counter:'Counter',bin:'Bin',fridge:'Fridge','ice-dispenser':'Ice dispenser'};
 const fixtures=['fridge','ice-dispenser','counter','bin'];
 const about={bin:'Throw away waste',fridge:'Keeps milk cold','ice-dispenser':'Ice for cold drinks',counter:'Work surface',cups:'5 clean cups'};
@@ -54,7 +54,7 @@ export function sellMachine(kitchen,wallet,id,layout=[]){
  if(!owned)return{ok:false,message:'Machine not owned.'};
  if(resaleValue(owned)<=0)return{ok:false,message:'Free items cannot be sold.'};
  if(piece&&(kitchen.stations.some(s=>s.counter===id)||kitchen.loose[id]))return{ok:false,message:'Move or sell the item on this counter first.'};
- if(machine?.slots?.some(s=>s.production)||machine?.milkSupply)return{ok:false,message:'Empty this machine before selling it.'};
+ if(machine?.slots?.some(s=>s.production)||machine?.milkSupply||machine?.matchaMilk)return{ok:false,message:'Empty this machine before selling it.'};
  const type=machine?(machine.type??machine.id):piece.kind;(kitchen.machineUnlocks??={})[type]=true;
  const value=resaleValue(owned);
  if(machine)kitchen.stations.splice(kitchen.stations.indexOf(machine),1);else layout.splice(layout.indexOf(piece),1);

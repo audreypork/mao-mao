@@ -1,4 +1,4 @@
-import {machineCatalogue} from './machine-shop.js?v=matcha-lock2';
+import {machineCatalogue} from './machine-shop.js?v=milk-first1';
 import {upgradeVoters} from './cooperation.js?v=counter-front1';
 import {catPortrait} from './cat-portrait.js?v=cat-customiser4';
 import {UPGRADES,upgradeStatus,catalogueItems,SHOP_SECTIONS,LOCKED_SHOP_SECTIONS,kitchenUnlocked,KITCHEN_LOCK_MESSAGE,upgradeLockReason} from './upgrades.js?v=matcha75';

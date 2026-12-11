@@ -41,6 +41,7 @@ export function matchaLessonPaused(kitchen,customers){
  return !!lesson.started;
 }
 const matchaPreps=kitchen=>kitchen.machineVersion?kitchen.stations.filter(m=>m.type==='matcha').flatMap(m=>m.slots.map(s=>s.production)).filter(Boolean):[kitchen.matcha].filter(Boolean);
+const matchaMilkWaiting=kitchen=>kitchen.machineVersion?kitchen.stations.some(m=>m.type==='matcha'&&m.matchaMilk):!!kitchen.matchaMilk;
 const coffeePreps=kitchen=>kitchen.machineVersion?kitchen.stations.filter(m=>m.type==='coffee').flatMap(m=>m.slots.map(s=>s.production)).filter(Boolean):[kitchen.brew,kitchen.brew2].filter(Boolean);
 export function matchaLessonHint(kitchen,{near=null,fridgeOpen=false}={}){
  const lesson=kitchen.matchaLesson;if(!lesson?.started||lesson.complete)return null;
@@ -79,6 +80,8 @@ export function matchaLessonHint(kitchen,{near=null,fridgeOpen=false}={}){
   return hint('matcha','Pick up your matcha','Press F to get your matcha');
  }
  if(held==='clean')return hint('matcha','Go to matcha station','Press F to put the cup down');
+ // auds (Dec 11): milk can go on the matcha station first, like the coffee machine's jug.
+ if(held==='milk'&&wantsMilk&&!matchaMilkWaiting(kitchen))return hint('matcha','Go to matcha station','Press F to add milk');
  if(held)return hint('counter','Put down what you’re holding');
  return hint('cups','Go to the cup station','Press F to pick up a cup');
 }

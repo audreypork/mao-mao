@@ -1,4 +1,4 @@
-import {canAddIngredient} from './recipes.js?v=barista-handoff1';
+import {canAddIngredient,containsIngredient} from './recipes.js?v=barista-handoff1';
 // Machine-owned production. Views adapt the established gesture APIs without
 // moving player inventory, lessons, or the shared pantry into a machine.
 export const MACHINE_TYPES=['coffee','matcha','sink'];
@@ -12,7 +12,7 @@ export function createMachine(type,id,{level=1,counter=null,rotation=0}={}){
 const fieldSlot=key=>/^(brew|matcha|sinkCup|washRemaining|washDetail)([23])?$/.exec(key);
 function readField(machine,key,index=0){const m=fieldSlot(key);if(!m)return machine[key];const slot=machine.slots[m[2]?Number(m[2])-1:index];return slot?.[m[1]==='washRemaining'?'remaining':m[1]==='washDetail'?'detail':'production']??(m[1]==='washRemaining'?2:null)}
 function writeField(machine,key,value,index=0){const m=fieldSlot(key);if(!m){machine[key]=value;return}const i=m[2]?Number(m[2])-1:index;if(!machine.slots[i])return;const slot=machine.slots[i];slot[m[1]==='washRemaining'?'remaining':m[1]==='washDetail'?'detail':'production']=value;if(!['washRemaining','washDetail'].includes(m[1]))slot.input=value?(machine.type==='sink'?'dirty':value.inputCup??value.drink??'clean'):null}
-const owns=(type,key)=>type==='coffee'?/^(brew[23]?|milk|milkSupply)$/.test(key):type==='matcha'?/^matcha[23]?$/.test(key):/^(sinkCup[23]?|washRemaining[23]?|washDetail)$/.test(key);
+const owns=(type,key)=>type==='coffee'?/^(brew[23]?|milk|milkSupply)$/.test(key):type==='matcha'?/^(matcha[23]?|matchaMilk)$/.test(key):/^(sinkCup[23]?|washRemaining[23]?|washDetail)$/.test(key);
 export function machineView(kitchen,id,index=0){
  const find=()=>kitchen.stations.find(s=>s.id===id);
  if(!find()?.slots)throw Error('Unknown machine: '+id);
@@ -38,18 +38,19 @@ export function migrateMachines(kitchen,upgrades=kitchen.upgrades??{}){
 // Non-enumerable aliases keep old lessons working; serialized state has one owner.
 export function bindMachineAliases(kitchen){
  for(const type of MACHINE_TYPES){const machine=kitchen.stations.find(s=>s.type===type);
-  const fields=type==='coffee'?['brew','brew2','brew3','milk','milkSupply']:type==='matcha'?['matcha']:['sinkCup','sinkCup2','sinkCup3','washRemaining','washRemaining2','washRemaining3','washDetail'];
+  const fields=type==='coffee'?['brew','brew2','brew3','milk','milkSupply']:type==='matcha'?['matcha','matchaMilk']:['sinkCup','sinkCup2','sinkCup3','washRemaining','washRemaining2','washRemaining3','washDetail'];
   for(const key of fields){if(!machine){delete kitchen[key];continue}Object.defineProperty(kitchen,key,{configurable:true,enumerable:false,get(){return readField(kitchen.stations.find(s=>s.id===machine.id),key)},set(value){writeField(kitchen.stations.find(s=>s.id===machine.id),key,value)}});}
  }
  return kitchen;
 }
-export function resetMachines(kitchen){for(const m of kitchen.stations??[])if(m.slots){m.slots=Array.from({length:slotCount(m.level)},freshSlot);m.milk=null;m.milkSupply=false}}
+export function resetMachines(kitchen){for(const m of kitchen.stations??[])if(m.slots){m.slots=Array.from({length:slotCount(m.level)},freshSlot);m.milk=null;m.milkSupply=false;if(m.type==='matcha')m.matchaMilk=null}}
 export function machineSlots(state,prefix){return state.machine?state.machine.slots.map((_,i)=>prefix+(i?i+1:'')):null}
 export function forMachines(kitchen,type,callback,skip=null){let changed=false;for(const m of kitchen.stations??[])if(m.type===type&&m.id!==skip){if(type==='matcha'){for(let i=0;i<m.slots.length;i++)changed=callback(machineView(kitchen,m.id,i))||changed}else changed=callback(machineView(kitchen,m.id))||changed}return changed}
 
 export function matchaSlot(machine,held){
  if(!held){const ready=machine.slots.findIndex(s=>s.production?.poured);if(ready>=0)return ready;const busy=machine.slots.findLastIndex(s=>s.production?.automatic);if(busy>=0)return busy;return Math.max(0,machine.slots.findIndex(s=>s.production))}
- return Math.max(0,machine.slots.findIndex(s=>held==='milk'?s.production&&canAddIngredient(s.production.drink??'matcha','milk'):!s.production));
+ if(held==='milk'){const i=machine.slots.findIndex(s=>s.production&&canAddIngredient(s.production.drink??'matcha','milk')&&!containsIngredient(s.production.drink??'matcha','ice')&&s.production.milkRemaining===undefined);if(i>=0)return i}
+ return Math.max(0,machine.slots.findIndex(s=>!s.production));
 }
 
 // A recipe-independent projection for renderers and future station transfers.
