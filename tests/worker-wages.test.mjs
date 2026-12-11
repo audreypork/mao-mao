@@ -10,7 +10,7 @@ function setup(){const k=initialStations();migrateMachines(k);k.stations.push(cr
 test('area-based daily wages apply to existing and restored hires',()=>{
  assert.deepEqual([3,4,5].map(workAreaSize=>baristaWage({workAreaSize})),[15,20,25]);assert.equal(baristaWage({maxRadius:8}),15);
  const k=setup();k.staff={members:[3,4,5].map((workAreaSize,i)=>({id:'staff-'+i,workAreaSize,machineId:['coffee','coffee-2','matcha'][i]}))};
- assert.equal(totalStaffWages(k.staff.members),60);assert.equal(confirmStaff(k,round,59).ok,false);assert.equal(confirmStaff(k,round,60).ok,true);
+ assert.equal(totalStaffWages(k.staff.members),60);assert.equal(confirmStaff(k,round,0).ok,true,'a shift can start in the red: wages come out at the end');
  const wallet={money:60};assert.equal(startStaffShift(k,wallet),60);assert.equal(wallet.money,60);const restored=JSON.parse(JSON.stringify(k));endStaffShift(restored,wallet);assert.equal(wallet.money,0);endStaffShift(restored,wallet);assert.equal(wallet.money,0);
 });
 test('hiring and candidate buttons use the chosen candidate wage',()=>{
