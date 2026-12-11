@@ -1,11 +1,14 @@
 /* In-shift counter with staff salaries: a red Salaries chunk on the left of the bar fills first,
-   then the green Target part. The count is profit, so it starts red at minus the wages. */
-body .round-goal .goal-bar{display:flex;gap:3px;height:10px;background:none;overflow:visible;border-radius:0}
+   then the green Target part. Salaries start red and turn green as sales pay them off, in one
+   continuous bar. The count is profit, so it starts red at minus the wages. */
+body .round-goal .goal-bar{display:flex;gap:0;height:10px;background:none;overflow:visible;border-radius:0}
 .round-goal .goal-bar>span{position:relative;display:block;height:100%;border-radius:99px;background:#efe5cf}
 .round-goal .goal-target-track{flex:1}
-.round-goal .goal-bar>.goal-wages{flex:none;background:#f3cfc2}
+.round-goal .goal-bar>.goal-wages{flex:none;background:#d0643f;border-radius:99px 0 0 99px}
+.round-goal .goal-bar>.goal-wages:not([hidden])+.goal-target-track{border-radius:0 99px 99px 0}
+.round-goal .goal-bar>.goal-wages>i{border-radius:99px 0 0 99px}
+.round-goal .goal-bar>.goal-wages:not([hidden])+.goal-target-track>i{border-radius:0 99px 99px 0}
 .round-goal .goal-bar>span>i{display:block;width:0;height:100%;border-radius:99px;background:#7ea468;transition:width .5s ease-out}
-.round-goal .goal-bar>.goal-wages>i{background:#d0643f}
 body .round-goal.goal-met .goal-bar{background:none}
 .round-goal.goal-met .goal-bar>.goal-target-track{background:#cfe0c2}
 #roundGoalCount.goal-negative{color:#c0523a}
@@ -13,7 +16,6 @@ body .round-goal.goal-met .goal-bar{background:none}
 
 /* Hover labels, only while paused (the counter sits on top of the pause blur then). */
 .round-goal .goal-tip{position:absolute;left:50%;top:calc(100% + 10px);transform:translate(-50%,-4px);padding:7px 12px 6px;border-radius:99px;background:#fffaf0;color:#3f5c48;font:600 14px/1 var(--font-body);letter-spacing:var(--tracking-body);white-space:nowrap;box-shadow:0 4px 14px #30291e2e;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
-.round-goal .goal-wages .goal-tip{color:#c0523a}
 .pause-settings .round-goal{pointer-events:auto}
 .pause-settings .round-goal .goal-bar>span{cursor:default}
 .pause-settings .round-goal .goal-bar>span::after{content:"";position:absolute;inset:-10px 0}
