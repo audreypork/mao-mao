@@ -246,6 +246,8 @@ function sources(kitchen,recipe,job,lockedIds,ticket=null){
  const list=[],valid=cup=>{const parts=ingredients(cup);return parts&&(!isColdMilkCup(cup)||RECIPES[recipe].includes('ice'))&&!parts.includes(job)&&parts.every(i=>RECIPES[recipe].includes(i))};
  for(const machine of kitchen.stations){if(!machine.counter||lockedIds.includes(machine.id))continue;
   if((machine.type??machine.id)==='cups'&&machine.cups>0&&valid('clean'))list.push({kind:'holder',id:machine.id,counter:machine.counter,rotation:machine.rotation,cup:'clean'});
+  // auds (Dec 11): clean cups come only from the cup station; the washer restocks it from the sink.
+  if((machine.type??machine.id)==='sink')continue;
   for(let index=0;index<(machine.slots?.length??0);index++){const p=machine.slots[index].production,resume=!!ticket&&p?.drinkId===ticket.id&&ingredients(p.drink)?.includes(job),cup=resume?p.drink:machineSlotState(machine,index).output;if(cup&&(resume||valid(cup)))list.push({kind:'machine',id:machine.id,counter:machine.counter,rotation:machine.rotation,index,cup,resume})}
  }
  for(const [counter,cup] of Object.entries(kitchen.loose))if(!['order-counter','return-counter'].includes(counter)&&valid(cup))list.push({kind:'loose',counter,cup});
