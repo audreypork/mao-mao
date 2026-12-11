@@ -16,11 +16,11 @@ export function tallySteps(receipt){
  if(receipt.costs){total-=receipt.costs;steps.push({name:'Wages',amount:'−$'+receipt.costs,total,cost:true})}
  return steps;
 }
-const TALLY_DELAY=300,TALLY_TWEEN=200;
+const TALLY_DELAY=220,TALLY_TWEEN=160;
 // Lines land in a fast fast fast slow rhythm, and the wages line always waits for a slow beat.
 export function tallyTimes(steps){
  const times=[];let at=TALLY_DELAY;
- steps.forEach((step,index)=>{if(index){const slow=step.cost||index%4===0;at+=slow?340:120}times.push(at)});
+ steps.forEach((step,index)=>{if(index){const slow=step.cost||index%4===0;at+=slow?250:85}times.push(at)});
  return times;
 }
 const easeOut=t=>1-Math.pow(1-t,3);
