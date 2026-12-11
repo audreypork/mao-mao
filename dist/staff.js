@@ -1,6 +1,6 @@
 import {createRouteCache} from './performance-budget.js?v=performance1';
 import {staffRole} from './staff-roles.js';
-import {tickServer,tickWasher,canReachPiece} from './staff-service.js?v=dirty-ferry1';
+import {tickServer,tickWasher,canReachPiece} from './staff-service.js?v=earliest1';
 import {preparationCustomers} from './order-queue.js?v=lesson-staff2';
 import {workerAreaSize,rollWorkerArea,squareWorkArea,inWorkArea} from './staff-area.js?v=recruit-rarity1';
 import {rollSpeed,rollSpecialty} from './recruit-rarity.js';
