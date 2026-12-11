@@ -28,7 +28,7 @@ export function createExterminatorVisit({camera,canvas,getMoney,getSellables,get
   scene=new THREE.Scene();scene.add(new THREE.HemisphereLight('#fff4df','#a9a0a4',2.3));
   const key=new THREE.DirectionalLight('#fff4e6',3);key.position.set(-3,5,6);scene.add(key);
   const fill=new THREE.DirectionalLight('#dbe8ff',.8);fill.position.set(4,3,-2);scene.add(fill);
-  cam=new THREE.PerspectiveCamera(30,1,.1,20);cam.position.set(.1,.95,2.7);cam.lookAt(.1,.95,0);
+  cam=new THREE.PerspectiveCamera(30,1,.1,20);cam.position.set(.1,.75,3.6);cam.lookAt(.1,.75,0);
   rig=createExterminatorRat();rig.setExpression?.('happy');scene.add(rig.model);rig.accessory?.update?.(0);
   // Leaning in from the right edge, one paw up.
   rig.model.rotation.set(0,-.55,.62);rig.model.position.set(1.05,.05,0);
