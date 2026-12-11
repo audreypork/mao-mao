@@ -23,10 +23,13 @@ export function tallyTimes(steps){
  steps.forEach((step,index)=>{if(index){const slow=step.cost||index%4===0;at+=slow?250:85}times.push(at)});
  return times;
 }
+// Each stamped letter gets its own little tilt and bounce so the total looks hand-stamped, not typeset.
+const JITTER=[[-7,-2],[5,1],[-3,3],[8,-1],[-5,2],[3,-3],[-8,1],[6,2]];
+function stampLetters(target,text){target.replaceChildren();[...text].forEach((ch,i)=>{const letter=document.createElement('i');letter.textContent=ch;const [turn,lift]=JITTER[(i*3+text.length)%JITTER.length];letter.style.transform=`translateY(${lift}px) rotate(${turn}deg)`;target.append(letter)})}
 const easeOut=t=>1-Math.pow(1-t,3);
 export function createShiftSummary({onOK,createCelebration,getPlayer,getCafeName,onTally,onGoal}={}){
  const dialog=document.createElement('dialog');dialog.className='shift-summary';dialog.setAttribute('aria-labelledby','shift-summary-title');
- dialog.innerHTML=`<div class="shift-stage" aria-hidden="true"></div><h2 id="shift-summary-title"></h2><div class="shift-goal"><div class="shift-goal-numbers"><strong></strong><span></span></div><div class="shift-goal-track" role="progressbar" aria-label="Shift goal"><span></span><i class="shift-goal-star">${STAR}</i></div></div><div class="shift-receipt-paper"><div class="shift-receipt-head"><b></b><span></span></div><div class="shift-receipt"></div><p class="shift-receipt-total"><span>Total</span><strong></strong></p></div><button type="button"></button>`;
+ dialog.innerHTML=`<div class="shift-stage" aria-hidden="true"></div><h2 id="shift-summary-title"></h2><div class="shift-goal"><div class="shift-goal-numbers"><strong></strong><span></span></div><div class="shift-goal-track" role="progressbar" aria-label="Shift goal"><span></span><i class="shift-goal-star">${STAR}</i></div></div><div class="shift-receipt-paper"><div class="shift-receipt-head"><b></b><span></span></div><div class="shift-receipt"></div><p class="shift-receipt-total"><span class="stamp-word"></span><strong class="stamp-word"></strong></p></div><button type="button"></button>`;
  document.body.append(dialog);dialog.addEventListener('cancel',event=>event.preventDefault());
  let celebration=null,timers=[],frame=0;const reduced=()=>globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches??false;
  const stopTally=()=>{for(const id of timers)clearTimeout(id);timers=[];if(frame)globalThis.cancelAnimationFrame?.(frame);frame=0};
@@ -39,7 +42,7 @@ export function createShiftSummary({onOK,createCelebration,getPlayer,getCafeName
   const percentOf=value=>target>0?Math.max(0,Math.min(100,value/target*100)):0;
   const amount=dialog.querySelector('.shift-goal-numbers strong'),track=dialog.querySelector('.shift-goal-track'),fill=track.querySelector('span'),star=track.querySelector('.shift-goal-star');
   const rows=steps.map(step=>{const p=document.createElement('p');p.className='tally-row'+(step.cost?' tally-cost':'');const label=document.createElement('span'),value=document.createElement('strong');label.textContent=step.name;if(step.count){const qty=document.createElement('em');qty.textContent='×'+step.count;label.append(qty)}value.textContent=step.amount;p.append(label,value);body.append(p);return p});
-  const totalRow=dialog.querySelector('.shift-receipt-total');totalRow.classList.remove('is-in');totalRow.querySelector('strong').textContent=money(receipt.profit);
+  const totalRow=dialog.querySelector('.shift-receipt-total');totalRow.classList.remove('is-in');stampLetters(totalRow.querySelector('span'),'Total');stampLetters(totalRow.querySelector('strong'),money(receipt.profit)+'!');totalRow.setAttribute('aria-label','Total '+money(receipt.profit));
   dialog.querySelector('.shift-receipt-head b').textContent=getCafeName?.()||'Your café';
   dialog.querySelector('.shift-receipt-head span').textContent=round.number?'Shift '+round.number:'Today';
   let lit=false,displayed=0;
@@ -66,7 +69,7 @@ export function createShiftSummary({onOK,createCelebration,getPlayer,getCafeName
    const row=rows[index];row.classList.add('is-in');row.scrollIntoView?.({block:'nearest',behavior:'smooth'});
    onTally?.(index,step.cost?'cost':'sale');tween(displayed,step.total);
    amount.animate?.([{transform:'scale(1)'},{transform:'scale(1.14)'},{transform:'scale(1)'}],{duration:200,easing:'cubic-bezier(.34,1.56,.64,1)'});
-   if(index===steps.length-1)timers.push(setTimeout(()=>{dialog.classList.remove('is-tallying');totalRow.classList.add('is-in')},TALLY_TWEEN));
+   if(index===steps.length-1)timers.push(setTimeout(()=>{dialog.classList.remove('is-tallying');totalRow.classList.add('is-in');onTally?.(steps.length,'stamp')},TALLY_TWEEN+120));
   },times[index])));
  }};
 }
