@@ -46,9 +46,9 @@ let pauseMenu=null;
 import {deliverFriendFridge} from './friend-gift.js?v=tester3';
 import {needsGuidance,finishGuidance,guidanceSnapshot,restoreGuidance} from './station-guidance.js?v=barista-handoff1';
 import {createPatienceTip,PATIENCE_TIP_KIND} from './patience-tip.js?v=2';
-import {createLessonMarker} from './lesson-marker.js?v=2';
+import {createLessonMarker} from './lesson-marker.js?v=6';
 import {createCloseupGlow} from './closeup-glow.js?v=lesson1';
-import {createLessonCard,lessonGoal,lessonCardModel} from './lesson-card.js?v=tester3';
+import {createLessonCard,lessonGoal,lessonCardModel} from './lesson-card.js?v=16';
 import {customerOrderArt} from './customer-order-art.js?v=barista-handoff1';
 import {orderDrinkPortrait} from './order-drink-portrait.js?v=order-bubble1';
 import {createOrderRail} from './order-rail.js?v=rail2';
@@ -102,6 +102,8 @@ const cafeAudio=createCafeAudio($('soundBtn'));
 // Title music plays until the player leaves the opening screen; a resumed launch skips straight to the café.
 if(!launchRequest){cafeAudio.setTitleScreen(true);$('loading')?.addEventListener('keydown',()=>cafeAudio.start())}
 const lessonMarker=createLessonMarker(),lessonCard=createLessonCard(),kitchenTipCard=createLessonCard(),lessonGlow=createCloseupGlow(THREE);
+// The lesson's current step sits right under the top-centre clock / TRAINING label (auds, Dec 11).
+$('roundClock').append(lessonCard.element);lessonCard.element.classList.add('under-clock');
 const patienceTip=createPatienceTip({isSeen:()=>!needsGuidance(PATIENCE_TIP_KIND),markSeen:()=>finishGuidance(PATIENCE_TIP_KIND)});
 const onboardingCompletion=createOnboardingCompletion({notice:$('onboardingComplete'),clock:$('roundClock'),isSeen:()=>!needsGuidance('onboarding-complete'),markSeen:()=>finishGuidance('onboarding-complete')});
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'default'});
@@ -347,14 +349,21 @@ function updateMilkLessonHint(){
  if(lessonLast.id&&id!==lessonLast.id)lessonLast.pending={goal:keyText(lessonLast.title),text:'',picture:lessonLast.picture};
  if(model&&(id!==lessonLast.id||lessonLast.keys!==moveLabel()))lessonLast.picture=lessonCardPicture(model.picture);lessonLast.keys=moveLabel();lessonLast.id=id;if(model)lessonLast.title=model.title;
  if(lessonLast.pending&&round.phase==='playing'&&!edit.active&&!stationCloseups.active&&!phone?.active&&!shop?.active&&!catCustomisation?.active&&!pauseMenu?.active){lessonCard.complete(lessonLast.pending);cafeAudio.goalDone();lessonLast.pending=null}
- if(hint.hidden||!model){lessonCard.hide();return}lessonCard.show({goal:keyText(model.title),text:keyText(model.sub),picture:lessonLast.picture});
+ if(hint.hidden||!model){lessonCard.hide();return}lessonCard.show({goal:keyText(model.title),text:keyText(model.sub),picture:lessonLast.picture,stepPicture:model.id==='move'?{html:moveKeys(),wide:true}:null});
 }
 // The first card asks you to walk: it's done once you've moved a little (or picked something up).
 function lessonMoved(){const lesson=countertops.coffeeLesson;if(!lesson||lesson.complete||lesson.moved)return true;lesson.start??={x:player.x,z:player.z};if(Math.hypot(player.x-lesson.start.x,player.z-lesson.start.z)>1.2||countertops.held)lesson.moved=true;return !!lesson.moved}
+// The small picture beside the step line: the station/thing that step uses (the Rat for the window).
+const lessonStepPictures=new Map();
+function lessonStepPicture(target){if(!target||target==='counter')return null;const key=target==='order-counter'||target==='return-counter'?'rat':target;if(!lessonStepPictures.has(key))lessonStepPictures.set(key,lessonCardPicture(key));return lessonStepPictures.get(key)}
 function lessonCardPicture(key){if(key==='wasd')return{html:wasdKeys()};if(key==='rat'){try{return{src:ratPortrait(0)}}catch{return null}}if(key==='dirty-cup'){try{return{src:dirtyCupPortrait()}}catch{return null}}return lessonPicture(key)}
 // The goal the card last showed, so finishing it can tick it off (picture flips into a check, with a sound).
 const lessonLast={id:'',title:'',picture:null,pending:null};
-// Chunky keycaps that press down in turn, for the walking step. Labels are the player's own move keys.
+// Chunky keycaps that press down in turn, for the walking step.
+// The "Move around" card's keys: big W/A/S/D caps with a little arrow under each letter (auds picked D, Dec 11).
+const MOVE_ARROW=d=>`<i><svg viewBox="0 0 10 8" style="transform:rotate(${d}deg)"><path d="M5 0L10 8H0z" fill="currentColor"/></svg></i>`;
+// Labels are the player's own move keys (controls.js).
+function moveKeys(){return '<span class="move-keys">'+[['w','up',0],['a','left',-90],['s','down',180],['d','right',90]].map(([c,action,d])=>`<kbd class="k-${c}"><b>${actionLabel(action).replace(/[&<>"]/g,ch=>'&#'+ch.charCodeAt(0)+';')}</b>${MOVE_ARROW(d)}</kbd>`).join('')+'</span>'}
 function wasdKeys(){const cap=(cls,action)=>`<kbd class="${cls}">${actionLabel(action).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')}</kbd>`;return '<span class="wasd-keys">'+cap('k-w','up')+cap('k-a','left')+cap('k-s','down')+cap('k-d','right')+'</span>'}
 // Shop portraits for stations; the serving windows show the drink from the order card.
 function lessonPicture(target){if(!target||target==='counter')return null;if(target==='order-counter'||target==='return-counter')return{html:customerOrderArt(isDrink(countertops.held)?countertops.held:'coffee')};const machine=countertops.stations.find(m=>m.id===target||m.type===target);const id=machine?(machine.slots?(machine.type==='matcha'?'matcha':machine.type+(machine.level-1)):machine.id):target;try{return{src:upgradePortrait({id})}}catch{return null}}
@@ -362,7 +371,7 @@ function lessonPicture(target){if(!target||target==='counter')return null;if(tar
 function lessonTargetPoint(target){if(!target||target==='counter')return null;const station=countertops.stations.find(s=>s.id===target||s.type===target);const piece=station?layout.find(p=>p.id===station.counter&&!p.stored):layout.find(p=>!p.stored&&p.id===target)??layout.find(p=>!p.stored&&p.kind===target);if(!piece)return null;const c=centerOf(piece.column,piece.row);if(piece.kind==='order-counter')c.x-=.375;return new THREE.Vector3(c.x,inFirstPerson()?1.85:2.1,c.z)}
 // The thing to use glows (same golden glow as the close-ups); an edge arrow shows the way when it's off screen.
 function lessonTargetModel(target){if(!target||target==='counter')return null;const station=countertops.stations.find(m=>m.id===target||m.type===target);if(station)return stationModels.get(station.id)??null;const piece=layout.find(p=>!p.stored&&p.id===target)??layout.find(p=>!p.stored&&p.kind===target);return piece?furniture.get(piece.id)??null:null}
-function updateLessonMarker(step,near){const active=step&&step.target!==near;const model=active?lessonTargetModel(step.target):null;lessonGlow.update(model?[[model,.8]]:[],performance.now());const point=active?lessonTargetPoint(step.target):null;if(!point){lessonMarker.hide();return}point.project(camera);lessonMarker.show(point,canvas.getBoundingClientRect(),{edgeOnly:true})}
+function updateLessonMarker(step,near){const active=step&&step.target!==near;const model=active?lessonTargetModel(step.target):null;lessonGlow.update(model?[[model,.8]]:[],performance.now());const point=active?lessonTargetPoint(step.target):null;if(!point){lessonMarker.hide();return}point.project(camera);lessonMarker.show(point,canvas.getBoundingClientRect(),{edgeOnly:true,picture:lessonStepPicture(step.target)})}
 function editMessage(message){$('arrangeMessage').textContent=message}
 function placeSelected(column,row){if(!edit.active||!edit.selected)return false;const candidate=layout.map(p=>p.id===edit.selected?{...p,...edit.candidate}:p);const result=movePiece(candidate,edit.selected,column,row);if(!result.ok){editMessage(result.reason);syncFurniture();return false}const original=layout.find(p=>p.id===edit.selected),placed=candidate.find(p=>p.id===edit.selected);if(multiplayer?.role==='guest'){submitKitchenEdit({type:'piece',id:placed.id,column:placed.column,row:placed.row,rotation:placed.rotation});completeKitchenDrag();return true}rotateCounterContents(countertops,original.id,placed.rotation-original.rotation);Object.assign(original,placed);completeKitchenDrag();syncFurniture();editMessage('Drag counters and stations to rearrange your kitchen.');return true}
 function previewHeldPiece(){const t=edit.candidate;if(!t)return;const candidate=layout.map(p=>p.id===edit.selected?{...p,...t}:p),piece=candidate.find(p=>p.id===edit.selected);const reason=validatePlacement(candidate,edit.selected,t.column,t.row),c=centerOf(t.column,t.row);tileHighlight.visible=true;tileHighlight.position.set(c.x,.116,c.z);tileHighlight.material.color.set(reason?'#b7614a':'#718f67');highlightPlacementConflicts(t.column,t.row,reason);const model=furniture.get(edit.selected);model.visible=true;model.position.set(c.x,.13,c.z);model.rotation.y=t.rotation*Math.PI/2;selectionOutline.position.set(c.x,(piece.kind==='fridge'?1.15:piece.kind==='bin'?.52:(COUNTER_TOP+.10)/2)+.13,c.z);editMessage(reason||(purchasePlacement?'Click to place in ':'Release to place in ')+String.fromCharCode(65+t.row)+(t.column+1)+'.')}
