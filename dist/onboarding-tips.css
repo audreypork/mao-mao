@@ -102,3 +102,6 @@
 .lesson-card.snap *{transition:none!important}
 .lesson-card-head{gap:12px}
 .round-clock .lesson-card.under-clock .lesson-card-head .lesson-step-art.is-wide{width:64px;height:48px}
+/* Off-screen pointer = one chunky filled green arrow, no circle behind it (auds, Dec 11). */
+.lesson-marker.on-edge{width:52px;height:52px;margin:-26px 0 0 -26px;background:none;box-shadow:none;color:#3f5c48;filter:drop-shadow(0 0 3px #fffaf0) drop-shadow(0 4px 8px #493e3440)}
+.lesson-marker.on-edge svg{width:46px;height:46px}

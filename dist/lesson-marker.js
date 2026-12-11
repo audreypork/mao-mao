@@ -19,7 +19,7 @@ export function lessonMarkerPlacement(ndc){
 
 export function createLessonMarker(){
  const marker=document.createElement('div');marker.className='lesson-marker';marker.setAttribute('aria-hidden','true');marker.hidden=true;
- marker.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ marker.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 20c-.7 0-1.3-.3-1.7-.9L3.9 10.6C2.9 9.2 3.9 7.3 5.6 7.3h12.8c1.7 0 2.7 1.9 1.7 3.3l-6.4 8.5c-.4.6-1 .9-1.7.9z" fill="currentColor"/></svg>';
  document.body.append(marker);
  return{
   hide(){marker.hidden=true},
