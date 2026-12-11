@@ -312,7 +312,8 @@ new ResizeObserver(resize).observe(canvas);
 const raycaster=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.10),pointer=new THREE.Vector2();let drag=null;
 function floorPoint(clientX,clientY){const r=canvas.getBoundingClientRect();pointer.set((clientX-r.left)/r.width*2-1,-(clientY-r.top)/r.height*2+1);raycaster.setFromCamera(pointer,camera);const point=new THREE.Vector3();return raycaster.ray.intersectPlane(plane,point)}
 function pickPiece(clientX,clientY){floorPoint(clientX,clientY);return raycaster.intersectObjects([...furniture.values()].filter(m=>m.visible),true)[0]?.object.userData.pieceId}
-let kitchenDragLearned=!!savedGame;
+// Only round 0 shows the card, so a save loaded before the first shift (reload, Load) still teaches it.
+let kitchenDragLearned=(savedGame?.round?.number??0)>0;
 // Nothing already placed can be moved until every starter item is in; the "Move your counters" card unlocks it.
 function firstSetupLocked(){return round.number===0&&!round.setupPlacementComplete}
 const KITCHEN_TIP={goal:'Move your counters',text:'Drag them between shifts'};
