@@ -18,25 +18,25 @@ export function createAudioSliders({getVolume=()=>1,setVolume=()=>{},preview=()=
  return box;
 }
 // Key bindings (auds, Dec 2026): a plain list, one row per action, name on the left and a chunky keycap
-// on the right. Click a row, press the new key. Esc cancels. A key that another action had swaps over.
+// on the right. Only the keycap is clickable. Click it, press the new key. Esc cancels. A key that another action had swaps over.
 // Game keys like Space, Q, V, R and Esc can't be taken (the keycap shakes).
 export function createKeyBindings({onChange=()=>{}}={}){
  const box=document.createElement('div');box.className='key-bindings';
- box.innerHTML='<div class="key-list"></div><p class="key-note" aria-live="polite"></p><button type="button" class="key-reset">Reset keys</button>';
- const list=box.querySelector('.key-list'),note=box.querySelector('.key-note'),reset=box.querySelector('.key-reset');
+ box.innerHTML='<div class="key-list"></div><button type="button" class="key-reset">Reset keys</button>';
+ const list=box.querySelector('.key-list'),reset=box.querySelector('.key-reset');
  box.caps={};let listening=null;
  for(const [action,name] of ACTIONS){
-  const cap=document.createElement('button');cap.type='button';cap.className='key-cap key-'+action;cap.dataset.action=action;
-  cap.innerHTML='<span class="key-cap-name"></span><kbd></kbd>';cap.querySelector('.key-cap-name').textContent=name;
+  const row=document.createElement('div');row.className='key-row';row.innerHTML='<span class="key-cap-name"></span>';row.querySelector('.key-cap-name').textContent=name;
+  const cap=document.createElement('button');cap.type='button';cap.className='key-cap key-'+action;cap.dataset.action=action;cap.innerHTML='<kbd></kbd>';row.append(cap);
   cap.onclick=()=>listen(listening===action?null:action);
   cap.addEventListener('blur',()=>{if(listening===action)listen(null)});
-  list.append(cap);box.caps[action]=cap;
+  list.append(row);box.caps[action]=cap;
  }
  function sync(){
   const keys=getKeys();
   for(const [action,name] of ACTIONS){const cap=box.caps[action];cap.querySelector('kbd').textContent=listening===action?'?':keyLabel(keys[action]);cap.classList?.toggle('listening',listening===action);cap.setAttribute('aria-label',name+' key, '+keyLabel(keys[action]));cap.setAttribute('aria-pressed',String(listening===action))}
   const label=ACTIONS.find(([a])=>a===listening)?.[1];
-  note.textContent=listening?'Press a key for '+label:'';reset.hidden=!!listening||isDefaultKeys();
+  box.setAttribute?.('aria-label',listening?'Press a key for '+label:'Controls');reset.disabled=isDefaultKeys();
  }
  function listen(action){listening=action;sync()}
  function shake(cap){cap.classList?.remove('nope');void cap.offsetWidth;cap.classList?.add('nope')}
