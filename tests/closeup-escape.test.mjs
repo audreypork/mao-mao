@@ -5,10 +5,13 @@ import vm from 'node:vm';
 import {createPauseMenu} from '../dist/pause-menu.js';
 const source=fs.readFileSync(new URL('../dist/game.js',import.meta.url),'utf8');
 const canOpenSource=source.match(/canOpen:(\(\)=>[^,]*),/)[1];
-const canOpenWith=closeupActive=>vm.runInContext(`(${canOpenSource})()`,vm.createContext({gameStarted:true,cafeNaming:{active:false},saveMenu:{active:false},$:()=>({hidden:true}),catCustomisation:{active:false},shop:{active:false},stationCloseups:{active:closeupActive}}));
+const canOpenWith=(closeupActive,phoneActive=false)=>vm.runInContext(`(${canOpenSource})()`,vm.createContext({gameStarted:true,cafeNaming:{active:false},saveMenu:{active:false},$:()=>({hidden:true}),catCustomisation:{active:false},shop:{active:false},stationCloseups:{active:closeupActive},phone:{active:phoneActive}}));
 test('the pause menu cannot open while a machine or fridge close-up is open',()=>{
  assert.equal(canOpenWith(false),true);
  assert.equal(canOpenWith(true),false);
+});
+test('the pause menu cannot open over the Clover phone, so Esc steps back on the phone instead',()=>{
+ assert.equal(canOpenWith(false,true),false);
 });
 test('Escape inside a close-up is left for the close-up to handle instead of opening settings',()=>{
  const original={document:globalThis.document,window:globalThis.window};let keydown,paused=0,closeupActive=true;
