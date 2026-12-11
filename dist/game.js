@@ -1,6 +1,6 @@
 import {applyCanvasFont,fontsReady} from './fonts.js?v=fonts1';
 import {cash} from './money-format.js?v=ext1';
-import {createExterminatorVisit,exterminatorDue,forgiveDebt,settleDebt,debtSellables} from './exterminator.js?v=ext3';
+import {createExterminatorVisit,exterminatorDue,forgiveDebt,settleDebt,debtSellables} from './exterminator.js?v=ext4';
 await fontsReady;
 import {settleTray,swapTrayDrinks,isTrayCup} from './tray.js?v=tray-cups1';
 import {createFrameGate} from './performance-budget.js?v=performance1';
