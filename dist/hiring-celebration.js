@@ -102,3 +102,25 @@ export function createHiringCelebration({parent,getLook=person=>person.look,getS
 }
 
 export function createStaffPose(options){return createHiringCelebration({...options,profile:true})}
+
+/** The player's own cat arm, rendered once as an image, for holding the hiring phone (auds, Dec 11).
+ *  Arm only (fur paw + shirt sleeve), straightened and pointing up-left; 600x600 px, transparent. */
+export function renderPlayerPaw(look){
+ let renderer;const geometries=new Set(),materials=new Set();
+ try{
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=600;
+  renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setSize(600,600,false);
+  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
+  const scene=new THREE.Scene();scene.add(new THREE.HemisphereLight('#fff4df','#a9a0a4',2.3));const key=new THREE.DirectionalLight('#fff4e6',3);key.position.set(-3,5,6);scene.add(key);
+  const rig=createCatBarista();applyCatLook(rig,cleanLook(look||{}));
+  // Isolate shared character resources so disposing this renderer cannot touch the main scene.
+  rig.model.traverse(mesh=>{if(mesh.geometry){mesh.geometry=mesh.geometry.clone();geometries.add(mesh.geometry)}if(mesh.material){const copy=m=>{const c=m.clone();materials.add(c);return c};mesh.material=Array.isArray(mesh.material)?mesh.material.map(copy):copy(mesh.material)}});
+  const arm=rig.limbs.rightArm;arm.userData.straighten?.(1);
+  const keep=new Set();arm.traverse(o=>keep.add(o));rig.model.traverse(o=>{if(o.isMesh&&!keep.has(o))o.visible=false});
+  arm.rotation.set(0,0,3.14);scene.add(rig.model);rig.model.updateMatrixWorld(true);
+  const centre=new THREE.Box3().setFromObject(arm).getCenter(new THREE.Vector3());
+  const camera=new THREE.OrthographicCamera(-.4,.4,.4,-.4,.1,20);camera.position.set(centre.x,centre.y,centre.z+5);camera.lookAt(centre);
+  renderer.render(scene,camera);return canvas.toDataURL('image/png');
+ }catch{return ''}
+ finally{geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());renderer?.dispose();renderer?.forceContextLoss()}
+}
