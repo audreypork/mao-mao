@@ -3,6 +3,7 @@ await fontsReady;
 import {settleTray,swapTrayDrinks,isTrayCup} from './tray.js?v=tray-cups1';
 import {createFrameGate} from './performance-budget.js?v=performance1';
 import {staffSpecies,staffRole} from './staff-roles.js?v=dog-staff1';
+import {staffLook} from './staff-outfit.js?v=staff-outfit1';
 import {COUNTER_TOP,COUNTER_CUP_Y,CABINET_HEIGHT,CABINET_CENTER,CHARACTER_RADIUS,CUSTOMER_LANE_X,clearOfFurniture} from './counter-dimensions.js?v=counter-height2';
 import {renderStaffBlockage} from './staff-blockage.js';
 import {createStaffRangeArt} from './staff-range-art.js?v=name-tag1';
@@ -71,7 +72,7 @@ import {createMultiplayer} from './multiplayer.js?v=tray-cups1-solo1';
 import {MULTIPLAYER_ENABLED} from './features.js?v=solo1';
 import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease,recoverHeldItem} from './multiplayer-state.js?v=tray-cups1';
 import {useStation} from './station-actions.js?v=rat-cleanup1';
-import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser8';
+import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser9';
 let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
 import {createEmotes} from './emotes.js?v=flop-fix2';
 import {createIdle} from './idle.js?v=idle2';
@@ -82,13 +83,13 @@ import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
 import {createStationCloseups} from './closeups.js?v=water-matcha1';
 import {isExitKey} from './closeup-x.js?v=x1';
 import {createCafeAudio} from './audio.js?v=cold-pour1';
-import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=sad-face3';
+import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=staff-cap1';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=tester3';
 import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=no-overlap1';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=tester3';
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=matcha75';
 import {createShop} from './shop.js?v=matcha-lock1';
-import {createCatCustomisation} from './cat-customisation.js?v=cat-customiser8';
+import {createCatCustomisation} from './cat-customisation.js?v=cat-customiser9';
 import {createCafeNaming,cleanCafeName} from './cafe-name.js?v=cafe-name13';
 let cafeName=cleanCafeName(savedGame?.cafeName).trim();const cafeNaming=createCafeNaming({onCancel:()=>{gameStarted=false;clearInput();window.maoOpening.show()}});
 let catCustomisation=null,touchControls=null;
@@ -800,7 +801,7 @@ const customerOffsets=[0,1,2,3].map(()=>[0,0]);
 const customerModels=[0,1,2,3].map(index=>{const rig=createBusinessMouseCustomer(index),model=rig.model;scene.add(model);const drink=art.cup(false,true);model.add(drink);drink.position.set(0,.68,.40);drink.visible=false;return{model,drink,limbs:rig.limbs,update:rig.update}});
 const staffRigs=new Map();
 const staffRangeArt=createStaffRangeArt({scene,canvas,getCamera:()=>camera,getWorkers:()=>[...staffRigs].filter(([,entry])=>entry.rig.model.visible).map(([id,entry])=>({id,model:entry.rig.model,name:staffMembers(countertops).find(p=>p.id===id)?.name})),getArea:id=>{const person=staffMembers(countertops).find(p=>p.id===id);return person?staffWorkArea(countertops,layout,person):null},getLayout:()=>layout,getOccluders:()=>[...furniture.values()].filter(m=>m.visible)});
-function staffLook(person){return cleanLook({fur:['ginger','cream','grey','chocolate','black','white'][person.face%6],apron:staffRole(person)==='server'?'blue':staffRole(person)==='washer'?'sage':['sage','terracotta','blue','berry'][person.face%4]})}
+
 function updateStaff(dt){
  const team=staffMembers(countertops),used=[];
  for(const [id,entry] of staffRigs)if(!team.some(p=>p.id===id)){scene.remove(entry.rig.model);disposeModel(entry.rig.model,new Set(Object.values(mats)));entry.bubble?.remove();staffRigs.delete(id)}

@@ -1,13 +1,14 @@
 import {createEmotes} from './emotes.js?v=flop-fix2';
 import {createIdle} from './idle.js?v=idle3';
 import * as THREE from 'three';
-import {createCatBarista} from './character-art.js?v=sad-face3';
+import {createCatBarista} from './character-art.js?v=staff-cap1';
 export const CAT_COLOURS=[['ginger','Ginger',['#eea34b','#cd8038','#f8cf8c']],['cream','Cream',['#e7d6b5','#c4aa83','#faf0d9']],['grey','Grey',['#9aadb7','#6c7c88','#d8dfe0']],['chocolate','Chocolate',['#976e59','#67483c','#d6b69c']],['black','Black',['#454951','#30333b','#92949b']],['white','White',['#eeeae0','#c9c5bd','#fff8e9']]];
 export const COLOURS=[['charcoal','Charcoal','#414242'],['cream','Cream','#e9d8b8'],['sage','Sage','#77966d'],['blue','Blue','#647f9b'],['denim','Denim','#416c91'],['berry','Berry','#a55473'],['terracotta','Terracotta','#ac604b'],['mustard','Mustard','#caa35c'],['lavender','Lavender','#a78bbb']];
 export const ACCESSORIES=[['none','None'],['bow','Bow'],['spinner','Rainbow spinner'],['frog','Frog ears'],['beanie','Beanie'],['cap','Cap'],['kitten','Cat on a cat'],['fishing','Fish cork hat']];
 export const DEFAULT_LOOK={fur:'ginger',shirt:'charcoal',pants:'denim',shoes:'cream',apron:'terracotta',accessory:'none',bodySize:50};
-export function cleanLook(value={}){const v=value&&typeof value==='object'?value:{};return Object.fromEntries(Object.entries(DEFAULT_LOOK).map(([key,fallback])=>[key,key==='bodySize'?(typeof v[key]==='number'&&Number.isFinite(v[key])?Math.max(0,Math.min(100,Math.round(v[key]))):fallback):(key==='fur'?CAT_COLOURS:key==='accessory'?ACCESSORIES:COLOURS).some(c=>c[0]===v[key])?v[key]:fallback]))}
-export function applyCatLook(rig,look){rig.setFurColors(CAT_COLOURS.find(c=>c[0]===look.fur)[2]);rig.setShirtColor(COLOURS.find(c=>c[0]===look.shirt)[2]);rig.setPantsColor(COLOURS.find(c=>c[0]===(look.pants??'denim'))[2]);rig.setShoesColor(COLOURS.find(c=>c[0]===(look.shoes??'cream'))[2]);rig.setApronColor(COLOURS.find(c=>c[0]===look.apron)[2]);rig.accessory.set(look.accessory);rig.setBodySize(look.bodySize)}
+// cap is optional and only set for staff uniforms: it tints the cap accessory in a palette colour.
+export function cleanLook(value={}){const v=value&&typeof value==='object'?value:{};const look=Object.fromEntries(Object.entries(DEFAULT_LOOK).map(([key,fallback])=>[key,key==='bodySize'?(typeof v[key]==='number'&&Number.isFinite(v[key])?Math.max(0,Math.min(100,Math.round(v[key]))):fallback):(key==='fur'?CAT_COLOURS:key==='accessory'?ACCESSORIES:COLOURS).some(c=>c[0]===v[key])?v[key]:fallback]));if(COLOURS.some(c=>c[0]===v.cap))look.cap=v.cap;return look}
+export function applyCatLook(rig,look){rig.setFurColors(CAT_COLOURS.find(c=>c[0]===look.fur)[2]);rig.setShirtColor(COLOURS.find(c=>c[0]===look.shirt)[2]);rig.setPantsColor(COLOURS.find(c=>c[0]===(look.pants??'denim'))[2]);rig.setShoesColor(COLOURS.find(c=>c[0]===(look.shoes??'cream'))[2]);rig.setApronColor(COLOURS.find(c=>c[0]===look.apron)[2]);rig.accessory.set(look.accessory);if(look.cap)rig.accessory.setCapColor?.(COLOURS.find(c=>c[0]===look.cap)[2]);rig.setBodySize(look.bodySize)}
 export function createCatCustomisation({barista,button,onOpen,onClose,onChange,initialLook}){
  let onboarding=false,look={...DEFAULT_LOOK},renderer,scene,camera,preview,previewEmotes,previewIdle,drag=null,angle=.18,last=0;const rotationArrows=[],ray=new THREE.Raycaster();
  let activeCategory=null;const cameraAim=new THREE.Vector3(0,.95,0),cameraGoal=new THREE.Vector3();

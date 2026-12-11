@@ -1,6 +1,6 @@
 // Film scene uses the original game geometry, materials, rigs, and station assets.
 import * as THREE from 'three';
-import {createCatBarista} from './character-art.js?v=sad-face3';
+import {createCatBarista} from './character-art.js?v=staff-cap1';
 import {stationArt} from './station-art.js?v=mystery-cup1';
 import {gardenTree} from './garden-art.js?v=barista-handoff1';
 import {GRID,centerOf,CUSTOMER_ENTRY} from './layout.js?v=counter-front1';
