@@ -41,8 +41,8 @@ test('ready second coffee combines with milk while the first still brews',()=>{
  useStation(s,coffee);assert.equal(s.held,'latte');assert.equal(s.brew2,null);
 });
 test('new capacity tiers require the automatic upgrade and cannot charge twice',()=>{
- for(const key of ['coffee','sink']){const u=initialUpgrades(),wallet={money:100},item=UPGRADES.find(x=>x.id===key+'2');
- assert.equal(upgradeStatus(u,item),'locked');assert.equal(purchaseUpgrade(u,wallet,item.id).ok,false);assert.equal(wallet.money,100);
+ for(const key of ['coffee','sink']){const u=initialUpgrades(),wallet={money:95},item=UPGRADES.find(x=>x.id===key+'2');
+ assert.equal(upgradeStatus(u,item),'locked');assert.equal(purchaseUpgrade(u,wallet,item.id).ok,false);assert.equal(wallet.money,95);
  assert.equal(purchaseUpgrade(u,wallet,key+'1').ok,true);assert.equal(upgradeStatus(u,item),'buy');assert.equal(purchaseUpgrade(u,wallet,item.id).ok,true);assert.equal(u[key],2);assert.equal(wallet.money,0);
  assert.equal(purchaseUpgrade(u,wallet,item.id).ok,false);assert.equal(wallet.money,0);
  }

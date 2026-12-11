@@ -1,4 +1,4 @@
-import {matchaLessonTitle} from './matcha-onboarding.js?v=6';
+import {matchaLessonTitle} from './matcha-onboarding.js?v=on-order1';
 // The lesson's step card under the cash bar: a goal heading, the current step and a small picture of
 // the thing to use. Pictures come from the game's own shop portraits and order-card drink art.
 export function lessonGoal(kitchen){
@@ -32,7 +32,10 @@ export function lessonCardModel(kitchen,{near=null,moved=true,goal='',step=null}
    else sub=near==='cups'?'Press F to pick up a cup':'Go to the cup station';
    return{id:'coffee',title:'Make a coffee',sub,picture:'coffee'};
   }
-  // One clean-up card: bring back what the Rat left (empty the mystery drink first), then wash it.
+  // One clean-up card: wait for your first Rat to finish, pick up the cup it brings back, then wash it.
+  // Older saves may still have the abandoned mystery drink, so that path stays.
+  const dirtyCup=held==='dirty'||kitchen.sinkCup==='dirty'||kitchen.returns?.includes('dirty');
+  if(!dirtyCup&&(!lesson.trash||lesson.trash==='emptied'))return{id:'clean',title:'Clean up',sub:'Wait for Rat to finish drinking',picture:'dirty-cup'};
   let sub;
   if(lesson.trash&&lesson.trash!=='emptied'){
    if(lesson.trash==='waiting')sub='Eww what’s that?';

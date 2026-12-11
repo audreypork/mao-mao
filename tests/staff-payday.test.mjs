@@ -10,7 +10,7 @@ function scene(){const kitchen=initialStations();kitchen.upgrades=initialUpgrade
 test('wages leave the wallet only once at the end; receipt reports gross sales and net profit',()=>{
  const {kitchen,wallet,round}=scene();const wages=startStaffShift(kitchen,wallet);assert.equal(wages,15);assert.equal(wallet.money,100);startRound(round,wallet.money,wages);
  wallet.money+=50;assert.equal(tickRound(round,200,wallet.money),true);assert.equal(wallet.money,150);endStaffShift(kitchen,wallet);assert.equal(wallet.money,135);
- assert.deepEqual(shiftReceipt(round,{drinkSales:{}}),{rows:[],sales:50,costs:15,profit:35});endStaffShift(kitchen,wallet);assert.equal(wallet.money,135);
+ assert.deepEqual(shiftReceipt(round,{drinkSales:{}}),{rows:[],tips:0,sales:50,costs:15,profit:35});endStaffShift(kitchen,wallet);assert.equal(wallet.money,135);
  const loaded=JSON.parse(JSON.stringify(kitchen));endStaffShift(loaded,wallet);assert.equal(wallet.money,135);
 });
 test('failed shifts still pay staff, and restarting cancels the abandoned shift payroll',()=>{

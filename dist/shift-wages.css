@@ -1,0 +1,21 @@
+/* In-shift counter with staff salaries: a red Salaries chunk on the left of the bar fills first,
+   then the green Target part. Salaries start red and turn green as sales pay them off; two
+   soft rounded bars with a 2px gap. The count is profit, so it starts red at minus the wages. */
+body .round-goal .goal-bar{display:flex;gap:2px;height:12px;background:none;overflow:visible;border-radius:0}
+.round-goal .goal-bar>span{position:relative;display:block;height:100%;border-radius:5px;background:#efe5cf}
+.round-goal .goal-target-track{flex:1}
+.round-goal .goal-bar>.goal-wages{flex:none;background:#d0643f;overflow:hidden}
+.round-goal .goal-bar>span>i{display:block;width:0;height:100%;border-radius:5px;background:#7ea468;transition:width .5s ease-out}
+body .round-goal.goal-met .goal-bar{background:none}
+.round-goal.goal-met .goal-bar>.goal-target-track{background:#cfe0c2}
+#roundGoalCount.goal-negative{color:#c0523a}
+@media(prefers-reduced-motion:reduce){.round-goal .goal-bar>span>i{transition:none}}
+
+/* Hover labels, only while paused (the counter sits on top of the pause blur then). */
+.round-goal .goal-tip{position:absolute;left:50%;top:calc(100% + 10px);transform:translate(-50%,-4px);padding:7px 12px 6px;border-radius:99px;background:#fffaf0;color:#3f5c48;font:600 14px/1 var(--font-body);letter-spacing:var(--tracking-body);white-space:nowrap;box-shadow:0 4px 14px #30291e2e;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
+.pause-settings .round-goal{pointer-events:auto}
+.pause-settings .round-goal .goal-bar>span{cursor:default}
+.pause-settings .round-goal .goal-bar>span::after{content:"";position:absolute;inset:-10px 0}
+.pause-settings .round-goal .goal-bar>span:hover .goal-tip{opacity:1;transform:translate(-50%,0)}
+/* The pause dialog centres its own text and colours; keep the counter as it looks in the shift. */
+.pause-settings .round-goal{text-align:left;margin:0;border-color:transparent;background:#fffaf0}

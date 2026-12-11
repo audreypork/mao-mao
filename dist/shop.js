@@ -1,9 +1,9 @@
 import {machineCatalogue} from './machine-shop.js?v=matcha-lock2';
 import {upgradeVoters} from './cooperation.js?v=counter-front1';
 import {catPortrait} from './cat-portrait.js?v=cat-customiser4';
-import {UPGRADES,upgradeStatus,catalogueItems,SHOP_SECTIONS,LOCKED_SHOP_SECTIONS,kitchenUnlocked,KITCHEN_LOCK_MESSAGE,upgradeLockReason} from './upgrades.js?v=levels1';
+import {UPGRADES,upgradeStatus,catalogueItems,SHOP_SECTIONS,LOCKED_SHOP_SECTIONS,kitchenUnlocked,KITCHEN_LOCK_MESSAGE,upgradeLockReason} from './upgrades.js?v=matcha75';
 import {upgradePortrait} from './shop-art.js?v=mystery-cup1';
-export {catalogueItems} from './upgrades.js?v=levels1';
+export {catalogueItems} from './upgrades.js?v=matcha75';
 export const CART_MINUS_SVG='<svg class="shop-cart-minus" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 6.5h1.8c.4 0 .8.3.9.7l1.5 7.3c.1.5.5.8 1 .8h7.1c.5 0 .9-.3 1-.8l1.1-4.3"/><path d="M4.6 9.4h7.4"/><circle cx="7.4" cy="19.3" r="1.5"/><circle cx="13.3" cy="19.3" r="1.5"/><circle class="badge" cx="18" cy="6" r="5"/><path class="minus" d="M15.6 6h4.8"/></svg>';
 const STAR_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.00,4.00 14.88,8.64 20.18,9.94 16.66,14.11 17.05,19.56 12.00,17.50 6.95,19.56 7.34,14.11 3.82,9.94 9.12,8.64"/></svg>';
 export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=>{},canBuy=()=>true,getRound=()=>0,getProfit=()=>0,getLayout=()=>[]}){
@@ -37,10 +37,10 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
    button.querySelector('.section-lock').hidden=!locked;
   }
  }
+ function showTab(){for(const section of scroller.children)section.hidden=section.dataset.section!==tab}
  function jump(name,notify=false){
   if(!SHOP_SECTIONS.includes(name))return;
-  tab=name;updateNav();const section=scroller.querySelector('#'+sectionId(name));
-  if(section)scroller.scrollTo({top:section.offsetTop,behavior:'instant'});
+  const changed=tab!==name;tab=name;updateNav();showTab();if(changed)scroller.scrollTop=0;
   if(notify)onTab(name);
  }
  for(const name of SHOP_SECTIONS){
@@ -55,12 +55,6 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
   else if(['ArrowUp','ArrowLeft'].includes(e.key))next=(index+buttons.length-1)%buttons.length;
   else if(e.key==='Home')next=0;else if(e.key==='End')next=buttons.length-1;else return;
   e.preventDefault();buttons[next].click();buttons[next].focus();
- });
- scroller.addEventListener('scroll',()=>{
-  const sections=[...scroller.children];let current=sections[0];
-  for(const section of sections)if(section.offsetTop<=scroller.scrollTop+32)current=section;
-  if(scroller.scrollTop+scroller.clientHeight>=scroller.scrollHeight-2)current=sections.at(-1);
-  if(current){tab=current.dataset.section;updateNav()}
  });
  function render(){const scrollTop=scroller.scrollTop,focusedSlot=document.activeElement?.closest('.shop-card')?.dataset.slot;
   root.querySelector('.shop-wallet-amount').textContent='$'+wallet.money.toLocaleString('en-AU');updateNav();scroller.replaceChildren();
@@ -117,7 +111,7 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
   }
   }
   if(focusedSlot){const card=[...scroller.querySelectorAll('.shop-card')].find(card=>card.dataset.slot===focusedSlot);if(card){const button=card.querySelector('button');(button.disabled?card:button).focus({preventScroll:true})}}
-  scroller.scrollTop=scrollTop;renderPicker();
+  showTab();scroller.scrollTop=scrollTop;renderPicker();
  }
  // Hovering Upgrade shows the next level: its machine in the picture and what it adds.
  function previewOnHover(card,item,button,img){

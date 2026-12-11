@@ -18,10 +18,13 @@ test('Settings → Save Game shows three slots, saves, confirms overwrite and re
   music.value='30';music.listeners.input();sfx.value='0';sfx.listeners.input();sfx.listeners.change();
   assert.deepEqual(volumes,{music:.3,sfx:0});assert.equal(previews,1,'changing SFX plays a preview sound');assert.equal(menu.active,true);
   dialog.querySelector('.audio-back').onclick();assert.equal(dialog.querySelector('.pause-main').hidden,false);
-  dialog.querySelector('.pause-exit').onclick();assert.equal(exited,1);
+  dialog.querySelector('.pause-exit').onclick();assert.equal(exited,0,'Exit asks first');assert.equal(dialog.querySelector('.pause-exit-confirm').hidden,false);assert.equal(dialog.querySelector('.pause-main').hidden,true);
+  dialog.querySelector('.pause-exit-no').onclick();assert.equal(exited,0);assert.equal(dialog.querySelector('.pause-main').hidden,false);assert.equal(dialog.querySelector('.pause-exit-confirm').hidden,true);
+  dialog.querySelector('.pause-exit').onclick();menu.resume();assert.equal(menu.active,true,'Esc on the confirm goes back to the menu');assert.equal(dialog.querySelector('.pause-exit-confirm').hidden,true);
+  dialog.querySelector('.pause-exit').onclick();dialog.querySelector('.pause-exit-yes').onclick();assert.equal(exited,1);
   dialog.querySelector('.pause-restart').onclick();assert.equal(restarted,1);assert.equal(menu.active,false);assert.equal(mode,'setup');
   menu.open();assert.equal(dialog.querySelector('.pause-save').hidden,false);dialog.querySelector('.pause-multiplayer').onclick();assert.equal(multiplayerOpened,1);assert.equal(menu.active,false);
-  menu.open();dialog.querySelector('.pause-exit').onclick();assert.equal(exited,2);
+  menu.open();dialog.querySelector('.pause-exit').onclick();dialog.querySelector('.pause-exit-yes').onclick();assert.equal(exited,2);
 
  }finally{Object.assign(globalThis,original)}
 });
@@ -33,5 +36,15 @@ test('Settings hides and ignores the Multiplayer button while multiplayer is swi
   const menu=createPauseMenu({canOpen:()=>true,onPause(){},onResume(){},onChange(){},getMode:()=>'setup',multiplayer:false,onMultiplayer:()=>opened++});
   menu.open();assert.equal(dialog.querySelector('.pause-multiplayer').hidden,true);
   dialog.querySelector('.pause-multiplayer').onclick();assert.equal(opened,0);assert.equal(menu.active,true);
+ }finally{Object.assign(globalThis,original)}
+});
+test('Exit to main menu leaves straight away when nothing is unsaved',()=>{
+ const original={document:globalThis.document,window:globalThis.window};let dialog,exited=0,unsaved=false;
+ function element(){const nodes=new Map();return{nodes,children:[],open:false,hidden:false,textContent:'',disabled:false,dataset:{},style:{setProperty(){}},setAttribute(){},focus(){},addEventListener(){},prepend(){},showModal(){this.open=true},close(){this.open=false},append(child){this.children.push(child)},replaceChildren(){this.children=[]},querySelector(key){if(key==='button'&&this.children.length)return this.children[0];if(!nodes.has(key))nodes.set(key,element());return nodes.get(key)}}}
+ try{
+  globalThis.window={addEventListener(){}};globalThis.document={activeElement:null,createElement:()=>element(),body:{append(el){dialog=el}}};
+  const menu=createPauseMenu({canOpen:()=>true,onPause(){},onResume(){},onChange(){},getMode:()=>'setup',hasUnsavedProgress:()=>unsaved,onExit:()=>exited++});
+  menu.open();dialog.querySelector('.pause-exit').onclick();assert.equal(exited,1,'saved game exits without asking');
+  unsaved=true;dialog.querySelector('.pause-exit').onclick();assert.equal(exited,1,'unsaved game asks first');assert.equal(dialog.querySelector('.pause-exit-confirm').hidden,false);
  }finally{Object.assign(globalThis,original)}
 });

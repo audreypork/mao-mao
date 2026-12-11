@@ -2,11 +2,13 @@ import {cupGlass} from './cup-glass.js?v=barista-handoff1';
 import {createCupDirt,createCupShell,CUP} from './cup-model.js?v=mystery-cup1';
 import {createContextGuidance} from './station-guidance.js?v=barista-handoff1';
 import * as THREE from 'three';
+import {addCloseupExit} from './closeup-x.js?v=x1';
+import {canonicalKey} from './controls.js?v=keys1';
 import {createCloseupGlow} from './closeup-glow.js?v=glow1';
 export function createSinkCloseup({state,refresh,clearInput,focusGame}){
  const root=document.createElement('div');root.className='station-closeup coffee-3d';root.hidden=true;
  root.innerHTML='<section class="coffee-focus" tabindex="-1" role="dialog" aria-modal="true" aria-label="Wash cup"><div class="coffee-scene"><canvas aria-label="Press the arrow on each coffee spot to scrub the cup clean"></canvas><div class="coffee-drop" hidden></div><div class="sink-key" hidden aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></div></div></section>';
- document.body.append(root);const canvas=root.querySelector('canvas'),focusTarget=root.querySelector('section'),ring=root.querySelector('.coffee-drop'),keycap=root.querySelector('.sink-key');
+ document.body.append(root);addCloseupExit(root,()=>close());const canvas=root.querySelector('canvas'),focusTarget=root.querySelector('section'),ring=root.querySelector('.coffee-drop'),keycap=root.querySelector('.sink-key');
  const guidance=createContextGuidance(root.querySelector('.coffee-scene'));
  let active=false,renderer,scene,camera,cup,cupShell,soapBottle,water,sinkRim,glow,sponge,stream,bubbles,spongeSuds,soapPump,soapStream,ripples,dirtyInside,dirtyLiquid,spots=[],puffs,drag=null,raf,last,plunging=false,soapTime=0,cleanTime=0,stroke=null,slipUntil=0,doneAt=0,shownSpot=-1;
  const home=new THREE.Vector3(-.15,.25,.75),spongeHome=new THREE.Vector3(1.49,.12,.58),rinseSpot=new THREE.Vector3(.35,-.12,.35),soapSpot=new THREE.Vector3(1.45,.22,-.20),ray=new THREE.Raycaster();
@@ -66,7 +68,7 @@ export function createSinkCloseup({state,refresh,clearInput,focusGame}){
   d.marks=d.marks.map((n,k)=>k===i?0:n);state.washRemaining=.4+d.marks.reduce((a,b)=>a+b,0)/SPOTS*1.6;stroke={dir,at:now,spot:i};
   cup.updateMatrixWorld(true);puffs.position.copy(cup.worldToLocal(spots[i].getWorldPosition(new THREE.Vector3())));puffs.userData.at=now;
   if(scrubbed())doneAt=now}
- root.addEventListener('keydown',e=>{const dir=KEYS[e.key.toLowerCase()];if(!dir)return;e.preventDefault();if(!e.repeat)press(dir)});
+ root.addEventListener('keydown',e=>{const dir=KEYS[canonicalKey(e.key)];if(!dir)return;e.preventDefault();if(!e.repeat)press(dir)});
  function frame(now){if(!active)return;const dt=Math.min(.05,(now-last)/1000);last=now;const dirty=state.sinkCup==='dirty',ready=scrubbed(),auto=(state.upgrades?.sink??0)>=1;
   if(dirty&&ready&&!plunging){plunging=true;doneAt=0}
   const rinsing=dirty&&ready&&plunging;

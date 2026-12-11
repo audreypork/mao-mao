@@ -1,15 +1,15 @@
 import {createRouteCache} from './performance-budget.js?v=performance1';
 import {staffRole} from './staff-roles.js';
-import {tickServer,tickWasher} from './staff-service.js?v=staff-spacing1';
-import {preparationCustomers} from './order-queue.js';
+import {tickServer,tickWasher} from './staff-service.js?v=free-counter1';
+import {preparationCustomers} from './order-queue.js?v=lesson-staff2';
 import {workerAreaSize,rollWorkerArea,squareWorkArea,inWorkArea} from './staff-area.js?v=recruit-rarity1';
 import {rollSpeed,rollSpecialty} from './recruit-rarity.js';
 import {canPassActors,CAT_CLEARANCE} from './player-movement.js?v=worker-counter-wages1';
-import {syncStaffOrders,canWorkDrink} from './staff-orders.js?v=dirty-handoff2';
+import {syncStaffOrders,canWorkDrink} from './staff-orders.js?v=lesson-staff2';
 import {startAutoMilk} from './milk.js?v=ready-milk1';
 import {addMatchaMilk} from './matcha.js?v=barista-handoff1';
 import {GRID,centerOf,occupied,tileAt} from './layout.js?v=counter-front1';
-import {bestShiftProfit} from './progression.js?v=barista-handoff1';
+import {bestShiftProfit} from './progression.js?v=tester3';
 import {ingredients,RECIPES,addIngredient,isColdMilkCup} from './recipes.js?v=barista-handoff1';
 import {machineSlotState,machineView} from './machines.js?v=machine-rewards1';
 export const BARISTA_WAGE=15;
@@ -144,7 +144,7 @@ function approach(layout,piece,rotation){
  if(!piece||piece.stored)return null;const [dx,dz]=directions[piece.kind==='counter'?piece.rotation??0:rotation??piece.rotation??0];const p={column:piece.column+dx,row:piece.row+dz};return openTile(layout,p)?p:null;
 }
 // Walking a square-to-square leg must keep a body's width from anyone standing nearby.
-function clearOfActor(a,b,actor){const dx=b.x-a.x,dz=b.z-a.z,l=dx*dx+dz*dz,t=l?Math.max(0,Math.min(1,((actor.x-a.x)*dx+(actor.z-a.z)*dz)/l)):0;return Math.hypot(a.x+dx*t-actor.x,a.z+dz*t-actor.z)>=(actor.clear??CAT_CLEARANCE)}
+function clearOfActor(a,b,actor){const dx=b.x-a.x,dz=b.z-a.z,l=dx*dx+dz*dz,t=l?Math.max(0,Math.min(1,((actor.x-a.x)*dx+(actor.z-a.z)*dz)/l)):0;return Math.hypot(a.x+dx*t-actor.x,a.z+dz*t-actor.z)>=(actor.clear??CAT_CLEARANCE)-.05}
 // Like canPassActors, but each actor may carry its own clearance (staff dogs are wider than a cat's footprint).
 function canPass(from,to,actors){return actors.every(o=>{const c=o.clear??CAT_CLEARANCE,dx=to.x-from.x,dz=to.z-from.z,l=dx*dx+dz*dz,t=l?Math.max(0,Math.min(1,((o.x-from.x)*dx+(o.z-from.z)*dz)/l)):0,start=Math.hypot(from.x-o.x,from.z-o.z),end=Math.hypot(to.x-o.x,to.z-o.z),near=Math.hypot(from.x+dx*t-o.x,from.z+dz*t-o.z);return near>=c-1e-8||(start<c&&end>start+1e-8&&near>=start-1e-8)})}
 export function staffPath(layout,position,destination,bounds=null,avoid=[]){
@@ -154,30 +154,53 @@ export function staffPath(layout,position,destination,bounds=null,avoid=[]){
  const start=tileAt(position.x,position.z);if(!openTile(layout,start))return null;
  const queue=[start],seen=new Map([[cellKey(start),null]]);let found=false;
  for(let i=0;i<queue.length;i++){const p=queue[i];if(cellKey(p)===cellKey(destination)){found=true;break}
-  for(const [dx,dz] of directions){const next={column:p.column+dx,row:p.row+dz},key=cellKey(next);if(openTile(layout,next)&&(avoid.every(actor=>clearOfActor(centerOf(p.column,p.row),centerOf(next.column,next.row),actor)))&&(within(next)||(!within(start)&&!within(p)))&&!seen.has(key)){seen.set(key,p);queue.push(next)}}
+  for(const [dx,dz] of directions){const next={column:p.column+dx,row:p.row+dz},key=cellKey(next);if(openTile(layout,next)&&(avoid.every(actor=>clearOfActor(p===start?position:centerOf(p.column,p.row),centerOf(next.column,next.row),actor)))&&(within(next)||(!within(start)&&!within(p)))&&!seen.has(key)){seen.set(key,p);queue.push(next)}}
  }
- if(!found)return null;const path=[];let at=destination;while(at){path.unshift(centerOf(at.column,at.row));at=seen.get(cellKey(at))}return path;
+ if(!found)return null;const path=[];let at=destination;while(at){path.unshift(centerOf(at.column,at.row));at=seen.get(cellKey(at))}
+ // Legs out of the first square were checked from where the worker really stands, so head straight there.
+ if(avoid.length&&path.length>1)path[0]={x:position.x,z:position.z};return path;
 }
 const routeCaches=new WeakMap();
 function prepareRoutes(layout){let cache=routeCaches.get(layout);if(!cache){cache=createRouteCache();routeCaches.set(layout,cache)}cache.prepare(layout,GRID.columns,GRID.rows);return cache}
 function workerPath(person,layout,target){if(!person.motion||!target)return null;const cache=routeCaches.get(layout)??prepareRoutes(layout);return cache.get(tileAt(person.motion.x,person.motion.z),target,person.workArea,()=>staffPath(layout,person.motion,target,person.workArea))}
 function unreachableTask(person){if(staffRole(person)!=='barista')return person.task?.destinationLabel??'Cannot reach work area';const phase=person.task?.phase;return phase==='fetch'||phase==='plan'?'Cannot reach cup':phase==='milk-fetch'?'Cannot reach milk fridge':phase==='return'?'No reachable space to put this down':'Cannot reach machine'}
-// Other staff, set per worker by tickStaff. Staff never walk into each other; a worker kept
-// waiting by staff for a while may squeeze past so two workers can't deadlock in a corridor.
-let staffActors=[];const STAFF_YIELD_SECONDS=4;export const STAFF_CLEARANCE=.85;
-// An idle worker steps into a free neighbouring square when a teammate is waiting to get past it.
-function makeWay(person,team,layout,dt,players){
- if(!person.motion)return false;const here=tileAt(person.motion.x,person.motion.z);
- const waiting=team.filter(o=>o!==person&&o.onDuty&&o.motion&&(o.staffWait??0)>.3&&Math.hypot(o.motion.x-person.motion.x,o.motion.z-person.motion.z)<GRID.size*1.5);
- if(!waiting.length&&!person.makingWay)return false;
- if(person.makingWay){const c=centerOf(person.makingWay.column,person.makingWay.row);if(Math.hypot(person.motion.x-c.x,person.motion.z-c.z)<.01){person.makingWay=null;return false}return walk(person,layout,person.makingWay,dt,players)}
- if(!person.makingWay){const options=directions.map(([dx,dz])=>({column:here.column+dx,row:here.row+dz})).filter(t=>openTile(layout,t)&&inWorkArea(person.workArea,t)).map(t=>{const c=centerOf(t.column,t.row);return{t,score:Math.min(...waiting.map(o=>Math.hypot(o.motion.x-c.x,o.motion.z-c.z)))}}).filter(o=>o.score>=STAFF_CLEARANCE).sort((a,b)=>b.score-a.score);
-  person.makingWay=options[0]?.t??null}
- return person.makingWay?walk(person,layout,person.makingWay,dt,players):false;
+// Other staff, set per worker by tickStaff. Staff never walk into each other. When one worker
+// is held up by another, the one in the way (or, if they block each other, the lower role and
+// then the later hire) steps into a free nearby square for a moment so both can carry on.
+let staffActors=[];export const STAFF_CLEARANCE=.85;export const EXCUSE_ME='Excuse me!';
+const GIVE_WAY_AFTER=.4,ASIDE_HOLD=1.2,ASIDE_TIMEOUT=3,SQUEEZE_AFTER=6,ROLE_RANK={server:0,washer:1,barista:2};
+function blockerOf(from,to,actors){return actors.find(o=>!canPass(from,to,[o]))}
+export function givesWay(a,b){const ra=ROLE_RANK[staffRole(a)],rb=ROLE_RANK[staffRole(b)];return ra!==rb?ra<rb:String(a.id)>String(b.id)}
+function asideTile(person,layout,team,from,keepClear=new Set()){
+ if(!person.motion)return null;const here=tileAt(person.motion.x,person.motion.z),others=team.filter(o=>o!==person&&o.onDuty&&o.motion);
+ const options=[];for(let dc=-2;dc<=2;dc++)for(let dr=-2;dr<=2;dr++){const d=Math.abs(dc)+Math.abs(dr);if(!d||d>2)continue;const t={column:here.column+dc,row:here.row+dr};if(!openTile(layout,t)||keepClear.has(cellKey(t)))continue;
+  const c=centerOf(t.column,t.row),room=Math.min(...others.map(o=>Math.hypot(o.motion.x-c.x,o.motion.z-c.z)));if(room<STAFF_CLEARANCE+.1)continue;
+  if(!staffPath(layout,person.motion,t,null,others.map(o=>({x:o.motion.x,z:o.motion.z,clear:STAFF_CLEARANCE}))))continue;options.push({t,score:Math.hypot(from.motion.x-c.x,from.motion.z-c.z)-d*.3})}
+ return options.sort((a,b)=>b.score-a.score)[0]?.t??null;
+}
+function resolveStaffBlocks(team,layout){
+ for(const a of team){if(!a.blockedBy||(a.staffWait??0)<GIVE_WAY_AFTER||a.stepAside)continue;const b=team.find(p=>p.id===a.blockedBy);if(!b||b.stepAside)continue;
+  const mutual=b.blockedBy===a.id,first=mutual&&givesWay(a,b)?a:b,second=first===a?b:a;
+  for(const [mover,from] of mutual?[[first,second],[second,first]]:[[b,a]]){
+   // Never step aside onto the route the other worker is trying to take.
+   const route=from.blockedTarget?staffPath(layout,from.motion,from.blockedTarget,from.workArea)??[]:[],keepClear=new Set(route.map(p=>cellKey(tileAt(p.x,p.z))));
+   const tile=asideTile(mover,layout,team,from,keepClear);if(tile){mover.stepAside={tile,time:ASIDE_TIMEOUT,hold:ASIDE_HOLD};a.staffWait=0;break}}
+ }
+}
+// An idle barista drifts back to the front of its own machine, out of everyone else's way.
+function returnHome(kitchen,layout,person,dt,players){
+ const machine=kitchen.stations.find(m=>m.id===person.machineId&&m.counter),home=approach(layout,layout.find(p=>p.id===machine?.counter),machine?.rotation);if(!home||!person.motion)return false;
+ const c=centerOf(home.column,home.row);if(Math.hypot(person.motion.x-c.x,person.motion.z-c.z)<.01)return false;person.workArea=staffWorkArea(kitchen,layout,person);
+ const moved=walk(person,layout,home,dt,players);if(!moved&&person.blocked===EXCUSE_ME)person.blocked=null;return moved;
+}
+function stepAside(person,layout,dt,players){
+ const s=person.stepAside,c=centerOf(s.tile.column,s.tile.row);s.time-=dt;
+ if(Math.hypot(person.motion.x-c.x,person.motion.z-c.z)<.01)s.hold-=dt;else walk(person,layout,s.tile,dt,players);
+ if(s.hold<=0||s.time<=0)person.stepAside=null;person.blocked=null;return true;
 }
 function walk(person,layout,target,dt,players,reach=0,staff=staffActors){
  const everyone=[...players,...staff];
- const path=(reach?staffPath(layout,person.motion,target,person.workArea,everyone):null)??workerPath(person,layout,target);if(!path){person.blocked=unreachableTask(person);return false}
+ const path=(everyone.length?staffPath(layout,person.motion,target,person.workArea,everyone):null)??workerPath(person,layout,target);if(!path){person.blocked=unreachableTask(person);return false}
  if(target.point)path.push({x:target.point.x,z:target.point.z});
  const destination=target.point??centerOf(target.column,target.row);if(reach&&Math.hypot(person.motion.x-destination.x,person.motion.z-destination.z)<=reach+1e-4)return true;
  // Recenter only along the current corridor, never cut diagonally through a corner.
@@ -186,9 +209,12 @@ function walk(person,layout,target,dt,players,reach=0,staff=staffActors){
  for(const point of path){const dx=point.x-person.motion.x,dz=point.z-person.motion.z,distance=Math.hypot(dx,dz);if(distance<.001)continue;if(budget<=0)return false;
   const amount=Math.min(Math.max(0,distance-(point===path[path.length-1]?reach:0)),budget),x=person.motion.x+dx/distance*amount,z=person.motion.z+dz/distance*amount;
   if(!canPass(person.motion,{x,z},everyone)){if(reach&&Math.hypot(person.motion.x-destination.x,person.motion.z-destination.z)<=GRID.size*.75)return true;
-   const yieldPast=canPassActors(person.motion,{x,z},players)&&(person.staffWait=(person.staffWait??0)+Math.max(0,dt))>STAFF_YIELD_SECONDS;
-   if(!yieldPast){person.blocked=unreachableTask(person)+' — someone is in the way';return false}}
-  else person.staffWait=0;
+   const staffBlock=canPassActors(person.motion,{x,z},players)?blockerOf(person.motion,{x,z},staff):null;
+   // A teammate standing at the spot: reach in from beside them instead of waiting.
+   if(staffBlock&&Math.hypot(person.motion.x-destination.x,person.motion.z-destination.z)<=GRID.size*.75)return true;
+   if(staffBlock){person.blockedBy=staffBlock.id;person.blockedTarget=target;person.staffWait=(person.staffWait??0)+Math.max(0,dt)}
+   // Last resort if nobody can step aside: squeeze past rather than wait forever.
+   if(!staffBlock||person.staffWait<=SQUEEZE_AFTER){person.blocked=EXCUSE_ME;return false}}
   person.motion.angle=Math.atan2(dx,dz);person.motion.x=x;person.motion.z=z;person.moving=true;budget-=amount;if(amount<distance)return false;
  }
  return true;
@@ -233,8 +259,9 @@ function prepDirtyMilk(kitchen,machine,recipe,drink){
 function hotMilkNeeded(recipe,drink){const target=RECIPES[recipe],parts=ingredients(drink);return target?.includes('milk')&&!target.includes('ice')&&parts&&!parts.includes('milk')&&target.filter(i=>i!=='milk').every(i=>parts.includes(i))}
 export function tickStaff(kitchen,customers,dt,lockedIds=[],extraHeld=null,layout=[],players=[]){
  if(!layout.length||dt<=0)return false;prepareRoutes(layout);let changed=false;const team=staffMembers(kitchen),drinks=syncStaffOrders(kitchen,customers,team,extraHeld);
- for(const person of team){person.moving=false;person.blocked=null;staffActors=team.filter(p=>p!==person&&p.present&&p.motion&&p.onDuty).map(p=>({x:p.motion.x,z:p.motion.z,clear:STAFF_CLEARANCE}));if(!person.onDuty)continue;
+ for(const person of team){person.moving=false;person.blocked=null;if(!person.blockedBy)person.staffWait=0;person.blockedBy=null;staffActors=team.filter(p=>p!==person&&p.present&&p.motion&&p.onDuty).map(p=>({id:p.id,x:p.motion.x,z:p.motion.z,clear:STAFF_CLEARANCE}));if(!person.onDuty)continue;
   person.motion??=staffPosition(kitchen,layout,person);if(!person.motion)continue;
+  if(person.stepAside&&staffRole(person)!=='barista'){person.workArea=null;changed=stepAside(person,layout,dt,players)||changed;continue}
   if(staffRole(person)!=='barista'){
    person.workArea=staffWorkArea(kitchen,layout,person);
    const context={kitchen,customers,person,dt,lockedIds,layout,drinks,team,approach,workerPath,facePiece,others:staffActors,walk:(target)=>walk(person,layout,target,dt,players,.05)};
@@ -250,11 +277,12 @@ export function tickStaff(kitchen,customers,dt,lockedIds=[],extraHeld=null,layou
   let ticket=drinks.find(d=>d.id===person.task?.drinkId);
   if(person.task&&!ticket&&person.task.phase!=='return'){if(person.held)person.task.phase='return';else person.task=null}
   if(!person.task){ticket=drinks.find(d=>canWorkDrink(d,person,kitchen));if(ticket){ticket.owner=person.id;person.task={recipe:ticket.recipe,drinkId:ticket.id,job:person.job,phase:'plan'}}}
-  if(!person.task){if(icedBlocked)person.blocked=icedBlocked;changed=makeWay(person,team,layout,dt,players)||changed;continue}
-  person.makingWay=null;
+  if(person.stepAside){person.workArea=null;changed=stepAside(person,layout,dt,players)||changed;continue}
+  if(!person.task){if(icedBlocked)person.blocked=icedBlocked;changed=returnHome(kitchen,layout,person,dt,players)||changed;continue}
   changed=workStation(kitchen,customers,person,Math.max(0,dt),lockedIds,extraHeld,layout,players,ticket)||changed;
   if(ticket&&!person.task)ticket.owner=null;
  }
+ resolveStaffBlocks(team.filter(p=>p.onDuty&&p.motion),layout);
  return changed;
 }
 function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,players,ticket){

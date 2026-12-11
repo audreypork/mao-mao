@@ -1,6 +1,6 @@
 import {createMachine,bindMachineAliases} from './machines.js?v=machine-rewards1';
-import {unlockedByProfit} from './progression.js?v=barista-handoff1';
-import {deliverFriendFridge} from './friend-gift.js?v=gift-check1';
+import {unlockedByProfit} from './progression.js?v=tester3';
+import {deliverFriendFridge} from './friend-gift.js?v=tester3';
 import {deliverIceDispenser} from './ice-dispenser.js?v=gift-check1';
 // Ownership may drop to zero; unlocks and claimed gifts never do.
 export function grantMachineRewards(kitchen,layout,round){
