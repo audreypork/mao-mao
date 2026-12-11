@@ -124,13 +124,14 @@ export function createProfileIdle(rig,random=Math.random){
  const head=rig.head,tail=rig.tail,ears=(rig.ears??[]).filter(Boolean),setOpen=rig.setExpression?.setOpen;
  const base={hx:head.rotation.x,hy:head.rotation.y,hz:head.rotation.z,tz:tail.rotation.z,ty:tail.rotation.y,ex:ears.map(e=>e.rotation.x),ez:ears.map(e=>e.rotation.z)};
  const spring=()=>({x:0,v:0,step(target,dt,k,d){this.v+=((target-this.x)*k-this.v*d)*dt;this.x+=this.v*dt;return this.x}});
- const yaw=spring(),pitch=spring(),roll=spring(),earSwing=ears.map(()=>spring()),earLift=ears.map(()=>spring());
- const seed=random()*100;let time=0,next=.8,goal=[.22,0,0],blink=-1,blinkLen=.4,second=-1,tailPhase=random()*6;
+ const yaw=spring(),pitch=spring(),roll=spring();pitch.x=-.065;const earSwing=ears.map(()=>spring()),earLift=ears.map(()=>spring());
+ const seed=random()*100;let time=0,next=.8,goal=[.22,-.065,0],blink=-1,blinkLen=.4,second=-1,tailPhase=random()*6;
  const between=(a,b)=>a+(b-a)*random();
  function newGoal(){
   // Mostly toward the player (positive yaw), sometimes a small look away; the head tilts a touch into the turn.
-  const big=random()<.6,y=big?between(-.12,.38):goal[0]+between(-.1,.1),p=big?between(-.09,.06):goal[1]+between(-.04,.04);
-  goal=[Math.max(-.14,Math.min(.4,y)),p,(y-goal[0])*.25+between(-.05,.05)];
+  // Pitch stays a touch upward and roll stays small, so his chin never dips behind the bow tie (auds, Dec 12).
+  const big=random()<.6,y=big?between(-.08,.38):goal[0]+between(-.1,.1),p=big?between(-.1,-.05):goal[1]+between(-.02,.02);
+  goal=[Math.max(-.08,Math.min(.4,y)),Math.max(-.1,Math.min(-.05,p)),Math.max(-.05,Math.min(.05,(y-goal[0])*.15+between(-.02,.02)))];
   if(big&&random()<.8){blink=0;blinkLen=between(.32,.46);second=random()<.2?blinkLen+.12:-1}
   next=time+(big?between(2,4.6):between(.9,1.8));
  }
@@ -138,7 +139,7 @@ export function createProfileIdle(rig,random=Math.random){
   const real=Math.max(0,Math.min(dt,.05));dt=real*PACE;time+=dt;
   if(time>=next)newGoal();
   // A slow, never-quite-still drift on top of the glance target.
-  const t=time+seed,drift=[Math.sin(t*.53)*.025+Math.sin(t*1.31)*.01,Math.sin(t*.41+2)*.018,Math.sin(t*.37+4)*.03];
+  const t=time+seed,drift=[Math.sin(t*.53)*.025+Math.sin(t*1.31)*.01,Math.sin(t*.41+2)*.012,Math.sin(t*.37+4)*.015];
   const hy=yaw.step(goal[0]+drift[0],dt,34,7.5),hx=pitch.step(goal[1]+drift[1],dt,30,7),hz=roll.step(goal[2]+drift[2],dt,22,6);
   head.rotation.y=base.hy+hy;head.rotation.x=base.hx+hx;head.rotation.z=base.hz+hz;
   // Floppy ears trail the head a moment, then settle.
