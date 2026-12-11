@@ -27,9 +27,9 @@ export function tallyTimes(steps){
 const JITTER=[[-3,-2.5],[3,2],[-2,-2],[4,2.5],[-3,-1.5],[2,2.5],[-4,-2],[3,1.5]];
 function stampLetters(target,text){target.replaceChildren();[...text].forEach((ch,i)=>{const letter=document.createElement('i');letter.textContent=ch;const [turn,lift]=JITTER[i%JITTER.length];letter.style.transform=`translateY(${lift}px) rotate(${turn}deg)`;target.append(letter)})}
 const easeOut=t=>1-Math.pow(1-t,3);
-export function createShiftSummary({onOK,createCelebration,getPlayer,getCafeName,onTally,onGoal}={}){
+export function createShiftSummary({onOK,createCelebration,getPlayer,onTally,onGoal}={}){
  const dialog=document.createElement('dialog');dialog.className='shift-summary';dialog.setAttribute('aria-labelledby','shift-summary-title');
- dialog.innerHTML=`<div class="shift-stage" aria-hidden="true"></div><h2 id="shift-summary-title"></h2><div class="shift-goal"><div class="shift-goal-numbers"><strong></strong><span></span></div><div class="shift-goal-track" role="progressbar" aria-label="Shift goal"><span></span><i class="shift-goal-star">${STAR}</i></div></div><div class="shift-receipt-paper"><div class="shift-receipt-head"><b></b><span></span></div><div class="shift-receipt"></div><p class="shift-receipt-total"><span class="stamp-word"></span><strong class="stamp-word"></strong></p></div><button type="button"></button>`;
+ dialog.innerHTML=`<div class="shift-stage" aria-hidden="true"></div><h2 id="shift-summary-title"></h2><div class="shift-goal"><div class="shift-goal-numbers"><strong></strong><span></span></div><div class="shift-goal-track" role="progressbar" aria-label="Shift goal"><span></span><i class="shift-goal-star">${STAR}</i></div></div><div class="shift-receipt-paper"><div class="shift-receipt"></div><p class="shift-receipt-total"><span class="stamp-word"></span><strong class="stamp-word"></strong></p></div><button type="button"></button>`;
  document.body.append(dialog);dialog.addEventListener('cancel',event=>event.preventDefault());
  let celebration=null,timers=[],frame=0;const reduced=()=>globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches??false;
  const stopTally=()=>{for(const id of timers)clearTimeout(id);timers=[];if(frame)globalThis.cancelAnimationFrame?.(frame);frame=0};
@@ -43,8 +43,6 @@ export function createShiftSummary({onOK,createCelebration,getPlayer,getCafeName
   const amount=dialog.querySelector('.shift-goal-numbers strong'),track=dialog.querySelector('.shift-goal-track'),fill=track.querySelector('span'),star=track.querySelector('.shift-goal-star');
   const rows=steps.map(step=>{const p=document.createElement('p');p.className='tally-row'+(step.cost?' tally-cost':'');const label=document.createElement('span'),value=document.createElement('strong');label.textContent=step.name;if(step.count){const qty=document.createElement('em');qty.textContent='×'+step.count;label.append(qty)}value.textContent=step.amount;p.append(label,value);body.append(p);return p});
   const totalRow=dialog.querySelector('.shift-receipt-total');totalRow.classList.remove('is-in');totalRow.parentElement?.classList.remove('is-stamped');stampLetters(totalRow.querySelector('span'),'Total');stampLetters(totalRow.querySelector('strong'),money(receipt.profit)+'!');totalRow.setAttribute('aria-label','Total '+money(receipt.profit));
-  dialog.querySelector('.shift-receipt-head b').textContent=getCafeName?.()||'Your café';
-  dialog.querySelector('.shift-receipt-head span').textContent=round.number?'Shift '+round.number:'Today';
   let lit=false,displayed=0;
   const paint=value=>{displayed=value;const percent=percentOf(value);amount.textContent=money(value);fill.style.width=percent+'%';star.style.left=percent+'%';
    const reached=passed&&target>0&&value>=target;if(reached!==lit){lit=reached;star.classList.toggle('is-lit',reached);if(reached)onGoal?.()}};
