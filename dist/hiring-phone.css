@@ -413,6 +413,16 @@
 .hiring-redesign .candidate-hired-tag{position:absolute;top:10px;right:12px;padding:3px 10px 4px;border-radius:12px;background:#5e855a;color:#fffaf0;font:var(--weight-heading,600) 13px/16px var(--font-heading);letter-spacing:var(--tracking-heading,-.05em)}
 /* After the shift's one hire, the Hire button goes away and a quiet line sits under the heading, clear of the close button. */
 .hiring-redesign .staff-hire-note{margin:-28px 0 0;font-size:15px;line-height:20px;color:#6f8a68}
+/* After the shift's hire, the rule gets a thin cross-out and a tick (auds, Dec 12); line stays thin so the text reads */
+.hiring-redesign .staff-hire-note{display:flex;align-items:center;gap:6px}
+.hiring-redesign .hire-note-text{position:relative}
+.hiring-redesign .hire-note-text::after{content:"";position:absolute;left:-2px;right:-2px;top:55%;height:1.25px;border-radius:1px;background:#6f8a6899;transform:scaleX(0);transform-origin:left}
+.hiring-redesign .hire-note-tick{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:10px;line-height:1;font-weight:600;color:#fff;background:#557854;transform:scale(0)}
+.hiring-redesign .staff-hire-note.done .hire-note-text::after{animation:hire-note-strike .35s .25s both ease-out}
+.hiring-redesign .staff-hire-note.done .hire-note-tick{animation:hire-note-tick .3s .55s both cubic-bezier(.2,1.6,.4,1)}
+@keyframes hire-note-strike{to{transform:scaleX(1)}}
+@keyframes hire-note-tick{to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.hiring-redesign .staff-hire-note.done .hire-note-text::after,.hiring-redesign .staff-hire-note.done .hire-note-tick{animation:none;transform:none}}
 /* Staff deal in one by one when the Next shift sheet opens (auds, Dec 12) */
 .hiring-redesign .staff-sheet.arriving .staff-row{animation:friend-arrival .32s calc(var(--i,0)*70ms + 90ms) both cubic-bezier(.2,.8,.3,1.2)}
 @media(prefers-reduced-motion:reduce){.hiring-redesign .staff-sheet.arriving .staff-row{animation:none}}
