@@ -14,7 +14,7 @@
 .start-mug-cup{position:absolute;inset:0;z-index:1;display:grid;place-items:center;padding-bottom:12px;border-radius:18px 18px 50px 50px;background:var(--mug);filter:drop-shadow(14px -4px 16px #4b3a2a38);transition:background .2s,filter .3s}
 #startRound:not(:disabled):hover .start-mug-cup,#startRound:focus-visible .start-mug-cup{background:var(--mug-hover)}
 .start-mug-label{font:var(--weight-heading) 44px/1 var(--font-heading);--tracking:var(--tracking-heading);letter-spacing:-.05em}
-.start-mug-handle{position:absolute;right:-38px;top:20px;width:40px;height:56px;box-sizing:border-box;border:13px solid var(--mug);border-left:0;border-radius:0 26px 26px 0;transition:border-color .2s}
+.start-mug-handle{position:absolute;right:-38px;top:20px;width:52px;height:56px;box-sizing:border-box;border:13px solid var(--mug);border-left:0;border-radius:0 26px 26px 0;transition:border-color .2s}
 #startRound:not(:disabled):hover .start-mug-handle,#startRound:focus-visible .start-mug-handle{border-color:var(--mug-hover)}
 /* The player's cat waits inside the mug and pops up on hover, smiling on press */
 .start-mug-cat{position:absolute;z-index:0;left:22px;bottom:96px;width:176px;height:117px;background:var(--mug-cat) center bottom/contain no-repeat;transform:translateY(96px);transition:transform .4s cubic-bezier(.34,1.8,.5,1);pointer-events:none}

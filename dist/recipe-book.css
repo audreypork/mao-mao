@@ -50,3 +50,12 @@
 body.round-playing .money-controls #openRecipes{display:none}
 
 
+/* Settings gear (auds, Dec 11): a big plain gear in the top right, like the title screen's. Still lives
+   in .money-controls so it hides with the rest of the HUD during shifts and first setup. */
+.money-controls #openSettings.hud-gear{position:fixed;top:28px;right:32px;order:0;display:grid;place-items:center;width:64px;height:64px;min-height:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:#684833;cursor:pointer;pointer-events:auto}
+.money-controls #openSettings.hud-gear svg{display:block;width:52px;height:52px;margin:auto;fill:currentColor;stroke:none;filter:drop-shadow(0 3px 0 #4a3222);transition:transform .5s cubic-bezier(.34,1.8,.5,1),color .2s}
+.money-controls #openSettings.hud-gear:hover{background:none;transform:none}
+.money-controls #openSettings.hud-gear:hover svg{transform:rotate(67.5deg) scale(1.06);color:#7a5640}
+.money-controls #openSettings.hud-gear:active svg{transform:rotate(100deg) scale(.88);transition-duration:.1s}
+.money-controls #openSettings.hud-gear:focus{outline:none}.money-controls #openSettings.hud-gear:focus-visible svg{color:#7a5640;transform:scale(1.08)}
+@media(prefers-reduced-motion:reduce){.money-controls #openSettings.hud-gear svg{transition:color .2s}}
