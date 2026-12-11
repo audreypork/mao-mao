@@ -412,7 +412,10 @@
 .hiring-redesign .candidate-card.locked{opacity:.5}
 .hiring-redesign .candidate-hired-tag{position:absolute;top:10px;right:12px;padding:3px 10px 4px;border-radius:12px;background:#5e855a;color:#fffaf0;font:var(--weight-heading,600) 13px/16px var(--font-heading);letter-spacing:var(--tracking-heading,-.05em)}
 /* After the shift's one hire, the Hire button goes away and a quiet line sits under the heading, clear of the close button. */
-.hiring-redesign .staff-hire-note{margin:-14px 0 0;font-size:15px;line-height:20px;color:#6f8a68}
+.hiring-redesign .staff-hire-note{margin:-28px 0 0;font-size:15px;line-height:20px;color:#6f8a68}
+/* Staff deal in one by one when the Next shift sheet opens (auds, Dec 12) */
+.hiring-redesign .staff-sheet.arriving .staff-row{animation:friend-arrival .32s calc(var(--i,0)*70ms + 90ms) both cubic-bezier(.2,.8,.3,1.2)}
+@media(prefers-reduced-motion:reduce){.hiring-redesign .staff-sheet.arriving .staff-row{animation:none}}
 .hiring-redesign .recruit-page h2{margin-bottom:0}
 .hiring-redesign .recruit-limit{margin:-6px 0 6px;font-size:15px;line-height:20px;color:#6f8a68}
 /* Role line above the profile blurb: "Barista" then "Mochi can make drinks at any station" (auds, Dec 11) */
@@ -425,17 +428,18 @@
 .hiring-redesign .phone-page{padding-right:8px;margin-right:-8px;padding-bottom:8px;margin-bottom:-8px}
 /* Phone shell (auds, Dec 11, option C minus the home button): chunky sage toy phone with a top speaker
    slot, a solid edge underneath and a slight tilt, like the clipboard pause menu. Screen sits inside. */
-.hiring-redesign.cafe-phone-dialog{overflow:visible;padding:60px 16px 34px;background:none;max-height:none;animation:phone-float 4.6s ease-in-out infinite;transform:rotate(-2deg)}
-.hiring-redesign .phone-shell{position:absolute;inset:0;z-index:1;border-radius:58px;background:linear-gradient(160deg,#b4ccb3,#9fb9a0);box-shadow:inset 0 0 0 3px #c6d9c3,0 14px 0 #7f9c84,0 28px 44px #1e2f2244;pointer-events:none}
+.hiring-redesign.cafe-phone-dialog{overflow:visible;padding:60px 16px 34px;background:none;max-height:none;animation:phone-float 4.6s ease-in-out infinite;transform:perspective(1600px) rotate(-3deg) rotateY(16deg) rotateX(8deg)}
+.hiring-redesign .phone-shell{position:absolute;inset:0;z-index:1;border-radius:58px;background:linear-gradient(160deg,#b4ccb3,#9fb9a0);box-shadow:inset 0 0 0 3px #c6d9c3,inset 4px -4px 0 #a3bda3,-0.9px 0.9px 0 #8fac90,-1.9px 1.9px 0 #8daa8e,-2.8px 2.8px 0 #8aa78c,-3.7px 3.7px 0 #88a58a,-4.6px 4.6px 0 #85a287,-5.6px 5.6px 0 #83a085,-6.5px 6.5px 0 #809d83,-7.4px 7.4px 0 #7e9b81,-8.4px 8.4px 0 #7b987f,-9.3px 9.3px 0 #79967d,-10.2px 10.2px 0 #76937a,-11.1px 11.1px 0 #749178,-12.1px 12.1px 0 #718e76,-13px 13px 0 #6f8c74,-21px 26px 44px #1e2f2244;pointer-events:none}
 .hiring-redesign .staffing-phone{position:relative;z-index:2}
 /* Your cat's paw holds the phone from behind, reaching in from the bottom right (auds, Dec 11) */
-.hiring-redesign .phone-paw{position:absolute;z-index:0;left:-84px;top:211px;width:1260px;height:1260px;max-width:none;pointer-events:none;filter:drop-shadow(6px 10px 14px #1e2f2240)}
+.hiring-redesign .phone-paw{position:absolute;z-index:0;left:-84px;top:211px;width:1400px;height:1400px;max-width:none;pointer-events:none;filter:drop-shadow(6px 10px 14px #1e2f2240)}
 /* A teeny float so the phone feels held, not pinned (auds, Dec 11) */
-@keyframes phone-float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(-1.7deg)}}
+/* Turned a little to the left so its solid side edge shows (auds picked option B, Dec 12) */
+@keyframes phone-float{0%,100%{transform:translateY(0) perspective(1600px) rotate(-3deg) rotateY(16deg) rotateX(8deg)}50%{transform:translateY(-4px) perspective(1600px) rotate(-2.7deg) rotateY(16deg) rotateX(8deg)}}
 .hiring-redesign .phone-shell::before{content:"";position:absolute;left:50%;top:28px;width:62px;height:8px;margin-left:-31px;border-radius:6px;background:#7f9c84}
 .hiring-redesign .staffing-phone{border:0;border-radius:22px;height:min(640px,calc(100dvh - 150px));box-shadow:inset 0 3px 0 #dfe8d2}
 .hiring-redesign .phone-island{visibility:hidden}
-@media(prefers-reduced-motion:reduce){.hiring-redesign.cafe-phone-dialog{transform:rotate(-2deg);animation:none}}
+@media(prefers-reduced-motion:reduce){.hiring-redesign.cafe-phone-dialog{transform:perspective(1600px) rotate(-3deg) rotateY(16deg) rotateX(8deg);animation:none}}
 
 /* Welcome = Polaroid (auds, Dec 11): Olive's new staff photo, taped up. Replaces the star burst, rays, confetti and floating hearts.
    Inset well clear of the phone's edges. */

@@ -61,7 +61,7 @@ import {customerOrderArt} from './customer-order-art.js?v=barista-handoff1';
 import {orderDrinkPortrait} from './order-drink-portrait.js?v=order-bubble1';
 import {createOrderRail} from './order-rail.js?v=rail2';
 import {outputArt} from './station-output.js?v=barista-handoff1';
-import {createPhone} from './phone.js?v=escback1';
+import {createPhone} from './phone.js?v=deal1';
 import {createHiringCelebration,createStaffPose,renderPlayerPaw} from './hiring-celebration.js?v=idle-gaps1';
 let phone=null,machinePop=null,exterminator=null;
 import {createMatchaUnlock} from './matcha-unlock.js?v=unlock-book1';
@@ -1048,7 +1048,7 @@ phone=createPhone({savedState:savedGame?.phone,getState:()=>({round,money:custom
 touchControls=createTouchControls({onAction:performAction,onDash:performDash});
 refreshCups();syncStations();
 pauseMenu=createPauseMenu({
- canOpen:()=>gameStarted&&!cafeNaming.active&&!saveMenu?.active&&$('loading').hidden&&!catCustomisation.active&&!shop?.active&&!stationCloseups?.active,
+ canOpen:()=>gameStarted&&!cafeNaming.active&&!saveMenu?.active&&$('loading').hidden&&!catCustomisation.active&&!shop?.active&&!stationCloseups?.active&&!phone?.active,
  onPause:()=>{showGoalOverPause();stationCloseups.close();if(edit.dragging)cancelPieceDrag();clearInput();cafeAudio.stopPhoneRing();syncShiftMusic(true)},
  getMode:()=>round.phase==='playing'?'playing':'setup',
  isMuted:()=>cafeAudio.muted,

@@ -32,3 +32,8 @@ test('Esc on a staff profile goes back to the team instead of closing the phone'
   assert.equal(ui.dialog.open,false);
  }finally{h.restore()}
 });
+
+test('Next shift always says the hiring rule in auds\'s words, right under the heading',async()=>{
+ const src=(await import('node:fs')).readFileSync(new URL('../dist/phone.js',import.meta.url),'utf8');
+ assert.match(src,/<h2>Next shift<\/h2>.*?<\/div><p class="staff-hire-note">Make 1 new hire per shift<\/p>/);
+});
