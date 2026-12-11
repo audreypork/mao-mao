@@ -40,5 +40,35 @@ function headBandana(rig,color){
  parts.restore=()=>head.traverse(o=>{if(o.name==='dog-ear'&&o.userData.bandanaRest!==undefined)o.position.x=o.userData.bandanaRest});
  return parts}
 
-export const STAFF_WEAR=['bandana'];
-export function addStaffWear(rig,kind,color){if(rig.staffWear){for(const o of rig.staffWear)o.removeFromParent();rig.staffWear.restore?.()}rig.staffWear=kind==='bandana'?headBandana(rig,color):[];return rig}
+// Shared cream polka dots, placed on a flat cloth piece in its own coordinates.
+function dots(parent,points,size=.016,z=.02){const geometry=new THREE.SphereGeometry(1,12,8),material=mat('#f3e7cf');for(const [x,y] of points){const d=new THREE.Mesh(geometry,material);d.position.set(x,y,z);d.scale.set(size,size,.005);parent.add(d)}}
+const neckGroup=rig=>{const body=rig.body.getObjectByName('cat-physique')??rig.body,g=new THREE.Group();g.position.set(0,.955,0);body.add(g);return g};
+
+// Dog bandana: the classic pet bandana, a dotted triangle knotted round the neck with the point over the chest.
+function neckBandana(rig,color){
+ const g=neckGroup(rig);
+ const roll=add(g,new THREE.TorusGeometry(.22,.04,14,40),color);roll.rotation.x=Math.PI/2;roll.scale.set(1.06,.9,1);
+ const flap=new THREE.Group();flap.position.set(0,-.02,.225);flap.rotation.x=-.2;g.add(flap);
+ add(flap,cloth(rounded([[-.27,0],[.27,0],[0,-.30]],.05),.012,.016),color);
+ dots(flap,[[-.17,-.05],[0,-.05],[.17,-.05],[-.085,-.12],[.085,-.12],[0,-.19]],.017,.026);
+ return[g]}
+
+// Bow tie: two soft dotted wings and a knot at the collar, like café waiting staff.
+function bowTie(rig,color){
+ const g=neckGroup(rig),bow=new THREE.Group();bow.position.set(0,-.045,.24);bow.rotation.x=-.25;bow.scale.setScalar(1.45);g.add(bow);
+ for(const s of[-1,1]){const wing=add(bow,cloth(rounded([[0,-.04],[0,.04],[.15,.085],[.15,-.085]],.04),.03,.02),color);wing.scale.x=s;
+  dots(wing,[[.07,.03],[.105,-.035],[.05,-.04]],.013,.04)}
+ oval(bow,color,0,0,.02,.045,.05,.04);
+ return[g]}
+
+// Collar and tag: a soft collar with a round name tag, so staff read as the café's own dogs.
+function collarTag(rig,color){
+ const g=neckGroup(rig);
+ const band=add(g,new THREE.TorusGeometry(.215,.035,14,40),color);band.rotation.x=Math.PI/2;band.scale.set(1.06,.9,1);
+ const ring=add(g,new THREE.TorusGeometry(.022,.007,8,20),'#d9b56d',0,-.035,.245);
+ const tag=add(g,new THREE.CylinderGeometry(.08,.08,.018,32),'#e2bd6e',0,-.12,.25);tag.rotation.x=Math.PI/2-.2;
+ add(g,new THREE.CylinderGeometry(.046,.046,.004,24),'#f3e7cf',0,-.12,.262).rotation.x=Math.PI/2-.2;
+ return[g]}
+
+export const STAFF_WEAR=['bandana','neck-bandana','bow-tie','collar-tag'];
+export function addStaffWear(rig,kind,color){if(rig.staffWear){for(const o of rig.staffWear)o.removeFromParent();rig.staffWear.restore?.()}rig.staffWear=({bandana:headBandana,'neck-bandana':neckBandana,'bow-tie':bowTie,'collar-tag':collarTag})[kind]?.(rig,color)??[];return rig}

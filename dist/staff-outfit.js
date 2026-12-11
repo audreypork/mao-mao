@@ -3,6 +3,7 @@
 import {cleanLook} from './cat-customisation.js?v=cat-customiser9';
 export const STAFF_COLOUR='denim';
 const FURS=['ginger','cream','grey','chocolate','black','white'];
+const WEAR='neck-bandana';
 export function staffLook(person){
- return cleanLook({fur:FURS[(person?.face??0)%6],shirt:'cream',apron:'charcoal',pants:'charcoal',shoes:'charcoal',accessory:'none',wear:'bandana',wearColour:STAFF_COLOUR});
+ return cleanLook({fur:FURS[(person?.face??0)%6],shirt:'cream',apron:'charcoal',pants:'charcoal',shoes:'charcoal',accessory:'none',wear:WEAR,wearColour:STAFF_COLOUR});
 }
