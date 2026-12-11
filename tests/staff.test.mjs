@@ -10,9 +10,9 @@ import {createPhone,HIRING_LINE} from '../dist/phone.js';
 import {phoneHarness} from './helpers/phone-dom.mjs';
 const round={phase:'finished',earned:100};
 function kitchen(){const k=initialStations();migrateMachines(k);k.stations.push(createMachine('coffee','coffee-2',{counter:'counter-2'}),createMachine('matcha','matcha',{counter:'counter-4'}));return k}
-test('one hire per shift respects wages and assigned machine capacity',()=>{
+test('one hire per shift respects assigned machine capacity, even when short on cash',()=>{
  const k=kitchen(),r={...round,shiftsCompleted:0};assert.equal(hireBarista(k,{phase:'finished',earned:99},100).ok,false);assert.equal(hireBarista(k,{...r,phase:'playing'},100).ok,false);
- assert.equal(hireBarista(k,r,25).ok,true);assert.equal(hireBarista(k,r,100).ok,false);r.shiftsCompleted++;assert.equal(hireBarista(k,r,49).ok,false);assert.equal(hireBarista(k,r,75).ok,true);r.shiftsCompleted++;assert.equal(hireBarista(k,r,75).ok,true);r.shiftsCompleted++;assert.equal(hireBarista(k,r,100).ok,false);
+ assert.equal(hireBarista(k,r,25).ok,true);assert.equal(hireBarista(k,r,100).ok,false);r.shiftsCompleted++;assert.equal(hireBarista(k,r,0).ok,true,'hiring while short on cash is fine');r.shiftsCompleted++;assert.equal(hireBarista(k,r,75).ok,true);r.shiftsCompleted++;assert.equal(hireBarista(k,r,100).ok,false);
  const team=staffMembers(k);assert.equal(new Set(team.map(p=>p.id)).size,3);assert.equal(confirmStaff(k,r,75).ok,true);const wallet={money:75};assert.equal(startStaffShift(k,wallet),75);assert.equal(wallet.money,75);assert.ok(team.every(p=>p.onDuty));endStaffShift(k,wallet);assert.equal(wallet.money,0);endStaffShift(k,wallet);assert.equal(wallet.money,0);assert.ok(team.every(p=>!p.onDuty));
 });
 function scene(){const k=kitchen(),layout=initialLayout();layout.push({id:'fridge',kind:'fridge',column:5,row:3,rotation:3});k.fridgePlaced=true;return{k,layout}}
