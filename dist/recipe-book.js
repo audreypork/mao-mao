@@ -47,14 +47,13 @@ function trimPicture(url){
  trimmed.set(url,job);return job;
 }
 
-const chevron=dir=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${dir<0?'M14.7 3.3a1.6 1.6 0 0 1 2.3 2.2L10.6 12l6.4 6.5a1.6 1.6 0 1 1-2.3 2.2l-7.5-7.6a1.6 1.6 0 0 1 0-2.2z':'M9.3 3.3a1.6 1.6 0 0 0-2.3 2.2l6.4 6.5-6.4 6.5a1.6 1.6 0 1 0 2.3 2.2l7.5-7.6a1.6 1.6 0 0 0 0-2.2z'}"/></svg>`;
 const arrow='<svg class="recipe-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12M12 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 export function createRecipeBook({getKitchen,drinkPicture,stationPicture,drinkName,isHot,THREE=null,steam=null,onOpen=()=>{},onClose=()=>{}}){
  const dialog=document.createElement('dialog');dialog.className='recipe-book';dialog.setAttribute('aria-label','Recipes');
  dialog.innerHTML=`<div class="recipe-book-body"><div class="recipe-cover" aria-hidden="true"></div><div class="recipe-pages">
-  <section class="recipe-page recipe-left"><h1>Recipes</h1><div class="recipe-grid" role="list"></div><button type="button" class="recipe-turn recipe-prev" aria-label="Previous recipe">${chevron(-1)}</button></section>
-  <section class="recipe-page recipe-right" aria-live="polite"><span class="recipe-ribbon" aria-hidden="true"></span><div class="recipe-hero"><span class="recipe-cup"><canvas class="recipe-steam" aria-hidden="true"></canvas><img alt=""></span><h2></h2></div><div class="recipe-steps"></div><button type="button" class="recipe-turn recipe-next" aria-label="Next recipe">${chevron(1)}</button></section>
+  <section class="recipe-page recipe-left"><h1>Recipes</h1><div class="recipe-grid" role="list"></div></section>
+  <section class="recipe-page recipe-right" aria-live="polite"><span class="recipe-ribbon" aria-hidden="true"></span><div class="recipe-hero"><span class="recipe-cup"><canvas class="recipe-steam" aria-hidden="true"></canvas><img alt=""></span><h2></h2></div><div class="recipe-steps"></div></section>
  </div></div><button type="button" class="closeup-x recipe-close" aria-label="Close (X)" title="Close (X)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>`;
  document.body.append(dialog);
  const grid=dialog.querySelector('.recipe-grid'),title=dialog.querySelector('.recipe-right h2'),cupImg=dialog.querySelector('.recipe-cup img'),steps=dialog.querySelector('.recipe-steps'),canvas=dialog.querySelector('.recipe-steam');
@@ -73,15 +72,11 @@ export function createRecipeBook({getKitchen,drinkPicture,stationPicture,drinkNa
   title.textContent=drinkName(entry.kind);title.classList.toggle('long',title.textContent.length>14);cupImg.src=picture(drinkPicture,entry.kind);
   dialog.querySelector('.recipe-cup').classList.toggle('hot',!!isHot(entry.kind));
   steps.classList.toggle('many',entry.steps.length>4);
-  steps.innerHTML=entry.steps.map((step,i)=>`${i?arrow:''}<div class="recipe-step"><span class="recipe-num"><span>${i+1}</span></span><span class="recipe-pic"><img alt="" src="${picture(stationPicture,step.station)}"></span><span class="recipe-caption">${step.caption}</span></div>`).join('');
+  steps.innerHTML=entry.steps.map((step,i)=>`${i?arrow:''}<div class="recipe-step"><span class="recipe-pic"><img alt="" src="${picture(stationPicture,step.station)}"></span><span class="recipe-caption">${step.caption}</span></div>`).join('');
   for(const img of steps.querySelectorAll('.recipe-pic img')){const raw=img.getAttribute('src');trimPicture(raw).then(url=>{if(img.isConnected&&img.getAttribute('src')===raw)img.src=url})}
-  const open=entries.filter(e=>e.unlocked),index=open.findIndex(e=>e.kind===current);
-  dialog.querySelector('.recipe-prev').disabled=index<=0;dialog.querySelector('.recipe-next').disabled=index<0||index>=open.length-1;
  }
  function show(kind){current=kind;render()}
  function flip(dir){const open=entries.filter(e=>e.unlocked),index=open.findIndex(e=>e.kind===current),next=open[index+dir];if(next){show(next.kind);dialog.querySelector('.recipe-grid .on')?.focus({preventScroll:true})}}
- dialog.querySelector('.recipe-prev').onclick=()=>flip(-1);
- dialog.querySelector('.recipe-next').onclick=()=>flip(1);
  dialog.querySelector('.recipe-close').onclick=()=>close();
  dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
  dialog.addEventListener('keydown',e=>{
