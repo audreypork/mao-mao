@@ -1,12 +1,12 @@
 import {completeStaffDrink} from './staff-orders.js?v=lesson-staff2';
-import {specialtyTip} from './staff.js?v=lesson-staff2';
-import {recordDrinkSale} from './shift-summary.js?v=fit1';
+import {specialtyTip} from './staff.js?v=staff-access1';
+import {recordDrinkSale} from './shift-summary.js?v=tips1';
 import {availableRecipes,recipeForCup,containsIngredient} from './recipes.js?v=barista-handoff1';
 import {fridgeAvailable} from './fridge.js?v=machine-rewards1';
-import {firstIceOrder} from './ice-onboarding.js?v=iced-latte1';
+import {firstIceOrder} from './ice-onboarding.js?v=on-order1';
 import {isDrink,chooseTemperature,hasMilk} from './drinks.js?v=matcha-heart2';
-import {firstMatchaOrder,matchaOnMenu} from './matcha-onboarding.js?v=6';
-import {firstMilkOrder} from './milk-onboarding.js?v=get-coffee1';
+import {firstMatchaOrder,matchaOnMenu} from './matcha-onboarding.js?v=milk-first2';
+import {firstMilkOrder} from './milk-onboarding.js?v=on-order1';
 export const COFFEE_PRICE=5;
 export const DRINK_PRICES={'iced-latte':8,matcha:10,'matcha-latte':12,'iced-matcha-latte':12,'dirty-matcha-latte':17,'dirty-iced-matcha-latte':16};
 export const CUSTOMER_PATIENCE=45;
@@ -44,7 +44,7 @@ export function nextCustomer(customers,kitchen={},extraHeld=null,random=Math.ran
  return{phase:first?'arriving':'queued',elapsed:0,order:first,...(lesson&&first===proposed?{lesson:true}:{}),...(size>1?{items}:{}),totalItems:size,delivered:0,patience:CUSTOMER_PATIENCE};
 }
 export function initialCustomers(kitchen={},roundNumber=1){
- const customers={active:0,nextOrder:0,roundNumber,doubleIssued:false,tripleIssued:false,paidBy:0,served:0,money:0,drinkSales:{},people:[],upcoming:null};
+ const customers={active:0,nextOrder:0,roundNumber,doubleIssued:false,tripleIssued:false,paidBy:0,served:0,money:0,drinkSales:{},shiftTips:0,people:[],upcoming:null};
  customers.people=Array.from({length:4},(_,i)=>i===0?nextCustomer(customers,kitchen):{phase:'queued',elapsed:0,order:'coffee'});return customers;
 }
 export function tickCustomers(customers,kitchen,dt,extraHeld=null,freezePatience=false){let changed=false;dt=Math.max(0,dt);
@@ -55,7 +55,7 @@ export function tickCustomers(customers,kitchen,dt,extraHeld=null,freezePatience
    completeStaffDrink(kitchen,p);const drink=kitchen.loose['order-counter'],bonus=hasMilk(drink)?1:0;delete kitchen.loose['order-counter'];
    // auds (Dec 11, playtest): a perfect shot's +$1 tip is paid when that coffee reaches the Rat, not at the machine.
    const shotTip=(kitchen.perfectShots??0)>0&&containsIngredient(drink,'coffee')?1:0;if(shotTip){kitchen.perfectShots--;customers.perfectShotTips=(customers.perfectShotTips??0)+1}
-   const tip=specialtyTip(kitchen,drink)+shotTip,payment=(DRINK_PRICES[drink]??((containsIngredient(drink,'matcha')?10:customerMood(p).price)+bonus))+tip;customers.specialtyTips=(customers.specialtyTips??0)+tip-shotTip;customers.money+=payment;recordDrinkSale(customers,drink,payment);if(containsIngredient(drink,'matcha'))kitchen.matchaSold=(kitchen.matchaSold??0)+1;customers.paidBy=i;p.delivered=(p.delivered??0)+1;changed=true;
+   const tip=specialtyTip(kitchen,drink)+shotTip,payment=(DRINK_PRICES[drink]??((containsIngredient(drink,'matcha')?10:customerMood(p).price)+bonus))+tip;customers.specialtyTips=(customers.specialtyTips??0)+tip-shotTip;customers.money+=payment;recordDrinkSale(customers,drink,payment-tip,tip);if(containsIngredient(drink,'matcha'))kitchen.matchaSold=(kitchen.matchaSold??0)+1;customers.paidBy=i;p.delivered=(p.delivered??0)+1;changed=true;
    if(p.items){p.items.splice(p.items.indexOf(drink),1);if(p.items.length)p.order=p.items[0]}
    if(!p.items?.length){customers.served++;customers.active=-1;p.phase='walking';p.elapsed=0}
   }

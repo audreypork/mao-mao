@@ -174,16 +174,8 @@ test('a hire sitting out costs nothing, stays off duty for one shift, then retur
  assert.equal(sitOutStaff(k,{...round,phase:'playing'},person.id).ok,false);
 });
 
-test('a lone barista finishes iced orders with cold milk and ice, then serves them',()=>{
- for(const recipe of ['iced-latte','iced-coffee']){
-  const k=kitchen(),layout=initialLayout();layout.push({id:'ice',kind:'ice-dispenser',column:3,row:2,rotation:0},{id:'fridge',kind:'fridge',column:4,row:2,rotation:0});k.fridgePlaced=true;k.iceDispenserPlaced=true;
-  hireBarista(k,round,100);const worker=staffMembers(k)[0];startStaffShift(k,{money:100},layout);const customers={people:[{phase:'waiting',order:recipe}]};
-  for(let i=0;i<120&&!k.loose['order-counter'];i++){advance(k,layout,customers,.5);assert.notEqual(worker.held,'milk','never steams milk for an iced order')}
-  assert.equal(k.loose['order-counter'],recipe);assert.equal(worker.held,null);
- }
-});
-test('a lone barista says why it cannot finish an iced order out of reach',()=>{
- const {k,layout}=scene();layout.push({id:'ice',kind:'ice-dispenser',column:6,row:4,rotation:0});k.iceDispenserPlaced=true;
- hireBarista(k,round,100);const worker=staffMembers(k)[0];startStaffShift(k,{money:100},layout);advance(k,layout,{people:[{phase:'waiting',order:'iced-latte'}]},40);
- assert.equal(k.loose['order-counter'],undefined);assert.match(worker.blocked??'',/Iced order: cannot reach ice dispenser/);
+test('a lone barista never serves, even an iced order with nobody else on shift',()=>{
+ const k=kitchen(),layout=initialLayout();layout.push({id:'ice',kind:'ice-dispenser',column:3,row:2,rotation:0},{id:'fridge',kind:'fridge',column:4,row:2,rotation:0});k.fridgePlaced=true;k.iceDispenserPlaced=true;
+ hireBarista(k,round,100);const worker=staffMembers(k)[0];startStaffShift(k,{money:100},layout);const customers={people:[{phase:'waiting',order:'iced-coffee'}]};
+ for(let i=0;i<120;i++){advance(k,layout,customers,.5);assert.ok(!worker.task?.service,'no serving task');assert.notEqual(k.loose['order-counter'],'iced-coffee')}
 });

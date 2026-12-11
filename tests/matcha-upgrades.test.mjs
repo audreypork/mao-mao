@@ -19,8 +19,8 @@ test('automatic upgrade requires a matcha station and charges once',()=>{
  const u=initialUpgrades(),w={money:200};
  assert.equal(purchaseUpgrade(u,w,'matcha-auto',true,true,80).ok,false);assert.equal(w.money,200);
  assert.equal(purchaseUpgrade(u,w,'matcha',true,true,60).ok,true);
- assert.equal(purchaseUpgrade(u,w,'matcha-auto',true,true,80).ok,true);assert.equal(w.money,110);
- assert.equal(purchaseUpgrade(u,w,'matcha-auto',true,true,80).ok,false);assert.equal(w.money,110);
+ assert.equal(purchaseUpgrade(u,w,'matcha-auto',true,true,80).ok,true);assert.equal(w.money,95);
+ assert.equal(purchaseUpgrade(u,w,'matcha-auto',true,true,80).ok,false);assert.equal(w.money,95);
 });
 test('automatic matcha accepts milk once and produces a milk matcha',()=>{
  const s=kitchen(true);s.held='clean';useStation(s,target);

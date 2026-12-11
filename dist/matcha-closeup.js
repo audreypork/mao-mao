@@ -8,7 +8,7 @@ import {createContextGuidance} from './station-guidance.js?v=barista-handoff1';
 import * as THREE from 'three';
 import {addCloseupExit} from './closeup-x.js?v=x1';
 import {createCloseupGlow} from './closeup-glow.js?v=glow1';
-import {prepareMatcha} from './matcha.js?v=barista-handoff1';
+import {prepareMatcha} from './matcha.js?v=milk-first1';
 export function createMatchaCloseup({state,refresh,clearInput,focusGame,onWhisk=()=>{}}){
  const root=document.createElement('div');root.className='station-closeup coffee-3d matcha-closeup';root.hidden=true;
  root.innerHTML='<section class="coffee-focus" tabindex="-1" role="dialog" aria-modal="true" aria-label="Matcha station"><div class="coffee-scene"><canvas aria-label="Matcha bowl and bamboo whisk. Drag back and forth over the bowl to whisk."></canvas><div class="coffee-drop" aria-hidden="true"></div></div><p class="coffee-instruction" role="status" hidden></p></section>';
@@ -16,14 +16,15 @@ export function createMatchaCloseup({state,refresh,clearInput,focusGame,onWhisk=
  message.hidden=true;
  const guidance=createContextGuidance(root.querySelector('.coffee-scene'));
  let active=false,glow,renderer,scene,camera,tea,whisk,powder,cupFill,raf,last=0,drag=null,phase=0,bowlGroup,cupGroup,scoop,jug,bowlSteam,cupSteam;
- const darkTea=new THREE.Color('#52752d'),readyTea=new THREE.Color('#90b34d');
+ // auds (Dec 11): the bowl starts as clear water and whisks into matcha green (not yellow to green).
+ const waterTea=new THREE.Color('#a9d3e3'),readyTea=new THREE.Color('#5c8c33');
  const ray=new THREE.Raycaster(),point=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.37);
  function init(){if(renderer)return;renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.toneMapping=THREE.ACESFilmicToneMapping;scene=new THREE.Scene();glow=createCloseupGlow(THREE);scene.background=new THREE.Color('#e5dfc8');camera=new THREE.PerspectiveCamera(35,1,.1,20);camera.position.set(.10,2.4,4.6);camera.lookAt(0,.2,0);scene.add(new THREE.HemisphereLight('#fff7df','#8a9674',2.5));const light=new THREE.DirectionalLight('#fff5df',3);light.position.set(-3,6,4);scene.add(light);
   const mat=color=>new THREE.MeshStandardMaterial({color,roughness:.65});const cream=mat('#eee4cb'),green=mat('#6b875d'),bamboo=mat('#cfad73'),wood=mat('#b5875e');
   function mesh(geometry,material,x=0,y=0,z=0,parent=scene){const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);parent.add(m);return m}
   mesh(new THREE.BoxGeometry(6,.16,4),wood,0,-.1,0);mesh(new THREE.BoxGeometry(2.8,.055,1.65),bamboo,0,.015,0);
   const bowl=[[.0,.05],[.32,.05],[.52,.16],[.64,.42],[.61,.44],[.55,.19],[.29,.09],[0,.09]].map(([x,y])=>new THREE.Vector2(x,y));const bowlMesh=mesh(new THREE.LatheGeometry(bowl,64),cream,-.25,.05,.16);
-  tea=mesh(new THREE.CylinderGeometry(.54,.54,.008,64),mat('#779b3f'),-.25,.36,.16);powder=mesh(new THREE.SphereGeometry(1,24,16),green,-.25,.18,.16);powder.scale.set(.22,.08,.22);
+  tea=mesh(new THREE.CylinderGeometry(.54,.54,.008,64),new THREE.MeshStandardMaterial({color:'#a9d3e3',roughness:.25,transparent:true,opacity:.5,depthWrite:false}),-.25,.36,.16);powder=mesh(new THREE.SphereGeometry(1,24,16),green,-.25,.18,.16);powder.scale.set(.22,.08,.22);
   const tin=mesh(new THREE.CylinderGeometry(.20,.20,.43,32),green,-1,.25,-.4);mesh(new THREE.CylinderGeometry(.22,.22,.035,32),bamboo,-1,.48,-.4);
   const kettleParts=[],charcoal=mat('#354440');
   const kettleMesh=(geometry,material,x,y,z)=>{const part=mesh(geometry,material,x,y,z);kettleParts.push(part);return part};
@@ -59,7 +60,7 @@ export function createMatchaCloseup({state,refresh,clearInput,focusGame,onWhisk=
  // Give the bowl a generous pour target, shared by the hint and release check.
  function dropRadius(){return state.matcha?.ready?(state.matcha.poured?170:140):100}
  function project(p){const v=p.clone().project(camera),r=canvas.getBoundingClientRect();return{x:(v.x+1)*r.width/2,y:(1-v.y)*r.height/2}}
- function sync(){const m=state.matcha;message.textContent=!m?'Place a clean cup at this station':m.ready?(m.poured?'Drag your cup towards you to take it':'Drag the bowl to the cup'):m.step===0?'Add matcha into the bowl':m.step===1?'Pour water into bowl':m.whiskPlaced?'Whisk matcha':'Whisk matcha';powder.visible=!!m&&m.step===1;tea.visible=!!m&&m.step>=2&&!m.poured;tea.material.color.copy(darkTea).lerp(readyTea,m?.progress??0);cupFill.setCup(visibleCup('matcha',m));scoop.userData.load.visible=!!m&&m.step===0;drop.hidden=true;if(!drag){whisk.position.copy(m?.whiskPlaced&&!m.ready?new THREE.Vector3(-.25,.32,.16):whisk.userData.home)}}
+ function sync(){const m=state.matcha;message.textContent=!m?'Place a clean cup at this station':m.ready?(m.poured?'Drag your cup towards you to take it':'Drag the bowl to the cup'):m.step===0?'Add matcha into the bowl':m.step===1?'Pour water into bowl':m.whiskPlaced?'Whisk matcha':'Whisk matcha';powder.visible=!!m&&m.step===1;tea.visible=!!m&&m.step>=2&&!m.poured;{const t=Math.min(1,(m?.progress??0)*1.4);tea.material.color.copy(waterTea).lerp(readyTea,t);tea.material.opacity=.5+.5*t;tea.material.roughness=.25+.4*t}cupFill.setCup(visibleCup('matcha',m));scoop.userData.load.visible=!!m&&m.step===0;drop.hidden=true;if(!drag){whisk.position.copy(m?.whiskPlaced&&!m.ready?new THREE.Vector3(-.25,.32,.16):whisk.userData.home)}}
  // The whisking sound plays while the whisk is moving in the bowl and fades out shortly after it stops.
  let whiskQuiet=0;
  function whiskSound(moving){clearTimeout(whiskQuiet);onWhisk(moving);if(moving)whiskQuiet=setTimeout(()=>onWhisk(false),160)}
