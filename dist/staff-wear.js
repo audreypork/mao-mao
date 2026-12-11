@@ -11,7 +11,7 @@ function rounded(points,r){const out=[];for(let i=0;i<points.length;i++){const p
 
 // Bandana headband: a folded band round the head just above the eyes, dotted with cream,
 // knotted at the back with two tails that poke out either side.
-const BAND_FRONT=.21,BAND_BACK=.02,BAND_HALF=.085,BAND_LIFT=.022;
+const EAR_OUT=.065,BAND_FRONT=.21,BAND_BACK=.02,BAND_HALF=.085,BAND_LIFT=.022;
 const bandCentre=z=>BAND_BACK+(BAND_FRONT-BAND_BACK)*THREE.MathUtils.smoothstep(z,-.375,.30);
 function headBandana(rig,color){
  const head=rig.head,skin=head.children[0],ray=new THREE.Raycaster(),probe=new THREE.Mesh(skin.geometry,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));
@@ -33,7 +33,10 @@ function headBandana(rig,color){
  oval(knot,color,0,0,0,.07,.07,.055);
  for(const s of[-1,1]){const tail=add(knot,cloth(rounded([[0,-.05],[0,.05],[.30,.12],[.33,-.04]],.04),.012,.012),color,s*.045,0,-.01);
   tail.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),new THREE.Vector3(s*.72,.26,-.6).normalize());tail.rotateX(s*1.1)}
+ // The floppy ears sit a little further out so they flop over the band instead of the band cutting through them.
+ head.traverse(o=>{if(o.name==='dog-ear'){o.userData.bandanaRest??=o.position.x;o.position.x=o.userData.bandanaRest+Math.sign(o.userData.bandanaRest)*EAR_OUT}});
+ parts.restore=()=>head.traverse(o=>{if(o.name==='dog-ear'&&o.userData.bandanaRest!==undefined)o.position.x=o.userData.bandanaRest});
  return parts}
 
 export const STAFF_WEAR=['bandana'];
-export function addStaffWear(rig,kind,color){if(rig.staffWear)for(const o of rig.staffWear)o.removeFromParent();rig.staffWear=kind==='bandana'?headBandana(rig,color):[];return rig}
+export function addStaffWear(rig,kind,color){if(rig.staffWear){for(const o of rig.staffWear)o.removeFromParent();rig.staffWear.restore?.()}rig.staffWear=kind==='bandana'?headBandana(rig,color):[];return rig}
