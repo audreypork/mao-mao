@@ -2,7 +2,7 @@
 export const EXTERMINATOR_LINE="I've come to collect...";
 // What the rat says, one bubble at a time (auds's lines, Dec 11). {cafe} and {owed} are filled in.
 export const EXTERMINATOR_LINES={
- first:[EXTERMINATOR_LINE,'If you keep this up,\n{cafe} will be bankrupt',"I'll waive your debt this time. But next time, you'll have to sell something to pay me back"],
+ first:[EXTERMINATOR_LINE,'If you keep this up,\n{cafe} will be bankrupt',"I'll waive your debt this time.\nNext time, I'll take things"],
  sell:[EXTERMINATOR_LINE,'You owe me {owed}!'],
  broke:[EXTERMINATOR_LINE,"Nothing to sell? Fine, we're square this time"],
  soldOut:["Nothing left to sell? Fine, we're square this time"],

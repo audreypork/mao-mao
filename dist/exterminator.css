@@ -34,6 +34,7 @@
 .ext-confirm .btn{min-height:44px;padding:0 10px;font-size:16px}
 @keyframes ext-bob{50%{transform:translateY(-5px) rotate(1.2deg)}}
 /* Nothing else to click while the exterminator is here */
-body.exterminator-visit #roundPanel,body.exterminator-visit .round-panel,body.exterminator-visit #openShop,body.exterminator-visit #openPhone{pointer-events:none}
+/* auds: HUD stays visible but faded and unclickable while he's here; cash stays clear. */
+body.exterminator-visit #roundPanel,body.exterminator-visit .round-panel,body.exterminator-visit .money-controls>button{pointer-events:none;opacity:.4;transition:opacity .3s}
 #moneyAmount.is-debt{color:#c0523a}
 @media(prefers-reduced-motion:reduce){.ext-peek.is-in,.ext-peek.is-in .ext-say{transition:none}.ext-sell{animation:none}}
