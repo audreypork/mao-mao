@@ -3,7 +3,7 @@ import {createCupDirt,createCupShell,CUP} from './cup-model.js?v=mystery-cup1';
 import {createContextGuidance} from './station-guidance.js?v=barista-handoff1';
 import * as THREE from 'three';
 import {addCloseupExit} from './closeup-x.js?v=x1';
-import {canonicalKey} from './controls.js?v=keys1';
+import {canonicalKey} from './controls.js?v=keys2';
 import {createCloseupGlow} from './closeup-glow.js?v=glow1';
 export function createSinkCloseup({state,refresh,clearInput,focusGame}){
  const root=document.createElement('div');root.className='station-closeup coffee-3d';root.hidden=true;

@@ -1,7 +1,7 @@
 import {createContextGuidance} from './station-guidance.js?v=barista-handoff1';
 import * as THREE from 'three';
 import {addCloseupExit} from './closeup-x.js?v=x1';
-import {canonicalKey} from './controls.js?v=keys1';
+import {canonicalKey} from './controls.js?v=keys2';
 import {createCloseupGlow} from './closeup-glow.js?v=glow1';
 import {milkCarton} from './milk-art.js?v=barista-handoff1';
 import {takeFridgeMilk} from './milk.js?v=ready-milk1';

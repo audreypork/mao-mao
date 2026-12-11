@@ -40,8 +40,8 @@ import {tickAutoMatcha} from './matcha.js?v=milk-first1';
 import {createWrongOrderWatch} from './wrong-order.js?v=3';
 import {matchaLessonHint,matchaLessonPaused} from './matcha-onboarding.js?v=milk-first2';
 import {milkLessonHint,milkLessonPaused} from './milk-onboarding.js?v=on-order1';
-import {createPauseMenu,createAudioSliders,createKeyBindings} from './pause-menu.js?v=keys1';
-import {canonicalKey,keyText,keyFor,moveLabel,actionLabel,keyLabel,onKeysChange} from './controls.js?v=keys1';
+import {createPauseMenu,createAudioSliders,createKeyBindings} from './pause-menu.js?v=keys2';
+import {canonicalKey,keyText,keyFor,moveLabel,actionLabel,keyLabel,onKeysChange} from './controls.js?v=keys2';
 let pauseMenu=null;
 import {deliverFriendFridge} from './friend-gift.js?v=tester3';
 import {needsGuidance,finishGuidance,guidanceSnapshot,restoreGuidance} from './station-guidance.js?v=barista-handoff1';
@@ -80,9 +80,9 @@ import {milkCarton,milkJug} from './milk-art.js?v=barista-handoff1';
 import {tickAutoMilk,takeFridgeMilk} from './milk.js?v=ready-milk1';
 import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
-import {createStationCloseups} from './closeups.js?v=water-matcha1';
+import {createStationCloseups} from './closeups.js?v=keys2';
 import {isExitKey} from './closeup-x.js?v=x1';
-import {createCafeAudio} from './audio.js?v=cold-pour1';
+import {createCafeAudio} from './audio.js?v=keys2';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=sad-face3';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=staff-access3';
 import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=no-overlap1';
@@ -521,7 +521,9 @@ for(const station of countertops.stations){const model=art.station(station.type?
 function carriedItem(kind){return kind==='milk'?milkCarton():kind==='mystery'?art.cup(false,true,'mystery'):art.cup(kind==='dirty',isDrink(kind),kind)}
 // The first-shift lesson's abandoned coffee shows as a murky mystery drink.
 const mysteryLook=(kind,carried=false)=>kind==='coffee'&&(carried?['picked']:['waiting','ready','picked']).includes(countertops.coffeeLesson?.trash)&&!countertops.coffeeLesson?.complete?'mystery':kind;
-const traySwap=document.createElement('button');traySwap.id='swapTray';traySwap.hidden=true;traySwap.type='button';traySwap.onclick=swapCarriedDrinks;document.body.append(traySwap);
+// Carrying two cups on the serving tray: a small keycap chip above the tray says which key swaps them (auds, Dec 11).
+const traySwap=document.createElement('button');traySwap.id='swapTray';traySwap.hidden=true;traySwap.type='button';traySwap.innerHTML='<kbd></kbd><span>Swap cups</span>';traySwap.onclick=swapCarriedDrinks;document.body.append(traySwap);
+const syncSwapKey=()=>{traySwap.querySelector('kbd').textContent=actionLabel('swap')};syncSwapKey();onKeysChange(()=>{syncSwapKey();refreshCups()});
 function carriedLoad(held,spare=null){
  if(!spare&&(!upgrades.tray||!isTrayCup(held)))return carriedItem(mysteryLook(held,true));
  const load=new THREE.Group();load.add(trayArt(THREE,{wood:mat('trayWood','#c98f5e',.7),rim:mat('trayRim','#a8724a',.7)}));
@@ -529,7 +531,7 @@ function carriedLoad(held,spare=null){
 }
 let renderedCupShape=null;
 function refreshCups(){
- settleTray(countertops);traySwap.hidden=!countertops.trayDrink;traySwap.textContent='Swap cups [Q]';traySwap.setAttribute('aria-label','Swap cups. Holding '+drinkName(countertops.held)+', tray '+drinkName(countertops.trayDrink));
+ settleTray(countertops);traySwap.hidden=!countertops.trayDrink;traySwap.setAttribute('aria-label','Swap cups ('+actionLabel('swap')+'). Holding '+drinkName(countertops.held)+', tray '+drinkName(countertops.trayDrink));
  const shape=cupVisualKey(countertops);
  if(shape===renderedCupShape)return;
  renderedCupShape=shape;
