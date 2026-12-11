@@ -38,7 +38,7 @@ let saveMenu=null,gameStarted=false,changingGame=false;
 import {isDrink,isHotDrink,drinkColor,drinkName} from './drinks.js?v=matcha-heart2';
 import {tickAutoMatcha} from './matcha.js?v=barista-handoff1';
 import {createWrongOrderWatch} from './wrong-order.js?v=3';
-import {matchaLessonHint,matchaLessonPaused} from './matcha-onboarding.js?v=6';
+import {matchaLessonHint,matchaLessonPaused} from './matcha-onboarding.js?v=dirty-later1';
 import {milkLessonHint,milkLessonPaused} from './milk-onboarding.js?v=get-coffee1';
 import {createPauseMenu,createAudioSliders,createKeyBindings} from './pause-menu.js?v=keys1';
 import {canonicalKey,keyText,keyFor,moveLabel,actionLabel,keyLabel,onKeysChange} from './controls.js?v=keys1';
@@ -86,7 +86,7 @@ import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './c
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=tester3';
 import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=no-overlap1';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=tester3';
-import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=tester3';
+import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=matcha75';
 import {createShop} from './shop.js?v=matcha-lock1';
 import {createCatCustomisation} from './cat-customisation.js?v=cat-customiser8';
 import {createCafeNaming,cleanCafeName} from './cafe-name.js?v=cafe-name13';
