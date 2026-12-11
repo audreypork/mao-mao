@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {initialStations,tickAutoSink,tickCoffee} from '../dist/stations.js';
 import {tickAutoMilk} from '../dist/milk.js';
 import {migrateMachines,forMachines,machineSlotState} from '../dist/machines.js';
-import {recruitCandidates,hireBarista,staffMembers,staffStations,confirmStaff,assignStaff,startStaffShift,endStaffShift,tickStaff,baristaWage,staffWorkArea,staffWorldPositions} from '../dist/staff.js';
+import {staffAccessProblems,recruitCandidates,hireBarista,staffMembers,staffStations,confirmStaff,assignStaff,startStaffShift,endStaffShift,tickStaff,baristaWage,staffWorkArea,staffWorldPositions} from '../dist/staff.js';
 import {centerOf,tileAt,GRID} from '../dist/layout.js';
 import {workerAreaSize,inWorkArea} from '../dist/staff-area.js';
 import {createPhone} from '../dist/phone.js';
@@ -195,4 +195,24 @@ test('a drink with nowhere to go is set down on a bench whose front faces the wa
  // Front faces off the grid, so only its side is open: it is still a usable countertop.
  s.layout.push({id:'wall-bench',kind:'counter',column:4,row:GRID.rows-1,rotation:0});
  until(s,()=>s.k.loose['wall-bench']==='coffee');assert.equal(server.held,null);assert.notEqual(server.blocked,'No free counter!');
+});
+
+test('before a shift, a dog that cannot reach part of its job is named, so Start shift can say why',()=>{
+ const s=scene();const server=hire(s,'server');const washer=hire(s,'washer',6);assert.equal(confirmStaff(s.k,round,200).ok,true);
+ assert.deepEqual(staffAccessProblems(s.k,s.layout),[]);
+ // Wall off the serving hatch: the server can no longer get to it.
+ s.layout.push({id:'wall-a',kind:'counter',column:1,row:2,rotation:0},{id:'wall-b',kind:'counter',column:1,row:3,rotation:0});
+ const problems=staffAccessProblems(s.k,s.layout);
+ assert.ok(problems.some(p=>p.id===server.id&&/^Can't reach the serving counter!$/.test(p.message)),JSON.stringify(problems));
+ assert.ok(problems.every(p=>!/•|\.$/.test(p.message)));
+ void washer;
+});
+test('before a shift, a barista whose work area misses the cups or fridge is flagged',()=>{
+ const s=scene();const barista=hire(s,'barista');assert.equal(confirmStaff(s.k,round,200).ok,true);
+ const problem=()=>staffAccessProblems(s.k,s.layout).find(p=>p.id===barista.id)?.message;
+ assert.equal(problem(),"Can't reach the cups!");
+ Object.assign(s.layout.find(p=>p.id==='cup-counter'),{column:3,row:1,rotation:3});
+ assert.equal(problem(),"Can't reach the milk fridge!",'lattes need the fridge inside the work area');
+ Object.assign(s.layout.find(p=>p.id==='fridge'),{column:1,row:2,rotation:1});
+ assert.equal(problem(),undefined);
 });
