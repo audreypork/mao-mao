@@ -10,7 +10,7 @@ test('matcha celebration uses a $60 profit shift regardless of day or goal resul
 });
 test('unlock dialog shows once while open, shows NEW UNLOCK and closes on Continue',()=>{
  const old=globalThis.document,button={},img={};let celebrations=0;
- const dialog={open:false,setAttribute(){},querySelector:s=>s==='button'?button:img,showModal(){this.open=true},close(){this.open=false}};
+ const dialog={open:false,dataset:{},querySelectorAll:()=>[],setAttribute(){},querySelector:s=>s==='button'?button:img,showModal(){this.open=true},close(){this.open=false}};
  globalThis.document={createElement:()=>dialog,body:{append(){}}};
  try{
   const ui=createMatchaUnlock({portrait:()=>'/matcha.png',onCelebrate:()=>celebrations++});
@@ -34,7 +34,7 @@ test('matcha earns $10 and matcha lattes earn $12 at every served mood',()=>{
 
 test('each unlock uses its own artwork and announces each free machine',()=>{
  const old=globalThis.document,nodes=new Map(),seen=[];
- const dialog={open:false,setAttribute(){},querySelector(key){if(!nodes.has(key))nodes.set(key,{});return nodes.get(key)},showModal(){this.open=true},close(){this.open=false}};
+ const dialog={open:false,dataset:{},querySelectorAll:()=>[],setAttribute(){},querySelector(key){if(!nodes.has(key))nodes.set(key,{});return nodes.get(key)},showModal(){this.open=true},close(){this.open=false}};
  globalThis.document={createElement:()=>dialog,body:{append(){}}};
  try{
   const ui=createMatchaUnlock({portrait:id=>{seen.push(id);return '/'+id+'.png'}}),round={phase:'finished',earned:80,shiftCosts:0,fridgeUnlockShown:true};
@@ -46,7 +46,7 @@ test('each unlock uses its own artwork and announces each free machine',()=>{
 
 test('fridge is announced as a placement reward once without a phone call',()=>{
  const old=globalThis.document,nodes=new Map();
- const dialog={open:false,setAttribute(){},querySelector(key){if(!nodes.has(key))nodes.set(key,{});return nodes.get(key)},showModal(){this.open=true},close(){this.open=false}};
+ const dialog={open:false,dataset:{},querySelectorAll:()=>[],setAttribute(){},querySelector(key){if(!nodes.has(key))nodes.set(key,{});return nodes.get(key)},showModal(){this.open=true},close(){this.open=false}};
  globalThis.document={createElement:()=>dialog,body:{append(){}}};
  try{const ui=createMatchaUnlock({portrait:id=>'/'+id+'.png'}),round={phase:'finished',earned:25};
  assert.equal(ui.show(round),true);assert.equal(nodes.get('img').src,'/fridge.png');assert.equal(nodes.get('#matcha-unlock-title').textContent,'Fridge!');
@@ -56,7 +56,7 @@ test('fridge is announced as a placement reward once without a phone call',()=>{
 
 test('replayed rounds skip gifts already owned or previously claimed, but announce a newly delivered gift once',()=>{
  const old=globalThis.document,nodes=new Map();
- const dialog={open:false,setAttribute(){},querySelector(key){if(!nodes.has(key))nodes.set(key,{});return nodes.get(key)},showModal(){this.open=true},close(){this.open=false}};
+ const dialog={open:false,dataset:{},querySelectorAll:()=>[],setAttribute(){},querySelector(key){if(!nodes.has(key))nodes.set(key,{});return nodes.get(key)},showModal(){this.open=true},close(){this.open=false}};
  globalThis.document={createElement:()=>dialog,body:{append(){}}};
  try{
   const ui=createMatchaUnlock({portrait:id=>id,ownsMachine:()=>true});
@@ -65,4 +65,18 @@ test('replayed rounds skip gifts already owned or previously claimed, but announ
   assert.equal(ui.show(JSON.parse(JSON.stringify(fresh))),false);
   const sold=createMatchaUnlock({portrait:id=>id,ownsMachine:()=>false});assert.equal(sold.show({phase:'finished',earned:25,fridgeGiftClaimed:true}),false);
  }finally{globalThis.document=old}
+});
+test('an unlock shows the machine first, then the recipes it adds on the next Continue',()=>{
+ const old=globalThis.document,nodes=new Map();
+ const el=()=>({style:{},append(){},replaceChildren(){},setAttribute(){},querySelector(){return el()}});
+ const dialog={open:false,dataset:{},querySelectorAll:()=>[],setAttribute(){},querySelector(key){if(!nodes.has(key))nodes.set(key,el());return nodes.get(key)},showModal(){this.open=true},close(){this.open=false}};
+ let made=0;globalThis.document={createElement:()=>made++?el():dialog,body:{append(){}}};
+ try{
+  const ui=createMatchaUnlock({portrait:id=>id,ownsMachine:()=>false,drinkPortrait:k=>k,onDone(){}});
+  assert.equal(ui.show({number:2,phase:'finished',earned:25,pendingMachineGifts:{fridge:true}}),true);
+  assert.equal(dialog.dataset.step,'unlock');assert.equal(nodes.get('.unlock-recipes').hidden,true);
+  nodes.get('button').onclick();
+  assert.equal(dialog.dataset.step,'recipes');assert.equal(nodes.get('.unlock-recipes').hidden,false);assert.equal(ui.active,true);
+  nodes.get('button').onclick();assert.equal(ui.active,false);
+ }finally{if(old===undefined)delete globalThis.document;else globalThis.document=old}
 });
