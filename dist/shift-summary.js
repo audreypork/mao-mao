@@ -20,6 +20,9 @@ export function tallySteps(receipt){
  return steps;
 }
 const TALLY_DELAY=220,TALLY_TWEEN=160;
+// The rubber stamp (receipt-stamp in shift-summary.css) shrinks onto the paper and touches it about 90ms after it starts.
+// onStamp is told that far ahead so the sound can start early and land its hit exactly on the touch.
+const STAMP_AT=TALLY_TWEEN+120,STAMP_HIT=90,STAMP_CUE=250;
 // Lines land in a fast fast fast slow rhythm, and the wages line always waits for a slow beat.
 export function tallyTimes(steps){
  const times=[];let at=TALLY_DELAY;
@@ -30,7 +33,7 @@ export function tallyTimes(steps){
 const JITTER=[[-3,-2.5],[3,2],[-2,-2],[4,2.5],[-3,-1.5],[2,2.5],[-4,-2],[3,1.5]];
 function stampLetters(target,text){target.replaceChildren();[...text].forEach((ch,i)=>{const letter=document.createElement('i');letter.textContent=ch;const [turn,lift]=JITTER[i%JITTER.length];letter.style.transform=`translateY(${lift}px) rotate(${turn}deg)`;target.append(letter)})}
 const easeOut=t=>1-Math.pow(1-t,3);
-export function createShiftSummary({onOK,createCelebration,getPlayer,onTally,onGoal}={}){
+export function createShiftSummary({onOK,createCelebration,getPlayer,onTally,onStamp,onGoal}={}){
  const dialog=document.createElement('dialog');dialog.className='shift-summary';dialog.setAttribute('aria-labelledby','shift-summary-title');
  dialog.innerHTML=`<div class="shift-hero"><div class="shift-stage" aria-hidden="true"></div><h2 id="shift-summary-title"></h2><div class="shift-goal"><div class="shift-goal-numbers"><strong></strong><span></span></div><div class="shift-goal-track" role="progressbar" aria-label="Shift goal"><span></span><i class="shift-goal-star">${STAR}</i></div></div></div><div class="shift-receipt-paper"><div class="shift-receipt"></div><p class="shift-receipt-total"><span class="stamp-word"></span><strong class="stamp-word"></strong></p></div><button type="button"></button>`;
  document.body.append(dialog);dialog.addEventListener('cancel',event=>event.preventDefault());
@@ -70,7 +73,7 @@ export function createShiftSummary({onOK,createCelebration,getPlayer,onTally,onG
    const row=rows[index];row.classList.add('is-in');row.scrollIntoView?.({block:'nearest',behavior:'smooth'});
    onTally?.(index,step.cost?'cost':'sale');tween(displayed,step.total);
    amount.animate?.([{transform:'scale(1)'},{transform:'scale(1.14)'},{transform:'scale(1)'}],{duration:200,easing:'cubic-bezier(.34,1.56,.64,1)'});
-   if(index===steps.length-1)timers.push(setTimeout(()=>{dialog.classList.remove('is-tallying');totalRow.classList.add('is-in');totalRow.parentElement?.classList.add('is-stamped');onTally?.(steps.length,'stamp')},TALLY_TWEEN+120));
+   if(index===steps.length-1){timers.push(setTimeout(()=>onStamp?.(receipt.profit,STAMP_CUE/1000),STAMP_AT+STAMP_HIT-STAMP_CUE));timers.push(setTimeout(()=>{dialog.classList.remove('is-tallying');totalRow.classList.add('is-in');totalRow.parentElement?.classList.add('is-stamped');onTally?.(steps.length,'stamp')},STAMP_AT))}
   },times[index])));
  }};
 }
