@@ -15,7 +15,7 @@ test('staff dogs wear a staff-only uniform that differs from the player cat',()=
   const art=[...modules.values()].find(m=>m.identifier.includes('/character-art.js')).namespace;
   const looks=['barista','server','washer'].map((role,face)=>outfit.staffLook({role,face}));
   for(const look of looks){
-   assert.equal(look.wear,'bandana');assert.equal(look.wearColour,'denim');assert.equal(look.shirt,'cream');
+   assert.equal(look.wear,'bow-tie');assert.equal(look.wearColour,'denim');assert.equal(look.shirt,'cream');
    assert.notEqual(look.shirt,custom.DEFAULT_LOOK.shirt);
   }
   
