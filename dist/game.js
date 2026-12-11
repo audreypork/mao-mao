@@ -25,7 +25,7 @@ import {closeRecruitment,staffAccessProblems,recruitCandidates,hireBarista,assig
 import {syncFridgeState} from './fridge.js?v=machine-rewards1';
 import {renderMachineContents,createMachineTimers} from './machine-render.js?v=milk-first1';
 import {migrateMachines,bindMachineAliases,machineView,forMachines} from './machines.js?v=buy-another3';
-import {purchaseMachine,canAddMachine,resaleValue,machineCatalogue,affordableUpgrades} from './machine-shop.js?v=reno500';
+import {purchaseMachine,canAddMachine,resaleValue,machineCatalogue,affordableUpgrades} from './machine-shop.js?v=reno-rb';
 import {createMachinePopover} from './machine-pop.js?v=pop9';
 import {iceLessonHint,iceLessonPaused} from './ice-onboarding.js?v=on-order1';
 import {nearbyDrinkFixture} from './fridge-interaction.js?v=barista-handoff1';
@@ -95,8 +95,8 @@ import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './c
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=levels3';
 import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=no-overlap1';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=goals200';
-import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=reno500';
-import {createShop} from './shop.js?v=reno500';
+import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=reno-rb';
+import {createShop} from './shop.js?v=reno-rb';
 import {createCatCustomisation} from './cat-customisation.js?v=cat-customiser11';
 import {createCafeNaming,cleanCafeName} from './cafe-name.js?v=cafe-name13';
 let cafeName=cleanCafeName(savedGame?.cafeName).trim();const cafeNaming=createCafeNaming({onCancel:()=>{gameStarted=false;clearInput();window.maoOpening.show()}});
@@ -109,7 +109,7 @@ const unlockTracker=createUnlockTracker();unlockTracker.element.hidden=true;docu
 import {coffeeSlots,sinkSlots,washTimerKey,initialStations,rotateCounterContents,availableStationCounters,stationAt,stationPlacement,moveStation,snapStationsToCounters,tickCoffee,tickAutoSink} from './stations.js?v=milk-first1';
 import {stationArt} from './station-art.js?v=mystery-cup1';
 import {createCupDirt} from './cup-model.js?v=mystery-cup1';
-import {setKitchenExpanded,GRID,FOOTPRINT,CUSTOMER_ENTRY,clearDoorway,centerOf,clampedTileAt,kitchenTileAt,initialLayout,validatePlacement,movePiece,rotatePiece,fridgeBlockers,collisionBounds} from './layout.js?v=counter-front1';
+import {setKitchenExpanded,GRID,FOOTPRINT,CUSTOMER_ENTRY,clearDoorway,centerOf,clampedTileAt,kitchenTileAt,initialLayout,validatePlacement,movePiece,rotatePiece,fridgeBlockers,collisionBounds} from './layout.js?v=reno-rb';
 const $=id=>document.getElementById(id), canvas=$('world');
 const cafeAudio=createCafeAudio($('soundBtn'));
 // Title music plays until the player leaves the opening screen; a resumed launch skips straight to the café.
@@ -202,7 +202,8 @@ const backWall=wallMesh(backWallGeometry());backWall.position.set(backWallStart,
 const leftWallStart=GRID.minZ-WALL;
 // The garden door sits between the returns hatch and the front corner.
 const GARDEN_DOOR={z0:2.45,z1:3.5,top:2.2,floor:.093};
-const leftWall=wallMesh(roundedWallGeometry(GRID.minZ+ROOM_D-leftWallStart,[{u0:HATCH_CENTERS[0]-HATCH_HALF-leftWallStart,u1:HATCH_CENTERS[1]+HATCH_HALF-leftWallStart,v0:COUNTER_TOP-.105,v1:HATCH_TOP},{u0:GARDEN_DOOR.z0-leftWallStart,u1:GARDEN_DOOR.z1-leftWallStart,v0:GARDEN_DOOR.floor+WALL_STYLE.bevel,v1:GARDEN_DOOR.top,arch:true}]));
+function leftWallGeometry(){return roundedWallGeometry(GRID.minZ+GRID.rows*GRID.size-leftWallStart,[{u0:HATCH_CENTERS[0]-HATCH_HALF-leftWallStart,u1:HATCH_CENTERS[1]+HATCH_HALF-leftWallStart,v0:COUNTER_TOP-.105,v1:HATCH_TOP},{u0:GARDEN_DOOR.z0-leftWallStart,u1:GARDEN_DOOR.z1-leftWallStart,v0:GARDEN_DOOR.floor+WALL_STYLE.bevel,v1:GARDEN_DOOR.top,arch:true}])}
+const leftWall=wallMesh(leftWallGeometry());
 leftWall.rotation.y=-Math.PI/2;leftWall.position.set(LEFT_WALL_X+WALL/2-WALL_STYLE.bevel,0,leftWallStart);
 // Arched garden door, hinged at its front edge. Locked (closed, padlock) until a Garden upgrade is bought.
 const gardenDoor=group(LEFT_WALL_X,GARDEN_DOOR.floor,GARDEN_DOOR.z1);
@@ -254,8 +255,10 @@ const rightRoomCornice=box(.25,.16,OUTER_D,M.trim,RIGHT_WALL_X,2.91,0,roomEnclos
 const roomCeiling=box(OUTER_W,.12,OUTER_D,new THREE.MeshBasicMaterial({color:'#e6d6b8'}),0,3.05,0,roomEnclosure);
 // Preserve the soft café lighting rather than blocking the scene's sun with the ceiling.
 roomCeiling.castShadow=false;
-function resizeEnclosure(){const extra=(GRID.columns-6)*GRID.size;
+function resizeEnclosure(){const extra=(GRID.columns-6)*GRID.size,extraZ=(GRID.rows-5)*GRID.size;
  for(const [mesh,width] of [[frontRoomWall,OUTER_W],[frontRoomCornice,OUTER_W],[roomCeiling,OUTER_W]]){mesh.scale.x=(width+extra)/width;mesh.position.x=extra/2}
+ frontRoomWall.position.z=frontRoomCornice.position.z=FRONT_WALL_Z+extraZ;
+ for(const mesh of [rightRoomWall,rightRoomCornice,roomCeiling]){mesh.scale.z=(OUTER_D+extraZ)/OUTER_D;mesh.position.z=extraZ/2}
  rightRoomWall.position.x=rightRoomCornice.position.x=RIGHT_WALL_X+extra;
 }
 
@@ -272,7 +275,7 @@ const outdoor={rows:5,columns:3,size:GRID.size,minX:GRID.minX-WALL-3*GRID.size,m
 const gardenModels=group();
 let renderedGardenShape=null;
 function rebuildGarden(){
- const shape=JSON.stringify([upgrades.gardenExpansion,upgrades.gardenTrees,upgrades.gardenSeating,GRID.minX,GRID.minZ,GRID.size]);
+ const shape=JSON.stringify([upgrades.gardenExpansion,upgrades.gardenTrees,upgrades.gardenSeating,GRID.minX,GRID.minZ,GRID.size,GRID.rows]);
  if(shape===renderedGardenShape)return;
  renderedGardenShape=shape;
  const sharedMaterials=new Set(Object.values(mats));
@@ -280,18 +283,20 @@ function rebuildGarden(){
  outdoor.columns=upgrades.gardenExpansion?5:3; // 3 wide so rats coming and going can pass each other clear of the treesoutdoor.minX=GRID.minX-WALL-outdoor.columns*GRID.size;
  const width=outdoor.columns*GRID.size,cx=outdoor.minX+width/2;
  // Same thickness as the room slab and the same depth as the left wall, so both ends line up.
- box(width,.2,FRAME_D,mat('grassEdge','#6d854a'),cx,-.07,FRAME_Z,gardenModels);
- for(let r=0;r<5;r++)for(let c=0;c<outdoor.columns;c++)box(1.55,.045,FRAME_D/5,mat('lawn'+((r+c)%2),(r+c)%2?'#a2b877':'#9db372'),outdoor.minX+(c+.5)*1.55,.065,GRID.minZ-WALL+(r+.5)*FRAME_D/5,gardenModels);
+ const depth=FRAME_D+(GRID.rows-5)*GRID.size;
+ box(width,.2,depth,mat('grassEdge','#6d854a'),cx,-.07,GRID.minZ-WALL+depth/2,gardenModels);
+ for(let r=0;r<GRID.rows;r++)for(let c=0;c<outdoor.columns;c++)box(1.55,.045,depth/GRID.rows,mat('lawn'+((r+c)%2),(r+c)%2?'#a2b877':'#9db372'),outdoor.minX+(c+.5)*1.55,.065,GRID.minZ-WALL+(r+.5)*depth/GRID.rows,gardenModels);
  for(const [x,z] of (upgrades.gardenTrees?[[.6,-2.95],[.6,2.95],[1.8,-2.95],[.55,1.95]]:[[.7,-2.95],[.7,2.95]])){const tree=gardenTree();tree.position.set(outdoor.minX+x,0,z);gardenModels.add(tree)}
  if(upgrades.gardenSeating)for(let i=0;i<4;i++){const chair=gardenChair();chair.position.set(outdoor.minX+.70,0,-1.8+i*.95);chair.rotation.y=Math.PI/2;gardenModels.add(chair)}
 }
 rebuildGarden();syncGardenDoor();
 function expandKitchen(){
- if(GRID.columns===8)return;setKitchenExpanded(true);resizeEnclosure();const extra=2*GRID.size;
- for(const [mesh,width] of [[floorBase,ROOM_W-.02]]){mesh.scale.x=(width+extra)/width;mesh.position.x=extra/2}
- floorSlab.scale.x=(ROOM_W+extra)/ROOM_W;floorSlab.position.x=extra/2;
- backWall.geometry.dispose();backWall.geometry=backWallGeometry();
- for(let column=6;column<GRID.columns;column++)for(let row=0;row<GRID.rows;row++){const c=centerOf(column,row);box(GRID.size,.022,GRID.size,(column+row)%2?M.tile:M.tile2,c.x,.082,c.z)}
+ if(GRID.columns>6)return;setKitchenExpanded(true);resizeEnclosure();const extra=(GRID.columns-6)*GRID.size,extraZ=(GRID.rows-5)*GRID.size;
+ for(const [mesh,width,depth] of [[floorBase,ROOM_W-.02,ROOM_D-.02],[floorSlab,ROOM_W,ROOM_D]]){mesh.scale.x=(width+extra)/width;mesh.position.x=extra/2;mesh.scale.z=(depth+extraZ)/depth;mesh.position.z=extraZ/2}
+ backWall.geometry.dispose();backWall.geometry=backWallGeometry();leftWall.geometry.dispose();leftWall.geometry=leftWallGeometry();rebuildGarden();
+ // Saves from the old 8-wide renovation can hold pieces in the 8th column: move each to the nearest open tile.
+ for(const piece of layout)if(!piece.stored&&(piece.column>=GRID.columns||piece.row>=GRID.rows)){const tiles=[];for(let row=0;row<GRID.rows;row++)for(let column=0;column<GRID.columns;column++)tiles.push({column,row,d:Math.abs(column-piece.column)+Math.abs(row-piece.row)});tiles.sort((x,y)=>x.d-y.d);if(!tiles.some(t=>movePiece(layout,piece.id,t.column,t.row).ok))piece.stored=true}
+ for(let column=0;column<GRID.columns;column++)for(let row=0;row<GRID.rows;row++)if(column>=6||row>=5){const c=centerOf(column,row);box(GRID.size,.022,GRID.size,(column+row)%2?M.tile:M.tile2,c.x,.082,c.z)}
 }
 const returnsHatch=group(LEFT_WALL_X,0,1.55);returnsHatch.rotation.y=Math.PI/2;
 for(const x of [-HATCH_HALF+.0425,HATCH_HALF-.0425])box(.085,HATCH_TOP+.06-COUNTER_TOP,.27,hatchWood,x,(HATCH_TOP-.06+COUNTER_TOP)/2,0,returnsHatch);
@@ -326,7 +331,7 @@ function move(dx,dz){Object.assign(player,moveCharacter(player,dx,dz,free,[...(m
 function resetView(){view.zoom=1;resize()}
 function updateCamera(){const camera=overheadCamera,d=20;camera.position.set(Math.sin(view.yaw)*Math.cos(view.pitch)*d,Math.sin(view.pitch)*d,Math.cos(view.yaw)*Math.cos(view.pitch)*d);camera.position.add(view.target);camera.lookAt(view.target)}
 let rendererSizePending=true;
-function resize(){const camera=overheadCamera;const rect=canvas.getBoundingClientRect();if(rect.width!==viewport.width||rect.height!==viewport.height)rendererSizePending=true;viewport={width:rect.width,height:rect.height};eyeCamera.aspect=viewport.width/viewport.height;eyeCamera.updateProjectionMatrix();const aspect=viewport.width/viewport.height;const added=(upgrades.kitchenExpansion?1:0)+(upgrades.gardenExpansion?1:0);view.target.x=-1.25+(upgrades.kitchenExpansion?1.55:0)-(upgrades.gardenExpansion?1.55:0);const half=Math.max(7.3+added*.9,(9.3+added*1.55)/aspect)/view.zoom;camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();updateCamera()}
+function resize(){const camera=overheadCamera;const rect=canvas.getBoundingClientRect();if(rect.width!==viewport.width||rect.height!==viewport.height)rendererSizePending=true;viewport={width:rect.width,height:rect.height};eyeCamera.aspect=viewport.width/viewport.height;eyeCamera.updateProjectionMatrix();const aspect=viewport.width/viewport.height;const added=(upgrades.kitchenExpansion?1:0)+(upgrades.gardenExpansion?1:0);view.target.x=-1.25+(upgrades.kitchenExpansion?.775:0)-(upgrades.gardenExpansion?1.55:0);view.target.z=upgrades.kitchenExpansion?.775:0;const half=Math.max(7.3+added*.9,(9.3+added*1.55)/aspect)/view.zoom;camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();updateCamera()}
 resize();window.addEventListener('resize',resize);
 // ResizeObserver runs after animation frames. Defer buffer resizing until drawing
 // so the browser never presents a cleared canvas during the inventory slide.
