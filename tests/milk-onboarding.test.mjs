@@ -7,13 +7,17 @@ test('milk training starts at arrival, persists through preparation, and ends on
  const kitchen={fridgePlaced:true,iceLesson:{complete:true},held:null,loose:{},stations:[{id:'coffee',counter:'counter-1'}],returns:[]},customers=initialCustomers(kitchen);
  assert.equal(milkLessonPaused(kitchen,customers),false);assert.equal(milkLessonHint(kitchen),null);
  tickCustomers(customers,kitchen,1.7);assert.equal(milkLessonPaused(kitchen,customers),true);
+ // auds (Dec 11): from the start: cup, coffee machine, milk from the fridge, then make the coffee.
+ assert.equal(milkLessonHint(kitchen).target,'cups');assert.equal(milkLessonHint(kitchen).text,'Go to the cup station');
+ kitchen.held='clean';assert.equal(milkLessonHint(kitchen).target,'coffee');
+ kitchen.held=null;kitchen.brew={inputCup:'clean',remaining:2.5,manual:true,waiting:true,prep:0,drink:'coffee'};
  assert.match(milkLessonHint(kitchen).text,/^Walk to fridge$/);
  assert.match(milkLessonHint(kitchen,{near:'fridge'}).text,/^Press F to open$/);
  assert.equal(milkLessonHint(kitchen,{fridgeOpen:true}).text,'');
  takeFridgeMilk(kitchen);assert.equal(milkLessonHint(kitchen).target,'coffee');
- startAutoMilk(kitchen);assert.equal(milkLessonHint(kitchen).target,'cups');assert.equal(milkLessonPaused(kitchen,customers),true);
+ startAutoMilk(kitchen);assert.equal(milkLessonHint(kitchen).target,'coffee');assert.equal(milkLessonHint(kitchen,{near:'coffee'}).text,'Press F to use');assert.equal(milkLessonPaused(kitchen,customers),true);
  tickCustomers(customers,kitchen,0);assert.equal(customers.people[0].elapsed,0);
- kitchen.held='clean';assert.equal(milkLessonHint(kitchen).target,'coffee');
+ kitchen.milk=null;kitchen.brew.drink='latte';assert.equal(milkLessonHint(kitchen).target,'coffee','milk already poured in: no second fridge trip');
  kitchen.held=null;kitchen.brew={remaining:0,drink:'latte'};assert.match(milkLessonHint(kitchen).text,/^Pick up your coffee$/);
  kitchen.held='latte';assert.equal(milkLessonHint(kitchen).target,'order-counter');
  kitchen.held=null;kitchen.loose['order-counter']='latte';tickCustomers(customers,kitchen,0);
@@ -24,6 +28,6 @@ test('unplaced fridge skips training and an interrupted lesson can resume',()=>{
  assert.equal(initialCustomers(kitchen).people[0].order,'coffee');assert.equal(kitchen.milkLesson,undefined);
  kitchen.fridgePlaced=true;const customers=initialCustomers(kitchen);customers.people[0].phase='waiting';milkLessonPaused(kitchen,customers);
  kitchen.held='coffee';assert.match(milkLessonHint(kitchen).text,/^Walk to coffee machine$/);
- kitchen.held=null;assert.equal(milkLessonHint(kitchen).target,'fridge');
+ kitchen.held=null;assert.equal(milkLessonHint(kitchen).target,'cups');
  assert.equal(initialCustomers(kitchen).people[0].order,'latte');
 });

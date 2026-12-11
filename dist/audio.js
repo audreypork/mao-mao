@@ -97,6 +97,13 @@ export function createCafeAudio(button){
   osc.connect(gain);gain.connect(bus);osc.start(at);osc.stop(at+.18);osc.onended=()=>{osc.disconnect();gain.disconnect()};
  }
  let milkPourBuffer;
+ // Cold milk at the fridge is instant, so it gets a short splash (about 0.9s) with a quick fade instead of the full 3s pour.
+ function coldMilkPour(){
+  const buffer=samples.pour;if(!buffer)return milkPour();
+  const at=ctx.currentTime,source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;
+  gain.gain.setValueAtTime(.55,at);gain.gain.setValueAtTime(.55,at+.6);gain.gain.linearRampToValueAtTime(0,at+.9);
+  source.connect(gain);gain.connect(fx);source.onended=()=>{source.disconnect();gain.disconnect()};source.start(at,0,.92);
+ }
  function milkPour(){
   if(playSample('pour',.55))return;
   if(!milkPourBuffer){const rate=ctx.sampleRate,duration=.65,length=Math.ceil(rate*duration);milkPourBuffer=ctx.createBuffer(1,length,rate);const samples=milkPourBuffer.getChannelData(0);let body=0;
@@ -426,7 +433,7 @@ export function createCafeAudio(button){
    if(previous.held&&current.held&&!containsIngredient(previous.held,'ice')&&addIngredient(previous.held,'ice')===current.held){iceClatter()}
    if(current.money>previous.money)happyCustomer();
    const coffeeToOut=['coffee','matcha'].includes(previous.held)&&(current.out===previous.held&&previous.out!==previous.held||current.money>previous.money);
-   if(previous.held&&current.held&&addColdMilk(previous.held)===current.held)milkPour();
+   if(previous.held&&current.held&&addColdMilk(previous.held)===current.held)coldMilkPour();
    if(current.milkIn.some(key=>!previous.milkIn?.includes(key)))milkPour();
    if(!previous.held&&current.held){itemPop(true);if(current.held==='milk')rustle(.12,.10,650)}
    if(previous.held&&!current.held&&!coffeeToOut)itemPop(false);

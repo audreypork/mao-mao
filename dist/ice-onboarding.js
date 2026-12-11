@@ -14,11 +14,27 @@ export function iceLessonPaused(kitchen,customers){
  if(['iced-coffee','iced-latte'].includes(customers.people[0]?.order)&&customers.people[0].phase==='waiting')lesson.started=true;
  return !!lesson.started;
 }
-// The card shows up once the coffee is made: milk from the fridge, then ice.
+const coffeeBrews=kitchen=>kitchen.machineVersion?kitchen.stations.filter(m=>m.type==='coffee').flatMap(m=>m.slots.map(s=>s.production)).filter(Boolean):[kitchen.brew,kitchen.brew2].filter(Boolean);
+// auds (Dec 11): walked through from the start: cup, coffee, milk from the fridge, then ice.
 export function iceLessonHint(kitchen,{near=null}={}){
  const lesson=kitchen.iceLesson,held=kitchen.held;
- if(!lesson?.started||lesson.complete||!isDrink(held)||containsIngredient(held,'ice'))return null;
- const hint=(target,text,action)=>({target,canInteract:true,text:near===target?action:text});
- if(lesson.milk&&!containsIngredient(held,'milk')&&canAddIngredient(held,'milk'))return hint('fridge','Go to fridge','Press F to add milk');
- return hint('ice-dispenser','Go to ice machine','Press F to add ice');
+ if(!lesson?.started||lesson.complete)return null;
+ const hint=(target,text,action)=>({target,canInteract:!!action,text:near===target&&action?action:text});
+ // Adding the ice finishes the lesson (drinks.js), so an iced drink in paws needs no line.
+ if(isDrink(held)&&containsIngredient(held,'ice'))return null;
+ if(isDrink(held)){
+  if(lesson.milk&&!containsIngredient(held,'milk')&&canAddIngredient(held,'milk'))return hint('fridge','Go to fridge','Press F to add milk');
+  return hint('ice-dispenser','Go to ice machine','Press F to add ice');
+ }
+ if(held==='clean')return hint('coffee','Walk to coffee machine','Press F to put the cup down');
+ if(held)return hint('counter','Put down what you’re holding');
+ const brew=coffeeBrews(kitchen)[0];
+ if(brew){
+  if(!brew.manual&&brew.remaining<=0)return hint('coffee','Pick up your coffee','Press F to get your coffee');
+  if(!brew.manual)return hint('coffee','It’s brewing...');
+  return hint('coffee',(brew.prep??0)>0?'Finish making the coffee':'Walk to coffee machine','Press F to use');
+ }
+ const ready=Object.entries(kitchen.loose??{}).find(([,item])=>isDrink(item));
+ if(ready)return hint(ready[0],'Pick up your coffee','Press F to get your coffee');
+ return hint('cups','Go to the cup station','Press F to pick up a cup');
 }
