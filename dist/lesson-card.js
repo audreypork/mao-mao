@@ -47,6 +47,7 @@ export function lessonCardModel(kitchen,{near=null,moved=true,goal='',step=null}
   else sub='Pick up dirty cup';
   return{id:'clean',title:'Clean up',sub,picture:'dirty-cup'};
  }
+ if(step?.binTip)return{id:'bin',title:'Throw it in the bin',sub:step.text,picture:'bin'};
  if(!step)return null;
  return{id:'goal:'+goal,title:goal,sub:step.text,picture:GOAL_PICTURE[goal]??step.target};
 }
