@@ -6,7 +6,7 @@ import {migrateMachines,createMachine,forMachines} from '../dist/machines.js';
 import {tickAutoMilk} from '../dist/milk.js';
 import {tickAutoMatcha} from '../dist/matcha.js';
 import {initialLayout} from '../dist/layout.js';
-const round={phase:'finished',earned:100};
+const round={phase:'finished',earned:105};
 function hire(k,shifts,role){let n=0;const c=recruitCandidates(k,{...round,shiftsCompleted:shifts},()=>n++<3?.1:.99).find(c=>(c.role??'barista')===role);assert.ok(hireBarista(k,{...round,shiftsCompleted:shifts},100,c.candidateId).ok)}
 function run(withServer){
  const k=initialStations();migrateMachines(k);

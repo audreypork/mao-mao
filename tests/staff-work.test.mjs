@@ -8,7 +8,7 @@ import {tickAutoMilk,addFridgeMilk} from '../dist/milk.js';
 import {addMatchaMilk,tickAutoMatcha} from '../dist/matcha.js';
 import {isHotDrink} from '../dist/drinks.js';
 import {applyStationPatch,stationPatch} from '../dist/multiplayer-state.js';
-const round={phase:'finished',earned:100};
+const round={phase:'finished',earned:105};
 function setup(recipe='latte',job='coffee'){
  const k=initialStations();migrateMachines(k);const layout=initialLayout();layout.push({id:'fridge',kind:'fridge',column:1,row:3,rotation:1});k.fridgePlaced=true;
  k.stations.push(createMachine('matcha','matcha',{counter:'counter-2'}));hireBarista(k,round,100);const person=staffMembers(k)[0];assignStaff(k,round,person.id,job);startStaffShift(k,{money:100});

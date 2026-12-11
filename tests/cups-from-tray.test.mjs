@@ -4,7 +4,7 @@ import {hireBarista,staffMembers,startStaffShift,tickStaff} from '../dist/staff.
 import {initialStations,tickCoffee} from '../dist/stations.js';
 import {migrateMachines,forMachines} from '../dist/machines.js';
 import {initialLayout} from '../dist/layout.js';
-const round={phase:'finished',earned:100};
+const round={phase:'finished',earned:105};
 // auds (Dec 11): staff only take cups from the cup station, never a clean cup waiting in the sink.
 test('a barista never takes a clean cup from the sink, only from the cup station',()=>{
  const k=initialStations();migrateMachines(k);const layout=initialLayout();

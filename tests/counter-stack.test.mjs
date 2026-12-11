@@ -12,11 +12,11 @@ test('owned counters share a card and sell one eligible counter at a time',()=>{
  assert.equal(purchaseMachine(kitchen,wallet,'machine:sell:'+cards()[0].sellId,layout).ok,true);
  assert.equal(cards()[0].count,3);assert.equal(wallet.money,100);
 });
-test('profit of $126 misses $130 despite higher sales; exactly $130 passes',()=>{
- for(const profit of [126,130]){
+test('profit of $146 misses $150 despite higher sales; exactly $150 passes',()=>{
+ for(const profit of [146,150]){
   const round={...initialRound(),number:6,result:'passed'};
   startRound(round,500,20);tickRound(round,120,500+profit+20);
-  assert.equal(round.result,profit===130?'passed':'failed');
-  assert.equal(nextRoundNumber(round),profit===130?8:7);
+  assert.equal(round.result,profit===150?'passed':'failed');
+  assert.equal(nextRoundNumber(round),profit===150?8:7);
  }
 });
