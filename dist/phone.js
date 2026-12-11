@@ -6,8 +6,8 @@ import {HIRING_TARGET,baristaWage,totalStaffWages,bestShiftEarnings} from './sta
 export const HIRING_LINE="Hey, hey!\n\nYou're getting so busy. I have a few friends that could help 😌";
 const LINES=[HIRING_LINE,'Hehe yes. You can hire staff from me any time!!!'];
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-import {hiringPerks,hiringIcon as icon} from './hiring-perks.js?v=uniform-icons1';
-export {hiringPerks} from './hiring-perks.js?v=uniform-icons1';
+import {hiringPerks,hiringIcon as icon} from './hiring-perks.js?v=perk-tips1';
+export {hiringPerks} from './hiring-perks.js?v=perk-tips1';
 // Profile copy from the Figma hiring screens: one plain sentence, then short traits.
 export function profileAbout(person){return person.name+({barista:' is a barista\nHe can make drinks at any machine.',server:' is a server\nHe carries drinks where they need to go.',washer:' is a washer\nHe keeps the cups clean and stocked.'})[staffRole(person)]}
 export function profileTraits(person){const size=workerAreaSize(person),count=person.speed>2.5?3:person.speed<2?1:2;return['Moves '+size*size+' tiles',['Normal','Medium','Fast'][count-1]+' speed',...(staffRole(person)==='barista'&&['coffee','matcha'].includes(person.specialty)?[(person.specialty==='coffee'?'Coffee':'Matcha')+' bonus +$1']:[])]}
@@ -26,6 +26,15 @@ export function createPhone({savedState,getState,portrait=()=>'',createCelebrati
  <section class="hire-success phone-page" hidden><div class="success-hero"><h2 class="success-title" role="status"></h2><div class="welcome-stage"><div class="welcome-rays" aria-hidden="true"></div><div class="welcome-confetti" aria-hidden="true">${Array.from({length:18},(_,i)=>`<i style="--x:${(i*41)%100}%;--d:${(i%6)*.18}s;--t:${2.6+(i%4)*.35}s;--c:${["#f6df91","#f0b49a","#b7c9ab","#f7c6c7","#c9dbe8"][i%5]};--r:${i*47}deg"></i>`).join("")}</div><span class="welcome-float f1" aria-hidden="true">♥</span><span class="welcome-float f2" aria-hidden="true">✦</span><span class="welcome-float f3" aria-hidden="true">♥</span><span class="welcome-float f4" aria-hidden="true">✦</span><span class="welcome-float f5" aria-hidden="true">✧</span><div class="hiring-stage"></div></div></div><button class="success-done primary">Let’s do this!</button></section>
  <p class="staff-error" role="alert" hidden></p><div class="phone-home" aria-hidden="true"></div></div>`;
  document.body.append(dialog);
+ // Hover hints for the little perk icons, kept inside the phone so scrolling lists never clip them.
+ const tip=document.createElement('div');tip.className='perk-tip';tip.hidden=true;tip.setAttribute('aria-hidden','true');dialog.append(tip);
+ const hideTip=()=>{tip.hidden=true};
+ dialog.addEventListener('pointerover',event=>{const target=event.target?.closest?.('[data-tip]');if(!target){hideTip();return}
+  const phone=dialog.getBoundingClientRect(),box=target.getBoundingClientRect();tip.textContent=target.dataset.tip;tip.hidden=false;
+  // Below the icon so the name above stays readable; above only near the bottom edge.
+  const width=tip.offsetWidth,left=Math.max(8,Math.min(phone.width-width-8,box.left-phone.left+box.width/2-width/2)),below=box.bottom-phone.top+6,fits=below+tip.offsetHeight<phone.height-8;
+  tip.style.left=left+'px';tip.style.top=(fits?below:box.top-phone.top-tip.offsetHeight-6)+'px'});
+ dialog.addEventListener('pointerleave',hideTip);dialog.addEventListener('scroll',hideTip,true);
  const find=s=>dialog.querySelector(s),pages={call:'.phone-call',intro:'.phone-intro',recruit:'.recruit-page',profile:'.candidate-profile',assignment:'.hire-assignment',sheet:'.staff-sheet',success:'.hire-success'};
  let introduced=!!savedState?.staffCallComplete,screen='sheet',typing=false,timer,focus,preparing=false,page=0,selected=null,managedProfile=false,pending=null,pendingTimer,celebration,profilePose,renderKey='';
  const reduced=()=>globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches??false;
@@ -48,7 +57,7 @@ export function createPhone({savedState,getState,portrait=()=>'',createCelebrati
 
  function renderCandidates(state){const list=find('.recruit-list');list.replaceChildren();for(const [i,person] of (state.candidates??[]).slice(0,3).entries()){
   const card=document.createElement('button');card.className='candidate-card';card.style.setProperty?.('--arrival',i*85+'ms');card.setAttribute('aria-label',`View ${person.name}, ${staffRoleName(person)}, $${baristaWage(person)} a shift`);
-  card.innerHTML=`<span class="candidate-avatar"><img src="${escape(portrait(person))}" alt=""></span><div class="candidate-details"><div class="candidate-heading"><h3>${escape(person.name)}</h3><span class="candidate-role" title="${staffRoleName(person)}" aria-label="${staffRoleName(person)}">${icon(staffRole(person))}</span></div><div class="candidate-perks perk-chips">${hiringPerks(person).filter(p=>p.icon!==staffRole(person)).map(p=>`<span class="perk-chip" title="${escape(p.label)}" aria-label="${escape(p.label)}">${icon(p.icon,p)}</span>`).join('')}</div><span class="candidate-cost"><strong>$${baristaWage(person)}</strong><small>/shift</small></span></div>`;
+  card.innerHTML=`<span class="candidate-avatar"><img src="${escape(portrait(person))}" alt=""></span><div class="candidate-details"><div class="candidate-heading"><h3>${escape(person.name)}</h3><span class="candidate-role" data-tip="${escape(staffRoleDescription(person))}" aria-label="${staffRoleName(person)}">${icon(staffRole(person))}</span></div><div class="candidate-perks perk-chips">${hiringPerks(person).filter(p=>p.icon!==staffRole(person)).map(p=>`<span class="perk-chip" data-tip="${escape(p.tip??p.label)}" aria-label="${escape(p.label)}">${icon(p.icon,p)}</span>`).join('')}</div><span class="candidate-cost"><strong>$${baristaWage(person)}</strong><small>/shift</small></span></div>`;
   card.onclick=()=>profile(person);list.append(card)
  }}
  function update(){const state=getState(),team=state.members??[],stations=state.stations??[],unlocked=bestShiftEarnings(state.round)>=HIRING_TARGET,total=totalStaffWages(team),playing=state.round.phase==='playing';

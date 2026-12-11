@@ -395,3 +395,8 @@
 .cute-select-tick{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;color:#fff;background:#557854;transform:scale(0);transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
 .cute-select-option.is-selected .cute-select-tick{transform:scale(1)}
 @media (prefers-reduced-motion:reduce){.cute-select-list:popover-open{animation:none}.hiring-redesign .cute-select-chevron,.cute-select-tick{transition:none}}
+
+/* Perk icon hover hints: soft filled bubble, no outline. */
+.hiring-redesign .perk-tip{position:absolute;z-index:20;width:max-content;max-width:220px;padding:7px 11px 8px;border-radius:12px;background:#46614f;color:#fffaf0;font-family:var(--font-body,inherit);font-weight:var(--weight-body,500);font-size:13px;line-height:17px;letter-spacing:var(--tracking-body,-.03em);text-align:center;pointer-events:none;box-shadow:0 6px 16px rgba(70,97,79,.18)}
+.hiring-redesign .perk-tip[hidden]{display:none}
+.hiring-redesign [data-tip]{cursor:help}
