@@ -1,6 +1,6 @@
 import {syncFridgeState} from './fridge.js?v=machine-rewards1';
 import {storeInventoryItem} from './inventory.js?v=place-sell1';
-import {movePiece} from './layout.js?v=counter-front1';
+import {movePiece} from './layout.js?v=reno-rb';
 import {moveStation,rotateCounterContents} from './stations.js?v=milk-first1';
 export function applyKitchenEdit(layout,kitchen,edit){
  if(edit?.type==='store')return storeInventoryItem(layout,kitchen,edit.itemType,edit.id);

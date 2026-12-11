@@ -1,6 +1,7 @@
 // The same tile model drives placement, furniture geometry and movement collision.
 export const GRID=Object.seal({columns:6,rows:5,size:1.55,minX:-4.65,minZ:-3.875});
-export function setKitchenExpanded(expanded){GRID.columns=expanded?8:6}
+// The renovation grows the kitchen one column to the right and one row towards the front (bottom of the screen).
+export function setKitchenExpanded(expanded){GRID.columns=expanded?7:6;GRID.rows=expanded?6:5}
 export const FOOTPRINT=1.50;
 export const CUSTOMER_ENTRY=Object.freeze({column:0,row:2,side:'left'});
 // The garden door opens onto this square, so nothing may be placed on it.

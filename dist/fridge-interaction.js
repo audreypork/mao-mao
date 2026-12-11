@@ -1,6 +1,6 @@
 import {canAddIngredient} from './recipes.js?v=barista-handoff1';
 import {isDrink} from './drinks.js?v=matcha-heart2';
-import {centerOf,FOOTPRINT} from './layout.js?v=counter-front1';
+import {centerOf,FOOTPRINT} from './layout.js?v=reno-rb';
 // Measure reach from the full footprint, independently of door rotation or facing.
 export function nearbyDrinkFixture(layout,player,kitchen){
  if(!isDrink(kitchen.held))return null;
