@@ -1,5 +1,5 @@
 // Rules for the exterminator's visit when a day ends below $0 (no DOM, no three.js, so tests can load it).
-export const EXTERMINATOR_LINE="Yo I've come to collect";
+export const EXTERMINATOR_LINE="I've come to collect...";
 // What the rat says, one bubble at a time (auds's lines, Dec 11). {cafe} and {owed} are filled in.
 export const EXTERMINATOR_LINES={
  first:[EXTERMINATOR_LINE,'If you keep this up, {cafe} will be bankrupt',"I'll waive your debt this time... but next time I won't be so nice"],
