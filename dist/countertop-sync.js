@@ -18,6 +18,8 @@ export function createCountertopSync() {
     if(Math.abs(dz)<.001&&Math.abs(Math.abs(dx)-size)<.001){if(dx<0)left=size/2;else right=size/2}
     if(Math.abs(dx)<.001&&Math.abs(Math.abs(dz)-size)<.001){if(dz<0)back=size/2;else front=size/2}
    }
+   // Rounded counters rebuild their own geometry so joined edges stay flush and only outer edges are soft.
+   if(model.userData.reshape){model.userData.reshape({left,right,back,front,joined:{left:left!==.745,right:right!==.745,back:back!==.745,front:front!==.745}});continue}
    const top=model.userData.top;
    top.scale.set((left+right)/1.49,1,(back+front)/1.49);
    top.position.set((right-left)/2,top.position.y,(front-back)/2);
