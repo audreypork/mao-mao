@@ -42,7 +42,7 @@ export function createShiftSummary({onOK,createCelebration,getPlayer,getCafeName
   const percentOf=value=>target>0?Math.max(0,Math.min(100,value/target*100)):0;
   const amount=dialog.querySelector('.shift-goal-numbers strong'),track=dialog.querySelector('.shift-goal-track'),fill=track.querySelector('span'),star=track.querySelector('.shift-goal-star');
   const rows=steps.map(step=>{const p=document.createElement('p');p.className='tally-row'+(step.cost?' tally-cost':'');const label=document.createElement('span'),value=document.createElement('strong');label.textContent=step.name;if(step.count){const qty=document.createElement('em');qty.textContent='×'+step.count;label.append(qty)}value.textContent=step.amount;p.append(label,value);body.append(p);return p});
-  const totalRow=dialog.querySelector('.shift-receipt-total');totalRow.classList.remove('is-in');stampLetters(totalRow.querySelector('span'),'Total');stampLetters(totalRow.querySelector('strong'),money(receipt.profit)+'!');totalRow.setAttribute('aria-label','Total '+money(receipt.profit));
+  const totalRow=dialog.querySelector('.shift-receipt-total');totalRow.classList.remove('is-in');totalRow.parentElement?.classList.remove('is-stamped');stampLetters(totalRow.querySelector('span'),'Total');stampLetters(totalRow.querySelector('strong'),money(receipt.profit)+'!');totalRow.setAttribute('aria-label','Total '+money(receipt.profit));
   dialog.querySelector('.shift-receipt-head b').textContent=getCafeName?.()||'Your café';
   dialog.querySelector('.shift-receipt-head span').textContent=round.number?'Shift '+round.number:'Today';
   let lit=false,displayed=0;
@@ -69,7 +69,7 @@ export function createShiftSummary({onOK,createCelebration,getPlayer,getCafeName
    const row=rows[index];row.classList.add('is-in');row.scrollIntoView?.({block:'nearest',behavior:'smooth'});
    onTally?.(index,step.cost?'cost':'sale');tween(displayed,step.total);
    amount.animate?.([{transform:'scale(1)'},{transform:'scale(1.14)'},{transform:'scale(1)'}],{duration:200,easing:'cubic-bezier(.34,1.56,.64,1)'});
-   if(index===steps.length-1)timers.push(setTimeout(()=>{dialog.classList.remove('is-tallying');totalRow.classList.add('is-in');onTally?.(steps.length,'stamp')},TALLY_TWEEN+120));
+   if(index===steps.length-1)timers.push(setTimeout(()=>{dialog.classList.remove('is-tallying');totalRow.classList.add('is-in');totalRow.parentElement?.classList.add('is-stamped');onTally?.(steps.length,'stamp')},TALLY_TWEEN+120));
   },times[index])));
  }};
 }
