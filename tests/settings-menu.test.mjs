@@ -38,3 +38,13 @@ test('Settings hides and ignores the Multiplayer button while multiplayer is swi
   dialog.querySelector('.pause-multiplayer').onclick();assert.equal(opened,0);assert.equal(menu.active,true);
  }finally{Object.assign(globalThis,original)}
 });
+test('Exit to main menu leaves straight away when nothing is unsaved',()=>{
+ const original={document:globalThis.document,window:globalThis.window};let dialog,exited=0,unsaved=false;
+ function element(){const nodes=new Map();return{nodes,children:[],open:false,hidden:false,textContent:'',disabled:false,dataset:{},style:{setProperty(){}},setAttribute(){},focus(){},addEventListener(){},prepend(){},showModal(){this.open=true},close(){this.open=false},append(child){this.children.push(child)},replaceChildren(){this.children=[]},querySelector(key){if(key==='button'&&this.children.length)return this.children[0];if(!nodes.has(key))nodes.set(key,element());return nodes.get(key)}}}
+ try{
+  globalThis.window={addEventListener(){}};globalThis.document={activeElement:null,createElement:()=>element(),body:{append(el){dialog=el}}};
+  const menu=createPauseMenu({canOpen:()=>true,onPause(){},onResume(){},onChange(){},getMode:()=>'setup',hasUnsavedProgress:()=>unsaved,onExit:()=>exited++});
+  menu.open();dialog.querySelector('.pause-exit').onclick();assert.equal(exited,1,'saved game exits without asking');
+  unsaved=true;dialog.querySelector('.pause-exit').onclick();assert.equal(exited,1,'unsaved game asks first');assert.equal(dialog.querySelector('.pause-exit-confirm').hidden,false);
+ }finally{Object.assign(globalThis,original)}
+});
