@@ -1,16 +1,19 @@
 import {drinkName} from './drinks.js?v=matcha-heart2';
 import {shiftProfit} from './progression.js?v=tester3';
-export function recordDrinkSale(customers,drink,amount){
+// Tips (perfect shots, specialty bonuses) are kept apart from drink prices so the receipt can list them on their own line.
+export function recordDrinkSale(customers,drink,amount,tip=0){
+ if(tip>0)customers.shiftTips=(customers.shiftTips??0)+tip;
  const sales=customers.drinkSales??={};
  const entry=sales[drink]??={count:0,earned:0};entry.count++;entry.earned+=amount;
 }
-export function shiftReceipt(round,customers){return{rows:Object.entries(customers.drinkSales??{}).map(([drink,sale])=>({name:drinkName(drink),count:sale.count,earned:sale.earned})),sales:round.earned??0,costs:round.shiftCosts??0,profit:shiftProfit(round)}}
+export function shiftReceipt(round,customers){return{rows:Object.entries(customers.drinkSales??{}).map(([drink,sale])=>({name:drinkName(drink),count:sale.count,earned:sale.earned})),tips:customers.shiftTips??0,sales:round.earned??0,costs:round.shiftCosts??0,profit:shiftProfit(round)}}
 const STAR='<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M100 13 Q105 13 109 23 L130 64 176 71 Q188 73 180 83 L147 117 154 163 Q156 176 144 170 L100 149 56 170 Q44 176 46 163 L53 117 20 83 Q12 73 24 71 L70 64 91 23 Q95 13 100 13Z"/></svg>';
 export const money=value=>(value<0?'−$':'$')+Math.abs(Math.round(value));
 // The tally walks the receipt one line at a time: each drink adds to the running total, wages take away from it.
 export function tallySteps(receipt){
  const steps=[];let total=0;
  for(const item of receipt.rows){total+=item.earned;steps.push({name:item.name,count:item.count,amount:money(item.earned),total})}
+ if(receipt.tips>0){total+=receipt.tips;steps.push({name:'Tips',amount:money(receipt.tips),total})}
  const other=(receipt.sales??total)-total;if(other>0){total+=other;steps.push({name:'Other sales',amount:money(other),total})}
  if(!steps.length)steps.push({name:'No drinks sold',amount:'$0',total});
  if(receipt.costs){total-=receipt.costs;steps.push({name:'Wages',amount:'−$'+receipt.costs,total,cost:true})}
