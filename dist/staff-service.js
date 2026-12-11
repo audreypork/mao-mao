@@ -19,6 +19,8 @@ function route(ctx,counter,rotation,anySide=false){
  }
  return best;
 }
+// For setup checks: can this worker walk up to the piece from where they start?
+export function canReachPiece(ctx,id,rotation){return !!route(ctx,id,rotation)}
 export function serviceCornerTargets(layout,piece,rotation){
  if(!piece||piece.stored||piece.kind==='fridge')return [];
  const directions=[[0,1],[1,0],[0,-1],[-1,0]],sides=piece.kind==='bin'?[0,1,2,3]:[piece.kind==='counter'?piece.rotation??0:rotation??piece.rotation??0],targets=[];
