@@ -57,8 +57,11 @@
 
 #loading.is-loaded button.mug{position:relative;width:204px;min-height:0;height:112px;margin:0 40px 0 6px;padding:0;border:0;border-radius:16px 16px 46px 46px;background:#754631;color:#fff8e6;font-family:var(--font-heading);font-weight:700;font-size:38px;line-height:1;--tracking:var(--tracking-heading);box-shadow:0 8px 0 #513323;cursor:pointer;transition:transform .35s cubic-bezier(.34,1.8,.5,1),box-shadow .12s,opacity .25s}
 #loading.is-loaded #openingPlay.mug{width:250px;height:136px;font-size:50px;background:#5f9a4e;border:0;box-shadow:0 9px 0 #3c6a31}
-.mug-handle{position:absolute;right:-32px;top:18px;width:30px;height:44px;box-sizing:border-box;border:11px solid #754631;border-left:0;border-radius:0 22px 22px 0;pointer-events:none}
-#openingPlay .mug-handle{right:-38px;top:22px;width:38px;height:54px;border-width:13px;border-color:#5f9a4e}
+/* The handle reaches 14px into the cup so it always joins the body with no gap, and follows the cup's hover colour. */
+.mug-handle{position:absolute;right:-32px;top:18px;width:44px;height:44px;box-sizing:border-box;border:11px solid #754631;border-left:0;border-radius:0 22px 22px 0;pointer-events:none}
+#openingPlay .mug-handle{right:-38px;top:22px;width:52px;height:54px;border-width:13px;border-color:#5f9a4e}
+#loading.is-loaded button.mug:not(:disabled):hover .mug-handle{border-color:#85543c}
+#loading.is-loaded #openingPlay.mug:not(:disabled):hover .mug-handle{border-color:#6aa858}
 /* Saucer under each mug, painted behind it. */
 #loading.is-loaded button.mug::after{content:'';position:absolute;z-index:-1;left:-32px;right:-32px;bottom:-26px;height:17px;border-radius:50%;background:#e9d9b0}
 #loading.is-loaded #openingPlay.mug::after{bottom:-29px;height:20px}
