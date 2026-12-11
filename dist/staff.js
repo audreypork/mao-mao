@@ -1,6 +1,6 @@
 import {createRouteCache} from './performance-budget.js?v=performance1';
 import {staffRole} from './staff-roles.js';
-import {tickServer,tickWasher,canReachPiece} from './staff-service.js?v=staff-access1';
+import {tickServer,tickWasher,canReachPiece} from './staff-service.js?v=dirty-ferry1';
 import {preparationCustomers} from './order-queue.js?v=lesson-staff2';
 import {workerAreaSize,rollWorkerArea,squareWorkArea,inWorkArea} from './staff-area.js?v=recruit-rarity1';
 import {rollSpeed,rollSpecialty} from './recruit-rarity.js';
@@ -334,7 +334,7 @@ function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,play
   const orders=ticket?[ticket.recipe]:[];
   for(const recipe of orders){const source=sources(kitchen,recipe,machine.type,lockedIds,ticket).find(s=>workerPath(person,layout,approach(layout,layout.find(p=>p.id===s.counter),s.rotation)));
    if(source&&workerPath(person,layout,home)){person.task={recipe,drinkId:ticket.id,job:machine.type,phase:'fetch',source};break}}
-  if(person.task.phase==='plan'){person.blocked=kitchen.stations.some(m=>m.type==='sink'&&m.slots?.some(s=>s.production==='dirty'))?'Waiting for clean cups':"Can't reach cups!"}
+  if(person.task.phase==='plan'){const shot=ticket&&sources(kitchen,ticket.recipe,machine.type,lockedIds,ticket).some(s=>s.kind==='machine');person.blocked=shot?"Can't reach the coffee shot!":kitchen.stations.some(m=>m.type==='sink'&&m.slots?.some(s=>s.production==='dirty'))?'Waiting for clean cups':"Can't reach cups!"}
   return false;
  }
  if(task.phase==='fetch'){
