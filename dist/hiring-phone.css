@@ -414,3 +414,11 @@
 .hiring-redesign .staff-sheet-heading .staff-hire.is-hired:disabled{opacity:1;background:#e6ecdb;color:#7f957a;cursor:default}
 .hiring-redesign .recruit-page h2{margin-bottom:0}
 .hiring-redesign .recruit-limit{margin:-6px 0 6px;font-size:15px;line-height:20px;color:#6f8a68}
+/* Role line above the profile blurb: "Barista" then "Mochi can make drinks at any station" (auds, Dec 11) */
+.hiring-redesign .profile-about{display:flex;flex-direction:column;align-items:center;gap:2px}
+.hiring-redesign .profile-role{font:var(--weight-heading) 20px var(--font-heading);--tracking:var(--tracking-heading);letter-spacing:var(--tracking-heading);color:#3e5a3a}
+/* Optical alignment (auds, Dec 11): the title, back chevron and close × share one centre line. Grandstander sits high, so nudge the heading down to the × and the ‹ a little further */
+.hiring-redesign .page-heading{transform:translateY(3px)}
+.hiring-redesign .back-chevron{transform:translateY(2px)}
+/* Let the hand-cut button's offset shadow show: pages clip their overflow, so give them room on the right and bottom */
+.hiring-redesign .phone-page{padding-right:8px;margin-right:-8px;padding-bottom:8px;margin-bottom:-8px}
