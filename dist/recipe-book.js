@@ -57,16 +57,19 @@ export function createRecipeBook({getKitchen,drinkPicture,stationPicture,drinkNa
  </div></div><button type="button" class="closeup-x recipe-close" aria-label="Close (X)" title="Close (X)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>`;
  document.body.append(dialog);
  const grid=dialog.querySelector('.recipe-grid'),title=dialog.querySelector('.recipe-right h2'),cupImg=dialog.querySelector('.recipe-cup img'),steps=dialog.querySelector('.recipe-steps'),canvas=dialog.querySelector('.recipe-steam');
- let entries=[],current=null,finish=null;
+ let entries=[],current=null,finish=null,fresh=new Set(),pop=false,order=0;
  const picture=(fn,arg)=>{try{return fn(arg)||''}catch{return ''}};
  function render(){
   grid.replaceChildren(...entries.map(entry=>{
    const tile=document.createElement('button');tile.type='button';tile.className='recipe-tile';tile.setAttribute('role','listitem');tile.dataset.kind=entry.kind;
-   tile.classList.toggle('locked',!entry.unlocked);tile.classList.toggle('on',entry.kind===current);tile.disabled=!entry.unlocked;
+   tile.classList.toggle('locked',!entry.unlocked);tile.classList.toggle('fresh',fresh.has(entry.kind));tile.classList.toggle('pop',pop&&fresh.has(entry.kind));tile.classList.toggle('on',entry.kind===current);tile.disabled=!entry.unlocked;
    const img=document.createElement('img');img.alt='';img.src=picture(drinkPicture,entry.kind);
    const name=document.createElement('span');name.textContent=entry.unlocked?drinkName(entry.kind):'???';
    if(!entry.unlocked)tile.setAttribute('aria-label','Not unlocked yet');
-   tile.append(img,name);tile.onclick=()=>show(entry.kind);return tile;
+   tile.append(img,name);
+   // A just-unlocked drink: flips from ??? to the real cup with a confetti pop and a + (auds).
+   if(fresh.has(entry.kind)){const plus=document.createElement('i');plus.className='recipe-new';plus.setAttribute('aria-hidden','true');tile.append(plus);if(pop){const burst=document.createElement('b');burst.className='recipe-confetti';burst.setAttribute('aria-hidden','true');burst.innerHTML=Array.from({length:14},(_,i)=>`<i style="--a:${i*360/14}deg;--d:${48+(i*29)%34}px;--c:${['#e6b557','#d7806d','#85a76f','#89b8c0','#be94bd'][i%5]};--delay:${order*.6+.95}s"></i>`).join('');tile.style.setProperty('--delay',(order*.6+.6)+'s');{const real=name.textContent,wait=(order*.6+1.25)*1000;name.textContent='???';setTimeout(()=>{if(name.isConnected)name.textContent=real},matchMedia('(prefers-reduced-motion: reduce)').matches?0:wait)}order++;tile.append(burst)}}
+   tile.onclick=()=>show(entry.kind);return tile;
   }));
   const entry=entries.find(e=>e.kind===current);if(!entry)return;
   title.textContent=drinkName(entry.kind);title.classList.toggle('long',title.textContent.length>14);cupImg.src=picture(drinkPicture,entry.kind);
@@ -103,11 +106,15 @@ export function createRecipeBook({getKitchen,drinkPicture,stationPicture,drinkNa
  }
  function stopSteam(){cancelAnimationFrame(raf);raf=0}
 
- function open({onDone=null}={}){
+ // newRecipes: drinks an unlock just added. They count as unlocked even before the machine is placed.
+ function open({onDone=null,newRecipes=[]}={}){
   if(dialog.open)return;
-  entries=recipeBookEntries(getKitchen());
+  fresh=new Set(newRecipes);
+  entries=recipeBookEntries(getKitchen()).map(e=>fresh.has(e.kind)?{...e,unlocked:true}:e);
+  if(fresh.size)current=RECIPE_BOOK_ORDER.find(k=>fresh.has(k));
   if(!entries.some(e=>e.kind===current&&e.unlocked))current=entries.find(e=>e.unlocked)?.kind??null;
-  finish=onDone;render();onOpen();dialog.showModal();startSteam();
+  dialog.classList.toggle('celebrate',fresh.size>0);
+  finish=onDone;pop=true;order=0;render();pop=false;onOpen();dialog.showModal();startSteam();
   dialog.querySelector('.recipe-grid .on')?.focus({preventScroll:true});
  }
  function close(){if(!dialog.open)return;dialog.close();stopSteam();onClose();const done=finish;finish=null;done?.()}
