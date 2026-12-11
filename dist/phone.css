@@ -65,24 +65,21 @@
 .staff-profile-card{position:fixed;inset:auto;margin:0;box-sizing:border-box;width:280px;max-width:calc(100vw - 24px);padding:16px 18px;border:1px solid #9fb5a0;border-radius:16px;background:#fffaf0;color:#304834;box-shadow:0 8px 28px #26382b33;font:var(--weight-body) 14px/1.4 var(--font-body);text-align:left;--tracking:var(--tracking-body)}.staff-profile-card>strong{font-size:18px}.staff-profile-card dl{display:grid;grid-template-columns:1fr 1.4fr;gap:9px 12px;margin:12px 0 0}.staff-profile-card dt{font-weight:var(--weight-body)}.staff-profile-card dd{margin:0}
 /* auds (Dec 11): unlock = item name at the machine's bottom left, "NEW UNLOCK" smiling underneath,
    a thought bubble of roomy drink circles (each with a +) floating out of the machine. No pills. */
-.matcha-unlock .clover-gift-hero{position:relative;overflow:visible}
-.matcha-unlock .clover-gift-hero h2{position:absolute;z-index:2;right:calc(50% + var(--title-x,25px));bottom:64px;margin:0;white-space:nowrap;transform:rotate(-4deg)}
-.matcha-unlock[data-item="ice-dispenser"]{--title-x:40px}
-.matcha-unlock[data-item="matcha"]{--title-x:110px;--recipes-x:160px}
-.matcha-unlock .unlock-arc{width:min(700px,80vw);margin:-24px 0 -30px}
-.unlock-recipes{position:absolute;z-index:3;left:calc(50% + var(--recipes-x,120px));top:-50px;display:flex;flex-direction:column;align-items:center;gap:14px;animation:unlock-recipes-pop .7s .35s cubic-bezier(.34,1.56,.64,1) both}
+.matcha-unlock[data-step="recipes"] .unlock-arc,.matcha-unlock[data-step="recipes"] .clover-gift-hero,.matcha-unlock[data-step="recipes"] #matcha-unlock-title{display:none}
+.unlock-recipes{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:40px;animation:unlock-recipes-pop .7s .1s cubic-bezier(.34,1.56,.64,1) both}
 .unlock-recipes[hidden]{display:none}
-.unlock-recipes b{font:var(--weight-heading) 28px var(--font-heading);letter-spacing:-.05em;color:#d08a3c;white-space:nowrap}
-.unlock-recipe-row{display:flex;gap:26px;align-items:flex-start}
+.unlock-recipes:not([hidden])+button{margin-top:40px}
+.unlock-recipes b{font:var(--weight-heading) 56px var(--font-heading);letter-spacing:-.05em;color:#d08a3c;white-space:nowrap}
+.unlock-recipe-row{display:flex;gap:48px;align-items:flex-start}
 .unlock-recipe-row figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px;animation:unlock-recipe-float 2.4s ease-in-out infinite}
-.unlock-recipe-row figure:nth-child(2){margin-top:44px;animation-delay:-1.2s}
+.unlock-recipe-row figure:nth-child(2){animation-delay:-1.2s}
 .unlock-recipe-row figure:nth-child(3){animation-delay:-.6s}
-.unlock-recipe-circle{position:relative;display:grid;place-items:center;width:190px;height:190px;border-radius:50%;background:#fff8ec;box-shadow:0 3px 8px #5a3f2a14}
-.matcha-unlock .clover-gift-hero .unlock-recipe-circle img{width:118px;height:118px;object-fit:contain}
+.unlock-recipe-circle{position:relative;display:grid;place-items:center;width:220px;height:220px;border-radius:50%;background:#fff8ec;box-shadow:0 3px 8px #5a3f2a14}
+.matcha-unlock .unlock-recipe-circle img{width:140px;height:140px;object-fit:contain}
 .unlock-recipe-new{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;background:#7fa25a;box-shadow:0 2px 5px #5a3f2a14}
 .unlock-recipe-new:before,.unlock-recipe-new:after{content:"";position:absolute;left:50%;top:50%;width:16px;height:4px;border-radius:2px;background:#fffaf0;transform:translate(-50%,-50%)}
 .unlock-recipe-new:after{transform:translate(-50%,-50%) rotate(90deg)}
-.unlock-recipe-row figcaption{font:500 20px var(--font-body);letter-spacing:-.03em;color:#46614f;white-space:nowrap}
-@keyframes unlock-recipes-pop{from{transform:scale(.2) translate(-80px,80px);opacity:0}to{transform:none;opacity:1}}
+.unlock-recipe-row figcaption{font:500 24px var(--font-body);letter-spacing:-.03em;color:#46614f;white-space:nowrap}
+@keyframes unlock-recipes-pop{from{transform:translateY(40px) scale(.6);opacity:0}to{transform:none;opacity:1}}
 @keyframes unlock-recipe-float{50%{transform:translateY(-8px)}}
 @media(prefers-reduced-motion:reduce){.unlock-recipes,.unlock-recipe-row figure{animation:none}}
