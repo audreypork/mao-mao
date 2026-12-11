@@ -63,7 +63,7 @@ export function hireBarista(kitchen,round,money=Infinity,candidateId=null,machin
  if(!candidate||members.some(p=>p.candidateId===candidate.candidateId))return{ok:false,message:'Choose an available candidate.'};
  const role=staffRole(candidate),stations=staffStations(kitchen,role),machine=stations.find(m=>(!machineId||m.id===machineId)&&(role==='server'||!members.some(p=>p.machineId===m.id)));
  if(!machine)return{ok:false,message:role==='washer'?'Place an unstaffed sink first.':'All stations are staffed.'};
- if(money<totalStaffWages(members)+baristaWage(candidate))return{ok:false,message:'Not enough for this shift’s wages.'};
+ // auds (Dec 11): you can hire while short on cash; wages come out at shift end and you'll earn it back.
  const serial=kitchen.staff?.nextId??members.length+1;
  const person={id:'staff-'+serial,name:NAMES[(serial-1)%NAMES.length],face:(serial-1)%NAMES.length,...candidate,hired:true,role,machineId:machine.id,job:machine.type,onDuty:false,present:true};
  kitchen.staff={...kitchen.staff,hiredRound:kitchen.staff.shortlistRound,members:[...members,person],nextId:serial+1};return{ok:true};
