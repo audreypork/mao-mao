@@ -18,7 +18,7 @@ test('first visit is free and resets cash to $0',()=>{
 test('later visits ask you to sell to cover the debt',()=>{
  const round={phase:'ready',exterminatorVisits:1};
  assert.deepEqual(exterminatorDue(round,-60),{first:false,owed:60});
- settleDebt(round);assert.equal(round.exterminatorVisits,2);
+ {const w={money:25};settleDebt(round,w);assert.equal(w.money,0)}assert.equal(round.exterminatorVisits,2);
 });
 test('only things worth money can be sold to cover it',()=>{
  const items=[{ownedMachine:true,sellId:'coffee',sellPrice:0,title:'Coffee machine'},{ownedMachine:true,sellId:'coffee-2',sellPrice:55,title:'Coffee machine'},{ownedMachine:true,stack:true,sellId:'counter-7',sellPrice:100,title:'Counter'},{ownedMachine:true,stack:true,sellPrice:0,title:'Bin'},{id:'machine:new:sink',price:30}];

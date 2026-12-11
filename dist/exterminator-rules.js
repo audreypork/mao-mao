@@ -21,7 +21,8 @@ export function exterminatorDue(round,money){
 // Clears the debt for free: the first visit, or when there is nothing left to sell.
 export function forgiveDebt(round,wallet){wallet.money=Math.max(0,wallet.money);round.exterminatorVisits=(round.exterminatorVisits??0)+1}
 // After selling enough to be out of the red.
-export function settleDebt(round){round.exterminatorVisits=(round.exterminatorVisits??0)+1}
+// auds: paying the debt off leaves you at exactly $0; the rat keeps any change.
+export function settleDebt(round,wallet){if(wallet&&wallet.money>0)wallet.money=0;round.exterminatorVisits=(round.exterminatorVisits??0)+1}
 // What can be sold right now to cover the debt: owned machines/fixtures worth something.
 export function debtSellables(catalogue){return catalogue.filter(i=>i.ownedMachine&&i.sellId&&i.sellPrice>0).map(i=>({id:i.sellId,title:i.title,price:i.sellPrice}))}
 

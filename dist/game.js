@@ -1,6 +1,6 @@
 import {applyCanvasFont,fontsReady} from './fonts.js?v=fonts1';
 import {cash} from './money-format.js?v=ext1';
-import {createExterminatorVisit,exterminatorDue,forgiveDebt,settleDebt,debtSellables} from './exterminator.js?v=ext1';
+import {createExterminatorVisit,exterminatorDue,forgiveDebt,settleDebt,debtSellables} from './exterminator.js?v=ext2';
 await fontsReady;
 import {settleTray,swapTrayDrinks,isTrayCup} from './tray.js?v=tray-cups1';
 import {createFrameGate} from './performance-budget.js?v=performance1';
@@ -754,7 +754,7 @@ exterminator=createExterminatorVisit({camera,canvas,getMoney:()=>customers.money
  getAnchor:id=>{const model=stationModels.get(id)??furniture.get(id);return model?.visible?model.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,stationModels.has(id)?1.15:1.05,0)):null},
  onSell:id=>{const result=buyNow('machine:sell:'+id);if(result.ok){syncFurniture();syncStations();updateInventory();updateRoundUI()}return result},
  onForgive:()=>{forgiveDebt(round,customers);updateRoundUI()},
- onSettled:()=>{settleDebt(round);updateRoundUI()},
+ onSettled:()=>{settleDebt(round,customers);updateInventory();updateRoundUI()},
  getCafeName:()=>cafeName,onSpeak:i=>cafeAudio.cloverSpeak(i,1.3),onStopSpeaking:()=>cafeAudio.stopCloverSpeech()});
 // A day that ended below $0 brings the exterminator before the next shift.
 function visitExterminator(next){if(multiplayer?.role==='guest')return false;const due=exterminatorDue(round,customers.money);if(!due)return false;clearInput();machinePop?.close();if(shop?.active)shop.close();return exterminator.start(due,next)}
@@ -825,7 +825,7 @@ function updateOrderRail(){
 }
 const angryBadges=customers.people.map(()=>{const el=document.createElement('div');el.className='customer-angry';el.textContent='😠';el.hidden=true;document.body.append(el);return el});
 let displayedMoney=0,payingCustomer=0;
-function updateMoney(){const badge=$('moneyGain');badge.hidden=edit.active||round.phase!=='playing';if(customers.money!==displayedMoney){const gain=customers.money-displayedMoney;displayedMoney=customers.money;payingCustomer=customers.paidBy;$('moneyAmount').textContent=cash(displayedMoney);badge.textContent=(gain<0?'−$':'+$')+Math.abs(gain);badge.getAnimations().forEach(animation=>animation.cancel());badge.animate([{opacity:1,transform:'translate(-50%,-100%)'},{opacity:0,transform:'translate(-50%,calc(-100% - 24px))'}],{duration:1400,easing:'ease-out',fill:'forwards'});}const model=customerModels[payingCustomer].model,v=new THREE.Vector3(model.position.x,2.56,model.position.z).project(camera);if(inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1)){badge.hidden=true;return}badge.style.left=Math.max(90,Math.min(viewport.width-90,(v.x+1)*viewport.width/2))+'px';badge.style.top=(Math.max(65,(1-v.y)*innerHeight/2)-55)+'px';}
+function updateMoney(){$('moneyAmount').classList.toggle('is-debt',customers.money<0);const badge=$('moneyGain');badge.hidden=edit.active||round.phase!=='playing';if(customers.money!==displayedMoney){const gain=customers.money-displayedMoney;displayedMoney=customers.money;payingCustomer=customers.paidBy;$('moneyAmount').textContent=cash(displayedMoney);badge.textContent=(gain<0?'−$':'+$')+Math.abs(gain);badge.getAnimations().forEach(animation=>animation.cancel());badge.animate([{opacity:1,transform:'translate(-50%,-100%)'},{opacity:0,transform:'translate(-50%,calc(-100% - 24px))'}],{duration:1400,easing:'ease-out',fill:'forwards'});}const model=customerModels[payingCustomer].model,v=new THREE.Vector3(model.position.x,2.56,model.position.z).project(camera);if(inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1)){badge.hidden=true;return}badge.style.left=Math.max(90,Math.min(viewport.width-90,(v.x+1)*viewport.width/2))+'px';badge.style.top=(Math.max(65,(1-v.y)*innerHeight/2)-55)+'px';}
 
 const customerOffsets=[0,1,2,3].map(()=>[0,0]);
 const customerModels=[0,1,2,3].map(index=>{const rig=createBusinessMouseCustomer(index),model=rig.model;scene.add(model);const drink=art.cup(false,true);model.add(drink);drink.position.set(0,.68,.40);drink.visible=false;return{model,drink,limbs:rig.limbs,update:rig.update}});
