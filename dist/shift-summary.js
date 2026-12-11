@@ -24,7 +24,7 @@ export function tallyTimes(steps){
  return times;
 }
 // Each stamped letter gets its own little tilt and bounce so the total looks hand-stamped, not typeset.
-const JITTER=[[-7,-2],[5,1],[-3,3],[8,-1],[-5,2],[3,-3],[-8,1],[6,2]];
+const JITTER=[[-3,-1],[2,.5],[-1.5,1],[3,-.5],[-2,1],[1.5,-1],[-3,.5],[2.5,1]];
 function stampLetters(target,text){target.replaceChildren();[...text].forEach((ch,i)=>{const letter=document.createElement('i');letter.textContent=ch;const [turn,lift]=JITTER[(i*3+text.length)%JITTER.length];letter.style.transform=`translateY(${lift}px) rotate(${turn}deg)`;target.append(letter)})}
 const easeOut=t=>1-Math.pow(1-t,3);
 export function createShiftSummary({onOK,createCelebration,getPlayer,getCafeName,onTally,onGoal}={}){
