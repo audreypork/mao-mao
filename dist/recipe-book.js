@@ -5,6 +5,9 @@
 import {availableRecipes} from './recipes.js?v=barista-handoff1';
 import {matchaOnMenu} from './matcha-onboarding.js?v=milk-first2';
 import {isExitKey} from './closeup-x.js?v=x1';
+import {RECIPE_MAX_LEVEL,recipeLevel,levelledPrice,recipeUpgradeCost} from './recipe-levels.js?v=levels1';
+// Same rounded star as the Upgrades shop's machine levels.
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.00,4.00 14.88,8.64 20.18,9.94 16.66,14.11 17.05,19.56 12.00,17.50 6.95,19.56 7.34,14.11 3.82,9.94 9.12,8.64"/></svg>';
 
 export const RECIPE_BOOK_ORDER=['coffee','latte','iced-coffee','iced-latte','matcha','matcha-latte','iced-matcha-latte','dirty-matcha-latte','dirty-iced-matcha-latte'];
 // The order you actually make each drink in, as stations (see the *-onboarding.js lessons).
@@ -49,14 +52,14 @@ function trimPicture(url){
 
 const arrow='<svg class="recipe-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12M12 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-export function createRecipeBook({getKitchen,drinkPicture,stationPicture,drinkName,isHot,THREE=null,steam=null,onOpen=()=>{},onClose=()=>{}}){
+export function createRecipeBook({getMoney=()=>0,canUpgrade=()=>false,onUpgrade=null,getKitchen,drinkPicture,stationPicture,drinkName,isHot,THREE=null,steam=null,onOpen=()=>{},onClose=()=>{}}){
  const dialog=document.createElement('dialog');dialog.className='recipe-book';dialog.setAttribute('aria-label','Recipes');
  dialog.innerHTML=`<div class="recipe-book-body"><div class="recipe-cover" aria-hidden="true"></div><div class="recipe-pages">
   <section class="recipe-page recipe-left"><h1>Recipes</h1><div class="recipe-grid" role="list"></div></section>
-  <section class="recipe-page recipe-right" aria-live="polite"><span class="recipe-ribbon" aria-hidden="true"></span><div class="recipe-hero"><span class="recipe-cup"><canvas class="recipe-steam" aria-hidden="true"></canvas><img alt=""></span><h2></h2></div><div class="recipe-steps"></div></section>
+  <section class="recipe-page recipe-right" aria-live="polite"><span class="recipe-ribbon" aria-hidden="true"></span><div class="recipe-hero"><span class="recipe-cup"><canvas class="recipe-steam" aria-hidden="true"></canvas><img alt=""></span><div class="recipe-title"><h2></h2><p class="recipe-stars"></p><p class="recipe-price"></p></div></div><div class="recipe-steps"></div><button type="button" class="btn btn-primary recipe-upgrade"></button></section>
  </div></div><button type="button" class="closeup-x recipe-close" aria-label="Close (X)" title="Close (X)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>`;
  document.body.append(dialog);
- const grid=dialog.querySelector('.recipe-grid'),title=dialog.querySelector('.recipe-right h2'),cupImg=dialog.querySelector('.recipe-cup img'),steps=dialog.querySelector('.recipe-steps'),canvas=dialog.querySelector('.recipe-steam');
+ const stars=dialog.querySelector('.recipe-stars'),price=dialog.querySelector('.recipe-price'),upgrade=dialog.querySelector('.recipe-upgrade'),grid=dialog.querySelector('.recipe-grid'),title=dialog.querySelector('.recipe-right h2'),cupImg=dialog.querySelector('.recipe-cup img'),steps=dialog.querySelector('.recipe-steps'),canvas=dialog.querySelector('.recipe-steam');
  let entries=[],current=null,finish=null;
  const picture=(fn,arg)=>{try{return fn(arg)||''}catch{return ''}};
  function render(){
@@ -73,11 +76,21 @@ export function createRecipeBook({getKitchen,drinkPicture,stationPicture,drinkNa
   dialog.querySelector('.recipe-cup').classList.toggle('hot',!!isHot(entry.kind));
   steps.classList.toggle('many',entry.steps.length>4);
   steps.innerHTML=entry.steps.map((step,i)=>`${i?arrow:''}<div class="recipe-step"><span class="recipe-pic"><img alt="" src="${picture(stationPicture,step.station)}"></span><span class="recipe-caption">${step.caption}</span></div>`).join('');
+  // Level: five stars (filled = bought), the price now and, if it can still go up, the next price.
+  const kitchen=getKitchen(),level=recipeLevel(kitchen,entry.kind),cost=recipeUpgradeCost(entry.kind,level);
+  stars.setAttribute('aria-label','Level '+level+' of '+RECIPE_MAX_LEVEL);
+  stars.innerHTML=Array.from({length:RECIPE_MAX_LEVEL},(_,i)=>`<span class="${i<level?'earned':i===level?'next':''}">${STAR}</span>`).join('');
+  price.innerHTML=cost==null?`<b>$${levelledPrice(entry.kind,level)}</b>`:`<s>$${levelledPrice(entry.kind,level)}</s>${arrow}<b>$${levelledPrice(entry.kind,level+1)}</b>`;
+  price.setAttribute('aria-label',cost==null?'Sells for $'+levelledPrice(entry.kind,level):'Sells for $'+levelledPrice(entry.kind,level)+', next level $'+levelledPrice(entry.kind,level+1));
+  upgrade.hidden=!onUpgrade||cost==null||!canUpgrade();
+  upgrade.textContent=cost==null?'':'Upgrade $'+cost;upgrade.disabled=cost==null||getMoney()<cost;upgrade.dataset.kind=entry.kind;
+  for(const tile of grid.children){const lvl=recipeLevel(kitchen,tile.dataset.kind);if(!tile.disabled){const dots=document.createElement('span');dots.className='recipe-tile-level';dots.setAttribute('aria-hidden','true');dots.innerHTML=Array.from({length:RECIPE_MAX_LEVEL},(_,i)=>`<i class="${i<lvl?'on':''}">${STAR}</i>`).join('');tile.append(dots)}}
   for(const img of steps.querySelectorAll('.recipe-pic img')){const raw=img.getAttribute('src');trimPicture(raw).then(url=>{if(img.isConnected&&img.getAttribute('src')===raw)img.src=url})}
  }
  function show(kind){current=kind;render()}
  function flip(dir){const open=entries.filter(e=>e.unlocked),index=open.findIndex(e=>e.kind===current),next=open[index+dir];if(next){show(next.kind);dialog.querySelector('.recipe-grid .on')?.focus({preventScroll:true})}}
  dialog.querySelector('.recipe-close').onclick=()=>close();
+ upgrade.onclick=()=>{const kind=upgrade.dataset.kind;if(!kind||!onUpgrade)return;const result=onUpgrade(kind);if(!result?.ok)return;render();stars.classList.remove('just-upgraded');void stars.offsetWidth;stars.classList.add('just-upgraded');upgrade.focus({preventScroll:true})};
  dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
  dialog.addEventListener('keydown',e=>{
   if(isExitKey(e)||((e.key==='b'||e.key==='B')&&!e.repeat)){e.preventDefault();e.stopPropagation();close();return}
