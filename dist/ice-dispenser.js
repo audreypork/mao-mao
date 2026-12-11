@@ -1,4 +1,4 @@
-import {unlockedByProfit} from './progression.js?v=goals15';
+import {unlockedByProfit} from './progression.js?v=goals200';
 export const iceAvailable=kitchen=>kitchen?.iceDispenserPlaced===true;
 export function deliverIceDispenser(layout,round,kitchen){
  if(layout.some(p=>p.kind==='ice-dispenser'||p.id==='ice-dispenser')){round.iceGiftClaimed=true;round.iceUnlockShown=true;return false}

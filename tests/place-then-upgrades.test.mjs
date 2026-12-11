@@ -37,7 +37,7 @@ test('the celebration reports when its last Continue is pressed',()=>{
  globalThis.document={createElement:()=>dialog,body:{append(){}}};
  try{
   const ui=createMatchaUnlock({portrait:id=>id,onDone:()=>done++});
-  assert.equal(ui.show({phase:'finished',earned:80,pendingMachineGifts:{fridge:true,'ice-dispenser':true}}),true);
+  assert.equal(ui.show({phase:'finished',earned:120,pendingMachineGifts:{fridge:true,'ice-dispenser':true}}),true);
   const button=nodes.get('button');
   button.onclick();assert.equal(done,0,'more unlocks still to show');
   button.onclick();assert.equal(done,0);
