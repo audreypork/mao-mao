@@ -11,7 +11,7 @@ export function firstIceOrder(kitchen){
 }
 export function iceLessonPaused(kitchen,customers){
  const lesson=kitchen.iceLesson;if(!lesson||lesson.complete)return false;
- if(['iced-coffee','iced-latte'].includes(customers.people[0]?.order)&&customers.people[0].phase==='waiting')lesson.started=true;
+ if(['iced-coffee','iced-latte'].includes(customers.people[0]?.order)&&['arriving','waiting'].includes(customers.people[0].phase))lesson.started=true;
  return !!lesson.started;
 }
 const coffeeBrews=kitchen=>kitchen.machineVersion?kitchen.stations.filter(m=>m.type==='coffee').flatMap(m=>m.slots.map(s=>s.production)).filter(Boolean):[kitchen.brew,kitchen.brew2].filter(Boolean);
