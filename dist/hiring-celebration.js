@@ -125,7 +125,7 @@ export function createProfileIdle(rig,random=Math.random){
  const base={hx:head.rotation.x,hy:head.rotation.y,hz:head.rotation.z,tz:tail.rotation.z,ty:tail.rotation.y,ex:ears.map(e=>e.rotation.x),ez:ears.map(e=>e.rotation.z)};
  const spring=()=>({x:0,v:0,step(target,dt,k,d){this.v+=((target-this.x)*k-this.v*d)*dt;this.x+=this.v*dt;return this.x}});
  const yaw=spring(),pitch=spring(),roll=spring();pitch.x=-.065;const earSwing=ears.map(()=>spring()),earLift=ears.map(()=>spring());
- const seed=random()*100;let time=0,next=.8,goal=[.22,-.065,0],blink=-1,blinkLen=.4,second=-1,tailPhase=random()*6;
+ const seed=random()*100;let time=0,next=.6*PACE,goal=[.22,-.065,0],blink=-1,blinkLen=.4,second=-1,tailPhase=random()*6;
  const between=(a,b)=>a+(b-a)*random();
  function newGoal(){
   // Mostly toward the player (positive yaw), sometimes a small look away; the head tilts a touch into the turn.
@@ -133,7 +133,8 @@ export function createProfileIdle(rig,random=Math.random){
   const big=random()<.6,y=big?between(-.08,.38):goal[0]+between(-.1,.1),p=big?between(-.1,-.05):goal[1]+between(-.02,.02);
   goal=[Math.max(-.08,Math.min(.4,y)),Math.max(-.1,Math.min(-.05,p)),Math.max(-.05,Math.min(.05,(y-goal[0])*.15+between(-.02,.02)))];
   if(big&&random()<.8){blink=0;blinkLen=between(.32,.46);second=random()<.2?blinkLen+.12:-1}
-  next=time+(big?between(2,4.6):between(.9,1.8));
+  // Gaps are in real seconds (time runs at PACE), so he never stares for long (auds, Dec 12: 10 s of staring is not idle).
+  next=time+(big?between(2.2,4):between(1.2,2))*PACE;
  }
  return{update(dt){
   const real=Math.max(0,Math.min(dt,.05));dt=real*PACE;time+=dt;
