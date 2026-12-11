@@ -66,7 +66,7 @@ test('every garden upgrade requires purchased kitchen renovation, regardless of 
   assert.equal(purchaseUpgrade(u,wallet,'kitchen-expand',true,true,1).ok,true);
   assert.equal(upgradeStatus(u,item,1),'buy');
   assert.equal(purchaseUpgrade(u,wallet,id,true,true,1).ok,true);
-  assert.equal(wallet.money,1000-item.price);assert.equal(upgradeStatus(u,item,1),'owned');
+  assert.equal(wallet.money,1500-item.price);assert.equal(upgradeStatus(u,item,1),'owned');
  }
 });
 

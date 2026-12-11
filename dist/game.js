@@ -24,7 +24,7 @@ import {closeRecruitment,staffAccessProblems,recruitCandidates,hireBarista,assig
 import {syncFridgeState} from './fridge.js?v=machine-rewards1';
 import {renderMachineContents,createMachineTimers} from './machine-render.js?v=milk-first1';
 import {migrateMachines,bindMachineAliases,machineView,forMachines} from './machines.js?v=buy-another3';
-import {purchaseMachine,canAddMachine,resaleValue,machineCatalogue,affordableUpgrades} from './machine-shop.js?v=buy-another3';
+import {purchaseMachine,canAddMachine,resaleValue,machineCatalogue,affordableUpgrades} from './machine-shop.js?v=reno500';
 import {createMachinePopover} from './machine-pop.js?v=pop9';
 import {iceLessonHint,iceLessonPaused} from './ice-onboarding.js?v=on-order1';
 import {nearbyDrinkFixture} from './fridge-interaction.js?v=barista-handoff1';
@@ -94,8 +94,8 @@ import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './c
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=levels3';
 import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=no-overlap1';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=goals15';
-import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=goals15';
-import {createShop} from './shop.js?v=buy-another3';
+import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=reno500';
+import {createShop} from './shop.js?v=reno500';
 import {createCatCustomisation} from './cat-customisation.js?v=cat-customiser11';
 import {createCafeNaming,cleanCafeName} from './cafe-name.js?v=cafe-name13';
 let cafeName=cleanCafeName(savedGame?.cafeName).trim();const cafeNaming=createCafeNaming({onCancel:()=>{gameStarted=false;clearInput();window.maoOpening.show()}});
