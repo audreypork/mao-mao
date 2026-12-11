@@ -226,6 +226,20 @@ test('a second fridge the barista can reach clears the fridge warning',()=>{
  s.layout.push({id:'fridge-2',kind:'fridge',column:1,row:2,rotation:1});
  assert.equal(problem(),undefined);
 });
+test('a barista takes cups from the closest cup station and milk from the closest fridge',()=>{
+ // auds (Dec 12): with several cup stations or fridges, baristas use the one nearest them.
+ const s=scene('latte');s.layout.find(p=>p.id==='cup-counter').column=3;s.layout.find(p=>p.id==='cup-counter').row=0;s.layout.find(p=>p.id==='cup-counter').rotation=0;s.k.stations.find(m=>m.id==='cups').rotation=0;
+ // The original cup station and fridge stay reachable but further away; the -2 copies sit beside the coffee machine.
+ s.layout.push({id:'cup-counter-far',kind:'counter',column:4,row:0,rotation:0});
+ s.k.stations.find(m=>m.id==='cups').counter='cup-counter-far';
+ s.k.stations.push({id:'cups-2',type:'cups',rotation:0,counter:'cup-counter',cups:3});
+ s.layout.push({id:'fridge-2',kind:'fridge',column:1,row:2,rotation:1});
+ const barista=hire(s,'barista');barista.workAreaSize=5;open(s);
+ const sources=new Set(),fridges=new Set();
+ for(let i=0;i<3000&&!s.k.loose['order-counter'];i++){forMachines(s.k,'coffee',v=>{tickCoffee(v,.05);tickAutoMilk(v,.05)});tickStaff(s.k,s.c,.05,[],null,s.layout);const t=barista.task;if(t?.source?.id)sources.add(t.source.id);if(t?.fridge)fridges.add(t.fridge)}
+ assert.deepEqual([...sources],['cups-2']);
+ assert.deepEqual([...fridges],['fridge-2']);
+});
 test('before a shift, a barista whose work area misses the cups or fridge is flagged',()=>{
  const s=scene();const barista=hire(s,'barista');assert.equal(confirmStaff(s.k,round,200).ok,true);
  const problem=()=>staffAccessProblems(s.k,s.layout).find(p=>p.id===barista.id)?.message;
