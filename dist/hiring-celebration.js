@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import {staffSpecies} from './staff-roles.js?v=dog-staff1';
-import {createCatBarista,createDogBarista} from './character-art.js?v=sad-face3';
+import {createCatBarista,createDogBarista} from './character-art.js?v=blink-open2';
 import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser11';
+import {createCupShell} from './cup-model.js?v=mystery-cup1';
+import {createCupContents} from './cup-contents.js?v=barista-handoff1';
 
 const DURATION=900;
 const ease=t=>1-Math.pow(1-t,3);
@@ -19,13 +21,13 @@ export function createHiringCelebration({parent,getLook=person=>person.look,getS
  stage.innerHTML=`${profile?'':`<div class="hiring-celebration__stars" aria-hidden="true"><span class="hiring-celebration__star hiring-celebration__star--sage">${star}</span><span class="hiring-celebration__star hiring-celebration__star--peach">${star}</span><span class="hiring-celebration__star hiring-celebration__star--butter">${star}</span></div>`}<canvas class="hiring-celebration__canvas" aria-hidden="true"></canvas><img class="hiring-celebration__portrait" alt="" hidden>`;
  stage.setAttribute('role','img');parent.append(stage);
  let canvas=stage.querySelector('canvas');const fallback=stage.querySelector('img');
- let renderer=null,scene=null,camera=null,rig=null,raf=0,active=false,disposed=false,completed=false,done=null;
+ let renderer=null,scene=null,camera=null,rig=null,cup=null,raf=0,active=false,disposed=false,completed=false,done=null;
  let geometries=new Set(),materials=new Set();
  function release(){
   cancelAnimationFrame(raf);raf=0;
   geometries.forEach(item=>item.dispose());materials.forEach(item=>item.dispose());geometries.clear();materials.clear();
   renderer?.renderLists.dispose();renderer?.dispose();renderer?.forceContextLoss();
-  rig=null;scene=null;camera=null;renderer=null;
+  rig=null;cup=null;scene=null;camera=null;renderer=null;
  }
  function stop(){active=false;done=null;release();stage.hidden=true;stage.classList.remove('is-playing','is-settled','is-reduced');fallback.hidden=true;fallback.removeAttribute('src');}
  function resize(){
@@ -42,7 +44,7 @@ export function createHiringCelebration({parent,getLook=person=>person.look,getS
   if(source){fallback.src=source;fallback.hidden=false;}
   // Even without a portrait, the stars and cheer remain a complete, non-blocking celebration.
  }
- function setup(person){
+ function setup(person,prop){
   renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
   scene=new THREE.Scene();scene.add(new THREE.HemisphereLight('#fff4df','#a9a0a4',2.3));
@@ -57,8 +59,12 @@ export function createHiringCelebration({parent,getLook=person=>person.look,getS
    if(mesh.geometry){if(!geometryCopies.has(mesh.geometry)){const copy=mesh.geometry.clone();geometryCopies.set(mesh.geometry,copy);geometries.add(copy)}mesh.geometry=geometryCopies.get(mesh.geometry)}
    if(mesh.material){const copy=source=>{if(!materialCopies.has(source)){const value=source.clone();materialCopies.set(source,value);materials.add(value)}return materialCopies.get(source)};mesh.material=Array.isArray(mesh.material)?mesh.material.map(copy):copy(mesh.material)}
   });
-  const groundGeometry=new THREE.CircleGeometry(.56,48),groundMaterial=new THREE.MeshBasicMaterial({color:'#b4c3a0',transparent:true,opacity:.35,depthWrite:false});
+  const groundGeometry=new THREE.CircleGeometry(.56,48),groundMaterial=new THREE.MeshBasicMaterial({color:prop?'#7a5236':'#b4c3a0',transparent:true,opacity:prop?.22:.35,depthWrite:false});
   geometries.add(groundGeometry);materials.add(groundMaterial);const ground=new THREE.Mesh(groundGeometry,groundMaterial);ground.rotation.x=-Math.PI/2;ground.position.y=.005;ground.scale.y=.7;scene.add(ground);
+  // Welcome Polaroid (auds, Dec 11): the new hire poses holding a latte in both paws.
+  if(prop){cup=new THREE.Group();const contents=createCupContents(THREE);contents.setCup(prop);cup.add(createCupShell(THREE),contents);
+   cup.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)materials.add(o.material)});
+   cup.scale.setScalar(1.7);cup.position.set(0,.58,.42);cup.rotation.y=-.5;rig.model.add(cup)}
   scene.add(rig.model);rig.accessory?.update(0);resize();
  }
  function pose(progress,reduced=false){
@@ -68,19 +74,20 @@ export function createHiringCelebration({parent,getLook=person=>person.look,getS
   rig.body.position.y=0;rig.body.rotation.z=0;
   rig.head.rotation.z=-.055;
   // Rotate the intact shoulder joints gently; do not distort either arm's mesh.
-  rig.limbs.leftArm.rotation.set(-.12,0,-.25-wave*.18);
-  rig.limbs.rightArm.rotation.set(-.08,0,.08);
+  if(cup){rig.limbs.leftArm.rotation.set(-1.15,0,.32);rig.limbs.rightArm.rotation.set(-1.15,0,-.32)}
+  else{rig.limbs.leftArm.rotation.set(-.12,0,-.25-wave*.18);
+  rig.limbs.rightArm.rotation.set(-.08,0,.08)}
   rig.tail.rotation.z=.08;
  }
- function play(person,{reducedMotion=false,onComplete,expression='happy'}={}){
+ function play(person,{reducedMotion=false,onComplete,expression='happy',idle=false,prop=null}={}){
   if(disposed)return;
   stop();active=true;completed=false;done=onComplete;stage.hidden=false;
   const freshCanvas=canvas.cloneNode();canvas.replaceWith(freshCanvas);canvas=freshCanvas;canvas.hidden=false;
   stage.setAttribute('aria-label',`${person.name||'Your new teammate'} in a full-body standing pose.`);
   stage.classList.add(reducedMotion?'is-reduced':'is-playing');
-  try{setup(person);rig?.setExpression(expression)}catch{release();fallbackPortrait(person)}
+  try{setup(person,prop);rig?.setExpression(expression)}catch{release();fallbackPortrait(person)}
   pose(reducedMotion?1:0,reducedMotion);if(renderer)renderer.render(scene,camera);
-  if(reducedMotion){complete();return;}
+  if(reducedMotion){complete();if(idle&&renderer)idleLoop();return;}
   const start=performance.now();
   const draw=now=>{
    if(!active)return;const progress=clamp((now-start)/DURATION);pose(progress);
@@ -89,8 +96,71 @@ export function createHiringCelebration({parent,getLook=person=>person.look,getS
   };
   raf=requestAnimationFrame(draw);
  }
+ // Profile idle (auds, Dec 11): no breathing, nothing on the body or clothes moves.
+ // A slow tail sway plus small head moves so the recruit never stares fixed in one direction.
+ function idleLoop(){
+  let last=performance.now();
+  rig.model.rotation.y=-.5;
+  const idle=createProfileIdle(rig);
+  const draw=now=>{if(!active||!rig)return;const dt=(now-last)/1000;last=now;
+   idle.update(dt);
+   if(renderer)renderer.render(scene,camera);raf=requestAnimationFrame(draw)};
+  raf=requestAnimationFrame(draw);
+ }
  function dispose(){if(disposed)return;stop();disposed=true;observer?.disconnect();stage.remove();}
  return{play,stop,dispose};
 }
 
+const smooth=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+// 0 → 1 → 0 over length seconds, eased at both ends.
+const pulse=(t,length)=>t<0||t>length?0:Math.sin(Math.PI*t/length)**2;
+
+/** Profile idle for a recruit (auds picked "look around", Dec 11): a slow tail sway, an ear flick now and then,
+ *  and every few seconds the head glances somewhere new (often toward the player) with a soft half-blink. */
+export function createProfileIdle(rig,random=Math.random){
+ const head=rig.head,tail=rig.tail,ears=(rig.ears??[]).filter(Boolean),setOpen=rig.setExpression?.setOpen;
+ const base={hx:head.rotation.x,hy:head.rotation.y,hz:head.rotation.z,tz:tail.rotation.z,ty:tail.rotation.y,ears:ears.map(e=>e.rotation.x)};
+ // Glance targets: [yaw, pitch]. Positive yaw turns the face back toward the camera.
+ const looks=[[.32,.02],[0,0],[.18,-.08],[-.08,.03],[.3,.06],[0,0]];
+ let time=0,from=[0,0],to=[0,0],moveAt=1.4,move=-1,look=0,blink=-1,flick=-1,flickAt=3+random()*3,flickEar=0;
+ const BLINK=.38,MOVE=.7;
+ return{update(dt){
+  dt=Math.max(0,Math.min(dt,.1));time+=dt;
+  // Slow, uneven sway: a happy dog at rest, never a fast wag.
+  const sway=Math.sin(time*2.2)*.16+Math.sin(time*.8+1.1)*.07;
+  tail.rotation.z=base.tz+sway;tail.rotation.y=base.ty+sway*.4;
+  if(move<0&&time>=moveAt){move=0;from=to;look=(look+1)%looks.length;to=looks[look];blink=0}
+  let yaw=to[0],pitch=to[1];
+  if(move>=0){move+=dt;const k=smooth(move/MOVE);yaw=from[0]+(to[0]-from[0])*k;pitch=from[1]+(to[1]-from[1])*k;if(move>=MOVE){move=-1;moveAt=time+2.6+random()*2.2}}
+  head.rotation.y=base.hy+yaw;head.rotation.x=base.hx+pitch;
+  // Blink only while the head moves, and never fully shut: a stare-and-blink read as scary.
+  if(blink>=0){blink+=dt;const p=blink/BLINK;setOpen?.(p>=1?1:1-.88*Math.sin(Math.PI*p)**1.5);if(p>=1)blink=-1}
+  if(flick<0&&time>=flickAt){flick=0;flickEar=random()<.5?0:1}
+  if(flick>=0){flick+=dt;if(flick>.4){flick=-1;flickAt=time+4+random()*4}}
+  ears.forEach((ear,i)=>{ear.rotation.x=base.ears[i]-(i===flickEar?pulse(flick,.4)*.3:0)});
+ }};
+}
+
 export function createStaffPose(options){return createHiringCelebration({...options,profile:true})}
+
+/** The player's own cat arm, rendered once as an image, for holding the hiring phone (auds, Dec 11).
+ *  Arm only (fur paw + shirt sleeve), straightened and pointing up-left; 600x600 px, transparent. */
+export function renderPlayerPaw(look){
+ let renderer;const geometries=new Set(),materials=new Set();
+ try{
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=600;
+  renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setSize(600,600,false);
+  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
+  const scene=new THREE.Scene();scene.add(new THREE.HemisphereLight('#fff4df','#a9a0a4',2.3));const key=new THREE.DirectionalLight('#fff4e6',3);key.position.set(-3,5,6);scene.add(key);
+  const rig=createCatBarista();applyCatLook(rig,cleanLook(look||{}));
+  // Isolate shared character resources so disposing this renderer cannot touch the main scene.
+  rig.model.traverse(mesh=>{if(mesh.geometry){mesh.geometry=mesh.geometry.clone();geometries.add(mesh.geometry)}if(mesh.material){const copy=m=>{const c=m.clone();materials.add(c);return c};mesh.material=Array.isArray(mesh.material)?mesh.material.map(copy):copy(mesh.material)}});
+  const arm=rig.limbs.rightArm;arm.userData.straighten?.(1);
+  const keep=new Set();arm.traverse(o=>keep.add(o));rig.model.traverse(o=>{if(o.isMesh&&!keep.has(o))o.visible=false});
+  arm.rotation.set(0,0,3.14);scene.add(rig.model);rig.model.updateMatrixWorld(true);
+  const centre=new THREE.Box3().setFromObject(arm).getCenter(new THREE.Vector3());
+  const camera=new THREE.OrthographicCamera(-.4,.4,.4,-.4,.1,20);camera.position.set(centre.x,centre.y,centre.z+5);camera.lookAt(centre);
+  renderer.render(scene,camera);return canvas.toDataURL('image/png');
+ }catch{return ''}
+ finally{geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());renderer?.dispose();renderer?.forceContextLoss()}
+}

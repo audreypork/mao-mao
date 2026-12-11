@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {createBusinessMouseCustomer} from './character-art.js?v=sad-face3';
+import {createBusinessMouseCustomer} from './character-art.js?v=blink-open2';
 
 // The exterminator who visits when a day ends in the red: a rat (auds, Dec 11), built from the game's
 // rat customer rig, in a terracotta work shirt and a yellow hard hat.
