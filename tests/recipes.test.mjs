@@ -45,7 +45,8 @@ test('independent machines and slots retain each partial cup',()=>{
  assert.notEqual(JSON.stringify(s),before);
 });
 test('invalid additions, occupied counters and two filled cups preserve contents',()=>{
- const s=fresh();for(const cup of ['dirty','milk','invalid']){s.held=cup;const before=JSON.stringify(s);interactCup(s,'counter-2');assert.equal(JSON.stringify(s),before)}
+ // Milk is left out on purpose: it can wait on an empty matcha station (auds, Dec 11).
+ const s=fresh();for(const cup of ['dirty','invalid']){s.held=cup;const before=JSON.stringify(s);interactCup(s,'counter-2');assert.equal(JSON.stringify(s),before)}
  s.held='latte';assert.equal(addIngredient(s.held,'milk'),null);s.loose['counter-4']='matcha';const before=JSON.stringify(s);interactCup(s,'counter-4');assert.equal(JSON.stringify(s),before);
  s.held='iced-latte';assert.equal(iceDrink(s),false);assert.equal(s.held,'iced-latte');
 });

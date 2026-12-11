@@ -1,5 +1,5 @@
 import {isDrink} from './drinks.js?v=matcha-heart2';
-import {machineView} from './machines.js?v=machine-rewards1';
+import {machineView} from './machines.js?v=milk-first1';
 // Only the station being used may be changed by its remote operator.
 export const SESSION_VERSION=29;
 export const stationKey=type=>type==='milk'?'coffee':type;

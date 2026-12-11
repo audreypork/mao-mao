@@ -16,9 +16,9 @@ import {bestShiftProfit,shiftProfit} from './progression.js?v=tester3';
 import {completedShifts} from './shifts.js?v=barista-handoff1';
 import {closeRecruitment,staffAccessProblems,recruitCandidates,hireBarista,assignStaff,removeStaff,sitOutStaff,confirmStaff,staffMembers,staffStations,staffPosition,staffWorkArea,staffCollisionPositions,startStaffShift,endStaffShift,tickStaff} from './staff.js?v=staff-access1';
 import {syncFridgeState} from './fridge.js?v=machine-rewards1';
-import {renderMachineContents,createMachineTimers} from './machine-render.js?v=mystery-cup1';
-import {migrateMachines,bindMachineAliases,machineView,forMachines} from './machines.js?v=machine-rewards1';
-import {purchaseMachine,canAddMachine,resaleValue,machineCatalogue} from './machine-shop.js?v=matcha-lock2';
+import {renderMachineContents,createMachineTimers} from './machine-render.js?v=milk-first1';
+import {migrateMachines,bindMachineAliases,machineView,forMachines} from './machines.js?v=milk-first1';
+import {purchaseMachine,canAddMachine,resaleValue,machineCatalogue} from './machine-shop.js?v=milk-first1';
 import {createMachinePopover} from './machine-pop.js?v=pop9';
 import {iceLessonHint,iceLessonPaused} from './ice-onboarding.js?v=on-order1';
 import {nearbyDrinkFixture} from './fridge-interaction.js?v=barista-handoff1';
@@ -36,9 +36,9 @@ const launchRequest=consumeGameLaunch({getItem:key=>sessionStorage.getItem(key),
 const savedGame=launchRequest?.game??null;
 let saveMenu=null,gameStarted=false,changingGame=false;
 import {isDrink,isHotDrink,drinkColor,drinkName} from './drinks.js?v=matcha-heart2';
-import {tickAutoMatcha} from './matcha.js?v=barista-handoff1';
+import {tickAutoMatcha} from './matcha.js?v=milk-first1';
 import {createWrongOrderWatch} from './wrong-order.js?v=3';
-import {matchaLessonHint,matchaLessonPaused} from './matcha-onboarding.js?v=on-order1';
+import {matchaLessonHint,matchaLessonPaused} from './matcha-onboarding.js?v=milk-first2';
 import {milkLessonHint,milkLessonPaused} from './milk-onboarding.js?v=on-order1';
 import {createPauseMenu,createAudioSliders,createKeyBindings} from './pause-menu.js?v=keys1';
 import {canonicalKey,keyText,keyFor,moveLabel,actionLabel,keyLabel,onKeysChange} from './controls.js?v=keys1';
@@ -65,7 +65,7 @@ import {trayArt} from './tray-art.js?v=on-brand6';
 import {createPlacementReturn,afterUnlock,roomFor,noRoomMessage} from './placement-return.js?v=place-first1';
 import {upgradePortrait} from './shop-art.js?v=mystery-cup1';
 import {applyKitchenEdit,moveUpgradeVote,agreedUpgrade} from './cooperation.js?v=counter-front1';
-import {cupVisualKey} from './network-performance.js?v=tray-cups1';
+import {cupVisualKey} from './network-performance.js?v=milk-first1';
 import {moveCharacter,clearOfPlayer,findPlayerSpawn} from './player-movement.js?v=worker-counter-wages1';
 import {createMultiplayer} from './multiplayer.js?v=tray-cups1-solo1';
 import {MULTIPLAYER_ENABLED} from './features.js?v=solo1';
@@ -85,7 +85,7 @@ import {createCafeAudio} from './audio.js?v=cold-pour1';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=sad-face3';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=staff-access3';
 import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=no-overlap1';
-import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=tester3';
+import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=milk-first1';
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=matcha75';
 import {createShop} from './shop.js?v=matcha-lock1';
 import {createCatCustomisation} from './cat-customisation.js?v=cat-customiser8';
@@ -94,7 +94,7 @@ let cafeName=cleanCafeName(savedGame?.cafeName).trim();const cafeNaming=createCa
 let catCustomisation=null,touchControls=null;
 const upgrades={...initialUpgrades(),...savedGame?.upgrades};let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
 const round=savedGame?.round??initialRound();round.target=earningsTarget(round.number||1);round.remaining=Math.min(90,round.remaining);
-import {coffeeSlots,sinkSlots,washTimerKey,initialStations,rotateCounterContents,availableStationCounters,stationAt,stationPlacement,moveStation,snapStationsToCounters,tickCoffee,tickAutoSink} from './stations.js?v=counter-front1';
+import {coffeeSlots,sinkSlots,washTimerKey,initialStations,rotateCounterContents,availableStationCounters,stationAt,stationPlacement,moveStation,snapStationsToCounters,tickCoffee,tickAutoSink} from './stations.js?v=milk-first1';
 import {stationArt} from './station-art.js?v=mystery-cup1';
 import {setKitchenExpanded,GRID,FOOTPRINT,CUSTOMER_ENTRY,clearDoorway,centerOf,clampedTileAt,kitchenTileAt,initialLayout,validatePlacement,movePiece,rotatePiece,fridgeBlockers,collisionBounds} from './layout.js?v=counter-front1';
 const $=id=>document.getElementById(id), canvas=$('world');
@@ -948,7 +948,7 @@ function applyWorld(s){
  Object.assign(remotePlayer,s.host);remoteEmotes.sync(s.host.emote);
  const correction=s.guest.correction;
  if(correction&&correction.serial>lastCorrection){lastCorrection=correction.serial;player.x=correction.x;player.z=correction.z;player.vx=player.vz=0;actor.position.set(player.x,.1,player.z)}
- const shape=JSON.stringify([layout,countertops.stations.map(({cups,slots,milk,milkSupply,...station})=>station),upgrades]);
+ const shape=JSON.stringify([layout,countertops.stations.map(({cups,slots,milk,milkSupply,matchaMilk,...station})=>station),upgrades]);
  if(shape!==lastWorldShape){lastWorldShape=shape;ensureNetworkModels();syncFurniture();rebuildGarden();syncGardenDoor();resize()}
  if(changedRound||!receivedWorld){setArrange(round.phase!=='playing');if(!receivedWorld){player.x=s.guest.x;player.z=s.guest.z;actor.position.set(player.x,.1,player.z)}receivedWorld=true}
  if(lastPurchaseSerial<0)lastPurchaseSerial=s.planning?.purchase?.serial??0;applyPlanning(s.planning);

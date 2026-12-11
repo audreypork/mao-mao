@@ -1,4 +1,4 @@
-import {matchaLessonTitle} from './matcha-onboarding.js?v=on-order1';
+import {matchaLessonTitle} from './matcha-onboarding.js?v=milk-first2';
 // The lesson's step card under the cash bar: a goal heading, the current step and a small picture of
 // the thing to use. Pictures come from the game's own shop portraits and order-card drink art.
 export function lessonGoal(kitchen){
