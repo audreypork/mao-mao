@@ -16,7 +16,7 @@ export const BARISTA_WAGE=15;
 export function baristaWage(person){const size=workerAreaSize(person),role=staffRole(person);return role==='washer'?5+(size-3)*2:role==='server'?10+(size-5)*5:size*5}
 // Staff sitting out the next shift stay on the team but cost nothing that shift.
 export function totalStaffWages(team){return team.filter(person=>!person.sittingOut).reduce((total,person)=>total+baristaWage(person),0)}
-export const HIRING_TARGET=100;
+export const HIRING_TARGET=105;
 export function bestShiftEarnings(round){return bestShiftProfit(round)}
 const NAMES=['Mochi','Miso','Maple','Bean','Coco','Peach','Sesame','Olive'];
 // The saved shortlist belongs to a completed-shift count, including retries.
@@ -57,7 +57,7 @@ export function staffMembers(kitchen){
 }
 export function hireBarista(kitchen,round,money=Infinity,candidateId=null,machineId=null){
  if(round.phase==='playing')return{ok:false,message:'Hire between shifts.'};
- if(bestShiftEarnings(round)<HIRING_TARGET)return{ok:false,message:'Hiring unlocks at $100 profit.'};
+ if(bestShiftEarnings(round)<HIRING_TARGET)return{ok:false,message:'Hiring unlocks at $105 profit.'};
  const members=staffMembers(kitchen);
  const candidates=recruitCandidates(kitchen,round);if((kitchen.staff.hiredRound===kitchen.staff.shortlistRound))return{ok:false,message:'One new hire per shift.'};const candidate=candidates.find(c=>candidateId?c.candidateId===candidateId:!members.some(p=>p.candidateId===c.candidateId));
  if(!candidate||members.some(p=>p.candidateId===candidate.candidateId))return{ok:false,message:'Choose an available candidate.'};

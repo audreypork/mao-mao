@@ -5,7 +5,7 @@ import {initialStations} from '../dist/stations.js';
 import {createMachine,migrateMachines} from '../dist/machines.js';
 import {createPhone} from '../dist/phone.js';
 import {phoneHarness} from './helpers/phone-dom.mjs';
-const round={phase:'finished',earned:100,shiftsCompleted:5};
+const round={phase:'finished',earned:105,shiftsCompleted:5};
 function setup(){const k=initialStations();migrateMachines(k);k.stations.push(createMachine('coffee','coffee-2',{counter:'counter-2'}),createMachine('matcha','matcha',{counter:'counter-4'}));return k}
 test('area-based daily wages apply to existing and restored hires',()=>{
  assert.deepEqual([3,4,5].map(workAreaSize=>baristaWage({workAreaSize})),[15,20,25]);assert.equal(baristaWage({maxRadius:8}),15);

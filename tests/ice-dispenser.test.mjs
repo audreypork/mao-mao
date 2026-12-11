@@ -15,12 +15,12 @@ import {initialCustomers} from '../dist/customers.js';
 import {createSaveStore} from '../dist/save-games.js';
 import {applyKitchenEdit} from '../dist/cooperation.js';
 import {storeInventoryItem} from '../dist/inventory.js';
-test('profit gates ignore wallet, current sales, day number and subtract wages',()=>{
- const r=initialRound();startRound(r,1000,20);tickRound(r,89,1099);
+test('profit gates ignore wallet, current sales, shift number and subtract wages',()=>{
+ const r=initialRound();startRound(r,1000,20);tickRound(r,89,1094);
  assert.equal(bestShiftProfit(r),0);assert.equal(unlockedByProfit(r,'ice'),false);
- tickRound(r,1,1099);assert.equal(bestShiftProfit(r),79);assert.equal(unlockedByProfit(r,'ice'),false);
- startRound(r,1000,20);tickRound(r,90,1100);assert.equal(bestShiftProfit(r),80);assert.equal(unlockedByProfit(r,'ice'),true);
- for(const [key,amount] of [['fridge',15],['matcha',60],['ice',80],['hiring',100]]){
+ tickRound(r,1,1094);assert.equal(bestShiftProfit(r),74);assert.equal(unlockedByProfit(r,'ice'),false);
+ startRound(r,1000,20);tickRound(r,90,1095);assert.equal(bestShiftProfit(r),75);assert.equal(unlockedByProfit(r,'ice'),true);
+ for(const [key,amount] of [['fridge',15],['matcha',50],['ice',75],['hiring',105]]){
   assert.equal(unlockedByProfit({phase:'finished',earned:amount-1},key),false);
   assert.equal(unlockedByProfit({phase:'finished',earned:amount},key),true);
  }
@@ -32,7 +32,7 @@ test('fridge gives milk only, ice needs an earned and placed dispenser',()=>{
  k.held='coffee';useStation(k,{id:'fridge',kind:'fridge'});assert.equal(k.held,'cold:latte');
  useStation(k,{id:'fridge',kind:'fridge'});assert.equal(k.held,'cold:latte');
  assert.ok(!availableRecipes(k).some(x=>x.includes('iced')));
- assert.equal(deliverIceDispenser(layout,{phase:'finished',earned:79},k),false);
+ assert.equal(deliverIceDispenser(layout,{phase:'finished',earned:74},k),false);
  assert.equal(deliverIceDispenser(layout,{phase:'finished',earned:80},k),true);
  assert.equal(deliverIceDispenser(layout,{phase:'finished',earned:80},k),false);
  useStation(k,{id:'ice-dispenser',kind:'ice-dispenser'});assert.equal(k.held,'cold:latte');
@@ -54,13 +54,13 @@ test('dispenser, profit and existing fridge survive saves and migration',()=>{
 
 test('large wallets and unverified legacy earnings never grant an ice dispenser',()=>{
  const layout=initialLayout(),k=initialStations();
- for(const round of [{phase:'ready',number:20,bestEarnings:900},{phase:'finished',earned:79,startingMoney:900,shiftCosts:0}])assert.equal(deliverIceDispenser(layout,round,k),false);
+ for(const round of [{phase:'ready',number:20,bestEarnings:900},{phase:'finished',earned:74,startingMoney:900,shiftCosts:0}])assert.equal(deliverIceDispenser(layout,round,k),false);
  assert.equal(layout.some(p=>p.kind==='ice-dispenser'),false);
 });
 
 test('owned dispensers never receive another gift or repeat the gift announcement',()=>{
  for(const stored of [true,false]){
-  const layout=[{id:'my-ice',kind:'ice-dispenser',stored}],round={phase:'finished',bestProfit:100,earned:100},kitchen={};
+  const layout=[{id:'my-ice',kind:'ice-dispenser',stored}],round={phase:'finished',bestProfit:105,earned:105},kitchen={};
   assert.equal(deliverIceDispenser(layout,round,kitchen),false);assert.equal(layout.length,1);assert.equal(round.iceUnlockShown,true);
  }
 });
