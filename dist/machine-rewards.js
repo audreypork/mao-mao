@@ -1,4 +1,4 @@
-import {createMachine,bindMachineAliases} from './machines.js?v=milk-first1';
+import {createMachine,bindMachineAliases} from './machines.js?v=buy-another2';
 import {unlockedByProfit} from './progression.js?v=tester3';
 import {deliverFriendFridge} from './friend-gift.js?v=tester3';
 import {deliverIceDispenser} from './ice-dispenser.js?v=gift-check1';

@@ -1,18 +1,19 @@
-// Player key bindings (auds, Dec 2026): Up, Down, Left, Right and Use can be rebound in Settings.
+// Player key bindings (auds, Dec 2026): Up, Down, Left, Right, Use and Swap cups can be rebound in Settings.
 // This file is the ONE source for which key does what and how a key is written on screen, so every
-// prompt, lesson card and keycap reads from here. Import it as './controls.js?v=keys1' everywhere:
+// prompt, lesson card and keycap reads from here. Import it as './controls.js?v=keys2' everywhere:
 // a different ?v= makes a second copy of the module.
 //
-// Inside the game, keys are passed around by their default names ('w','a','s','d','f'), so movement
+// Inside the game, keys are passed around by their default names ('w','a','s','d','f','q'), so movement
 // and Use code never needs to know about rebinding: canonicalKey() turns whatever the player pressed
 // into those names. Arrow keys keep moving the cat too, unless the player binds one to something else.
-export const ACTIONS=[['up','Up'],['down','Down'],['left','Left'],['right','Right'],['use','Use']];
-export const DEFAULT_KEYS=Object.freeze({up:'w',down:'s',left:'a',right:'d',use:'f'});
-const CANONICAL={up:'w',down:'s',left:'a',right:'d',use:'f'};
+export const ACTIONS=[['up','Up'],['down','Down'],['left','Left'],['right','Right'],['use','Use'],['swap','Swap cups']];
+export const DEFAULT_KEYS=Object.freeze({up:'w',down:'s',left:'a',right:'d',use:'f',swap:'q'});
+// swap = trade the two cups on the serving tray (Carry 2 cups upgrade).
+const CANONICAL={up:'w',down:'s',left:'a',right:'d',use:'f',swap:'q'};
 const ARROW={up:'arrowup',down:'arrowdown',left:'arrowleft',right:'arrowright'};
 const STORE='mao-key-bindings-v1';
 // Keys the game already uses for something else (menus, dash, emotes, view, close-ups) can't be bound.
-export const RESERVED_KEYS=new Set(['escape',' ','tab','enter','backspace','q','v','r','i','m','x','1','2','3','shift','control','alt','meta','capslock','contextmenu','os','fn','dead','unidentified','process']);
+export const RESERVED_KEYS=new Set(['escape',' ','tab','enter','backspace','v','r','i','m','x','1','2','3','shift','control','alt','meta','capslock','contextmenu','os','fn','dead','unidentified','process']);
 
 function storage(){try{return globalThis.localStorage??null}catch{return null}}
 function load(){
@@ -44,7 +45,7 @@ export function setKey(action,key){
 export function resetKeys(){bindings={...DEFAULT_KEYS};changed()}
 export function isDefaultKeys(){return ACTIONS.every(([a])=>bindings[a]===DEFAULT_KEYS[a])}
 
-// What a pressed key means in the game's default names: 'w','a','s','d','f', an arrow, or the key itself.
+// What a pressed key means in the game's default names: 'w','a','s','d','f','q', an arrow, or the key itself.
 // Returns '' for a default letter that the player has moved somewhere else, so it does nothing.
 export function canonicalKey(key){
  const k=normaliseKey(key);if(!k)return '';

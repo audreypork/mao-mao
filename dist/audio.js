@@ -1,4 +1,4 @@
-import {canonicalKey} from './controls.js?v=keys1';
+import {canonicalKey} from './controls.js?v=keys2';
 import {addIngredient,containsIngredient,addColdMilk} from './recipes.js?v=barista-handoff1';
 import {phoneRingtoneSamples} from './phone-ringtone.js?v=barista-handoff1';
 // Synthesized Foley and café ambience, with two licensed music tracks (no in-game synth music):

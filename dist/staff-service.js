@@ -1,6 +1,6 @@
 import {GRID,occupied,centerOf} from './layout.js?v=counter-front1';
 import {ingredients,RECIPES,recipeForCup,missingIngredients,addColdMilk,addIngredient,containsIngredient,isColdMilkCup} from './recipes.js?v=barista-handoff1';
-import {machineSlotState} from './machines.js?v=milk-first1';
+import {machineSlotState} from './machines.js?v=buy-another2';
 import {inWorkArea} from './staff-area.js?v=worker-area1';
 
 function stationType(s){return s.type??s.id}

@@ -308,3 +308,30 @@
 .upgrade-shop .shop-card.is-upgrade-locked button:disabled{background:#e4ebd3;color:#5d7a55;opacity:1;box-shadow:none;display:flex;align-items:center;justify-content:center;gap:7px}
 .upgrade-shop .shop-card.is-upgrade-locked button svg.cute-lock{width:17px;height:17px;flex:none;margin-top:-2px}
 .upgrade-shop .shop-card.is-upgrade-locked button svg.cute-lock .hole{fill:#e4ebd3}
+/* auds (Dec 11): bouncing yellow arrow when you can afford an upgrade, on the HUD Upgrades button and the shop tab */
+.upgrade-arrow{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#f2c14e;color:#fffaf0;box-shadow:1px 3px 0 #4b3a2a22;pointer-events:none;animation:upgrade-arrow-bob 1.1s ease-in-out infinite}
+.upgrade-arrow[hidden]{display:none}
+.upgrade-arrow svg{width:17px;height:17px;fill:currentColor;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}
+@keyframes upgrade-arrow-bob{50%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.upgrade-arrow{animation:none}}
+#openShop{position:relative;overflow:visible}
+#openShop .upgrade-arrow{position:absolute;top:-10px;right:-10px}
+.simple-catalogue nav button .upgrade-arrow{width:26px;height:26px;margin-left:auto;margin-right:10px;flex-shrink:0}
+.simple-catalogue nav button .upgrade-arrow svg{width:16px;height:16px}
+/* auds (Dec 11): Buy stays green, Upgrade is yellow (shop card + café machine card) */
+.simple-catalogue .shop-card button.shop-upgrade:not(:disabled),.machine-pop .machine-pop-upgrade:not(:disabled):not(.is-maxed):not(.is-locked){background:#f2c14e!important;color:#5e3d1b!important}
+.simple-catalogue .shop-card button.shop-upgrade:not(:disabled):hover,.machine-pop .machine-pop-upgrade:not(:disabled):not(.is-maxed):not(.is-locked):hover{background:#f6cb63!important}
+.simple-catalogue .shop-card button.shop-upgrade:not(:disabled):active,.machine-pop .machine-pop-upgrade:not(:disabled):not(.is-maxed):not(.is-locked):active{background:#e5b23e!important}
+.simple-catalogue .shop-card button.shop-upgrade:disabled{background:#efe2bd!important;color:#a08452!important}
+/* auds (Dec 11): the three HUD icons (settings, phone, upgrades) share one size and line weight */
+.money-controls :is(#openSettings,#openPhone,#openShop)>svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* auds (Dec 11): the phone (staff) lock badge sits on the corner exactly like the upgrade arrow, glyph centred */
+.money-controls #openPhone .phone-lock{top:-10px;right:-10px;bottom:auto;left:auto;width:28px;height:28px;padding:0;box-sizing:border-box;border-radius:50%;background:#efe5cf;color:#6d6a52;box-shadow:1px 3px 0 #4b3a2a1a;place-items:center}
+.money-controls #openPhone .phone-lock svg{display:block;width:16px;height:16px;margin:0;stroke:none;fill:none}
+.money-controls #openPhone .phone-lock .shackle{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.money-controls #openPhone .phone-lock .body{fill:currentColor}
+.money-controls #openPhone .phone-lock .hole{fill:#efe5cf}
+/* auds (Dec 11): corner badges smaller so they don't touch the next button; lock glyph truly centred */
+.money-controls #openPhone .phone-lock,#openShop .upgrade-arrow{top:-8px;right:-6px;width:24px;height:24px}
+.money-controls #openPhone .phone-lock svg{position:absolute;left:50%;top:50%;width:14px;height:14px;transform:translate(-50%,-50%)}
+#openShop .upgrade-arrow svg{width:15px;height:15px}
