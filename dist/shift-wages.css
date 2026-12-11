@@ -1,13 +1,10 @@
 /* In-shift counter with staff salaries: a red Salaries chunk on the left of the bar fills first,
-   then the green Target part. Salaries start red and turn green as sales pay them off, in one
-   continuous bar. The count is profit, so it starts red at minus the wages. */
-body .round-goal .goal-bar{display:flex;gap:0;height:10px;background:none;overflow:visible;border-radius:0}
+   then the green Target part. Salaries start red and turn green as sales pay them off; two
+   separate rounded bars side by side. The count is profit, so it starts red at minus the wages. */
+body .round-goal .goal-bar{display:flex;gap:3px;height:10px;background:none;overflow:visible;border-radius:0}
 .round-goal .goal-bar>span{position:relative;display:block;height:100%;border-radius:99px;background:#efe5cf}
 .round-goal .goal-target-track{flex:1}
-.round-goal .goal-bar>.goal-wages{flex:none;background:#d0643f;border-radius:99px 0 0 99px}
-.round-goal .goal-bar>.goal-wages:not([hidden])+.goal-target-track{border-radius:0 99px 99px 0}
-.round-goal .goal-bar>.goal-wages>i{border-radius:99px 0 0 99px}
-.round-goal .goal-bar>.goal-wages:not([hidden])+.goal-target-track>i{border-radius:0 99px 99px 0}
+.round-goal .goal-bar>.goal-wages{flex:none;background:#d0643f;overflow:hidden}
 .round-goal .goal-bar>span>i{display:block;width:0;height:100%;border-radius:99px;background:#7ea468;transition:width .5s ease-out}
 body .round-goal.goal-met .goal-bar{background:none}
 .round-goal.goal-met .goal-bar>.goal-target-track{background:#cfe0c2}
