@@ -1,5 +1,5 @@
-import {completeStaffDrink} from './staff-orders.js?v=dirty-handoff2';
-import {specialtyTip} from './staff.js?v=free-counter1';
+import {completeStaffDrink} from './staff-orders.js?v=lesson-staff2';
+import {specialtyTip} from './staff.js?v=lesson-staff2';
 import {recordDrinkSale} from './shift-summary.js?v=tally5';
 import {availableRecipes,recipeForCup,containsIngredient} from './recipes.js?v=barista-handoff1';
 import {fridgeAvailable} from './fridge.js?v=machine-rewards1';
@@ -32,8 +32,8 @@ export function nextCustomer(customers,kitchen={},extraHeld=null,random=Math.ran
  const size=triple?3:ticket>1&&milkAvailable&&ticket%difficulty.doubleEvery===0&&(customers.roundNumber!==3||!customers.doubleIssued)?2:1;
  if(triple)customers.tripleIssued=true;
  if(size===2)customers.doubleIssued=true;
- let matchaLesson=false;
- const proposed=ticket===1&&firstIceOrder(kitchen)?(kitchen.iceLesson.milk?'iced-latte':'iced-coffee'):ticket===1&&firstMilkOrder(kitchen)?'latte':ticket===1&&(matchaLesson=firstMatchaOrder(kitchen))?matchaLesson:matcha&&ticket%2===0?chooseMatchaOrder(kitchen,extraHeld,random):chooseCustomerOrder(kitchen,extraHeld,random);
+ let matchaLesson=false,lesson=false;
+ const proposed=ticket===1&&(lesson=firstIceOrder(kitchen))?(kitchen.iceLesson.milk?'iced-latte':'iced-coffee'):ticket===1&&(lesson=firstMilkOrder(kitchen))?'latte':ticket===1&&(lesson=matchaLesson=firstMatchaOrder(kitchen))?matchaLesson:matcha&&ticket%2===0?chooseMatchaOrder(kitchen,extraHeld,random):chooseCustomerOrder(kitchen,extraHeld,random);
  const available=availableRecipes(kitchen),first=available.includes(proposed)?proposed:available[0]??null;
  const items=[first];
  for(let n=1;n<size;n++){
@@ -41,7 +41,7 @@ export function nextCustomer(customers,kitchen={},extraHeld=null,random=Math.ran
   const menu=availableRecipes(kitchen).filter(k=>!containsIngredient(k,'ice')&&matchaOnMenu(kitchen,k)&&!(customers.roundNumber===4&&items.some(dirty)&&dirty(k)));
   const drink=chooseTemperature(menu[Math.min(menu.length-1,Math.floor(random()*menu.length))],kitchen,random);items.push(drink);
  }
- return{phase:first?'arriving':'queued',elapsed:0,order:first,...(size>1?{items}:{}),totalItems:size,delivered:0,patience:CUSTOMER_PATIENCE};
+ return{phase:first?'arriving':'queued',elapsed:0,order:first,...(lesson&&first===proposed?{lesson:true}:{}),...(size>1?{items}:{}),totalItems:size,delivered:0,patience:CUSTOMER_PATIENCE};
 }
 export function initialCustomers(kitchen={},roundNumber=1){
  const customers={active:0,nextOrder:0,roundNumber,doubleIssued:false,tripleIssued:false,paidBy:0,served:0,money:0,drinkSales:{},people:[],upcoming:null};
