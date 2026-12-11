@@ -66,3 +66,47 @@
 @keyframes order-wrong-pulse{50%{scale:1.08}}
 @media(prefers-reduced-motion:reduce){.customer-order.is-wrong,.customer-order .order-items>span.wrong-item{animation:none}}
 .lesson-card.beside-cat{width:max-content;max-width:310px}
+/* The lesson card lives under the top-centre clock / "Brewster in training" sign, not top left (auds, Dec 11). */
+.round-clock>.lesson-card.under-clock{position:static;margin-top:10px;width:max-content;min-width:250px;max-width:340px}
+.round-clock .lesson-card.under-clock span{font-weight:var(--weight-body)}
+.round-clock .lesson-card.under-clock .lesson-card-title{font-size:18px}
+.round-clock .lesson-card.under-clock .lesson-card-sub,.round-clock .lesson-card.under-clock .lesson-card-sub>span{font-size:15px}
+.round-clock>.lesson-card.under-clock{border-radius:30px;padding:14px 26px 14px 14px;margin-top:8px}
+.round-clock>.lesson-card.under-clock .lesson-card-art{border-radius:22px}
+/* Bigger text, and a small picture of the step's thing in place of the diamond (auds, Dec 11). */
+.round-clock .lesson-card.under-clock .lesson-card-title{font-size:22px}
+.round-clock .lesson-card.under-clock .lesson-card-sub,.round-clock .lesson-card.under-clock .lesson-card-sub>span{font-size:18px}
+.round-clock .lesson-card.under-clock .lesson-card-sub{gap:8px;margin-top:4px}
+.round-clock>.lesson-card.under-clock .lesson-card-art{width:72px;height:72px}
+.lesson-step-art{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#f3e8d2;overflow:hidden}
+.lesson-step-art[hidden]{display:none}
+.lesson-step-art img{width:140%;height:140%;object-fit:contain}
+.lesson-step-art svg{width:26px;height:26px}
+/* v3 (auds, Dec 11): no big picture; centred title + a round picture of the step's thing beside the step.
+   The reading cat peeks over the card's top edge. Done = the title gets struck through and a green tick pops in. */
+.round-clock>.lesson-card.under-clock{position:relative;top:auto;left:auto;z-index:1;flex-direction:column;gap:0;margin-top:-12px;padding:18px 30px 16px;min-width:280px;text-align:center}
+.round-clock>.lesson-card.under-clock .lesson-card-art{display:none}
+.round-clock .lesson-card.under-clock .lesson-card-text{display:flex;flex-direction:column;align-items:center}
+.lesson-card-head{display:inline-flex;align-items:center;gap:8px}
+.lesson-card-tick{display:none;width:0;height:28px;overflow:visible}
+.lesson-card-tick svg{width:28px;height:28px}
+.round-clock .lesson-card.under-clock .lesson-card-title{display:inline-block;background:linear-gradient(currentColor,currentColor) no-repeat 0 58%/0% 3px;transition:background-size .55s ease-in-out,color .4s}
+.round-clock .lesson-card.under-clock.is-done .lesson-card-title{background-size:100% 3px;color:#8b9a86}
+.round-clock .lesson-card.under-clock .lesson-card-tick{display:block;width:0;opacity:0;scale:.3;transition:width .25s .5s,opacity .3s .55s,scale .4s .55s cubic-bezier(.3,1.6,.5,1)}
+.round-clock .lesson-card.under-clock.is-done .lesson-card-tick{width:28px;opacity:1;scale:1}
+.round-clock .lesson-card.under-clock .lesson-card-sub{justify-content:center;margin-top:8px;gap:10px}
+.round-clock .lesson-card.under-clock .lesson-step-art{width:40px;height:40px;border-radius:50%}
+.round-clock .lesson-card.under-clock .lesson-step-art.is-wide{width:auto;height:auto;margin-top:4px;border-radius:0;background:none;overflow:visible}
+@media(prefers-reduced-motion:reduce){.round-clock .lesson-card.under-clock .lesson-card-title,.round-clock .lesson-card.under-clock .lesson-card-tick{transition:none}}
+.lesson-card.snap *{transition:none!important}
+/* Off-screen pointer (auds, Dec 11): one cream teardrop, its point facing the target, picture of the thing inside. */
+.lesson-marker.on-edge{width:120px;height:120px;margin:-60px 0 0 -60px;background:none;box-shadow:none;animation:none}
+.lesson-marker-drop{display:grid;place-items:center;width:110px;height:110px;border-radius:50% 50% 12px 50%;background:#fffaf0;box-shadow:0 6px 18px #493e3440;transform:rotate(calc(var(--marker-angle,0deg) + 45deg))}
+.lesson-marker-pic{display:grid;place-items:center;width:94px;height:94px;border-radius:50%;background:none;overflow:hidden;transform:rotate(calc(-1 * (var(--marker-angle,0deg) + 45deg)))}
+.lesson-marker-pic img{width:150%;height:150%;object-fit:contain}
+.lesson-marker .lesson-marker-pic:empty{background:#3f5c48}
+/* "Move around" keys (auds picked D): W over A S D, each cap with a letter and a small arrow. */
+.move-keys{--s:38px;display:grid;grid-template-columns:repeat(3,var(--s));grid-template-rows:var(--s) var(--s);gap:5px;justify-content:center}
+.move-keys kbd{width:var(--s);height:var(--s);border:0;font-family:var(--font-heading)!important;box-sizing:border-box;display:grid;place-items:center;align-content:center;gap:1px;border-radius:9px;background:#f6eedc;color:#3f5c48;box-shadow:0 3px 0 #d9c7a3;font:var(--weight-heading) 15px/1 var(--font-heading);--tracking:0}
+.move-keys b{font-weight:inherit;line-height:1}.move-keys i{display:block;width:8px;height:7px;color:#9fb39a}.lesson-step-art .move-keys i svg{display:block;width:8px;height:7px}
+.move-keys .k-w{grid-column:2;grid-row:1}.move-keys .k-a{grid-column:1;grid-row:2}.move-keys .k-s{grid-column:2;grid-row:2}.move-keys .k-d{grid-column:3;grid-row:2}

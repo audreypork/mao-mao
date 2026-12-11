@@ -18,16 +18,22 @@ export function lessonMarkerPlacement(ndc){
 }
 
 export function createLessonMarker(){
+ // auds (Dec 11): one teardrop shape whose point faces the target, with a picture of the thing inside.
  const marker=document.createElement('div');marker.className='lesson-marker';marker.setAttribute('aria-hidden','true');marker.hidden=true;
- marker.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ marker.innerHTML='<span class="lesson-marker-drop"><span class="lesson-marker-pic"></span></span>';
  document.body.append(marker);
+ const pic=marker.querySelector('.lesson-marker-pic');let shown=null;
  return{
   hide(){marker.hidden=true},
-  show(ndc,rect,{edgeOnly=false}={}){
+  show(ndc,rect,{edgeOnly=false,picture=null}={}){
    const place=lessonMarkerPlacement(ndc);if(!place||(edgeOnly&&!place.edge)){marker.hidden=true;return}
    marker.hidden=false;marker.classList.toggle('on-edge',place.edge);
-   marker.style.left=(rect.left+place.x*rect.width)+'px';marker.style.top=(rect.top+place.y*rect.height)+'px';
+   // Keep the whole teardrop (point included) on screen.
+   const pad=place.edge?90:0,clamp=(v,lo,hi)=>Math.min(Math.max(v,lo),hi);
+   marker.style.left=clamp(rect.left+place.x*rect.width,rect.left+pad,rect.right-pad)+'px';marker.style.top=clamp(rect.top+place.y*rect.height,rect.top+pad,rect.bottom-pad)+'px';
    marker.style.setProperty('--marker-angle',place.angle+'deg');
+   const key=picture?.src??picture?.html??'';
+   if(key!==shown){shown=key;pic.innerHTML=picture?.src?`<img src="${picture.src}" alt="">`:picture?.html??''}
   }
  };
 }

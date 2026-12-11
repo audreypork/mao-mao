@@ -1,12 +1,12 @@
 import {completeStaffDrink} from './staff-orders.js?v=lesson-staff2';
-import {specialtyTip} from './staff.js?v=lesson-staff2';
+import {specialtyTip} from './staff.js?v=staff-access1';
 import {recordDrinkSale} from './shift-summary.js?v=tips1';
 import {availableRecipes,recipeForCup,containsIngredient} from './recipes.js?v=barista-handoff1';
 import {fridgeAvailable} from './fridge.js?v=machine-rewards1';
-import {firstIceOrder} from './ice-onboarding.js?v=from-start1';
+import {firstIceOrder} from './ice-onboarding.js?v=on-order1';
 import {isDrink,chooseTemperature,hasMilk} from './drinks.js?v=matcha-heart2';
-import {firstMatchaOrder,matchaOnMenu} from './matcha-onboarding.js?v=milk-first1';
-import {firstMilkOrder} from './milk-onboarding.js?v=from-start1';
+import {firstMatchaOrder,matchaOnMenu} from './matcha-onboarding.js?v=milk-first2';
+import {firstMilkOrder} from './milk-onboarding.js?v=on-order1';
 export const COFFEE_PRICE=5;
 export const DRINK_PRICES={'iced-latte':8,matcha:10,'matcha-latte':12,'iced-matcha-latte':12,'dirty-matcha-latte':17,'dirty-iced-matcha-latte':16};
 export const CUSTOMER_PATIENCE=45;
