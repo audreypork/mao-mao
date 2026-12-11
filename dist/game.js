@@ -21,7 +21,7 @@ import {deliverIceDispenser} from './ice-dispenser.js?v=gift-check1';
 import {iceDispenserArt} from './ice-dispenser-art.js?v=soft1';
 import {bestShiftProfit,shiftProfit} from './progression.js?v=goals200';
 import {completedShifts} from './shifts.js?v=barista-handoff1';
-import {closeRecruitment,staffAccessProblems,recruitCandidates,hireBarista,assignStaff,removeStaff,sitOutStaff,confirmStaff,staffMembers,staffInKitchen,staffStations,staffPosition,staffWorkArea,staffCollisionPositions,startStaffShift,endStaffShift,tickStaff} from './staff.js?v=sit-out-solid1';
+import {closeRecruitment,staffAccessProblems,recruitCandidates,hireBarista,assignStaff,removeStaff,sitOutStaff,confirmStaff,staffMembers,staffStations,staffPosition,staffWorkArea,staffCollisionPositions,startStaffShift,endStaffShift,tickStaff} from './staff.js?v=sit-out-solid1';
 import {syncFridgeState} from './fridge.js?v=machine-rewards1';
 import {renderMachineContents,createMachineTimers} from './machine-render.js?v=milk-first1';
 import {migrateMachines,bindMachineAliases,machineView,forMachines} from './machines.js?v=buy-another3';
@@ -87,7 +87,7 @@ import {milkCarton,milkJug} from './milk-art.js?v=soft1';
 import {softBox,softCyl,softSlab} from './soft-shapes.js?v=soft1';
 import {tickAutoMilk,takeFridgeMilk} from './milk.js?v=ready-milk1';
 import * as THREE from 'three';
-import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
+import {gardenTree,gardenChair,gardenBench,BENCH_SEAT_W,BENCH_SEAT_Y} from './garden-art.js?v=staff-bench1';
 import {createStationCloseups} from './closeups.js?v=soft1';
 import {isExitKey} from './closeup-x.js?v=x1';
 import {createCafeAudio} from './audio.js?v=ching1';
@@ -856,19 +856,24 @@ function updateMoney(){$('moneyAmount').classList.toggle('is-debt',customers.mon
 const customerOffsets=[0,1,2,3].map(()=>[0,0]);
 const customerModels=[0,1,2,3].map(index=>{const rig=createBusinessMouseCustomer(index),model=rig.model;scene.add(model);const drink=art.cup(false,true);model.add(drink);drink.position.set(0,.68,.40);drink.visible=false;const dirt=createCupDirt(THREE);dirt.visible=false;drink.add(dirt);return{model,drink,dirt,limbs:rig.limbs,update:rig.update}});
 const staffRigs=new Map();
-const staffRangeArt=createStaffRangeArt({scene,canvas,getCamera:()=>camera,getWorkers:()=>[...staffRigs].filter(([,entry])=>entry.rig.model.visible).map(([id,entry])=>({id,model:entry.rig.model,name:staffMembers(countertops).find(p=>p.id===id)?.name})),getArea:id=>{const person=staffMembers(countertops).find(p=>p.id===id);return person?staffWorkArea(countertops,layout,person):null},getLayout:()=>layout,getOccluders:()=>[...furniture.values()].filter(m=>m.visible)});
+const staffRangeArt=createStaffRangeArt({scene,canvas,getCamera:()=>camera,getWorkers:()=>[...staffRigs].filter(([id,entry])=>entry.rig.model.visible&&!staffMembers(countertops).find(p=>p.id===id)?.sittingOut).map(([id,entry])=>({id,model:entry.rig.model,name:staffMembers(countertops).find(p=>p.id===id)?.name})),getArea:id=>{const person=staffMembers(countertops).find(p=>p.id===id);return person?staffWorkArea(countertops,layout,person):null},getLayout:()=>layout,getOccluders:()=>[...furniture.values()].filter(m=>m.visible)});
 
+// auds (Dec 12): staff switched off for the shift chill on a bench outside the kitchen's right wall.
+const STAFF_BENCH_MAX=10;let staffBench=null,staffBenchKey='';
+function syncStaffBench(team,benched){const seats=Math.min(STAFF_BENCH_MAX,Math.max(3,benched.length)),key=team.length?[seats,GRID.columns,GRID.rows].join():'';if(key===staffBenchKey)return;staffBenchKey=key;if(staffBench){scene.remove(staffBench);disposeModel(staffBench,new Set(Object.values(mats)));staffBench=null}if(!key)return;staffBench=gardenBench(seats);staffBench.userData.seats=seats;const c=staffBenchCentre(seats);staffBench.position.set(c.x,0,c.z);staffBench.rotation.y=Math.PI/2;scene.add(staffBench)}
+function staffBenchCentre(seats){const frontZ=GRID.minZ+GRID.rows*GRID.size;return{x:GRID.minX+GRID.columns*GRID.size+WALL+1.05,z:Math.min(GRID.minZ+.7+seats*BENCH_SEAT_W/2,frontZ-.4-seats*BENCH_SEAT_W/2)}}
+function staffBenchSpot(i){const seats=staffBench.userData.seats,c=staffBenchCentre(seats);return{x:c.x+.06,z:c.z+(i-(seats-1)/2)*BENCH_SEAT_W,angle:Math.PI/2,seated:true}}
 function updateStaff(dt){
- const team=staffMembers(countertops),used=[];
+ const team=staffMembers(countertops),used=[],benched=team.filter(p=>p.present&&p.sittingOut);syncStaffBench(team,benched);
  for(const [id,entry] of staffRigs)if(!team.some(p=>p.id===id)){scene.remove(entry.rig.model);disposeModel(entry.rig.model,new Set(Object.values(mats)));entry.bubble?.remove();staffRigs.delete(id)}
- for(const person of team){if(!staffInKitchen(person)){const hidden=staffRigs.get(person.id);if(hidden){hidden.rig.model.visible=false;hidden.bubble.hidden=true}continue;}let entry=staffRigs.get(person.id);if(!entry){const rig=staffSpecies(person)==='cat'?createCatBarista():createDogBarista();applyCatLook(rig,staffLook(person));scene.add(rig.model);const bubble=document.createElement('div');bubble.className='staff-blocked-bubble';bubble.setAttribute('role','status');bubble.hidden=true;document.body.append(bubble);entry={rig,bubble,arrived:time};staffRigs.set(person.id,entry)}
- const at=round.phase==='playing'&&person.motion?person.motion:staffPosition(countertops,layout,{...person,machineId:person.displayMachineId??person.machineId},used);entry.rig.model.visible=!!at;if(!at){entry.bubble.hidden=true;continue}used.push(at);
+ for(const person of team){const seat=person.sittingOut?benched.indexOf(person):-1;if(!person.present||seat>=STAFF_BENCH_MAX){const hidden=staffRigs.get(person.id);if(hidden){hidden.rig.model.visible=false;hidden.bubble.hidden=true}continue;}let entry=staffRigs.get(person.id);if(!entry){const rig=staffSpecies(person)==='cat'?createCatBarista():createDogBarista();applyCatLook(rig,staffLook(person));scene.add(rig.model);const bubble=document.createElement('div');bubble.className='staff-blocked-bubble';bubble.setAttribute('role','status');bubble.hidden=true;document.body.append(bubble);entry={rig,bubble,arrived:time};staffRigs.set(person.id,entry)}
+ const at=seat>=0?staffBenchSpot(seat):round.phase==='playing'&&person.motion?person.motion:staffPosition(countertops,layout,{...person,machineId:person.displayMachineId??person.machineId},used);entry.rig.model.visible=!!at;if(!at){entry.bubble.hidden=true;continue}if(!at.seated)used.push(at);
  const bubblePoint=new THREE.Vector3(at.x,2.2,at.z).project(camera);// Between shifts, a dog that can't reach part of its job says so over its head while you rearrange.
  const setupProblem=round.phase!=='playing'?cachedStaffAccessProblem().find(p=>p.id===person.id):null;if(round.phase!=='playing')person.blocked=setupProblem?.message??null;
  entry.bubble.hidden=!person.blocked||(round.phase!=='playing'?!setupProblem||!!shiftSummary?.active||!!shop?.active:edit.active)||!!phone?.active||bubblePoint.z>1||bubblePoint.z< -1||Math.abs(bubblePoint.x)>1||Math.abs(bubblePoint.y)>1;renderStaffBlockage(entry.bubble,person);entry.bubble.setAttribute('aria-label',person.name+': '+(person.blocked??''));entry.bubble.style.left=((bubblePoint.x+1)*viewport.width/2)+'px';entry.bubble.style.top=((1-bubblePoint.y)*innerHeight/2)+'px';
- const progress=Math.min(1,(time-entry.arrived)/.35);entry.rig.model.scale.setScalar(Math.max(.01,1-Math.pow(1-progress,3)));entry.rig.model.position.set(at.x,.10+Math.sin(progress*Math.PI)*.18,at.z);entry.rig.model.rotation.y=at.angle;
+ const progress=Math.min(1,(time-entry.arrived)/.35);entry.rig.model.scale.setScalar(Math.max(.01,1-Math.pow(1-progress,3)));entry.rig.model.position.set(at.x,(at.seated?BENCH_SEAT_Y-.18:.10)+Math.sin(progress*Math.PI)*.18,at.z);entry.rig.model.rotation.y=at.angle;
  const working=round.phase==='playing'&&person.onDuty,gait=working&&person.moving?Math.sin(time*12):0,carrying=working&&!!person.held;
- entry.rig.limbs.leftLeg.rotation.x=gait*.5;entry.rig.limbs.rightLeg.rotation.x=-gait*.5;entry.rig.body.position.y=Math.abs(gait)*.04;
+ entry.rig.limbs.leftLeg.rotation.x=at.seated?-Math.PI/2:gait*.5;entry.rig.limbs.rightLeg.rotation.x=at.seated?-Math.PI/2:-gait*.5;entry.rig.body.position.y=Math.abs(gait)*.04;
  entry.rig.limbs.leftArm.rotation.x=carrying?-.7:-gait*.4;entry.rig.limbs.rightArm.rotation.x=carrying?-.7:gait*.4;
  entry.rig.update(dt);entry.rig.tail.rotation.y=Math.sin(time*3)*.14;
  const held=carrying?(person.task?.phase==='steam'?'steaming-milk':person.held):null;
