@@ -323,3 +323,5 @@
 .simple-catalogue .shop-card button.shop-upgrade:not(:disabled):hover,.machine-pop .machine-pop-upgrade:not(:disabled):not(.is-maxed):not(.is-locked):hover{background:#f6cb63!important}
 .simple-catalogue .shop-card button.shop-upgrade:not(:disabled):active,.machine-pop .machine-pop-upgrade:not(:disabled):not(.is-maxed):not(.is-locked):active{background:#e5b23e!important}
 .simple-catalogue .shop-card button.shop-upgrade:disabled{background:#efe2bd!important;color:#a08452!important}
+/* auds (Dec 11): the three HUD icons (settings, phone, upgrades) share one size and line weight */
+.money-controls :is(#openSettings,#openPhone,#openShop)>svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
