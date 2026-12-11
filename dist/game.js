@@ -745,10 +745,18 @@ function updateRoundGoal(){
  const setText=(id,text)=>{if($(id).textContent!==text)$(id).textContent=text};
  $('roundGoal').hidden=!playing;
  $('roundGoal').classList.toggle('goal-met',met);
- $('roundGoal').setAttribute('aria-label','$'+earned+' in sales; $'+goal+' profit goal. Wages deducted at the end of the day.');
- setText('roundGoalCount','$'+earned.toLocaleString('en-AU'));
+ // Staff salaries come out of the shift first: the count is profit, so it starts at minus the wages.
+ const wages=Math.max(0,round.shiftCosts??0),profit=earned-wages,percent=value=>Math.round(Math.max(0,Math.min(1,value))*1000)/10+'%';
+ $('roundGoal').setAttribute('aria-label',(wages?'$'+profit+' profit after $'+wages+' salaries; ':'$'+earned+' in sales; ')+'$'+goal+' target.');
+ setText('roundGoalCount',(profit<0?'−$':'$')+Math.abs(profit).toLocaleString('en-AU'));
+ $('roundGoalCount').classList.toggle('goal-negative',profit<0);
  setText('roundGoalTarget','$'+goal.toLocaleString('en-AU'));
- const fill=Math.round(Math.max(0,Math.min(1,goal>0?earned/goal:1))*1000)/10+'%';if($('roundGoalBar').style.width!==fill)$('roundGoalBar').style.width=fill;
+ $('roundWageTrack').hidden=!wages;
+ const wageTrack=percent(wages/(wages+goal||1)),wageFill=percent(wages?earned/wages:1),fill=percent(goal>0?profit/goal:1);
+ if($('roundWageTrack').style.width!==wageTrack)$('roundWageTrack').style.width=wageTrack;
+ if($('roundWageBar').style.width!==wageFill)$('roundWageBar').style.width=wageFill;
+ $('roundWageTrack').classList.toggle('paid',earned>=wages);
+ if($('roundGoalBar').style.width!==fill)$('roundGoalBar').style.width=fill;
  setText('roundShiftLabel','Shift '+(completedShifts(round)+1));const shiftTarget=earningsTarget(nextRoundNumber(round));setText('roundShiftTarget','$'+shiftTarget);$('roundShiftTarget').parentElement.setAttribute('aria-label','Target $'+shiftTarget);
  document.body.classList.toggle('round-playing',playing);
 }
@@ -972,7 +980,7 @@ touchControls=createTouchControls({onAction:performAction,onDash:performDash});
 refreshCups();syncStations();
 pauseMenu=createPauseMenu({
  canOpen:()=>gameStarted&&!cafeNaming.active&&!saveMenu?.active&&$('loading').hidden&&!catCustomisation.active&&!shop?.active,
- onPause:()=>{stationCloseups.close();if(edit.dragging)cancelPieceDrag();clearInput();cafeAudio.stopPhoneRing();syncShiftMusic(true)},
+ onPause:()=>{showGoalOverPause();stationCloseups.close();if(edit.dragging)cancelPieceDrag();clearInput();cafeAudio.stopPhoneRing();syncShiftMusic(true)},
  getMode:()=>round.phase==='playing'?'playing':'setup',
  isMuted:()=>cafeAudio.muted,
  onToggleAudio:()=>cafeAudio.toggleSound(),
@@ -989,6 +997,10 @@ pauseMenu=createPauseMenu({
  onResume:()=>{clearInput();last=performance.now()},
  onChange:paused=>{if(multiplayer?.connected)multiplayer.send({type:'pause',paused})}
 });
+// The shift counter stays above the pause blur so players can hover its Salaries / Target bars.
+const goalHome=$('roundGoal').nextSibling;
+function showGoalOverPause(){const menu=document.querySelector('dialog.pause-settings');if(menu&&round.phase==='playing')menu.append($('roundGoal'))}
+document.querySelector('dialog.pause-settings')?.addEventListener('close',()=>{if($('roundGoal').parentElement!==document.body)document.body.insertBefore($('roundGoal'),goalHome)});
 $('openSettings').onclick=()=>pauseMenu.open();
 // Screen-reader text and lesson keycaps follow the player's key bindings (dist/controls.js).
 {const world=$('world'),label=world?.getAttribute('aria-label')??'';const syncKeyText=()=>{world?.setAttribute('aria-label',keyText(label));lessonLast.keys=''};syncKeyText();onKeysChange(syncKeyText)}
