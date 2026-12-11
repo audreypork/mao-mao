@@ -81,7 +81,7 @@ test('inventory snapping only targets tiles inside the current kitchen bounds',(
  assert.equal(kitchenTileAt(minX,minZ+5*size),null);
  assert.deepEqual(kitchenTileAt(minX+6*size-.01,minZ+5*size-.01),{column:5,row:4});
  setKitchenExpanded(true);
- try{assert.deepEqual(kitchenTileAt(minX+7*size,minZ),{column:7,row:0});assert.equal(kitchenTileAt(minX+8*size,minZ),null)}finally{setKitchenExpanded(false)}
+ try{assert.deepEqual(kitchenTileAt(minX+6*size,minZ),{column:6,row:0});assert.equal(kitchenTileAt(minX+7*size,minZ),null);assert.deepEqual(kitchenTileAt(minX,minZ+5*size),{column:0,row:5});assert.equal(kitchenTileAt(minX,minZ+6*size),null)}finally{setKitchenExpanded(false)}
 });
 
 

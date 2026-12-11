@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {GRID,centerOf,occupied} from './layout.js?v=counter-front1';
+import {GRID,centerOf,occupied} from './layout.js?v=reno-rb';
 import {areaTiles} from './staff-area.js?v=worker-area1';
 export function createStaffRangeArt({scene,canvas,getCamera,getWorkers,getArea,getLayout,getOccluders=()=>[]}){
  const root=new THREE.Group();root.visible=false;scene.add(root);
