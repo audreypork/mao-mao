@@ -345,7 +345,7 @@ function updateMilkLessonHint(){
  if(lessonLast.id&&id!==lessonLast.id)lessonLast.pending={goal:lessonLast.title,text:'',picture:lessonLast.picture};
  if(model&&id!==lessonLast.id)lessonLast.picture=lessonCardPicture(model.picture);lessonLast.id=id;if(model)lessonLast.title=model.title;
  if(lessonLast.pending&&round.phase==='playing'&&!edit.active&&!stationCloseups.active&&!phone?.active&&!shop?.active&&!catCustomisation?.active&&!pauseMenu?.active){lessonCard.complete(lessonLast.pending);cafeAudio.goalDone();lessonLast.pending=null}
- if(hint.hidden||!model){lessonCard.hide();return}lessonCard.show({goal:model.title,text:model.sub,picture:lessonLast.picture,stepPicture:model.id==='move'?{html:MOVE_KEYS,wide:true}:lessonStepPicture(step.target)});
+ if(hint.hidden||!model){lessonCard.hide();return}lessonCard.show({goal:model.title,text:model.sub,picture:lessonLast.picture,stepPicture:model.id==='move'?{html:MOVE_KEYS,wide:true}:null});
 }
 // The first card asks you to walk: it's done once you've moved a little (or picked something up).
 function lessonMoved(){const lesson=countertops.coffeeLesson;if(!lesson||lesson.complete||lesson.moved)return true;lesson.start??={x:player.x,z:player.z};if(Math.hypot(player.x-lesson.start.x,player.z-lesson.start.z)>1.2||countertops.held)lesson.moved=true;return !!lesson.moved}
