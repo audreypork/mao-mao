@@ -1,4 +1,4 @@
-import {collisionBounds} from './layout.js?v=counter-front1';
+import {collisionBounds} from './layout.js?v=reno-rb';
 // Which piece F acts on: the one the cat is facing, as long as it is within reach.
 export const INTERACT_KINDS=['counter','order-counter','return-counter','bin','fridge','ice-dispenser'];
 export const INTERACT_REACH=.9; // from the cat's centre to the piece's edge
