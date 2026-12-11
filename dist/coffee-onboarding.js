@@ -1,12 +1,8 @@
 // This lesson belongs to the shared café and starts with its very first round.
 export function startCoffeeLesson(kitchen,round){
- if(round.number===1&&!kitchen.coffeeLesson?.complete){
-  kitchen.coffeeLesson={complete:false,trash:'waiting'};
-  kitchen.returns=['coffee'];
-  // The abandoned drink uses one of the café’s starting cups.
-  const holder=kitchen.stations.find(station=>station.id==='cups');
-  if(holder)holder.cups=(kitchen.upgrades?.cups??3)-1;
- }
+ // auds (Dec 11, playtest): no abandoned cup waiting on the counter. "Clean up" starts once the first Rat
+ // finishes its drink, so the dirty cup is the one you just served.
+ if(round.number===1&&!kitchen.coffeeLesson?.complete)kitchen.coffeeLesson={complete:false};
 }
 export function coffeeLessonPaused(kitchen,customers){
  const lesson=kitchen.coffeeLesson;if(!lesson||lesson.complete)return false;
@@ -31,8 +27,8 @@ export function coffeeLessonHint(kitchen,{near=null,extraHeld=null}={}){
   if(kitchen.held==='dirty')return hint('sink','Bring the dirty mug to the Sink','Press F to put the dirty mug in the sink');
   if(kitchen.sinkCup==='dirty')return hint('sink','Now wash the mug at the Sink','Press F to start washing the mug');
   if(extraHeld==='dirty')return hint('sink','Your friend has the dirty mug, bring it to the Sink');
-  if(kitchen.returns?.includes('dirty'))return hint('return-counter','The customer has returned their mug! Pick up the dirty mug','Press F to pick up the dirty mug');
-  return hint(null,'Your customer is enjoying their coffee, wait for them to return the dirty mug');
+  if(kitchen.returns?.includes('dirty'))return hint('return-counter','Your Rat brought back their mug! Pick up the dirty mug','Press F to pick up the dirty mug');
+  return hint(null,'Your Rat is enjoying their coffee');
  }
  if(kitchen.held==='coffee')return hint('order-counter','Bring your first coffee to the customer at the serving counter','Press F to serve your first coffee!');
  if(kitchen.held==='clean')return hint('coffee','Take your clean cup to the coffee machine','Press F to put your cup in the coffee machine');

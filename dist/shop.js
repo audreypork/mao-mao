@@ -37,10 +37,10 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
    button.querySelector('.section-lock').hidden=!locked;
   }
  }
+ function showTab(){for(const section of scroller.children)section.hidden=section.dataset.section!==tab}
  function jump(name,notify=false){
   if(!SHOP_SECTIONS.includes(name))return;
-  tab=name;updateNav();const section=scroller.querySelector('#'+sectionId(name));
-  if(section)scroller.scrollTo({top:section.offsetTop,behavior:'instant'});
+  const changed=tab!==name;tab=name;updateNav();showTab();if(changed)scroller.scrollTop=0;
   if(notify)onTab(name);
  }
  for(const name of SHOP_SECTIONS){
@@ -55,12 +55,6 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
   else if(['ArrowUp','ArrowLeft'].includes(e.key))next=(index+buttons.length-1)%buttons.length;
   else if(e.key==='Home')next=0;else if(e.key==='End')next=buttons.length-1;else return;
   e.preventDefault();buttons[next].click();buttons[next].focus();
- });
- scroller.addEventListener('scroll',()=>{
-  const sections=[...scroller.children];let current=sections[0];
-  for(const section of sections)if(section.offsetTop<=scroller.scrollTop+32)current=section;
-  if(scroller.scrollTop+scroller.clientHeight>=scroller.scrollHeight-2)current=sections.at(-1);
-  if(current){tab=current.dataset.section;updateNav()}
  });
  function render(){const scrollTop=scroller.scrollTop,focusedSlot=document.activeElement?.closest('.shop-card')?.dataset.slot;
   root.querySelector('.shop-wallet-amount').textContent='$'+wallet.money.toLocaleString('en-AU');updateNav();scroller.replaceChildren();
@@ -117,7 +111,7 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
   }
   }
   if(focusedSlot){const card=[...scroller.querySelectorAll('.shop-card')].find(card=>card.dataset.slot===focusedSlot);if(card){const button=card.querySelector('button');(button.disabled?card:button).focus({preventScroll:true})}}
-  scroller.scrollTop=scrollTop;renderPicker();
+  showTab();scroller.scrollTop=scrollTop;renderPicker();
  }
  // Hovering Upgrade shows the next level: its machine in the picture and what it adds.
  function previewOnHover(card,item,button,img){
