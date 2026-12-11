@@ -16,7 +16,7 @@ import {upgradeRecipe} from './recipe-levels.js?v=levels1';
 import {catPortrait,catReadingPortrait,ratPortrait,dirtyCupPortrait} from './cat-portrait.js?v=lesson-card5';
 import {setMugCat,startMugSteam} from './start-mug.js?v=mug1';
 import {createShiftSummary} from './shift-summary.js?v=two-col2';
-import {createUnlockTracker} from './unlock-tracker.js?v=unlock-track2';
+import {createUnlockTracker,trackerFill,TRACKER_STOPS} from './unlock-tracker.js?v=unlock-track2';
 import {deliverIceDispenser} from './ice-dispenser.js?v=gift-check1';
 import {iceDispenserArt} from './ice-dispenser-art.js?v=soft1';
 import {bestShiftProfit,shiftProfit} from './progression.js?v=goals200';
@@ -1031,6 +1031,8 @@ function liftUnlockTracker(){
  const el=unlockTracker.element,card=document.querySelector('dialog.shift-summary[open]');if(!card||!el.showPopover)return;
  if(!card.dataset.trackerHooked){card.dataset.trackerHooked='1';card.addEventListener('close',dropUnlockTracker)}
  const from=Math.min(round.trackerSeen??0,bestShiftProfit(round)),to=bestShiftProfit(round);
+ // auds (Dec 12): only show the tracker on the summary when this shift reached a new target.
+ if(trackerFill(to)<=trackerFill(from)&&!(from<TRACKER_STOPS[0].at&&to>=TRACKER_STOPS[0].at)){round.trackerSeen=to;return}
  el.hidden=false;unlockTracker.show(from);const place=()=>{const top=card.getBoundingClientRect().top;el.style.setProperty('--over-card-top',Math.max(12,top-64)+'px')};place();
  try{if(!el.matches(':popover-open'))el.showPopover()}catch{}
  requestAnimationFrame?.(place);
