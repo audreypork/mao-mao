@@ -25,3 +25,5 @@ body .round-clock{display:flex;flex-direction:column;align-items:center;gap:0;wi
 .training-arc{display:block;width:200px;height:58px;margin:0 0 -62px;overflow:visible;position:relative;z-index:1;filter:drop-shadow(0 0 3px #fffaf0) drop-shadow(0 0 6px #fffaf0)}
 .training-arc text{font:var(--weight-heading) 25px var(--font-heading);letter-spacing:.08em;fill:#4b6548}
 .round-clock .training-cat{width:160px;height:146px;margin:0}
+/* No lesson card showing (station close-ups, between steps): hide the TRAINING cat too, so it never floats on its own. */
+.round-clock:has(> .lesson-card.under-clock[hidden]) .training-sign{display:none}
