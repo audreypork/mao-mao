@@ -1,6 +1,6 @@
 import {withTrayPickup,isTrayCup} from './tray.js?v=tray-cups1';
 import {matchaSlot,machineView} from './machines.js?v=machine-rewards1';
-import {coffeeLessonHint} from './coffee-onboarding.js?v=no-stops1';
+import {coffeeLessonHint} from './coffee-onboarding.js?v=rat-cleanup1';
 import {matchaLessonHint} from './matcha-onboarding.js?v=6';
 import {milkLessonHint} from './milk-onboarding.js?v=get-coffee1';
 import {iceDrink,isDrink} from './drinks.js?v=matcha-heart2';

@@ -24,7 +24,7 @@ import {iceLessonHint,iceLessonPaused} from './ice-onboarding.js?v=iced-latte1';
 import {nearbyDrinkFixture} from './fridge-interaction.js?v=barista-handoff1';
 import {facingPiece} from './interaction-target.js?v=facing1';
 import {createOnboardingCompletion} from './onboarding-completion.js?v=barista-handoff1';
-import {startCoffeeLesson,coffeeLessonPaused,coffeeLessonHint} from './coffee-onboarding.js?v=lesson-glow1';
+import {startCoffeeLesson,coffeeLessonPaused,coffeeLessonHint} from './coffee-onboarding.js?v=rat-cleanup1';
 import {createCountertopSync} from './countertop-sync.js?v=worker-counter-wages1';
 import {disposeModel} from './scene-resources.js?v=barista-handoff1';
 import {createSaveStore,consumeGameLaunch,queueGameLaunch} from './save-games.js?v=sad-face6';
@@ -47,7 +47,7 @@ import {needsGuidance,finishGuidance,guidanceSnapshot,restoreGuidance} from './s
 import {createPatienceTip,PATIENCE_TIP_KIND} from './patience-tip.js?v=2';
 import {createLessonMarker} from './lesson-marker.js?v=2';
 import {createCloseupGlow} from './closeup-glow.js?v=lesson1';
-import {createLessonCard,lessonGoal,lessonCardModel} from './lesson-card.js?v=11';
+import {createLessonCard,lessonGoal,lessonCardModel} from './lesson-card.js?v=12';
 import {customerOrderArt} from './customer-order-art.js?v=barista-handoff1';
 import {orderDrinkPortrait} from './order-drink-portrait.js?v=order-bubble1';
 import {outputArt} from './station-output.js?v=barista-handoff1';
@@ -68,7 +68,7 @@ import {moveCharacter,clearOfPlayer,findPlayerSpawn} from './player-movement.js?
 import {createMultiplayer} from './multiplayer.js?v=tray-cups1-solo1';
 import {MULTIPLAYER_ENABLED} from './features.js?v=solo1';
 import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease,recoverHeldItem} from './multiplayer-state.js?v=tray-cups1';
-import {useStation} from './station-actions.js?v=get-coffee1';
+import {useStation} from './station-actions.js?v=rat-cleanup1';
 import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser8';
 let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
 import {createEmotes} from './emotes.js?v=flop-fix2';
@@ -616,7 +616,8 @@ function updateInventory(){
  $('inventoryCounterHint').hidden=!inventoryOpen||edit.dragging;
  if(setup){
   panel.hidden=true;
-  if(!unavailable&&!pending.length)round.setupPlacementComplete=true;
+  // Playtest (Dec 11): the last tool placed stayed selected, which hid the "Move your counters" card until you clicked away.
+  if(!unavailable&&!pending.length){if(!round.setupPlacementComplete&&!edit.dragging){edit.selected=null;edit.selectedStation=null;updateSelection()}round.setupPlacementComplete=true}
   for(const button of $('inventoryItems').children){const done=!pending.some(item=>item.id===button.dataset.item);button.classList.toggle('done',done);button.disabled=done}
   if(!inventoryOpen)return;
   for(const item of pending)if(![...$('inventoryItems').children].some(button=>button.dataset.item===item.id))addInventoryButton(item);
