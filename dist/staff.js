@@ -7,11 +7,11 @@ import {rollSpeed,rollSpecialty} from './recruit-rarity.js';
 import {canPassActors,CAT_CLEARANCE} from './player-movement.js?v=worker-counter-wages1';
 import {syncStaffOrders,canWorkDrink} from './staff-orders.js?v=lesson-staff2';
 import {startAutoMilk} from './milk.js?v=ready-milk1';
-import {addMatchaMilk} from './matcha.js?v=barista-handoff1';
+import {addMatchaMilk} from './matcha.js?v=milk-first1';
 import {GRID,centerOf,occupied,tileAt} from './layout.js?v=counter-front1';
 import {bestShiftProfit} from './progression.js?v=tester3';
 import {ingredients,RECIPES,addIngredient,isColdMilkCup} from './recipes.js?v=barista-handoff1';
-import {machineSlotState,machineView} from './machines.js?v=machine-rewards1';
+import {machineSlotState,machineView} from './machines.js?v=milk-first1';
 export const BARISTA_WAGE=15;
 export function baristaWage(person){const size=workerAreaSize(person),role=staffRole(person);return role==='washer'?5+(size-3)*2:role==='server'?10+(size-5)*5:size*5}
 // Staff sitting out the next shift stay on the team but cost nothing that shift.
