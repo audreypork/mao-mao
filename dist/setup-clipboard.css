@@ -8,7 +8,7 @@
 .setup-clipboard .setup-clip::before{content:'';position:absolute;left:50%;top:12px;width:44px;height:16px;transform:translateX(-50%);border-radius:10px;background:#84522f}
 .setup-clipboard .setup-clip::after{content:'';position:absolute;left:18px;right:18px;bottom:10px;height:8px;border-radius:6px;background:#ebe2d0}
 .setup-clipboard .setup-paper{position:relative;z-index:2;padding:56px 18px 18px;border-radius:14px 18px 16px 20px;background:#fff8ea;box-shadow:0 5px 0 #e8d8bb,-10px 10px 0 -2px #f1e4cb;transform:rotate(1deg)}
-.setup-clipboard .inventory-header{margin:0 0 54px 6px}
+.setup-clipboard .inventory-header{margin:0 0 32px 6px}
 .setup-clipboard .inventory-header h2{font-size:38px;line-height:1.02;color:#684833}
 .setup-clipboard .inventory-items{gap:8px;margin-top:8px}
 .setup-clipboard .inventory-items button{gap:14px;padding:6px 12px 6px 6px;border-radius:16px;background:#f3e8d2;box-shadow:none;color:#684833;font:var(--weight-heading) 19px var(--font-heading);--tracking:var(--tracking-heading)}
