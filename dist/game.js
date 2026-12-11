@@ -8,7 +8,8 @@ import {COUNTER_TOP,COUNTER_CUP_Y,CABINET_HEIGHT,CABINET_CENTER,CHARACTER_RADIUS
 import {renderStaffBlockage} from './staff-blockage.js?v=staff-access1';
 import {createStaffRangeArt} from './staff-range-art.js?v=staff-access1';
 import {grantMachineRewards} from './machine-rewards.js?v=gift-check1';
-import {animateSteam} from './drink-steam.js?v=barista-handoff1';
+import {animateSteam,createSteam} from './drink-steam.js?v=barista-handoff1';
+import {createRecipeBook} from './recipe-book.js?v=recipe-book2';
 import {catPortrait,catReadingPortrait,ratPortrait,dirtyCupPortrait} from './cat-portrait.js?v=lesson-card5';
 import {setMugCat,startMugSteam} from './start-mug.js?v=mug1';
 import {createShiftSummary} from './shift-summary.js?v=two-col2';
@@ -41,9 +42,9 @@ import {tickAutoMatcha} from './matcha.js?v=milk-first1';
 import {createWrongOrderWatch} from './wrong-order.js?v=3';
 import {matchaLessonHint,matchaLessonPaused} from './matcha-onboarding.js?v=milk-first2';
 import {milkLessonHint,milkLessonPaused} from './milk-onboarding.js?v=on-order1';
-import {createPauseMenu,createAudioSliders,createKeyBindings} from './pause-menu.js?v=keys2';
+import {createPauseMenu,createAudioSliders,createKeyBindings} from './pause-menu.js?v=recipes1';
 import {canonicalKey,keyText,keyFor,moveLabel,actionLabel,keyLabel,onKeysChange} from './controls.js?v=keys2';
-let pauseMenu=null;
+let pauseMenu=null,recipeBook=null;
 import {deliverFriendFridge} from './friend-gift.js?v=goals15';
 import {needsGuidance,finishGuidance,guidanceSnapshot,restoreGuidance} from './station-guidance.js?v=barista-handoff1';
 import {createPatienceTip,PATIENCE_TIP_KIND} from './patience-tip.js?v=2';
@@ -492,7 +493,7 @@ function performAction(){
  if(remoteLease&&remoteLease.key===key){multiplayer.notice('Your friend is using this station');return}
  const heldBefore=countertops.held;const type=useStation(countertops,target,remotePlayer.held);refreshCups();if(target.kind==='bin'&&countertops.held!==heldBefore){cafeAudio.trash();if(isDrink(heldBefore))countertops.binLearned=true}if(type){localStationType=type;if(['coffee','matcha','sink'].includes(type))cafeAudio.stationUse();stationCloseups.open(type,key)}
 }
-window.addEventListener('keydown',e=>{if(saveMenu?.active||!gameStarted)return;if(shiftSummary?.active||matchaUnlock?.active||catCustomisation?.active||phone?.active||shop?.active||!!planning.vote||multiplayer?.active)return;if(stationCloseups.active){if(e.key==='Escape'||isExitKey(e))stationCloseups.close();return}if(e.key==='Escape'){if(edit.active){if(edit.dragging)cancelPieceDrag();return}}if(onboardingPaused())return;if(['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName)||e.target.isContentEditable)return;const k=canonicalKey(e.key);if(!k)return;if(emotes.active&&['1','2','3','w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','f',' '].includes(k)){e.preventDefault();return}if(['1','2','3'].includes(k)&&!e.repeat&&!edit.dragging){e.preventDefault();clearInput();emotes.start(k==='1'?'cheer':k==='2'?'flop':'wink');updateViewMode();return}if(k==='v'&&!e.repeat){e.preventDefault();firstPerson.enabled=!firstPerson.enabled;clearInput(true);updateViewMode();captureMouseLook();return}if(edit.active&&k==='i'){e.preventDefault();if(!e.repeat)storeSelectedItem();return}if(edit.active&&k==='r'){e.preventDefault();if(!e.repeat)rotateSelected();return}if(e.code==='Space'){e.preventDefault();if(!e.repeat)performDash();return}if(k==='q'&&!e.repeat){e.preventDefault();swapCarriedDrinks();return}if(k==='f'){e.preventDefault();if(round.phase!=='playing')return;keys.add('f');if(!e.repeat)performAction();return}if(['arrowup','arrowleft','arrowdown','arrowright','w','a','s','d','r'].includes(k)){e.preventDefault();if(k==='r'){resetView();return}keys.add(k)}});
+window.addEventListener('keydown',e=>{if(saveMenu?.active||!gameStarted||recipeBook?.active)return;if(shiftSummary?.active||matchaUnlock?.active||catCustomisation?.active||phone?.active||shop?.active||!!planning.vote||multiplayer?.active)return;if(stationCloseups.active){if(e.key==='Escape'||isExitKey(e))stationCloseups.close();return}if(e.key==='Escape'){if(edit.active){if(edit.dragging)cancelPieceDrag();return}}if(onboardingPaused())return;if(['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName)||e.target.isContentEditable)return;const k=canonicalKey(e.key);if(!k)return;if(k==='b'&&!e.repeat&&!edit.dragging){e.preventDefault();openRecipeBook();return}if(emotes.active&&['1','2','3','w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','f',' '].includes(k)){e.preventDefault();return}if(['1','2','3'].includes(k)&&!e.repeat&&!edit.dragging){e.preventDefault();clearInput();emotes.start(k==='1'?'cheer':k==='2'?'flop':'wink');updateViewMode();return}if(k==='v'&&!e.repeat){e.preventDefault();firstPerson.enabled=!firstPerson.enabled;clearInput(true);updateViewMode();captureMouseLook();return}if(edit.active&&k==='i'){e.preventDefault();if(!e.repeat)storeSelectedItem();return}if(edit.active&&k==='r'){e.preventDefault();if(!e.repeat)rotateSelected();return}if(e.code==='Space'){e.preventDefault();if(!e.repeat)performDash();return}if(k==='q'&&!e.repeat){e.preventDefault();swapCarriedDrinks();return}if(k==='f'){e.preventDefault();if(round.phase!=='playing')return;keys.add('f');if(!e.repeat)performAction();return}if(['arrowup','arrowleft','arrowdown','arrowright','w','a','s','d','r'].includes(k)){e.preventDefault();if(k==='r'){resetView();return}keys.add(k)}});
 window.addEventListener('keyup',e=>keys.delete(canonicalKey(e.key)));
 function clearInput(preserveEmote=false){touchControls?.reset();if(preserveEmote!==true)emotes?.cancel();releaseMouseLook();if(edit.dragging)cancelPieceDrag();keys.clear();dashRemaining=0;player.vx=player.vz=0;drag=null}window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
 // A waving cat turns to face the camera so the wave is aimed at the player.
@@ -1020,8 +1021,26 @@ pauseMenu=createPauseMenu({
  canRestart:()=>round.phase==='playing'&&multiplayer?.role!=='guest',
  onRestart:()=>{if(multiplayer?.role==='guest'||!restartRound(round,customers,countertops))return false;remoteLease=null;guestLease=null;remotePlayer.held=null;remotePlayer.trayDrink=null;recoveredItems.length=0;Object.assign(customers,initialCustomers(countertops,round.number),{money:round.startingMoney});displayedMoney=customers.money;$('moneyAmount').textContent='$'+customers.money;setArrange(true);clearInput();refreshCups();updateRoundUI();return true},
  onResume:()=>{clearInput();last=performance.now()},
- onChange:paused=>{if(multiplayer?.connected)multiplayer.send({type:'pause',paused})}
+ onChange:paused=>{if(multiplayer?.connected)multiplayer.send({type:'pause',paused})},
+ onRecipes:()=>recipeBook.open(),
+ covered:()=>!!recipeBook?.active
 });
+// Recipe book (auds, Dec 2026): every drink with its steps. Between shifts it opens straight away;
+// during a shift it opens over the pause menu so the clock stops, and closing it goes back to the shift.
+recipeBook=createRecipeBook({
+ getKitchen:()=>countertops,
+ drinkPicture:kind=>orderDrinkPortrait(THREE,k=>art.cup(false,true,k),kind,320),
+ stationPicture:step=>{const machine=countertops.stations.find(m=>m.type===step);const id=step==='cups'?'cups':step==='milk'?'fridge':step==='ice'?'ice-dispenser':step==='matcha'?(machine?.level>1?'matcha-auto':'matcha'):'coffee'+Math.max(0,(machine?.level??2)-1);return upgradePortrait({id})},
+ drinkName,isHot:isHotDrink,THREE,steam:{createSteam,animateSteam},
+ onOpen:()=>{clearInput();if(document.pointerLockElement)document.exitPointerLock()},
+ onClose:()=>{clearInput();last=performance.now()}
+});
+function openRecipeBook(){
+ if(!gameStarted||recipeBook.active||cafeNaming.active||saveMenu?.active||catCustomisation?.active||shop?.active||phone?.active||shiftSummary?.active||matchaUnlock?.active)return;
+ if(round.phase==='playing'){if(pauseMenu.active)return recipeBook.open();pauseMenu.open();if(pauseMenu.active)recipeBook.open({onDone:()=>pauseMenu.resume()});return}
+ recipeBook.open();
+}
+$('openRecipes').onclick=openRecipeBook;
 // The shift counter stays above the pause blur so players can hover its Salaries / Target bars.
 const goalHome=$('roundGoal').nextSibling;
 function showGoalOverPause(){const menu=document.querySelector('dialog.pause-settings');if(menu&&round.phase==='playing')menu.append($('roundGoal'))}
