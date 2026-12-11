@@ -80,7 +80,11 @@ export function createPhone({savedState,getState,portrait=()=>'',createCelebrati
   if(dialog.open&&!unlocked)close();if(unlocked&&!introduced&&!dialog.open&&!state.busy)open(true);
  }
  button.onclick=()=>{update();if(!button.disabled&&!dialog.open)open()};
- find('.phone-close').onclick=()=>{if(!['call','intro','success'].includes(screen))close()};dialog.addEventListener('cancel',e=>{e.preventDefault();if(!['call','intro'].includes(screen))close()});
+ find('.phone-close').onclick=()=>{if(!['call','intro','success'].includes(screen))close()};dialog.addEventListener('cancel',e=>{e.preventDefault();back()});
+ // Esc steps back one screen, like the back arrow; only the team sheet closes the phone.
+ // Handled on keydown so Chrome can't skip the cancel event on a second Esc and shut the whole phone.
+ dialog.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;e.preventDefault();e.stopPropagation();if(!e.repeat)back()});
+ function back(){if(pending)return;if(screen==='profile')find('.profile-back').onclick();else if(screen==='assignment')find('.assignment-back').onclick();else if(screen==='recruit')find('.recruit-skip').onclick();else if(screen==='success')find('.success-done').onclick();else if(screen==='sheet')close()}
  find('.phone-answer').onclick=()=>{onStopRing();button.classList.remove('ringing');page=0;showScreen('intro');speak();find('.phone-next').focus()};
  find('.phone-next').onclick=()=>{if(typing){finishLine();return}if(page===0){page=1;speak();return}introduced=true;showScreen('recruit');update();find('.recruit-skip').focus()};
  find('.recruit-skip').onclick=()=>{showScreen('sheet');update();find('.staff-done').focus()};
