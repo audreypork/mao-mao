@@ -1,6 +1,6 @@
 import {machineView} from './machines.js?v=machine-rewards1';
 import {needsGuidance} from './station-guidance.js?v=barista-handoff1';
-import {createMatchaCloseup} from './matcha-closeup.js?v=closeup-x1';
+import {createMatchaCloseup} from './matcha-closeup.js?v=water-matcha1';
 import {createCoffeeCloseup} from './coffee-closeup.js?v=tester3';
 import {createSinkCloseup} from './sink-closeup.js?v=closeup-x1';
 import {createMilkCloseup} from './milk-closeup.js?v=closeup-x1';
