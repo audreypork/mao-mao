@@ -33,7 +33,7 @@ test('after the unlock celebration the reward is placed first, otherwise Upgrade
 
 test('the celebration reports when its last Continue is pressed',()=>{
  const old=globalThis.document,nodes=new Map();let done=0;
- const dialog={open:false,setAttribute(){},querySelector(key){if(!nodes.has(key))nodes.set(key,{});return nodes.get(key)},showModal(){this.open=true},close(){this.open=false}};
+ const dialog={open:false,dataset:{},querySelectorAll:()=>[],setAttribute(){},querySelector(key){if(!nodes.has(key))nodes.set(key,{});return nodes.get(key)},showModal(){this.open=true},close(){this.open=false}};
  globalThis.document={createElement:()=>dialog,body:{append(){}}};
  try{
   const ui=createMatchaUnlock({portrait:id=>id,onDone:()=>done++});
