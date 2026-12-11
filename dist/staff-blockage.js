@@ -1,6 +1,6 @@
 // A cup-specific visual keeps the missing object recognizable at a glance.
 export function renderStaffBlockage(bubble,person){
- const reason=person.blocked??'',cup=reason.startsWith('Cannot reach cup');
+ const reason=person.blocked??'',cup=/^(Cannot|Can't) reach (the )?cup/.test(reason);
  if(bubble.dataset.reason===reason)return;
  bubble.dataset.reason=reason;
  bubble.classList.toggle('needs-cup',cup);

@@ -1,6 +1,6 @@
 import {createRouteCache} from './performance-budget.js?v=performance1';
 import {staffRole} from './staff-roles.js';
-import {tickServer,tickWasher} from './staff-service.js?v=free-counter1';
+import {tickServer,tickWasher,canReachPiece} from './staff-service.js?v=staff-access1';
 import {preparationCustomers} from './order-queue.js?v=lesson-staff2';
 import {workerAreaSize,rollWorkerArea,squareWorkArea,inWorkArea} from './staff-area.js?v=recruit-rarity1';
 import {rollSpeed,rollSpecialty} from './recruit-rarity.js';
@@ -121,6 +121,26 @@ export function staffWorldPositions(kitchen,layout,playing){
  for(const person of staffMembers(kitchen)){if(!person.present)continue;const at=playing&&person.motion?person.motion:staffPosition(kitchen,layout,{...person,machineId:person.displayMachineId??person.machineId},used);if(at){positions.push({...at,id:person.id});used.push(at)}}return positions;
 }
 export function staffCollisionPositions(kitchen,layout,playing){const positions=staffWorldPositions(kitchen,layout,playing);return positions.flatMap(at=>[at,...(playing?staffMachineFront(kitchen,layout,staffMembers(kitchen).find(p=>p.id===at.id),at):[])])}
+// Before a shift: each working dog must be able to stand at its station and walk to everything its job needs,
+// so the player finds out while setting up, not mid-shift. One problem per dog, as short bubble text.
+const MACHINE_NAMES={coffee:'the coffee machine',matcha:'the matcha station',sink:'the sink',cups:'the cups'};
+export function staffAccessProblems(kitchen,layout){
+ const used=[],problems=[],placed=kind=>layout.find(p=>p.kind===kind&&!p.stored);
+ for(const person of staffMembers(kitchen)){
+  const role=staffRole(person);if(!person.present||person.scheduled===false||person.sittingOut||!staffStations(kitchen,role).some(m=>m.id===person.machineId))continue;
+  const at=staffPosition(kitchen,layout,person,used);if(!at){problems.push({id:person.id,name:person.name,message:'No room to stand at my station!'});continue}used.push(at);
+  const ctx={layout,approach,workerPath,person:{...person,motion:at,workArea:staffWorkArea(kitchen,layout,person)}};
+  const reach=(id,rotation)=>canReachPiece(ctx,id,rotation),machine=m=>[MACHINE_NAMES[m?.type??m?.id]??'my station',()=>!m?.counter||reach(m.counter,m.rotation)];
+  const of=type=>kitchen.stations.filter(m=>(m.type??m.id)===type&&m.counter),fixture=kind=>{const p=placed(kind);return p?[[kind==='fridge'?'the milk fridge':kind==='ice-dispenser'?'the ice':'the bin',()=>reach(p.id,p.rotation)]]:[]};
+  const cups=of('cups').length?[['the cups',()=>of('cups').some(m=>reach(m.counter,m.rotation))]]:[];
+  const own=kitchen.stations.find(m=>m.id===person.machineId);
+  const needs=role==='server'?[['the serving counter',()=>reach('order-counter',1)],...of('coffee').concat(of('matcha')).map(machine),...fixture('fridge'),...fixture('ice-dispenser')]
+   :role==='washer'?[['the used cups',()=>reach('return-counter',1)],...of('sink').map(machine),...cups,...fixture('bin')]
+   :[machine(own),...cups,...(own?.type==='coffee'?fixture('fridge'):[])];
+  const missing=needs.find(([,ok])=>!ok());if(missing)problems.push({id:person.id,name:person.name,message:`Can't reach ${missing[0]}!`});
+ }
+ return problems;
+}
 export function startStaffShift(kitchen,wallet,layout=[]){
  let wages=0;const used=[];
  if(kitchen.staff)kitchen.staff.drinks=[];
@@ -163,7 +183,7 @@ export function staffPath(layout,position,destination,bounds=null,avoid=[]){
 const routeCaches=new WeakMap();
 function prepareRoutes(layout){let cache=routeCaches.get(layout);if(!cache){cache=createRouteCache();routeCaches.set(layout,cache)}cache.prepare(layout,GRID.columns,GRID.rows);return cache}
 function workerPath(person,layout,target){if(!person.motion||!target)return null;const cache=routeCaches.get(layout)??prepareRoutes(layout);return cache.get(tileAt(person.motion.x,person.motion.z),target,person.workArea,()=>staffPath(layout,person.motion,target,person.workArea))}
-function unreachableTask(person){if(staffRole(person)!=='barista')return person.task?.destinationLabel??'Cannot reach work area';const phase=person.task?.phase;return phase==='fetch'||phase==='plan'?'Cannot reach cup':phase==='milk-fetch'?'Cannot reach milk fridge':phase==='return'?'No reachable space to put this down':'Cannot reach machine'}
+function unreachableTask(person){if(staffRole(person)!=='barista')return person.task?.destinationLabel??'Cannot reach work area';const phase=person.task?.phase;return phase==='fetch'||phase==='plan'?"Can't reach cups!":phase==='milk-fetch'?'Cannot reach milk fridge':phase==='return'?'No reachable space to put this down':'Cannot reach machine'}
 // Other staff, set per worker by tickStaff. Staff never walk into each other. When one worker
 // is held up by another, the one in the way (or, if they block each other, the lower role and
 // then the later hire) steps into a free nearby square for a moment so both can carry on.
@@ -267,18 +287,12 @@ export function tickStaff(kitchen,customers,dt,lockedIds=[],extraHeld=null,layou
    const context={kitchen,customers,person,dt,lockedIds,layout,drinks,team,approach,workerPath,facePiece,others:staffActors,walk:(target)=>walk(person,layout,target,dt,players,.05)};
    changed=(staffRole(person)==='server'?tickServer(context):tickWasher(context))||changed;continue;
   }
-  let icedBlocked=null;
-  // With no server on duty, an idle barista finishes iced orders (cold milk, ice) and serves them.
-  if(person.task?.service||(!person.task&&!person.held&&!team.some(p=>p.onDuty&&staffRole(p)==='server'))){
-   person.workArea=staffWorkArea(kitchen,layout,person);
-   const context={kitchen,customers,person,dt,lockedIds,layout,drinks,team,approach,workerPath,facePiece,icedOnly:true,others:staffActors,walk:(target)=>walk(person,layout,target,dt,players,.05)};
-   const served=tickServer(context);changed=served||changed;if(person.task?.service||served)continue;person.blocked=null;icedBlocked=context.icedBlocked;
-  }
+  // auds (Dec 11): baristas only make their own drinks; serving is the server's job.
   let ticket=drinks.find(d=>d.id===person.task?.drinkId);
   if(person.task&&!ticket&&person.task.phase!=='return'){if(person.held)person.task.phase='return';else person.task=null}
   if(!person.task){ticket=drinks.find(d=>canWorkDrink(d,person,kitchen));if(ticket){ticket.owner=person.id;person.task={recipe:ticket.recipe,drinkId:ticket.id,job:person.job,phase:'plan'}}}
   if(person.stepAside){person.workArea=null;changed=stepAside(person,layout,dt,players)||changed;continue}
-  if(!person.task){if(icedBlocked)person.blocked=icedBlocked;changed=returnHome(kitchen,layout,person,dt,players)||changed;continue}
+  if(!person.task){changed=returnHome(kitchen,layout,person,dt,players)||changed;continue}
   changed=workStation(kitchen,customers,person,Math.max(0,dt),lockedIds,extraHeld,layout,players,ticket)||changed;
   if(ticket&&!person.task)ticket.owner=null;
  }
@@ -319,7 +333,7 @@ function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,play
   const orders=ticket?[ticket.recipe]:[];
   for(const recipe of orders){const source=sources(kitchen,recipe,machine.type,lockedIds,ticket).find(s=>workerPath(person,layout,approach(layout,layout.find(p=>p.id===s.counter),s.rotation)));
    if(source&&workerPath(person,layout,home)){person.task={recipe,drinkId:ticket.id,job:machine.type,phase:'fetch',source};break}}
-  if(person.task.phase==='plan'){person.blocked=kitchen.stations.some(m=>m.type==='sink'&&m.slots?.some(s=>s.production==='dirty'))?'Waiting for clean cups':'Cannot reach cup'}
+  if(person.task.phase==='plan'){person.blocked=kitchen.stations.some(m=>m.type==='sink'&&m.slots?.some(s=>s.production==='dirty'))?'Waiting for clean cups':"Can't reach cups!"}
   return false;
  }
  if(task.phase==='fetch'){

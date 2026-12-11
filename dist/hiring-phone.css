@@ -400,3 +400,9 @@
 .hiring-redesign .perk-tip{position:absolute;z-index:20;width:max-content;max-width:220px;padding:7px 11px 8px;border-radius:12px;background:#46614f;color:#fffaf0;font-family:var(--font-body,inherit);font-weight:var(--weight-body,500);font-size:13px;line-height:17px;letter-spacing:var(--tracking-body,-.03em);text-align:center;pointer-events:none;box-shadow:0 6px 16px rgba(70,97,79,.18)}
 .hiring-redesign .perk-tip[hidden]{display:none}
 .hiring-redesign [data-tip]{cursor:help}
+
+/* Station picker on your own dog's profile (opened from the team or by clicking the dog in the café). */
+.hiring-redesign .profile-station{position:relative;box-sizing:border-box;width:100%;align-self:stretch;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;background:#fffaf0;border-radius:12px;padding:8px 10px 8px 14px;margin-top:8px;text-align:left}
+.hiring-redesign .profile-station[hidden]{display:none}
+.hiring-redesign .profile-station-label{font-size:15px;line-height:20px}
+.hiring-redesign .profile-station .staff-station-picker{grid-column:2;grid-row:1;justify-self:end;align-self:center}

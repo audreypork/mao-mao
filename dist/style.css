@@ -283,3 +283,7 @@ body .round-goal.goal-met{background:#e3efd9;border-color:transparent;transition
 @media(prefers-reduced-motion:reduce){.round-goal.goal-met .target-arrow,.round-goal.goal-met .target-icon{animation:none}}
 
 #kitchenDragHint{display:none!important}
+/* Why Start shift is blocked: a soft bubble above the mug on hover. */
+.start-blocked-tip{display:none;position:absolute;right:0;bottom:calc(100% + 10px);width:max-content;max-width:260px;padding:9px 14px 10px;border-radius:14px;background:#46614f;color:#fffaf0;font:var(--weight-body,500) 15px/19px var(--font-body);--tracking:var(--tracking-body);letter-spacing:var(--tracking-body,-.03em);text-align:center;box-shadow:0 6px 16px rgba(70,97,79,.2);pointer-events:none;z-index:5}
+#startRound[data-blocked]:hover+.start-blocked-tip{display:block}
+#roundPanel{position:fixed}
