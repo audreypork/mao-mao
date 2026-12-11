@@ -1,4 +1,4 @@
-import {ACTIONS,getKeys,setKey,resetKeys,isDefaultKeys,keyLabel,onKeysChange} from './controls.js?v=keys1';
+import {ACTIONS,getKeys,setKey,resetKeys,isDefaultKeys,keyLabel,onKeysChange} from './controls.js?v=keys2';
 // Music and SFX volume sliders, shared by the pause menu and the title screen's settings.
 export function createAudioSliders({getVolume=()=>1,setVolume=()=>{},preview=()=>{}}={}){
  const box=document.createElement('div');box.className='audio-sliders';box.inputs=[];
@@ -19,7 +19,7 @@ export function createAudioSliders({getVolume=()=>1,setVolume=()=>{},preview=()=
 }
 // Key bindings (auds, Dec 2026): a plain list, one row per action, name on the left and a chunky keycap
 // on the right. Only the keycap is clickable. Click it, press the new key. Esc cancels. A key that another action had swaps over.
-// Game keys like Space, Q, V, R and Esc can't be taken (the keycap shakes).
+// Game keys like Space, V, R and Esc can't be taken (the keycap shakes).
 export function createKeyBindings({onChange=()=>{}}={}){
  const box=document.createElement('div');box.className='key-bindings';
  box.innerHTML='<div class="key-list"></div><button type="button" class="key-reset">Reset</button>';
