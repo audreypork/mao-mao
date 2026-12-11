@@ -11,12 +11,14 @@ function rounded(points,r){const out=[];for(let i=0;i<points.length;i++){const p
 
 // Bandana headband: a folded band round the head just above the eyes, dotted with cream,
 // knotted at the back with two tails that poke out either side.
-const EAR_OUT=.065,BAND_FRONT=.21,BAND_BACK=.02,BAND_HALF=.085,BAND_LIFT=.022;
-const bandCentre=z=>BAND_BACK+(BAND_FRONT-BAND_BACK)*THREE.MathUtils.smoothstep(z,-.375,.30);
+const EAR_OUT=.05,BAND_FRONT=.21,BAND_BACK=.02,BAND_HALF=.085,BAND_LIFT=.022;
+// Centre line by angle round the head (0 = front): high on the forehead, dipping low at the sides so the
+// ear roots sit above it and the floppy ears hang over it.
+const BAND_DIP=.13,bandCentre=a=>BAND_BACK+(BAND_FRONT-BAND_BACK)*(1+Math.cos(a))/2-BAND_DIP*Math.sin(a)**2;
 function headBandana(rig,color){
  const head=rig.head,skin=head.children[0],ray=new THREE.Raycaster(),probe=new THREE.Mesh(skin.geometry,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));
  // Where the head surface is at a given angle round the head and a height offset from the band's centre line.
- const surface=(a,offset)=>{let z=Math.cos(a)*.375,hit=null;for(let pass=0;pass<3;pass++){ray.set(new THREE.Vector3(0,bandCentre(z)+offset,0),new THREE.Vector3(Math.sin(a),0,Math.cos(a)));hit=ray.intersectObject(probe,false)[0];if(!hit)return null;z=hit.point.z}return hit};
+ const surface=(a,offset)=>{ray.set(new THREE.Vector3(0,bandCentre(a)+offset,0),new THREE.Vector3(Math.sin(a),0,Math.cos(a)));return ray.intersectObject(probe,false)[0]??null};
  const rows=[[-1,.6],[-.5,.92],[0,1],[.5,.92],[1,.6]],steps=120,verts=[],index=[],lower=[],upper=[];
  for(let i=0;i<=steps;i++){const a=i/steps*Math.PI*2;for(const [t,puff] of rows){const hit=surface(a,t*BAND_HALF);const p=hit?hit.point.clone().addScaledVector(hit.face.normal,BAND_LIFT*puff+.004):new THREE.Vector3();verts.push(p.x,p.y,p.z);if(t===-1)lower.push(p);if(t===1)upper.push(p)}}
  for(let i=0;i<steps;i++)for(let r=0;r<rows.length-1;r++){const a=i*rows.length+r,b=a+rows.length;index.push(a,b,a+1,a+1,b,b+1)}
