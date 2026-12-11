@@ -51,6 +51,16 @@ test('washer empties leftover drinks, manually washes and restocks exactly three
  const s=scene();const w=hire(s,'washer');s.k.stations.find(m=>m.id==='cups').cups=0;s.k.returns=['dirty','coffee','dirty'];open(s);
  until(s,()=>s.k.stations.find(m=>m.id==='cups').cups===3);assert.deepEqual(s.k.returns,[]);assert.equal(w.held,null);assert.equal(s.k.sinkCup,null);
 });
+test('washer tops up every reachable cup holder evenly, emptiest first',()=>{
+ const s=scene();s.layout.push({id:'cup-counter-2',kind:'counter',column:2,row:3,rotation:2});
+ s.k.stations.push({id:'cups-2',type:'cups',rotation:2,counter:'cup-counter-2',cups:0});
+ const w=hire(s,'washer');const a=s.k.stations.find(m=>m.id==='cups'),b=s.k.stations.find(m=>m.id==='cups-2');a.cups=1;b.cups=0;
+ s.k.returns=['dirty','dirty','dirty','dirty','dirty'];open(s);
+ const seen=[];let last=a.cups+b.cups;
+ until(s,()=>{const t=a.cups+b.cups;if(t!==last){seen.push([a.cups,b.cups]);last=t}return t===6},4000);
+ for(const [x,y] of seen)assert.ok(Math.abs(x-y)<=1,JSON.stringify(seen));
+ assert.deepEqual(seen[0],[1,1]);
+});
 test('washer honors sink leases and tray capacity without losing the held clean cup',()=>{
  const s=scene();const w=hire(s,'washer');s.k.stations.find(m=>m.id==='cups').cups=2;s.k.sinkCup='clean';open(s);step(s,100,['sink']);assert.equal(s.k.sinkCup,'clean');assert.equal(w.held,null);
  until(s,()=>w.held==='clean');s.k.stations.find(m=>m.id==='cups').cups=3;step(s,30);assert.equal(w.held,'clean');assert.equal(s.k.stations.find(m=>m.id==='cups').cups,3);s.k.stations.find(m=>m.id==='cups').cups=2;until(s,()=>w.held===null);assert.equal(s.k.stations.find(m=>m.id==='cups').cups,3);
