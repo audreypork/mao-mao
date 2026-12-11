@@ -70,7 +70,7 @@ export function hireBarista(kitchen,round,money=Infinity,candidateId=null,machin
 }
 export function confirmStaff(kitchen,round,money){
  if(round.phase==='playing')return{ok:true};
- const members=staffMembers(kitchen);if(totalStaffWages(members)>money||members.some(p=>!p.sittingOut&&!staffStations(kitchen,staffRole(p)).some(m=>m.id===p.machineId)))return{ok:false};
+ const members=staffMembers(kitchen);if(members.some(p=>!p.sittingOut&&!staffStations(kitchen,staffRole(p)).some(m=>m.id===p.machineId)))return{ok:false};
  for(const person of members){person.present=true;person.displayMachineId=person.machineId;person.scheduled=true;delete person.motion;delete person.task;person.held=null}return{ok:true};
 }
 export function removeStaff(kitchen,round,id){
@@ -147,7 +147,8 @@ export function startStaffShift(kitchen,wallet,layout=[]){
  for(const person of staffMembers(kitchen)){
   person.task=null;person.blocked=null;person.held=null;person.moving=false;person.motion=layout.length?staffPosition(kitchen,layout,person,used):null;if(person.motion)used.push(person.motion);
   const placed=staffStations(kitchen,staffRole(person)).some(m=>m.id===person.machineId);
-  person.onDuty=placed&&person.scheduled!==false&&!person.sittingOut&&wallet.money-wages>=baristaWage(person);
+  // auds (Dec 11): wages come out at shift end, so a shift can start in the red; everyone scheduled works.
+  person.onDuty=placed&&person.scheduled!==false&&!person.sittingOut;
   if(person.onDuty)wages+=baristaWage(person);
  }
  if(kitchen.staff)kitchen.staff.wagesDue=wages;
