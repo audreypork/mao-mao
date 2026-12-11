@@ -20,7 +20,7 @@ export function lessonCardModel(kitchen,{near=null,moved=true,goal='',step=null}
  const atWindow=near==='order-counter'||near==='return-counter';
  if(lesson&&!lesson.complete){
   if(!lesson.washing){
-   if(!moved)return{id:'move',title:'Use WASD to move around',sub:'',picture:'wasd'};
+   if(!moved)return{id:'move',title:'Move around',sub:'',picture:'wasd'};
    const brew=kitchen.brew??kitchen.brew2,ready=brew&&!brew.manual&&brew.remaining<=0;
    if(held==='coffee'||ready||loose.includes('coffee'))return{id:'serve',title:'Serve a Rat',picture:'rat',
     sub:held==='coffee'?(atWindow?'Press F to serve':'Walk to Rat'):near==='coffee'||kitchen.loose?.[near]==='coffee'?'Press F to get your coffee':'Pick up your coffee'};
@@ -61,7 +61,7 @@ export function createLessonCard(){
   // A finished goal: its picture flips into a check, then the card moves on.
   complete({goal,text,picture},ms=card.classList.contains('under-clock')?2000:1400){
    doneUntil=performance.now()+ms;if(!card.hidden)card.style.minWidth=card.offsetWidth+'px';card.hidden=false;card.classList.add('is-done');card.classList.remove('no-art');
-   title.textContent=goal;body.textContent=text;sub.hidden=!text;stepArt.hidden=true;shownStep=null;
+   title.textContent=goal;body.textContent=text;sub.hidden=!text;stepArt.hidden=true;shownStep=null;if(stepArt.parentElement!==sub)sub.prepend(stepArt);
    art.innerHTML=(picture?.src?`<img class="lesson-card-old" src="${picture.src}" alt="">`:picture?.html?`<span class="lesson-card-old">${picture.html}</span>`:'')+CHECK;shownArt=null;
   },
   hide(){if(this.celebrating)return;card.classList.remove('is-done');card.hidden=true},
@@ -78,7 +78,9 @@ export function createLessonCard(){
    // auds (Dec 11): a small picture of the thing this step uses, in place of the old diamond.
    const stepKey=stepPicture?.src??stepPicture?.html??'';
    if(stepKey!==shownStep){shownStep=stepKey;stepArt.innerHTML=stepPicture?.src?`<img src="${stepPicture.src}" alt="">`:stepPicture?.html??''}
-   stepArt.hidden=!stepKey;stepArt.classList.toggle('is-wide',!!stepPicture?.wide);sub.hidden=!text&&!stepKey;
+   stepArt.hidden=!stepKey;stepArt.classList.toggle('is-wide',!!stepPicture?.wide);
+   // The WASD keys sit in front of the title (auds, Dec 11); other step pictures sit beside the step line.
+   const head=title.parentElement;if(stepPicture?.wide){if(stepArt.parentElement!==head)head.prepend(stepArt)}else if(stepArt.parentElement!==sub)sub.prepend(stepArt);sub.hidden=!text&&(!stepKey||!!stepPicture?.wide);
   }
  };
 }

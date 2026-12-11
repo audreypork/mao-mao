@@ -100,3 +100,5 @@
 .lesson-step-art.is-wide .wasd-keys{width:64px;height:48px}
 @media(prefers-reduced-motion:reduce){.round-clock .lesson-card.under-clock .lesson-card-title,.round-clock .lesson-card.under-clock .lesson-card-tick{transition:none}}
 .lesson-card.snap *{transition:none!important}
+.lesson-card-head{gap:12px}
+.round-clock .lesson-card.under-clock .lesson-card-head .lesson-step-art.is-wide{width:64px;height:48px}
