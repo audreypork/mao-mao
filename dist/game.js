@@ -73,7 +73,7 @@ import {createMultiplayer} from './multiplayer.js?v=tray-cups1-solo1';
 import {MULTIPLAYER_ENABLED} from './features.js?v=solo1';
 import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease,recoverHeldItem} from './multiplayer-state.js?v=tray-cups1';
 import {useStation} from './station-actions.js?v=rat-cleanup1';
-import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser9';
+import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser10';
 let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
 import {createEmotes} from './emotes.js?v=flop-fix2';
 import {createIdle} from './idle.js?v=idle2';
@@ -90,7 +90,7 @@ import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=n
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=buy-another2';
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=matcha75';
 import {createShop} from './shop.js?v=buy-another3';
-import {createCatCustomisation} from './cat-customisation.js?v=cat-customiser9';
+import {createCatCustomisation} from './cat-customisation.js?v=cat-customiser10';
 import {createCafeNaming,cleanCafeName} from './cafe-name.js?v=cafe-name13';
 let cafeName=cleanCafeName(savedGame?.cafeName).trim();const cafeNaming=createCafeNaming({onCancel:()=>{gameStarted=false;clearInput();window.maoOpening.show()}});
 let catCustomisation=null,touchControls=null;
