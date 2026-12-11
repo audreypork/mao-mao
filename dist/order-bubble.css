@@ -6,7 +6,7 @@
  background:#fff8ec;border:0;border-radius:52px 30px 46px 22px / 40px 50px 26px 44px;box-shadow:0 6px 16px #5a3f2a2e;
  transform:translate(-50%,calc(-100% - 30px));color:#5f9a57}
 .customer-order[data-mood="neutral"]{color:#d49a35}
-.customer-order[data-mood="unhappy"],.customer-order[data-mood="angry"]{color:#cf5f4b}
+.customer-order[data-mood="unhappy"],.customer-order[data-mood="angry"]{color:#d0643f}
 .customer-order:before,.customer-order:after{content:"";position:absolute;left:44%;background:#fff8ec;border-radius:50%;box-shadow:0 4px 10px #5a3f2a24}
 .customer-order:before{width:18px;height:18px;bottom:-24px}
 .customer-order:after{width:10px;height:10px;bottom:-38px;left:40%}

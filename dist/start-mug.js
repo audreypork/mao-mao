@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {createCatBarista} from './character-art.js?v=sad-face3';
-import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser10';
+import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser11';
 
 // The start-shift mug: the player's own cat peeks out of it (rendered once per look).
 const W=300,H=200;let renderer,lastKey='';
