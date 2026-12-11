@@ -15,7 +15,7 @@ export const UPGRADES=[
  {id:'coffee3',tab:'Stations',group:'Coffee machine 3/3',title:'High-speed espresso machine',description:'Two coffees in 1.25 seconds',price:100,key:'coffee',level:3},
  {id:'sink3',tab:'Stations',group:'Sink 3/3',title:'High-speed washer',description:'Two cups in 1 second',price:100,key:'sink',level:3},
  {id:'cups',tab:'Stations',group:'Cup supply',title:'Five clean cups',description:'Start each shift with five clean cups',price:30},
- {id:'matcha',unlockProfit:60,tree:'matcha',tab:'Stations',title:'Matcha station',description:'Whisk fresh matcha',price:30,flag:'matcha'},
+ {id:'matcha',unlockProfit:50,tree:'matcha',tab:'Stations',title:'Matcha station',description:'Whisk fresh matcha',price:30,flag:'matcha'},
  {id:'matcha-auto',tree:'matcha',tab:'Stations',title:'Automatic matcha station',description:'Automatically whisk and pour matcha in 4 seconds',price:75,flag:'matchaAuto',requires:'matcha'},
  {id:'matcha-speed',tree:'matcha',tab:'Stations',title:'High-speed matcha station',description:'Whisks and pours in 2 seconds',price:100,flag:'matchaSpeed',requires:'matchaAuto'},
  {id:'counter',tab:'Kitchen',group:'Furniture',title:'Extra counter',description:'Add one more work surface',price:100},

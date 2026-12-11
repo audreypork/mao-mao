@@ -1,5 +1,5 @@
 import {drinkName} from './drinks.js?v=matcha-heart2';
-import {shiftProfit} from './progression.js?v=tester3';
+import {shiftProfit} from './progression.js?v=goals15';
 // Tips (perfect shots, specialty bonuses) are kept apart from drink prices so the receipt can list them on their own line.
 export function recordDrinkSale(customers,drink,amount,tip=0){
  if(tip>0)customers.shiftTips=(customers.shiftTips??0)+tip;

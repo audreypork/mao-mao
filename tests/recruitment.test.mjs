@@ -6,7 +6,7 @@ import {migrateMachines,createMachine} from '../dist/machines.js';
 import {initialLayout,centerOf} from '../dist/layout.js';
 import {tickCustomers} from '../dist/customers.js';
 import {deliverFriendFridge} from '../dist/friend-gift.js';
-const round={phase:'finished',earned:100,shiftsCompleted:5,number:5};
+const round={phase:'finished',earned:105,shiftsCompleted:5,number:5};
 function setup(){const k=initialStations();migrateMachines(k);k.stations.push(createMachine('matcha','matcha',{counter:'counter-2'}));return k}
 test('three distinct candidates stay stable across reopening, hiring, removal and save restoration',()=>{
  const k=setup(),list=structuredClone(recruitCandidates(k,round,()=>.2));assert.equal(list.length,3);assert.equal(new Set(list.map(c=>c.candidateId)).size,3);assert.ok(list.every(c=>c.speed===1.8));assert.ok(list.filter(c=>!c.role).every(c=>c.workAreaSize===3&&c.specialty===null));

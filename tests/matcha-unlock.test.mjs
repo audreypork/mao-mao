@@ -4,9 +4,9 @@ import {createMatchaUnlock,isMatchaUnlock} from '../dist/matcha-unlock.js';
 import {initialStations} from '../dist/stations.js';
 import {initialCustomers,tickCustomers} from '../dist/customers.js';
 
-test('matcha celebration uses a $60 profit shift regardless of day or goal result',()=>{
- for(const number of [1,3,10])for(const earned of [59,60,100])assert.equal(isMatchaUnlock({number,earned,phase:'finished'}),earned>=60);
- assert.equal(isMatchaUnlock({earned:100,phase:'playing'}),false);
+test('matcha celebration uses a $50 profit shift regardless of day or goal result',()=>{
+ for(const number of [1,3,10])for(const earned of [49,50,100])assert.equal(isMatchaUnlock({number,earned,phase:'finished'}),earned>=50);
+ assert.equal(isMatchaUnlock({earned:105,phase:'playing'}),false);
 });
 test('unlock dialog shows once while open, shows NEW UNLOCK and closes on Continue',()=>{
  const old=globalThis.document,button={},img={};let celebrations=0;
@@ -60,7 +60,7 @@ test('replayed rounds skip gifts already owned or previously claimed, but announ
  globalThis.document={createElement:()=>dialog,body:{append(){}}};
  try{
   const ui=createMatchaUnlock({portrait:id=>id,ownsMachine:()=>true});
-  const replay={phase:'finished',number:8,earned:100};assert.equal(ui.show(replay),false);assert.equal(replay.fridgeUnlockShown,true);assert.equal(replay.matchaUnlockShown,true);assert.equal(replay.iceUnlockShown,true);
+  const replay={phase:'finished',number:8,earned:105};assert.equal(ui.show(replay),false);assert.equal(replay.fridgeUnlockShown,true);assert.equal(replay.matchaUnlockShown,true);assert.equal(replay.iceUnlockShown,true);
   const fresh={phase:'finished',earned:25,fridgeGiftClaimed:true,pendingMachineGifts:{fridge:true}};assert.equal(ui.show(fresh),true);assert.equal(nodes.get('img').src,'fridge');nodes.get('button').onclick();
   assert.equal(ui.show(JSON.parse(JSON.stringify(fresh))),false);
   const sold=createMatchaUnlock({portrait:id=>id,ownsMachine:()=>false});assert.equal(sold.show({phase:'finished',earned:25,fridgeGiftClaimed:true}),false);
