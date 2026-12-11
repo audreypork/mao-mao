@@ -18,16 +18,20 @@ export function lessonMarkerPlacement(ndc){
 }
 
 export function createLessonMarker(){
+ // auds (Dec 11): one teardrop shape whose point faces the target, with a picture of the thing inside.
  const marker=document.createElement('div');marker.className='lesson-marker';marker.setAttribute('aria-hidden','true');marker.hidden=true;
- marker.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 20c-.7 0-1.3-.3-1.7-.9L3.9 10.6C2.9 9.2 3.9 7.3 5.6 7.3h12.8c1.7 0 2.7 1.9 1.7 3.3l-6.4 8.5c-.4.6-1 .9-1.7.9z" fill="currentColor"/></svg>';
+ marker.innerHTML='<span class="lesson-marker-drop"><span class="lesson-marker-pic"></span></span>';
  document.body.append(marker);
+ const pic=marker.querySelector('.lesson-marker-pic');let shown=null;
  return{
   hide(){marker.hidden=true},
-  show(ndc,rect,{edgeOnly=false}={}){
+  show(ndc,rect,{edgeOnly=false,picture=null}={}){
    const place=lessonMarkerPlacement(ndc);if(!place||(edgeOnly&&!place.edge)){marker.hidden=true;return}
    marker.hidden=false;marker.classList.toggle('on-edge',place.edge);
    marker.style.left=(rect.left+place.x*rect.width)+'px';marker.style.top=(rect.top+place.y*rect.height)+'px';
    marker.style.setProperty('--marker-angle',place.angle+'deg');
+   const key=picture?.src??picture?.html??'';
+   if(key!==shown){shown=key;pic.innerHTML=picture?.src?`<img src="${picture.src}" alt="">`:picture?.html??''}
   }
  };
 }

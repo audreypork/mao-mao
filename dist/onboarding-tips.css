@@ -102,6 +102,9 @@
 .lesson-card.snap *{transition:none!important}
 .lesson-card-head{gap:12px}
 .round-clock .lesson-card.under-clock .lesson-card-head .lesson-step-art.is-wide{width:64px;height:48px}
-/* Off-screen pointer = one chunky filled green arrow, no circle behind it (auds, Dec 11). */
-.lesson-marker.on-edge{width:52px;height:52px;margin:-26px 0 0 -26px;background:none;box-shadow:none;color:#3f5c48;filter:drop-shadow(0 0 3px #fffaf0) drop-shadow(0 4px 8px #493e3440)}
-.lesson-marker.on-edge svg{width:46px;height:46px}
+/* Off-screen pointer (auds, Dec 11): one cream teardrop, its point facing the target, picture of the thing inside. */
+.lesson-marker.on-edge{width:60px;height:60px;margin:-30px 0 0 -30px;background:none;box-shadow:none;animation:none}
+.lesson-marker-drop{display:grid;place-items:center;width:56px;height:56px;border-radius:50% 50% 6px 50%;background:#fffaf0;box-shadow:0 6px 18px #493e3440;transform:rotate(calc(var(--marker-angle,0deg) + 45deg))}
+.lesson-marker-pic{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:none;overflow:hidden;transform:rotate(calc(-1 * (var(--marker-angle,0deg) + 45deg)))}
+.lesson-marker-pic img{width:150%;height:150%;object-fit:contain}
+.lesson-marker .lesson-marker-pic:empty{background:#3f5c48}
