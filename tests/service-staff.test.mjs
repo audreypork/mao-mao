@@ -207,6 +207,15 @@ test('before a shift, a dog that cannot reach part of its job is named, so Start
  assert.ok(problems.every(p=>!/•|\.$/.test(p.message)));
  void washer;
 });
+test('a second fridge the barista can reach clears the fridge warning',()=>{
+ const s=scene();const barista=hire(s,'barista');assert.equal(confirmStaff(s.k,round,200).ok,true);
+ const problem=()=>staffAccessProblems(s.k,s.layout).find(p=>p.id===barista.id)?.message;
+ Object.assign(s.layout.find(p=>p.id==='cup-counter'),{column:3,row:1,rotation:3});
+ assert.equal(problem(),"Can't reach the milk fridge!");
+ // auds's bug: buying another fridge (fridge-2) beside the station still said the fridge was out of reach.
+ s.layout.push({id:'fridge-2',kind:'fridge',column:1,row:2,rotation:1});
+ assert.equal(problem(),undefined);
+});
 test('before a shift, a barista whose work area misses the cups or fridge is flagged',()=>{
  const s=scene();const barista=hire(s,'barista');assert.equal(confirmStaff(s.k,round,200).ok,true);
  const problem=()=>staffAccessProblems(s.k,s.layout).find(p=>p.id===barista.id)?.message;
