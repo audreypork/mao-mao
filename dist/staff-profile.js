@@ -1,6 +1,6 @@
 import {staffRole,staffRoleName} from './staff-roles.js';
 import {workerAreaSize} from './staff-area.js?v=worker-area1';
-import {baristaWage} from './staff.js?v=staff-traffic1';
+import {baristaWage} from './staff.js?v=lesson-staff2';
 export function staffProfile(person,stations=[]){
  const size=workerAreaSize(person),specialty=staffRole(person)==='barista'?person.specialty:null;
  return [

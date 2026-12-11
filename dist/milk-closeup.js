@@ -1,6 +1,7 @@
 import {createContextGuidance} from './station-guidance.js?v=barista-handoff1';
 import * as THREE from 'three';
 import {addCloseupExit} from './closeup-x.js?v=x1';
+import {canonicalKey} from './controls.js?v=keys1';
 import {createCloseupGlow} from './closeup-glow.js?v=glow1';
 import {milkCarton} from './milk-art.js?v=barista-handoff1';
 import {takeFridgeMilk} from './milk.js?v=ready-milk1';
@@ -32,7 +33,7 @@ export function createMilkCloseup({state,refresh,clearInput,focusGame,onFridgeDo
  function takeMilk(){if(elapsed<.325||!takeFridgeMilk(state))return;guidance.complete();refresh();close()}
  canvas.addEventListener('pointerdown',e=>{if(!active||e.button!==0)return;aim(e);if(ray.intersectObject(carton,true).length||nearCarton(e))takeMilk()});
  window.addEventListener('resize',resize);canvas.addEventListener('contextmenu',e=>e.preventDefault());
- root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}if(e.key.toLowerCase()==='f'||((e.key==='Enter'||e.key===' ')&&e.target===focusTarget)){e.preventDefault();takeMilk()}if(e.key==='Tab'){e.preventDefault();const targets=[focusTarget,exitButton];targets[(targets.indexOf(document.activeElement)+(e.shiftKey?-1:1)+targets.length)%targets.length].focus()}});
+ root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}if(canonicalKey(e.key)==='f'||((e.key==='Enter'||e.key===' ')&&e.target===focusTarget)){e.preventDefault();takeMilk()}if(e.key==='Tab'){e.preventDefault();const targets=[focusTarget,exitButton];targets[(targets.indexOf(document.activeElement)+(e.shiftKey?-1:1)+targets.length)%targets.length].focus()}});
  function render(now){if(!active)return;const dt=document.hidden?0:Math.min(.05,(now-last)/1000);last=now;elapsed+=dt;
   door.rotation.y=-Math.min(1,elapsed/.325)*1.8;glow.update(elapsed<.325?[]:[[carton,.8]],now);
   // auds: the glowing carton says it all, no tooltip.

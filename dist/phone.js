@@ -2,7 +2,7 @@ import {staffRole,staffRoleName,staffRoleDescription} from './staff-roles.js';
 import {bindCuteSelect} from './cute-select.js?v=cute1';
 import {workerAreaSize} from './staff-area.js?v=worker-area1';
 const cloverPortrait=new URL('./hiring-assets/clover.svg',import.meta.url).href;
-import {HIRING_TARGET,baristaWage,totalStaffWages,bestShiftEarnings} from './staff.js?v=staff-traffic1';
+import {HIRING_TARGET,baristaWage,totalStaffWages,bestShiftEarnings} from './staff.js?v=lesson-staff2';
 export const HIRING_LINE="Hey, hey!\n\nYou're getting so busy. I have a few friends that could help 😌";
 const LINES=[HIRING_LINE,'Hehe yes. You can hire staff from me any time!!!'];
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -66,11 +66,12 @@ export function createPhone({savedState,getState,portrait=()=>'',createCelebrati
  find('.phone-next').onclick=()=>{if(typing){finishLine();return}if(page===0){page=1;speak();return}introduced=true;showScreen('recruit');update();find('.recruit-skip').focus()};
  find('.recruit-skip').onclick=()=>{showScreen('sheet');update();find('.staff-done').focus()};
  find('.staff-hire').onclick=()=>{update();if(!find('.staff-hire').disabled){showScreen('recruit');find('.recruit-skip').focus()}};
- find('.profile-back').onclick=()=>{showScreen(managedProfile?'sheet':'recruit');find(managedProfile?'.staff-done':'.recruit-skip').focus()};find('.profile-choose').onclick=()=>{if(managedProfile){showScreen('sheet');find('.staff-done').focus()}else assignment()};
+ find('.profile-back').onclick=()=>{showScreen(managedProfile?'sheet':'recruit');find(managedProfile?'.staff-done':'.recruit-skip').focus()};find('.profile-choose').onclick=()=>{if(managedProfile){showScreen('sheet');find('.staff-done').focus()}else{assignment();find('.hire-confirm').onclick()}};
  find('.assignment-back').onclick=()=>{if(!pending)profile(selected)};
  find('.hire-confirm').onclick=()=>{if(pending||!selected)return;const state=getState(),reason=unavailable(selected,state),machineId=find('.hire-station').value;if(reason){error(reason);return}if(!availableStations(selected,state).some(m=>m.id===machineId)){error('Choose an available station.');return}pending=selected;find('.hire-confirm').textContent='Joining your team…';find('.hire-confirm').disabled=true;const r=onHire(selected.candidateId,machineId);if(r?.ok===false){pending=null;update();find('.hire-confirm').textContent='Hire '+selected.name;error(r.message??'Could not hire this friend.');return}update();if(pending){pendingTimer=setTimeout(()=>{if(!pending)return;pending=null;update();find('.hire-confirm').textContent='Hire '+selected.name;error('Still waiting for the café. Check your team before trying again.');},15000)}};
  function done(){update();if(find('.staff-done').disabled){showScreen('sheet');error('Check your stations and wages before starting.');return}const r=onDone();if(r?.ok===false){showScreen('sheet');error(r.message??'Check your stations and wages.');return}const start=preparing;close();if(start)onStartShift()}
- find('.staff-done').onclick=done;find('.success-done').onclick=done;
+ find('.staff-done').onclick=done;// After the Welcome, show the whole team so the new hire's station can be changed there.
+find('.success-done').onclick=()=>{celebration?.stop();showScreen('sheet');update();find('.staff-done').focus({preventScroll:true})};
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSpeech();else if(dialog.open&&screen==='intro')finishLine()});window.addEventListener('pagehide',()=>{stopSpeech();onStopRing();clearTimeout(pendingTimer);celebration?.dispose();profilePose?.dispose()});
  update();return{update,close,prepareShift(){update();if(button.disabled||['call','intro','success'].includes(screen)||pending)return false;if(!dialog.open)open();preparing=true;selected=null;showScreen('sheet');update();return true},get snapshot(){return{kind:'staff',staffCallComplete:introduced}},get awaitingPlacement(){return false},get active(){return dialog.open}};
 }

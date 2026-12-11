@@ -35,3 +35,32 @@
 .pause-settings .pause-exit-yes{background:var(--btn-brown);color:var(--btn-brown-ink)}
 .pause-settings .pause-exit-no:not(:disabled):hover{background:#f1e5cf}.pause-settings .pause-exit-yes:not(:disabled):hover{background:var(--btn-brown-hover)}
 .pause-settings.pause-settings .pause-exit-actions .pause-exit-no{box-shadow:none}.pause-settings.pause-settings .pause-exit-actions .pause-exit-no:focus-visible{background:#f1e5cf}
+
+/* Controls (key bindings): chunky keycaps like real keys, Move as an upside-down T and Use on its own.
+   Soft fills and a solid bottom edge for depth, no outlines. Click a keycap: it sinks and goes yellow
+   until you press the new key; a key the game needs elsewhere makes it shake. */
+.pause-settings .pause-keys-panel{padding-top:8px}
+.pause-settings .pause-keys-panel .audio-back{box-shadow:none;transform:none;position:absolute;top:16px;left:16px;display:grid;place-items:center;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;color:#684833}
+.pause-settings .pause-keys-panel .audio-back svg{width:26px;height:26px}
+.pause-settings .pause-keys-panel .audio-back:focus{outline:none}.pause-settings .pause-keys-panel .audio-back:focus-visible{background:#eee0c8}
+@media(hover:hover){.pause-settings .pause-keys-panel .audio-back:hover{background:#eee0c8}}
+.key-bindings{display:grid;min-width:min(300px,70vw);color:#684833}
+.key-list{display:grid;gap:10px}
+.key-row{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 4px 14px}
+.pause-settings .key-bindings .key-cap{display:block;width:auto;margin:0;padding:0;border:0;border-radius:0;background:none;color:inherit;box-shadow:none;cursor:pointer;font:inherit}
+.key-cap-name{font:var(--weight-heading) 22px var(--font-heading);--tracking:var(--tracking-heading);letter-spacing:-.05em}
+.key-cap kbd{display:grid;place-items:center;min-width:52px;height:46px;padding:3px 12px 0;box-sizing:border-box;margin-bottom:6px;border-radius:13px 16px 12px 15px;background:#eee0c8;color:#684833;font:var(--weight-heading) 22px/1 var(--font-heading);--tracking:0;box-shadow:0 6px 0 #d2bb94,0 9px 12px #493e3422;transition:transform .18s var(--btn-spring,cubic-bezier(.34,1.6,.5,1)),box-shadow .18s,background .18s}
+.key-list .key-row:nth-child(2n) kbd{border-radius:16px 12px 15px 13px}
+@media(hover:hover){.key-cap:hover kbd{transform:translateY(-2px);box-shadow:0 8px 0 #d2bb94,0 11px 14px #493e3422}}
+.key-cap:active kbd{transform:translateY(4px);box-shadow:0 2px 0 #d2bb94,0 3px 4px #493e3422}
+.key-cap:focus{outline:none}.key-cap:focus-visible kbd{background:#e6d3b2}
+.key-cap.listening kbd,.key-cap.listening:hover kbd{transform:translateY(4px);background:#ffe7a8;color:#8a5a1c;box-shadow:0 2px 0 #e2c478,0 3px 4px #493e3422;animation:key-wait 1s ease-in-out infinite}
+.key-cap.nope kbd{animation:key-nope .35s ease}
+@keyframes key-wait{50%{background:#fff2cc}}
+@keyframes key-nope{20%{transform:translate(-6px,4px) rotate(-4deg)}40%{transform:translate(6px,4px) rotate(4deg)}60%{transform:translate(-4px,4px)}80%{transform:translate(3px,4px)}}
+@media(prefers-reduced-motion:reduce){.key-cap kbd,.key-cap.listening kbd,.key-cap.nope kbd{animation:none;transition:none}}
+.pause-settings .key-bindings .key-reset{position:absolute;top:18px;right:16px;width:auto;min-height:40px;margin:0;padding:0 14px;border:0;border-radius:var(--btn-shape,20px);background:transparent;color:#754631;box-shadow:none;font:inherit;font-size:16px;cursor:pointer;transition:opacity .2s,background .2s}
+/* Faded until a key has changed */
+.pause-settings .key-bindings .key-reset:disabled{opacity:.3;cursor:default}
+@media(hover:hover){.pause-settings .key-bindings .key-reset:not(:disabled):hover{background:#f1e5cf}}
+.pause-settings .key-bindings .key-reset:focus{outline:none}.pause-settings .key-bindings .key-reset:focus-visible{background:#f1e5cf}

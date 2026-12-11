@@ -67,7 +67,7 @@ test('hiring UI permits a server and washer when all coffee machines are staffed
 });
 
 test('server prepares the next ticket but does not serve it to the current customer',()=>{
- const s=scene('matcha');hire(s,'server');open(s);s.c.upcoming={phase:'queued',order:'coffee',elapsed:0};coffee(s);until(s,()=>s.k.staff.members[0].held==='coffee');step(s,40);assert.equal(s.k.loose['order-counter'],undefined);assert.equal(s.k.staff.members[0].blocked,'Need bench');
+ const s=scene('matcha');hire(s,'server');open(s);s.c.upcoming={phase:'queued',order:'coffee',elapsed:0};coffee(s);until(s,()=>s.k.staff.members[0].held==='coffee');step(s,40);assert.equal(s.k.loose['order-counter'],undefined);assert.equal(s.k.staff.members[0].blocked,'No free counter!');
  const next=s.c.upcoming;s.c.people[0].phase='walking';s.c.people.push(next);next.phase='waiting';s.c.active=1;s.c.upcoming=null;until(s,()=>s.k.loose['order-counter']==='coffee');
 });
 test('server retains a cup while ice is inaccessible and finishes after access returns',()=>{
@@ -112,12 +112,13 @@ test('hired Server appears beside serving counter before phone confirmation and 
  assert.equal(staffWorldPositions(restored,s.layout,true).length,1);
 });
 
-test('Hire celebrates the Server before returning to the kitchen',()=>{
+test('Hire celebrates the Server, then shows the team sheet before returning to the kitchen',()=>{
  const s=scene(),candidates=recruitCandidates(s.k,round,serviceRoll());let confirmed=0,started=0;
  const h=phoneHarness(createPhone);try{
   const ui=h.make({savedState:{staffCallComplete:true},getState:()=>({round,money:200,members:staffMembers(s.k),candidates,stations:['barista','server','washer'].flatMap(r=>staffStations(s.k,r)),hiredThisShift:s.k.staff?.hiredRound===s.k.staff?.shortlistRound}),onHire:id=>hireBarista(s.k,round,200,id),onDone:()=>{confirmed++;return confirmStaff(s.k,round,200)},onStartShift:()=>started++});
   ui.button.onclick();assert.equal(ui.phone.active,true);
-  ui.nodes.get('.recruit-list').children[1].onclick();ui.nodes.get('.profile-choose').onclick();ui.nodes.get('.hire-confirm').onclick();assert.equal(ui.nodes.get('.hire-success').hidden,false);ui.nodes.get('.success-done').onclick();
+  ui.nodes.get('.recruit-list').children[1].onclick();ui.nodes.get('.profile-choose').onclick();assert.equal(ui.nodes.get('.hire-success').hidden,false);ui.nodes.get('.success-done').onclick();
+  assert.equal(ui.phone.active,true,'Welcome leads to the team sheet');assert.equal(ui.nodes.get('.hire-success').hidden,true);ui.nodes.get('.staff-done').onclick();
   assert.equal(ui.phone.active,false);assert.equal(confirmed,1);assert.equal(started,0);
   assert.equal(ui.phone.prepareShift(),true,'Start shift still works after the Welcome screen');ui.nodes.get('.staff-done').onclick();assert.equal(started,1);
   assert.equal(staffMembers(s.k)[0].role,'server');assert.equal(staffMembers(s.k)[0].present,true);assert.equal(staffMembers(s.k)[0].scheduled,true);
@@ -148,7 +149,7 @@ test('washer keeps the drink when every side of the bin is blocked',()=>{
 
 test('server parks a future order on a bench and then serves the current customer',()=>{
  const s=scene('matcha');const server=hire(s,'server');open(s);s.c.upcoming={phase:'queued',order:'coffee',elapsed:0};coffee(s);
- until(s,()=>server.held==='coffee');step(s,30);assert.equal(server.blocked,'Need bench');
+ until(s,()=>server.held==='coffee');step(s,30);assert.equal(server.blocked,'No free counter!');
  s.layout.push({id:'spare-bench',kind:'counter',column:4,row:4,rotation:2});
  until(s,()=>s.k.loose['spare-bench']==='coffee');assert.equal(server.held,null);
  step(s,40);assert.equal(server.held,null);assert.equal(s.k.loose['spare-bench'],'coffee');
@@ -187,4 +188,11 @@ test('a server and a barista at the same machine never stand inside each other',
   for(let i=0;i<3000&&!s.k.loose['order-counter'];i++){forMachines(s.k,'coffee',v=>{tickCoffee(v,.05);tickAutoMilk(v,.05)});tickStaff(s.k,s.c,.05,[],null,s.layout);if(barista.motion&&server.motion)min=Math.min(min,Math.hypot(barista.motion.x-server.motion.x,barista.motion.z-server.motion.z))}
   assert.equal(s.k.loose['order-counter'],order);assert.ok(min>=STAFF_CLEARANCE-.01,order+': staff came within '+min.toFixed(2));
  }
+});
+
+test('a drink with nowhere to go is set down on a bench whose front faces the wall',()=>{
+ const s=scene('matcha');const server=hire(s,'server');open(s);s.c.upcoming={phase:'queued',order:'coffee',elapsed:0};coffee(s);
+ // Front faces off the grid, so only its side is open: it is still a usable countertop.
+ s.layout.push({id:'wall-bench',kind:'counter',column:4,row:GRID.rows-1,rotation:0});
+ until(s,()=>s.k.loose['wall-bench']==='coffee');assert.equal(server.held,null);assert.notEqual(server.blocked,'No free counter!');
 });

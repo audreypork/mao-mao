@@ -3,6 +3,7 @@ import {createCupDirt,createCupShell,CUP} from './cup-model.js?v=mystery-cup1';
 import {createContextGuidance} from './station-guidance.js?v=barista-handoff1';
 import * as THREE from 'three';
 import {addCloseupExit} from './closeup-x.js?v=x1';
+import {canonicalKey} from './controls.js?v=keys1';
 import {createCloseupGlow} from './closeup-glow.js?v=glow1';
 export function createSinkCloseup({state,refresh,clearInput,focusGame}){
  const root=document.createElement('div');root.className='station-closeup coffee-3d';root.hidden=true;
@@ -67,7 +68,7 @@ export function createSinkCloseup({state,refresh,clearInput,focusGame}){
   d.marks=d.marks.map((n,k)=>k===i?0:n);state.washRemaining=.4+d.marks.reduce((a,b)=>a+b,0)/SPOTS*1.6;stroke={dir,at:now,spot:i};
   cup.updateMatrixWorld(true);puffs.position.copy(cup.worldToLocal(spots[i].getWorldPosition(new THREE.Vector3())));puffs.userData.at=now;
   if(scrubbed())doneAt=now}
- root.addEventListener('keydown',e=>{const dir=KEYS[e.key.toLowerCase()];if(!dir)return;e.preventDefault();if(!e.repeat)press(dir)});
+ root.addEventListener('keydown',e=>{const dir=KEYS[canonicalKey(e.key)];if(!dir)return;e.preventDefault();if(!e.repeat)press(dir)});
  function frame(now){if(!active)return;const dt=Math.min(.05,(now-last)/1000);last=now;const dirty=state.sinkCup==='dirty',ready=scrubbed(),auto=(state.upgrades?.sink??0)>=1;
   if(dirty&&ready&&!plunging){plunging=true;doneAt=0}
   const rinsing=dirty&&ready&&plunging;
