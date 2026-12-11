@@ -1,0 +1,23 @@
+/* In-shift order rail (bottom right): paper tickets hanging off a little wooden rail.
+   Big ticket on the right = the order to make now (with the patience bar), small ticket = the next one.
+   Just the 3D drinks, no names or labels. Soft fills only, no outlines. */
+.order-rail{position:fixed;right:22px;bottom:22px;z-index:30;display:flex;align-items:flex-start;justify-content:flex-end;min-width:330px;min-height:14px;padding:0 18px;box-sizing:border-box;pointer-events:none}
+.order-rail[hidden]{display:none}
+.order-rail:before{content:"";position:absolute;left:0;right:0;top:0;height:14px;border-radius:99px;background:#c98b54;box-shadow:0 4px 10px #5a3f2a30,inset 0 -4px 0 #b07444}
+.order-ticket{position:relative;margin-top:7px;padding:26px 18px 30px;background:#fffaf0;display:flex;flex-direction:column;align-items:center;gap:10px;transform-origin:50% 0;filter:drop-shadow(0 8px 12px #5a3f2a2e);
+ -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 9px) no-repeat,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 9px repeat-x;
+ mask:linear-gradient(#000 0 0) top/100% calc(100% - 9px) no-repeat,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 9px repeat-x}
+.order-ticket .ticket-peg{position:absolute;top:-7px;left:50%;width:30px;height:18px;margin-left:-15px;border-radius:7px;background:#a5683f}
+.order-ticket .ticket-drinks{display:flex;align-items:flex-end;justify-content:center;gap:14px}
+.order-ticket .ticket-drinks>span{display:flex;transition:opacity .25s,transform .25s}
+.order-ticket .ticket-drinks img{display:block;width:auto;height:96px}
+.order-ticket .ticket-drinks svg{width:90px;height:90px}
+.order-ticket .ticket-meter{display:block;width:100%;min-width:96px;height:8px;border-radius:99px;background:#efe2cd;overflow:hidden}
+.order-ticket .ticket-meter i{display:block;height:100%;border-radius:99px;background:#5f9a57;transition:width .3s,background .3s}
+.order-ticket[data-mood="neutral"] .ticket-meter i{background:#d49a35}
+.order-ticket[data-mood="unhappy"] .ticket-meter i,.order-ticket[data-mood="angry"] .ticket-meter i{background:#cf5f4b}
+.order-ticket.now{transform:rotate(1.5deg)}
+.order-ticket.next{order:-1;margin-right:14px;padding:22px 14px 24px;transform:rotate(-4deg)}
+.order-ticket.next .ticket-drinks img{height:66px}.order-ticket.next .ticket-drinks svg{width:62px;height:62px}
+.order-ticket.next .ticket-meter{display:none}
+.order-ticket.leaving{position:fixed;margin:0;z-index:31}

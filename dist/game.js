@@ -51,6 +51,7 @@ import {createCloseupGlow} from './closeup-glow.js?v=lesson1';
 import {createLessonCard,lessonGoal,lessonCardModel} from './lesson-card.js?v=12';
 import {customerOrderArt} from './customer-order-art.js?v=barista-handoff1';
 import {orderDrinkPortrait} from './order-drink-portrait.js?v=order-bubble1';
+import {createOrderRail} from './order-rail.js?v=rail2';
 import {outputArt} from './station-output.js?v=barista-handoff1';
 import {createPhone} from './phone.js?v=free-counter1';
 import {createHiringCelebration,createStaffPose} from './hiring-celebration.js?v=sad-face1';
@@ -80,7 +81,7 @@ import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
 import {createStationCloseups} from './closeups.js?v=grind-dial2';
 import {isExitKey} from './closeup-x.js?v=x1';
-import {createCafeAudio} from './audio.js?v=tally-pop2';
+import {createCafeAudio} from './audio.js?v=order-rail2';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=sad-face3';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=lesson-staff2';
 import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=no-overlap1';
@@ -762,6 +763,13 @@ function updateOrderBubble(bubble,person,model,{next=false,hidden=false}={}){
  const rect=canvas.getBoundingClientRect(),margin=bubble.offsetWidth/2+12;
  bubble.style.left=(rect.left+Math.max(margin,Math.min(rect.width-margin,(point.x+1)*rect.width/2)))+'px';bubble.style.top=(rect.top+Math.max(118,(1-point.y)*rect.height/2))+'px';
 }
+// auds: bottom-right ticket rail so you always know what to make now and next, even facing the kitchen.
+const orderRail=createOrderRail({drinkArt:orderDrinkArt,sound:kind=>cafeAudio.orderTicket(kind)});
+function updateOrderRail(){
+ const person=customers.people[customers.active],up=customers.upcoming,order=p=>p?.items??(p?.order?[p.order]:null);
+ const nowItems=person&&['arriving','waiting'].includes(person.phase)?order(person):null,mood=nowItems?customerMood(person):null,nextItems=order(up);
+ orderRail.update(nowItems?{person,items:nowItems,fill:mood.remaining/mood.patience,mood:mood.range}:null,nextItems?{person:up,items:nextItems}:null,{hidden:edit.active||!!phone?.active||!!shop?.active||!!catCustomisation?.active||!!pauseMenu?.active||!!shiftSummary?.active});
+}
 const angryBadges=customers.people.map(()=>{const el=document.createElement('div');el.className='customer-angry';el.textContent='😠';el.hidden=true;document.body.append(el);return el});
 let displayedMoney=0,payingCustomer=0;
 function updateMoney(){const badge=$('moneyGain');badge.hidden=edit.active||round.phase!=='playing';if(customers.money!==displayedMoney){const gain=customers.money-displayedMoney;displayedMoney=customers.money;payingCustomer=customers.paidBy;$('moneyAmount').textContent='$'+displayedMoney.toLocaleString('en-AU');badge.textContent='+$'+gain;badge.getAnimations().forEach(animation=>animation.cancel());badge.animate([{opacity:1,transform:'translate(-50%,-100%)'},{opacity:0,transform:'translate(-50%,calc(-100% - 24px))'}],{duration:1400,easing:'ease-out',fill:'forwards'});}const model=customerModels[payingCustomer].model,v=new THREE.Vector3(model.position.x,2.56,model.position.z).project(camera);if(inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1)){badge.hidden=true;return}badge.style.left=Math.max(90,Math.min(viewport.width-90,(v.x+1)*viewport.width/2))+'px';badge.style.top=(Math.max(65,(1-v.y)*innerHeight/2)-55)+'px';}
@@ -789,7 +797,7 @@ function updateStaff(dt){
  }
 }
 
-function updateCustomers(dt){if(round.phase!=='playing'){nextOrderBubble.hidden=true;customerModels.forEach(c=>c.model.visible=false);angryBadges.forEach(el=>el.hidden=true);$('customerOrder').hidden=true;return}
+function updateCustomers(dt){if(round.phase!=='playing'){orderRail.clear();nextOrderBubble.hidden=true;customerModels.forEach(c=>c.model.visible=false);angryBadges.forEach(el=>el.hidden=true);$('customerOrder').hidden=true;return}
  const firstQueued=customers.people.findIndex(p=>p.phase==='queued'),sipSpot=i=>[upgrades.gardenSeating?outdoor.minX+.70:-6.65,-1.8+i*.95];
  const routes=customers.people.map((p,i)=>customerRoute(p,i,{laneX:CUSTOMER_LANE_X,sipSpot}));
  // The next customer only steps up to the start spot once the one in front has walked clear of it.
@@ -803,6 +811,7 @@ function updateCustomers(dt){if(round.phase!=='playing'){nextOrderBubble.hidden=
  for(let i=0;i<angryBadges.length;i++){const el=angryBadges[i];el.hidden=edit.active||customers.people[i].phase!=='angry';if(!el.hidden){const model=customerModels[i].model,v=new THREE.Vector3(model.position.x,inFirstPerson()?2.05:2.68,model.position.z).project(camera);el.hidden=inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1);el.style.left=((v.x+1)*viewport.width/2)+'px';el.style.top=((1-v.y)*innerHeight/2)+'px'}}
  updateOrderBubble(orderBadge,customers.people[customers.active],customerModels[customers.active]?.model,{hidden:edit.active||customers.active<0});
  updateWrongOrder();
+ updateOrderRail();
  updatePatienceTip();}
 // auds: a wrong drink on the window makes the rat squeak and shake, and the wrong cup in the bubble gets a red outline (no text).
 const wrongWatch=createWrongOrderWatch(),wrongShow={index:-1,until:0,timer:0};
