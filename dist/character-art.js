@@ -100,9 +100,12 @@ function face(head,skin,cat=false,customMuzzle=false){
  const eyes=[];head.traverse(o=>{if(o.userData.blinkEye)eyes.push(o)});
  setExpression.update=dt=>{blinkTime+=Math.max(0,Math.min(dt,.1));if(blinkTime<nextBlink)return;
   const phase=(blinkTime-nextBlink)/.20,open=phase<1?Math.max(.035,Math.abs(phase*2-1)):1;
-  for(const eye of eyes)for(const mesh of eye.children){const a=mesh.geometry.attributes.position,base=mesh.userData.surface;for(let i=0;i<a.count;i++){const x=base[i*2],y=base[i*2+1]*open;a.setXYZ(i,x,y,headSurface(x+eye.position.x,y+eye.position.y)+mesh.userData.offset)}a.needsUpdate=true;mesh.geometry.computeVertexNormals()}
+  setOpen(open);
   if(phase>=1){blinkTime=0;nextBlink=2.6+Math.random()*2.4}
- };return setExpression;
+ };
+ // Squash the cute eyes to a lid height: 1 is fully open. Callers that drive their own blink skip update().
+ function setOpen(open){for(const eye of eyes)for(const mesh of eye.children){const a=mesh.geometry.attributes.position,base=mesh.userData.surface;for(let i=0;i<a.count;i++){const x=base[i*2],y=base[i*2+1]*open;a.setXYZ(i,x,y,headSurface(x+eye.position.x,y+eye.position.y)+mesh.userData.offset)}a.needsUpdate=true;mesh.geometry.computeVertexNormals()}}
+ setExpression.setOpen=setOpen;return setExpression;
 }
 // A single head/neck skin: blend cross-sections so no separate neck rim exists.
 function blendedHeadGeometry(roundness=2.35){

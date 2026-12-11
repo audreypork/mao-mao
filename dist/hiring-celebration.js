@@ -96,21 +96,58 @@ export function createHiringCelebration({parent,getLook=person=>person.look,getS
   };
   raf=requestAnimationFrame(draw);
  }
- // Profile idle (auds, Dec 11): no breathing. Olive blinks now and then and wags his tail in little bursts.
+ // Profile idle (auds, Dec 11): no breathing, nothing on the body or clothes moves.
+ // A slow tail sway plus small head moves so the recruit never stares fixed in one direction.
  function idleLoop(){
-  const start=performance.now(),tailZ=rig.tail.rotation.z,tailY=rig.tail.rotation.y;let last=start;
-  // Turned a little to the left so the wagging tail peeks out from behind him.
-  rig.model.rotation.y=-.5;rig.setExpression?.update?.(0);
-  const draw=now=>{if(!active||!rig)return;const dt=(now-last)/1000;last=now;const t=(now-start)/1000;
-   rig.setExpression?.update?.(dt);
-   // Wag for ~1.6 s every 4 s, easing in and out so it never snaps.
-   const cycle=t%4,burst=cycle<1.6?Math.sin(cycle/1.6*Math.PI):0;
-   const wag=burst*Math.sin(t*Math.PI*2*2.6);rig.tail.rotation.z=tailZ+.75*wag;rig.tail.rotation.y=tailY+.5*wag;
+  let last=performance.now();
+  rig.model.rotation.y=-.5;
+  const idle=createProfileIdle(rig,IDLE_STYLE);
+  const draw=now=>{if(!active||!rig)return;const dt=(now-last)/1000;last=now;
+   idle.update(dt);
    if(renderer)renderer.render(scene,camera);raf=requestAnimationFrame(draw)};
   raf=requestAnimationFrame(draw);
  }
  function dispose(){if(disposed)return;stop();disposed=true;observer?.disconnect();stage.remove();}
  return{play,stop,dispose};
+}
+
+const IDLE_STYLE='look';
+const smooth=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+// 0 → 1 → 0 over length seconds, eased at both ends.
+const pulse=(t,length)=>t<0||t>length?0:Math.sin(Math.PI*t/length)**2;
+
+/** Profile idle for a recruit. style 'look': glances around, soft blink with each glance.
+ *  style 'tilt': curious head tilt now and then, no blinking at all. Both: a slow tail sway. */
+export function createProfileIdle(rig,style='look',random=Math.random){
+ const head=rig.head,tail=rig.tail,ears=(rig.ears??[]).filter(Boolean),setOpen=rig.setExpression?.setOpen;
+ const base={hx:head.rotation.x,hy:head.rotation.y,hz:head.rotation.z,tz:tail.rotation.z,ty:tail.rotation.y,ears:ears.map(e=>e.rotation.x)};
+ // Glance targets: [yaw, pitch]. Positive yaw turns the face back toward the camera.
+ const looks=[[.32,.02],[0,0],[.18,-.08],[-.08,.03],[.3,.06],[0,0]];
+ let time=0,from=[0,0],to=[0,0],moveAt=1.4,move=-1,look=0,blink=-1,tilt=-1,tiltAt=2.2,tiltSide=1,flick=-1,flickAt=3+random()*3,flickEar=0;
+ const BLINK=.38,MOVE=.7,TILT=2.6;
+ return{update(dt){
+  dt=Math.max(0,Math.min(dt,.1));time+=dt;
+  // Slow, uneven sway: a happy dog at rest, never a fast wag.
+  const sway=Math.sin(time*2.2)*.16+Math.sin(time*.8+1.1)*.07;
+  tail.rotation.z=base.tz+sway;tail.rotation.y=base.ty+sway*.4;
+  if(style==='look'){
+   if(move<0&&time>=moveAt){move=0;from=to;look=(look+1)%looks.length;to=looks[look];blink=0}
+   let yaw=to[0],pitch=to[1];
+   if(move>=0){move+=dt;const k=smooth(move/MOVE);yaw=from[0]+(to[0]-from[0])*k;pitch=from[1]+(to[1]-from[1])*k;if(move>=MOVE){move=-1;moveAt=time+2.6+random()*2.2}}
+   head.rotation.y=base.hy+yaw;head.rotation.x=base.hx+pitch;head.rotation.z=base.hz;
+   if(blink>=0){blink+=dt;const p=blink/BLINK;setOpen?.(p>=1?1:1-.88*Math.sin(Math.PI*p)**1.5);if(p>=1)blink=-1}
+  }else{
+   if(tilt<0&&time>=tiltAt){tilt=0;tiltSide=-tiltSide}
+   let k=0;if(tilt>=0){tilt+=dt;const t=tilt/TILT;k=t<.25?smooth(t/.25):t<.75?1:1-smooth((t-.75)/.25);if(tilt>=TILT){tilt=-1;tiltAt=time+2.4+random()*2}}
+   head.rotation.z=base.hz+tiltSide*.17*k;head.rotation.y=base.hy+.16*k;head.rotation.x=base.hx-.04*k;
+   ears.forEach((ear,i)=>{ear.rotation.x=base.ears[i]-.22*k*((i===0)===(tiltSide>0)?1:.4)});
+  }
+  if(style==='look'){
+   if(flick<0&&time>=flickAt){flick=0;flickEar=random()<.5?0:1}
+   if(flick>=0){flick+=dt;if(flick>.4){flick=-1;flickAt=time+4+random()*4}}
+   ears.forEach((ear,i)=>{ear.rotation.x=base.ears[i]-(i===flickEar?pulse(flick,.4)*.3:0)});
+  }
+ }};
 }
 
 export function createStaffPose(options){return createHiringCelebration({...options,profile:true})}
