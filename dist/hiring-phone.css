@@ -411,7 +411,8 @@
 .hiring-redesign .candidate-card{position:relative}
 .hiring-redesign .candidate-card.locked{opacity:.5}
 .hiring-redesign .candidate-hired-tag{position:absolute;top:10px;right:12px;padding:3px 10px 4px;border-radius:12px;background:#5e855a;color:#fffaf0;font:var(--weight-heading,600) 13px/16px var(--font-heading);letter-spacing:var(--tracking-heading,-.05em)}
-.hiring-redesign .staff-sheet-heading .staff-hire.is-hired:disabled{opacity:1;background:#e6ecdb;color:#7f957a;cursor:default}
+/* After the shift's one hire, the Hire button goes away and a quiet line sits under the heading, clear of the close button. */
+.hiring-redesign .staff-hire-note{margin:-14px 0 0;font-size:15px;line-height:20px;color:#6f8a68}
 .hiring-redesign .recruit-page h2{margin-bottom:0}
 .hiring-redesign .recruit-limit{margin:-6px 0 6px;font-size:15px;line-height:20px;color:#6f8a68}
 /* Role line above the profile blurb: "Barista" then "Mochi can make drinks at any station" (auds, Dec 11) */
