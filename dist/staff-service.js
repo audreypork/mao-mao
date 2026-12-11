@@ -173,7 +173,14 @@ export function tickServer(ctx){
  kitchen.loose['order-counter']=person.held;ticket.location='loose:order-counter';ticket.cup=person.held;person.held=null;clearTask(ctx);return true;
 }
 
-function cupTray(ctx){return ctx.kitchen.stations.find(s=>stationType(s)==='cups'&&s.counter&&s.cups<(ctx.kitchen.upgrades?.cups??3)&&!ctx.lockedIds.includes(s.id)&&route(ctx,s.counter,s.rotation))}
+// auds (Dec 11): keep every reachable cup holder topped up evenly: always restock the emptiest one,
+// one cup per trip. Ties stay on the holder already being walked to so the washer doesn't zig-zag.
+function cupTray(ctx){
+ const cap=ctx.kitchen.upgrades?.cups??3,prev=ctx.person.cupTrayId;
+ const open=ctx.kitchen.stations.filter(s=>stationType(s)==='cups'&&s.counter&&s.cups<cap&&!ctx.lockedIds.includes(s.id)&&route(ctx,s.counter,s.rotation));
+ const tray=open.reduce((best,s)=>!best||s.cups<best.cups||(s.cups===best.cups&&s.id===prev)?s:best,null);
+ ctx.person.cupTrayId=tray?.id;return tray;
+}
 function sinkSource(ctx,kind){return ctx.kitchen.stations.flatMap(m=>stationType(m)==='sink'&&m.counter&&!ctx.lockedIds.includes(m.id)&&route(ctx,m.counter,m.rotation)?(m.slots??[]).map((slot,index)=>({m,slot,index})):[]).find(({slot})=>slot.production===kind)}
 function washAtSink(ctx,m,index){
  const {person}=ctx,slot=m.slots[index];if(ctx.lockedIds.includes(m.id)){person.blocked='Sink busy';return false}
