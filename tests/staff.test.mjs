@@ -192,3 +192,9 @@ test('a dog sitting out frees their station for a new hire; switching back on ne
  k.stations.push(createMachine('coffee','coffee-9',{counter:'counter-3'}));
  assert.deepEqual(sitOutStaff(k,round,bean.id,false),{ok:true,moved:true});assert.equal(bean.machineId,'coffee-9');assert.equal(bean.sittingOut,undefined);
 });
+test('a dog switched off for the shift is not drawn in the kitchen',async()=>{
+ const {staffInKitchen}=await import('../dist/staff.js');const k=kitchen();hireBarista(k,round,100);const [bean]=staffMembers(k);confirmStaff(k,round,100);
+ assert.equal(staffInKitchen(bean),true);sitOutStaff(k,round,bean.id);assert.equal(staffInKitchen(bean),false);
+ startStaffShift(k,{money:100});assert.equal(staffInKitchen(bean),false);sitOutStaff(k,round,bean.id,false);assert.equal(staffInKitchen(bean),true);
+ const game=(await import('node:fs')).readFileSync(new URL('../dist/game.js',import.meta.url),'utf8');assert.match(game,/for\(const person of team\)\{if\(!staffInKitchen\(person\)\)/);
+});
