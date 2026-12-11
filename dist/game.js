@@ -14,7 +14,7 @@ import {createShiftSummary} from './shift-summary.js?v=tally5';
 import {iceDispenserArt,deliverIceDispenser} from './ice-dispenser.js?v=gift-check1';
 import {bestShiftProfit,shiftProfit} from './progression.js?v=barista-handoff1';
 import {completedShifts} from './shifts.js?v=barista-handoff1';
-import {closeRecruitment,recruitCandidates,hireBarista,assignStaff,removeStaff,sitOutStaff,confirmStaff,staffMembers,staffStations,staffPosition,staffWorkArea,staffCollisionPositions,startStaffShift,endStaffShift,tickStaff} from './staff.js?v=staff-traffic1';
+import {closeRecruitment,recruitCandidates,hireBarista,assignStaff,removeStaff,sitOutStaff,confirmStaff,staffMembers,staffStations,staffPosition,staffWorkArea,staffCollisionPositions,startStaffShift,endStaffShift,tickStaff} from './staff.js?v=free-counter1';
 import {syncFridgeState} from './fridge.js?v=machine-rewards1';
 import {renderMachineContents,createMachineTimers} from './machine-render.js?v=mystery-cup1';
 import {migrateMachines,bindMachineAliases,machineView,forMachines} from './machines.js?v=machine-rewards1';
@@ -27,7 +27,7 @@ import {createOnboardingCompletion} from './onboarding-completion.js?v=barista-h
 import {startCoffeeLesson,coffeeLessonPaused,coffeeLessonHint} from './coffee-onboarding.js?v=rat-cleanup1';
 import {createCountertopSync} from './countertop-sync.js?v=worker-counter-wages1';
 import {disposeModel} from './scene-resources.js?v=barista-handoff1';
-import {createSaveStore,consumeGameLaunch,queueGameLaunch} from './save-games.js?v=sad-face6';
+import {createSaveStore,consumeGameLaunch,queueGameLaunch} from './save-games.js?v=free-counter2';
 import {createSaveMenu} from './save-menu.js?v=save-only6';
 const saveStore=createSaveStore({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)});
 // The page reloads to load a save; note where the title music is so the next page carries on from there (opening-screen.js).
@@ -51,7 +51,7 @@ import {createLessonCard,lessonGoal,lessonCardModel} from './lesson-card.js?v=12
 import {customerOrderArt} from './customer-order-art.js?v=barista-handoff1';
 import {orderDrinkPortrait} from './order-drink-portrait.js?v=order-bubble1';
 import {outputArt} from './station-output.js?v=barista-handoff1';
-import {createPhone} from './phone.js?v=hire-team1';
+import {createPhone} from './phone.js?v=free-counter1';
 import {createHiringCelebration,createStaffPose} from './hiring-celebration.js?v=sad-face1';
 let phone=null,machinePop=null;
 import {createMatchaUnlock} from './matcha-unlock.js?v=new-unlock2';
@@ -81,7 +81,7 @@ import {createStationCloseups} from './closeups.js?v=grind-dial2';
 import {isExitKey} from './closeup-x.js?v=x1';
 import {createCafeAudio} from './audio.js?v=tally-pop2';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=sad-face3';
-import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=matcha-intro1';
+import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=free-counter2';
 import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=no-overlap1';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=tray-cups1';
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS} from './upgrades.js?v=levels1';

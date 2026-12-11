@@ -1,5 +1,5 @@
 import {completeStaffDrink} from './staff-orders.js?v=dirty-handoff2';
-import {specialtyTip} from './staff.js?v=staff-traffic1';
+import {specialtyTip} from './staff.js?v=free-counter1';
 import {recordDrinkSale} from './shift-summary.js?v=tally5';
 import {availableRecipes,recipeForCup,containsIngredient} from './recipes.js?v=barista-handoff1';
 import {fridgeAvailable} from './fridge.js?v=machine-rewards1';
