@@ -5,7 +5,7 @@ import {phoneHarness} from './helpers/phone-dom.mjs';
 import {initialStations} from '../dist/stations.js';
 import {migrateMachines,createMachine} from '../dist/machines.js';
 import {hireBarista,recruitCandidates,staffMembers} from '../dist/staff.js';
-const round={phase:'finished',earned:100,shiftsCompleted:0};
+const round={phase:'finished',earned:105,shiftsCompleted:0};
 const candidate={candidateId:'c1',name:'Mochi',speed:2.3,specialty:'coffee',workAreaSize:3};
 function flow(onHire,before=()=>{}){const state={round,money:100,members:[],candidates:[candidate],stations:[{id:'coffee',label:'Coffee 1'},{id:'matcha',label:'Matcha 1'}]};let plays=0;const h=phoneHarness(createPhone);const ui=h.make({savedState:{staffCallComplete:true},getState:()=>state,onHire:(...args)=>onHire(state,...args),createCelebration:()=>({play(){plays++},stop(){},dispose(){}})});ui.button.onclick();ui.nodes.get('.staff-hire').onclick();ui.nodes.get('.recruit-list').children[0].onclick();before(state);ui.nodes.get('.profile-choose').onclick();return{h,ui,state,get plays(){return plays}}}
 test('Hire on the profile hires straight into the first open station, then the Welcome leads to the team sheet',()=>{let calls=0;const f=flow((s,id,machineId)=>{calls++;s.members.push({...candidate,id:'staff-1',machineId});return{ok:true}});try{assert.equal(calls,1);assert.equal(f.state.members[0].machineId,'coffee');assert.equal(f.plays,1);f.ui.phone.update();assert.equal(f.plays,1);assert.equal(f.ui.nodes.get('.hire-success').hidden,false);f.ui.nodes.get('.hire-confirm').onclick();assert.equal(calls,1);f.ui.nodes.get('.success-done').onclick();assert.equal(f.ui.phone.active,true);assert.equal(f.ui.nodes.get('.hire-success').hidden,true)}finally{f.h.restore()}});

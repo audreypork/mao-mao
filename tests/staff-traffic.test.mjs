@@ -8,7 +8,7 @@ import {tickAutoMilk} from '../dist/milk.js';
 function run(roles,orders,label){
  const k=initialStations();migrateMachines(k);k.upgrades={cups:3};k.stations.push(createMachine('coffee','coffee-2',{counter:'counter-2'}),createMachine('matcha','matcha',{counter:'counter-4'}));
  const layout=initialLayout();layout.push({id:'fridge',kind:'fridge',column:5,row:3,rotation:3},{id:'ice',kind:'ice-dispenser',column:5,row:2,rotation:3});k.fridgePlaced=true;k.iceDispenserPlaced=true;
- roles.forEach(([role,job],i)=>{const r={phase:'finished',earned:100,shiftsCompleted:i};let n=0;const c=recruitCandidates(k,r,()=>n++<3?.999:.999).find(c=>(c.role??'barista')===role)??recruitCandidates(k,r,()=>.1).find(c=>(c.role??'barista')===role);assert.ok(c,role);assert.equal(hireBarista(k,r,999,c.candidateId).ok,true);if(job)assignStaff(k,r,staffMembers(k).at(-1).id,job)});
+ roles.forEach(([role,job],i)=>{const r={phase:'finished',earned:105,shiftsCompleted:i};let n=0;const c=recruitCandidates(k,r,()=>n++<3?.999:.999).find(c=>(c.role??'barista')===role)??recruitCandidates(k,r,()=>.1).find(c=>(c.role??'barista')===role);assert.ok(c,role);assert.equal(hireBarista(k,r,999,c.candidateId).ok,true);if(job)assignStaff(k,r,staffMembers(k).at(-1).id,job)});
  confirmStaff(k,{phase:'finished'},999);startStaffShift(k,{money:999},layout);
  const queue=[...orders],c={people:[{phase:'waiting',order:queue.shift(),elapsed:0}]};let served=0,min=9,stuck=0,maxStuck=0,excuse=0,time=0;const team=staffMembers(k);
  for(let i=0;i<12000&&c.people.length;i++){forMachines(k,'coffee',v=>{tickCoffee(v,.05);tickAutoMilk(v,.05)});tickAutoMatcha(k,.05);tickStaff(k,c,.05,[],null,layout);

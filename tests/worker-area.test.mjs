@@ -6,7 +6,7 @@ import {initialLayout,centerOf,tileAt} from '../dist/layout.js';
 import {initialStations,tickCoffee} from '../dist/stations.js';
 import {migrateMachines} from '../dist/machines.js';
 import {moveCharacter,CAT_CLEARANCE,canPassActors} from '../dist/player-movement.js';
-const round={phase:'finished',earned:100,shiftsCompleted:5};
+const round={phase:'finished',earned:105,shiftsCompleted:5};
 function setup(){const k=initialStations();migrateMachines(k);return k}
 test('work area rarity: 3×3 is the norm, bigger squares are rarer in the first shifts',()=>{
  const sweep=shifts=>{const counts={3:0,4:0,5:0};for(let i=0;i<10000;i++)counts[rollWorkerArea(()=>(i+.5)/10000,shifts)]++;return counts};

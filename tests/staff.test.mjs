@@ -8,7 +8,7 @@ import {tickAutoMatcha} from '../dist/matcha.js';
 import {initialLayout,occupied,tileAt} from '../dist/layout.js';
 import {createPhone,HIRING_LINE} from '../dist/phone.js';
 import {phoneHarness} from './helpers/phone-dom.mjs';
-const round={phase:'finished',earned:100};
+const round={phase:'finished',earned:105};
 function kitchen(){const k=initialStations();migrateMachines(k);k.stations.push(createMachine('coffee','coffee-2',{counter:'counter-2'}),createMachine('matcha','matcha',{counter:'counter-4'}));return k}
 test('one hire per shift respects assigned machine capacity, even when short on cash',()=>{
  const k=kitchen(),r={...round,shiftsCompleted:0};assert.equal(hireBarista(k,{phase:'finished',earned:99},100).ok,false);assert.equal(hireBarista(k,{...r,phase:'playing'},100).ok,false);

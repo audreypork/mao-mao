@@ -22,7 +22,7 @@ test('an idle server waits beside the serving counter, out of the walkway',()=>{
  const k=initialStations();migrateMachines(k);k.upgrades={cups:3};
  k.stations.find(m=>m.id==='coffee').counter='coffee-counter';k.stations.find(m=>m.id==='cups').counter='cup-counter';k.stations.find(m=>m.id==='sink').counter='sink-counter';
  const layout=[{id:'coffee-counter',kind:'counter',column:2,row:0,rotation:0},{id:'sink-counter',kind:'counter',column:1,row:1,rotation:0},{id:'cup-counter',kind:'counter',column:1,row:4,rotation:2},{id:'bin',kind:'bin',column:2,row:4,rotation:2},{id:'order-counter',kind:'order-counter',column:0,row:2,rotation:1},{id:'return-counter',kind:'order-counter',column:0,row:3,rotation:1}];
- const round={phase:'finished',earned:100,shiftsCompleted:5};let n=0;const c=recruitCandidates(k,round,()=>n++<3?.1:.99).find(c=>c.role==='server');
+ const round={phase:'finished',earned:150,shiftsCompleted:5};let n=0;const c=recruitCandidates(k,round,()=>n++<3?.1:.99).find(c=>c.role==='server');
  assert.equal(hireBarista(k,round,200,c.candidateId).ok,true);confirmStaff(k,round,200);startStaffShift(k,{money:200},layout);
  const server=staffMembers(k)[0];tickStaff(k,{people:[]},.05,[],null,layout);Object.assign(server.motion,centerOf(3,3));
  for(let i=0;i<200;i++)tickStaff(k,{people:[]},.05,[],null,layout);

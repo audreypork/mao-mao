@@ -5,7 +5,7 @@ import {staffSpecies,staffRole} from '../dist/staff-roles.js';
 import {recruitCandidates,hireBarista} from '../dist/staff.js';
 import {initialStations} from '../dist/stations.js';
 import {migrateMachines} from '../dist/machines.js';
-const round={phase:'finished',earned:100,shiftsCompleted:5};
+const round={phase:'finished',earned:105,shiftsCompleted:5};
 function kitchen(){const k=initialStations();migrateMachines(k);return k}
 test('perk symbols depict actual grid dimensions and speed tier',()=>{
  for(const size of [3,4,5,6,7]){const grid=hiringIcon('area',{size});assert.equal((grid.match(/<rect /g)??[]).length,1);assert.equal((grid.match(/<path /g)??[]).length,2*(size-1))}
