@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {initialCustomers,tickCustomers} from '../dist/customers.js';
 import {phoneHarness} from './helpers/phone-dom.mjs';
-import {createShiftSummary,shiftReceipt,tallySteps,tallyTimes} from '../dist/shift-summary.js';
+import {createShiftSummary,shiftReceipt,tallySteps,tallyTimes,recordDrinkSale} from '../dist/shift-summary.js';
 
 test('receipt tracks actual payments by drink, including partial orders and patience pricing',()=>{
  const customers=initialCustomers(),kitchen={loose:{},returns:[]};
@@ -13,10 +13,18 @@ test('receipt tracks actual payments by drink, including partial orders and pati
  customers.people[0].elapsed=20;kitchen.loose['order-counter']='latte';tickCustomers(customers,kitchen,0);
  assert.equal(customers.money,12);assert.equal(customers.served,1);
  const receipt=shiftReceipt({earned:12,shiftCosts:20},customers);
- assert.deepEqual(receipt,{rows:[{name:'Black coffee',count:1,earned:6},{name:'Latte',count:1,earned:6}],sales:12,costs:20,profit:-8});
+ assert.deepEqual(receipt,{rows:[{name:'Black coffee',count:1,earned:6},{name:'Latte',count:1,earned:6}],tips:0,sales:12,costs:20,profit:-8});
  tickCustomers(customers,kitchen,0);assert.equal(customers.drinkSales.latte.count,1);
  assert.deepEqual(initialCustomers().drinkSales,{});
  assert.deepEqual(shiftReceipt({earned:0},{}).rows,[]);
+});
+
+test('tips get their own receipt line after the drinks and before wages',()=>{
+ const customers=initialCustomers();assert.equal(customers.shiftTips,0);
+ recordDrinkSale(customers,'latte',6,1);recordDrinkSale(customers,'latte',6,0);
+ assert.deepEqual(customers.drinkSales.latte,{count:2,earned:12});assert.equal(customers.shiftTips,1);
+ const receipt=shiftReceipt({earned:13,shiftCosts:5},customers);
+ assert.deepEqual(tallySteps(receipt).map(s=>[s.name,s.amount,s.total]),[['Latte','$12',12],['Tips','$1',13],['Wages','−$5',8]]);
 });
 
 test('fixed drink prices are reflected in payments and shift receipts',()=>{
