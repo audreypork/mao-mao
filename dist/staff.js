@@ -11,7 +11,7 @@ import {addMatchaMilk} from './matcha.js?v=milk-first1';
 import {GRID,centerOf,occupied,tileAt} from './layout.js?v=counter-front1';
 import {bestShiftProfit} from './progression.js?v=tester3';
 import {ingredients,RECIPES,addIngredient,isColdMilkCup} from './recipes.js?v=barista-handoff1';
-import {machineSlotState,machineView} from './machines.js?v=milk-first1';
+import {machineSlotState,machineView} from './machines.js?v=buy-another2';
 export const BARISTA_WAGE=15;
 export function baristaWage(person){const size=workerAreaSize(person),role=staffRole(person);return role==='washer'?5+(size-3)*2:role==='server'?10+(size-5)*5:size*5}
 // Staff sitting out the next shift stay on the team but cost nothing that shift.

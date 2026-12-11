@@ -1,5 +1,5 @@
 import {withTrayPickup,isTrayCup} from './tray.js?v=tray-cups1';
-import {matchaSlot,machineView} from './machines.js?v=milk-first1';
+import {matchaSlot,machineView} from './machines.js?v=buy-another2';
 import {coffeeLessonHint} from './coffee-onboarding.js?v=rat-cleanup1';
 import {matchaLessonHint} from './matcha-onboarding.js?v=milk-first2';
 import {milkLessonHint} from './milk-onboarding.js?v=on-order1';
