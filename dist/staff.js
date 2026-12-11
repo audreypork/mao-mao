@@ -125,13 +125,13 @@ export function staffCollisionPositions(kitchen,layout,playing){const positions=
 // so the player finds out while setting up, not mid-shift. One problem per dog, as short bubble text.
 const MACHINE_NAMES={coffee:'the coffee machine',matcha:'the matcha station',sink:'the sink',cups:'the cups'};
 export function staffAccessProblems(kitchen,layout){
- const used=[],problems=[],placed=kind=>layout.find(p=>p.kind===kind&&!p.stored);
+ const used=[],problems=[];
  for(const person of staffMembers(kitchen)){
   const role=staffRole(person);if(!person.present||person.scheduled===false||person.sittingOut||!staffStations(kitchen,role).some(m=>m.id===person.machineId))continue;
   const at=staffPosition(kitchen,layout,person,used);if(!at){problems.push({id:person.id,name:person.name,message:'No room to stand at my station!'});continue}used.push(at);
   const ctx={layout,approach,workerPath,person:{...person,motion:at,workArea:staffWorkArea(kitchen,layout,person)}};
   const reach=(id,rotation)=>canReachPiece(ctx,id,rotation),machine=m=>[MACHINE_NAMES[m?.type??m?.id]??'my station',()=>!m?.counter||reach(m.counter,m.rotation)];
-  const of=type=>kitchen.stations.filter(m=>(m.type??m.id)===type&&m.counter),fixture=kind=>{const p=placed(kind);return p?[[kind==='fridge'?'the milk fridge':kind==='ice-dispenser'?'the ice':'the bin',()=>reach(p.id,p.rotation)]]:[]};
+  const of=type=>kitchen.stations.filter(m=>(m.type??m.id)===type&&m.counter),fixture=kind=>{const all=layout.filter(p=>p.kind===kind&&!p.stored);return all.length?[[kind==='fridge'?'the milk fridge':kind==='ice-dispenser'?'the ice':'the bin',()=>all.some(p=>reach(p.id,p.rotation))]]:[]};
   const cups=of('cups').length?[['the cups',()=>of('cups').some(m=>reach(m.counter,m.rotation))]]:[];
   const own=kitchen.stations.find(m=>m.id===person.machineId);
   const needs=role==='server'?[['the serving counter',()=>reach('order-counter',1)],...of('coffee').concat(of('matcha')).map(machine),...fixture('fridge'),...fixture('ice-dispenser')]
@@ -400,7 +400,9 @@ function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,play
   if(!earlyMilk&&!machineSlotState(machine,task.slot).output)return false;
   if(!liveOrders.includes(task.recipe)||(!earlyMilk&&!hotMilkNeeded(task.recipe,p.drink))){finishTask(person,machine);return false}
   if(machine.type==='coffee'&&machine.milk?.amount>0&&(!machine.milk.targetRecipe||machine.milk.targetRecipe===task.recipe)&&(!machine.milk.targetToken||!machine.slots.some(s=>s.production?.staffToken===machine.milk.targetToken))){machine.milk.targetToken=task.token;task.phase='steam';return true}
-  const fridge=layout.find(p=>p.kind==='fridge'&&!p.stored&&workerPath(person,layout,approach(layout,p)));if(!fridge){const placed=layout.filter(p=>p.kind==='fridge'&&!p.stored);person.blocked=!placed.length?'Place a milk fridge':placed.every(p=>!inWorkArea(person.workArea,approach(layout,p)??{}))?'Milk fridge outside my work area':'Cannot reach milk fridge';return false;}
+  const here=person.motion,far=p=>{const a=approach(layout,p);if(!a||!here)return 0;const c=centerOf(a.column,a.row);return Math.hypot(c.x-here.x,c.z-here.z)};
+  // Any placed fridge will do (extra ones are fridge-N): go to the nearest one this dog can walk to.
+  const fridge=layout.filter(p=>p.kind==='fridge'&&!p.stored).sort((a,b)=>far(a)-far(b)).find(p=>workerPath(person,layout,approach(layout,p)));if(!fridge){const placed=layout.filter(p=>p.kind==='fridge'&&!p.stored);person.blocked=!placed.length?'Place a milk fridge':placed.every(p=>!inWorkArea(person.workArea,approach(layout,p)??{}))?'Milk fridge outside my work area':'Cannot reach milk fridge';return false;}
   task.prepMilk=earlyMilk;task.fridge=fridge.id;task.phase='milk-fetch';return false;
  }
  if(task.phase==='milk-fetch'){
