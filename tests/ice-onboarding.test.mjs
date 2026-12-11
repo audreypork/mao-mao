@@ -13,9 +13,11 @@ test('freezer lesson only guides ice and pauses time until ice is added',()=>{
  const customers=initialCustomers(kitchen,4),round=initialRound();startRound(round,0);
  assert.equal(customers.people[0].order,'iced-coffee');assert.equal(iceLessonHint(kitchen),null);
  tickCustomers(customers,kitchen,1.7);assert.equal(iceLessonPaused(kitchen,customers),true);
- assert.equal(iceLessonHint(kitchen),null);
- useStation(kitchen,{id:'counter-3',kind:'counter'});assert.equal(kitchen.held,'clean');
- useStation(kitchen,{id:'counter-1',kind:'counter'});kitchen.brew.manual=false;tickCoffee(kitchen,3);
+ // auds (Dec 11): the lesson starts at the cup station, not once the coffee is made.
+ assert.equal(iceLessonHint(kitchen).target,'cups');
+ useStation(kitchen,{id:'counter-3',kind:'counter'});assert.equal(kitchen.held,'clean');assert.equal(iceLessonHint(kitchen).target,'coffee');
+ useStation(kitchen,{id:'counter-1',kind:'counter'});assert.equal(iceLessonHint(kitchen,{near:'coffee'}).text,'Press F to use');kitchen.brew.manual=false;tickCoffee(kitchen,3);
+ assert.equal(iceLessonHint(kitchen).text,'Pick up your coffee');
  useStation(kitchen,{id:'counter-1',kind:'counter'});assert.equal(kitchen.held,'coffee');
  assert.match(iceLessonHint(kitchen,{near:'ice-dispenser'}).text,/Press F to add ice/);
  
@@ -26,10 +28,10 @@ test('freezer lesson only guides ice and pauses time until ice is added',()=>{
  assert.equal(iceLessonPaused(kitchen,customers),false);assert.equal(iceLessonHint(kitchen),null);
  const saved=JSON.parse(JSON.stringify(kitchen));initialCustomers(saved,5);assert.equal(saved.iceLesson.complete,true);assert.equal(iceLessonHint(saved),null);
 });
-test('incomplete training retries and only prompts the player holding a drink',()=>{
+test('incomplete training retries from the cup station',()=>{
  const kitchen=initialStations();kitchen.iceDispenserPlaced=true;
  let customers=initialCustomers(kitchen,4);tickCustomers(customers,kitchen,1.7);iceLessonPaused(kitchen,customers);
- assert.equal(iceLessonHint(kitchen,{extraHeld:'coffee'}),null);
+ assert.equal(iceLessonHint(kitchen).target,'cups');
  kitchen.held='coffee';assert.equal(iceLessonHint(kitchen).text,'Go to ice machine');
  customers=initialCustomers(kitchen,4);assert.equal(customers.people[0].order,'iced-coffee');assert.equal(kitchen.iceLesson.started,false);
 });
