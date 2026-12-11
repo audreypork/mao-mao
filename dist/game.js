@@ -981,6 +981,7 @@ pauseMenu=createPauseMenu({
  previewSfx:()=>cafeAudio.kitchenPlace(),
  multiplayer:MULTIPLAYER_ENABLED,
  onMultiplayer:()=>multiplayer.open(),
+ hasUnsavedProgress,
  onExit:()=>{changingGame=true;sessionStorage.removeItem('purr-game-launch');keepMusicPlaying();location.assign(location.pathname)},
  canSave:()=>round.phase!=='playing'&&canSaveGame(),
  onSave:()=>openSavedGames(),
@@ -997,6 +998,10 @@ function gameSnapshot(){
  const kitchen=clone(countertops);delete kitchen.upgrades;
  return{round:clone(round),upgrades:clone(upgrades),layout:clone(layout),kitchen,customers:clone(customers),player:{x:player.x,z:player.z,angle:player.angle},camera:{...firstPerson},look:catCustomisation.look,...(cafeName?{cafeName}:{}),doneRound:planning.doneRound,phone:phone.snapshot,learned:guidanceSnapshot()};
 }
+// What a save keeps, minus where the cat stands and looks: walking around isn't progress.
+let savedProgress=null;
+function progressKey(game=gameSnapshot()){const{player:_p,camera:_c,...rest}=game;return JSON.stringify(rest)}
+function hasUnsavedProgress(){return round.phase==='playing'||savedProgress===null||progressKey()!==savedProgress}
 function canSaveGame(){return gameStarted&&round.phase!=='playing'&&!changingGame&&!multiplayer?.connected&&multiplayer?.role!=='guest'&&!catCustomisation?.active}
 function openSavedGames(){
  if(!gameStarted||round.phase==='playing'||catCustomisation?.active||phone?.active||shop?.active||multiplayer?.active)return;
@@ -1006,6 +1011,7 @@ function openSavedGames(){
 saveMenu=createSaveMenu({store:saveStore,getGame:gameSnapshot,canSave:canSaveGame,canLoad:()=>!gameStarted||canSaveGame(),
  onOpen:()=>{stationCloseups.close();if(edit.dragging)cancelPieceDrag();clearInput();cafeAudio.stopPhoneRing()},
  onClose:()=>{clearInput();last=performance.now()},
+ onSaved:game=>{savedProgress=progressKey(game)},
  onLaunch:(type,slot)=>{
   if(gameStarted&&!canSaveGame())throw Error('Load your game during kitchen preparation, between shifts.');
   if(type==='load')saveStore.load(slot);
@@ -1018,7 +1024,7 @@ window.maoOpening.onPlay=()=>{
  if(savedGame||multiplayer.invited)cafeAudio.setTitleScreen(false);
  if(multiplayer.invited){gameStarted=true;multiplayer.initialise();return}
  gameStarted=true;
- if(savedGame){deliverFridgeWithoutCall();restoreGuidance(savedGame.learned);ensureNetworkModels();syncFurniture();syncStations();refreshCups();setArrange(round.phase!=='playing');displayedMoney=customers.money;$('moneyAmount').textContent='$'+customers.money;updateRoundUI();renderScene()}
+ if(savedGame){deliverFridgeWithoutCall();restoreGuidance(savedGame.learned);ensureNetworkModels();syncFurniture();syncStations();refreshCups();setArrange(round.phase!=='playing');displayedMoney=customers.money;$('moneyAmount').textContent='$'+customers.money;updateRoundUI();renderScene();savedProgress=progressKey()}
  else cafeNaming.open(cafeName).then(name=>{cafeName=name;clearInput();catCustomisation.open({firstLaunch:true})});
 };
 
