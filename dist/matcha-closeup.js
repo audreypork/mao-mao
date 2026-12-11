@@ -8,7 +8,8 @@ import {createContextGuidance} from './station-guidance.js?v=barista-handoff1';
 import * as THREE from 'three';
 import {addCloseupExit} from './closeup-x.js?v=x1';
 import {createCloseupGlow} from './closeup-glow.js?v=glow1';
-import {prepareMatcha} from './matcha.js?v=milk-first1';
+import {prepareMatcha,finishMatcha} from './matcha.js?v=milk-first1';
+import {roundRect,softBox,softCyl} from './soft-shapes.js?v=soft1';
 export function createMatchaCloseup({state,refresh,clearInput,focusGame,onWhisk=()=>{}}){
  const root=document.createElement('div');root.className='station-closeup coffee-3d matcha-closeup';root.hidden=true;
  root.innerHTML='<section class="coffee-focus" tabindex="-1" role="dialog" aria-modal="true" aria-label="Matcha station"><div class="coffee-scene"><canvas aria-label="Matcha bowl and bamboo whisk. Drag back and forth over the bowl to whisk."></canvas><div class="coffee-drop" aria-hidden="true"></div></div><p class="coffee-instruction" role="status" hidden></p></section>';
@@ -19,18 +20,24 @@ export function createMatchaCloseup({state,refresh,clearInput,focusGame,onWhisk=
  // auds (Dec 11): the bowl starts as clear water and whisks into matcha green (not yellow to green).
  const waterTea=new THREE.Color('#a9d3e3'),readyTea=new THREE.Color('#5c8c33');
  const ray=new THREE.Raycaster(),point=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.37);
- function init(){if(renderer)return;renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.toneMapping=THREE.ACESFilmicToneMapping;scene=new THREE.Scene();glow=createCloseupGlow(THREE);scene.background=new THREE.Color('#e5dfc8');camera=new THREE.PerspectiveCamera(35,1,.1,20);camera.position.set(.10,2.4,4.6);camera.lookAt(0,.2,0);scene.add(new THREE.HemisphereLight('#fff7df','#8a9674',2.5));const light=new THREE.DirectionalLight('#fff5df',3);light.position.set(-3,6,4);scene.add(light);
-  const mat=color=>new THREE.MeshStandardMaterial({color,roughness:.65});const cream=mat('#eee4cb'),green=mat('#6b875d'),bamboo=mat('#cfad73'),wood=mat('#b5875e');
-  function mesh(geometry,material,x=0,y=0,z=0,parent=scene){const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);parent.add(m);return m}
-  mesh(new THREE.BoxGeometry(6,.16,4),wood,0,-.1,0);mesh(new THREE.BoxGeometry(2.8,.055,1.65),bamboo,0,.015,0);
-  const bowl=[[.0,.05],[.32,.05],[.52,.16],[.64,.42],[.61,.44],[.55,.19],[.29,.09],[0,.09]].map(([x,y])=>new THREE.Vector2(x,y));const bowlMesh=mesh(new THREE.LatheGeometry(bowl,64),cream,-.25,.05,.16);
+ function init(){if(renderer)return;renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;scene=new THREE.Scene();glow=createCloseupGlow(THREE);scene.background=new THREE.Color('#eadac0');camera=new THREE.PerspectiveCamera(35,1,.1,20);camera.position.set(.22,2.15,4.0);camera.lookAt(.12,.22,0);scene.add(new THREE.HemisphereLight('#fff7df','#8a9674',2.5));const light=new THREE.DirectionalLight('#fff5df',3);light.position.set(-3,6,4);light.castShadow=true;light.shadow.mapSize.set(1024,1024);scene.add(light);
+  // Same paints as the café-room matcha station (station-art.js: steel tray, cream mat, sage bowl, olive tin with brass lid)
+  // and the same cream counter as the coffee and sink close-ups.
+  const mat=(color,metalness=0,roughness=.65)=>new THREE.MeshStandardMaterial({color,metalness,roughness});const cream=mat('#f5e9cb'),green=mat('#809c43'),olive=mat('#668571'),sage=mat('#89a08a'),brass=mat('#cba66a',.3,.45),bamboo=mat('#cfad73'),steel=mat('#aab8b5',.6,.3);
+  function mesh(geometry,material,x=0,y=0,z=0,parent=scene){const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+  const rbox=(w,h,d,m,x,y,z,r=.04)=>mesh(softBox(THREE,w,h,d,r),m,x,y,z),rcyl=(r1,r2,h,m,x,y,z,r=.02)=>mesh(softCyl(THREE,r1,r2,h,r),m,x,y,z);
+  mesh(new THREE.BoxGeometry(8,.16,5),cream,0,-.1,0);mesh(new THREE.BoxGeometry(8,4,.12),mat('#e1c99e'),0,1.8,-1.4);
+  // Rounded steel tray with a soft raised lip (the room station's tray) under everything.
+  {const lip=roundRect(new THREE.Shape(),3.1,1.55,.16);lip.holes.push(roundRect(new THREE.Path(),2.98,1.43,.11));const g=new THREE.ExtrudeGeometry(lip,{depth:.02,bevelEnabled:true,bevelThickness:.018,bevelSize:.018,bevelSegments:4,curveSegments:10});g.rotateX(-Math.PI/2);mesh(g,steel,.2,-.005,.04)}
+  rbox(3.06,.03,1.51,steel,.2,-.005,.04,.012);
+  const bowl=[[.0,.05],[.32,.05],[.52,.16],[.64,.42],[.61,.44],[.55,.19],[.29,.09],[0,.09]].map(([x,y])=>new THREE.Vector2(x,y));const bowlMesh=mesh(new THREE.LatheGeometry(bowl,64),sage,-.25,.05,.16);
   tea=mesh(new THREE.CylinderGeometry(.54,.54,.008,64),new THREE.MeshStandardMaterial({color:'#a9d3e3',roughness:.25,transparent:true,opacity:.5,depthWrite:false}),-.25,.36,.16);powder=mesh(new THREE.SphereGeometry(1,24,16),green,-.25,.18,.16);powder.scale.set(.22,.08,.22);
-  const tin=mesh(new THREE.CylinderGeometry(.20,.20,.43,32),green,-1,.25,-.4);mesh(new THREE.CylinderGeometry(.22,.22,.035,32),bamboo,-1,.48,-.4);
-  const kettleParts=[],charcoal=mat('#354440');
+  const tin=rcyl(.20,.20,.43,olive,-1,.25,-.4,.03);rcyl(.215,.215,.05,brass,-1,.475,-.4,.02);
+  const kettleParts=[],charcoal=mat('#333f3b');
   const kettleMesh=(geometry,material,x,y,z)=>{const part=mesh(geometry,material,x,y,z);kettleParts.push(part);return part};
-  kettleMesh(new THREE.CylinderGeometry(.25,.28,.045,40),charcoal,.90,.075,-.4);
-  kettleMesh(new THREE.CylinderGeometry(.19,.25,.39,40),cream,.90,.29,-.4);
-  kettleMesh(new THREE.CylinderGeometry(.20,.20,.035,40),charcoal,.90,.50,-.4);
+  kettleMesh(softCyl(THREE,.25,.28,.05,.02),charcoal,.90,.075,-.4);
+  kettleMesh(softCyl(THREE,.19,.25,.39,.05),cream,.90,.29,-.4);
+  kettleMesh(softCyl(THREE,.20,.20,.04,.018),charcoal,.90,.50,-.4);
   kettleMesh(new THREE.SphereGeometry(.04,16,12),charcoal,.90,.54,-.4);
   const spoutPath=new THREE.CatmullRomCurve3([new THREE.Vector3(.69,.19,-.4),new THREE.Vector3(.48,.22,-.4),new THREE.Vector3(.45,.47,-.4),new THREE.Vector3(.36,.49,-.4)]);
   kettleMesh(new THREE.TubeGeometry(spoutPath,24,.034,12,false),cream,0,0,0);
@@ -41,10 +48,10 @@ export function createMatchaCloseup({state,refresh,clearInput,focusGame,onWhisk=
   kettleMesh(new THREE.PlaneGeometry(.16,.08),screen,.90,.31,-.163);
   kettleMesh(new THREE.SphereGeometry(.025,16,12),charcoal,.90,.20,-.153);
   // Compact milk steamer built into the matcha station.
-  const steel=mat('#aab8b5');mesh(new THREE.BoxGeometry(.28,.48,.26),cream,1.45,.29,-.30);mesh(new THREE.CylinderGeometry(.07,.07,.04,24),charcoal,1.45,.56,-.30);
-  const wandPath=new THREE.CatmullRomCurve3([new THREE.Vector3(1.45,.48,-.14),new THREE.Vector3(1.45,.48,.08),new THREE.Vector3(1.38,.26,.16)]);mesh(new THREE.TubeGeometry(wandPath,20,.024,12,false),steel);mesh(new THREE.CylinderGeometry(.12,.09,.19,32),steel,1.38,.15,.16);
+  rbox(.28,.48,.26,cream,1.45,.29,-.30,.05);rcyl(.07,.07,.04,charcoal,1.45,.55,-.30,.015);
+  const wandPath=new THREE.CatmullRomCurve3([new THREE.Vector3(1.45,.48,-.14),new THREE.Vector3(1.45,.48,.08),new THREE.Vector3(1.38,.26,.16)]);mesh(new THREE.TubeGeometry(wandPath,20,.024,12,false),steel);rcyl(.12,.09,.19,steel,1.38,.15,.16,.015);
   const cupMesh=createCupShell(THREE,cupGlass(THREE));cupMesh.scale.setScalar(1.8);cupMesh.position.set(.9,.08,.48);scene.add(cupMesh);cupFill=createCupContents(THREE);cupFill.scale.setScalar(1.8);cupFill.position.set(.9,.08,.48);scene.add(cupFill);
-  whisk=new THREE.Group();scene.add(whisk);mesh(new THREE.CylinderGeometry(.047,.055,.37,16),bamboo,0,.45,0,whisk);
+  whisk=new THREE.Group();scene.add(whisk);mesh(softCyl(THREE,.047,.055,.37,.02,24),bamboo,0,.45,0,whisk);
   for(let i=0;i<20;i++){const a=i/20*Math.PI*2,points=[[.04,.28],[.15,.17],[.17,.05],[.10,.02]].map(([r,y])=>new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r));mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),16,.008,6,false),bamboo,0,0,0,whisk)}
 
   function regroup(objects,position){const g=new THREE.Group();g.position.copy(position);scene.add(g);scene.updateMatrixWorld(true);objects.forEach(o=>g.attach(o));return g}
@@ -79,5 +86,8 @@ export function createMatchaCloseup({state,refresh,clearInput,focusGame,onWhisk=
   // Glow the thing to grab; while dragging, glow where it goes (brighter once it's close enough to drop). No glow while whisking.
   const m=state.matcha;let lit=[];const goal=!m||(m.step===2&&m.whiskPlaced&&!m.ready)?null:m.ready?(m.poured?null:cupGroup):bowlGroup;if(goal){const held=drag&&!drag.stirring?project(drag.object.position):null;lit=[[goal,held&&Math.hypot(held.x-at.x,held.y-at.y)<dropRadius()?1:.7]]}glow.update(lit,now);if(object)guidance.show(message.textContent,project(object.position.clone().add(new THREE.Vector3(0,.18,0))));else guidance.hide();bowlSteam.visible=!!state.matcha&&state.matcha.step>=2&&!state.matcha.poured;cupSteam.visible=!!state.matcha?.poured&&isHotDrink(state.matcha.drink??'matcha');animateSteam(scene,now/1000);renderer.render(scene,camera);raf=requestAnimationFrame(draw)}
  new ResizeObserver(resize).observe(canvas);
- return{get active(){return active},close,open(){guidance.begin('matcha');clearInput();active=true;root.hidden=false;init();resize();sync();focusTarget.focus();last=performance.now();raf=requestAnimationFrame(draw)}};
+ return{get active(){return active},close,open(){
+  // auds (Dec 11): no "drag your cup towards you" step: a finished matcha goes straight into your paws.
+  if(state.matcha?.poured){if(finishMatcha(state))refresh();return}
+  guidance.begin('matcha');clearInput();active=true;root.hidden=false;init();resize();sync();focusTarget.focus();last=performance.now();raf=requestAnimationFrame(draw)}};
 }
