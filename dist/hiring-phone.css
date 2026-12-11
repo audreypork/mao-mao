@@ -422,3 +422,12 @@
 .hiring-redesign .back-chevron{transform:translateY(2px)}
 /* Let the hand-cut button's offset shadow show: pages clip their overflow, so give them room on the right and bottom */
 .hiring-redesign .phone-page{padding-right:8px;margin-right:-8px;padding-bottom:8px;margin-bottom:-8px}
+/* Phone shell (auds, Dec 11, option C minus the home button): chunky sage toy phone with a top speaker
+   slot, a solid edge underneath and a slight tilt, like the clipboard pause menu. Screen sits inside. */
+.hiring-redesign.cafe-phone-dialog{overflow:visible;padding:60px 16px 34px;background:linear-gradient(160deg,#b4ccb3,#9fb9a0);border-radius:58px;box-shadow:inset 0 0 0 3px #c6d9c3,0 14px 0 #7f9c84,0 28px 44px #1e2f2244;transform:rotate(-2deg);max-height:none;animation:phone-float 4.6s ease-in-out infinite}
+/* A teeny float so the phone feels held, not pinned (auds, Dec 11) */
+@keyframes phone-float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(-1.7deg)}}
+.hiring-redesign.cafe-phone-dialog::before{content:"";position:absolute;left:50%;top:28px;width:62px;height:8px;margin-left:-31px;border-radius:6px;background:#7f9c84}
+.hiring-redesign .staffing-phone{border:0;border-radius:22px;height:min(640px,calc(100dvh - 150px));box-shadow:inset 0 3px 0 #dfe8d2}
+.hiring-redesign .phone-island{visibility:hidden}
+@media(prefers-reduced-motion:reduce){.hiring-redesign.cafe-phone-dialog{transform:rotate(-2deg);animation:none}}

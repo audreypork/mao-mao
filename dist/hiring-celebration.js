@@ -72,7 +72,7 @@ export function createHiringCelebration({parent,getLook=person=>person.look,getS
   rig.limbs.rightArm.rotation.set(-.08,0,.08);
   rig.tail.rotation.z=.08;
  }
- function play(person,{reducedMotion=false,onComplete,expression='happy'}={}){
+ function play(person,{reducedMotion=false,onComplete,expression='happy',breathe=false}={}){
   if(disposed)return;
   stop();active=true;completed=false;done=onComplete;stage.hidden=false;
   const freshCanvas=canvas.cloneNode();canvas.replaceWith(freshCanvas);canvas=freshCanvas;canvas.hidden=false;
@@ -80,13 +80,21 @@ export function createHiringCelebration({parent,getLook=person=>person.look,getS
   stage.classList.add(reducedMotion?'is-reduced':'is-playing');
   try{setup(person);rig?.setExpression(expression)}catch{release();fallbackPortrait(person)}
   pose(reducedMotion?1:0,reducedMotion);if(renderer)renderer.render(scene,camera);
-  if(reducedMotion){complete();return;}
+  if(reducedMotion){complete();if(breathe&&renderer)breatheLoop();return;}
   const start=performance.now();
   const draw=now=>{
    if(!active)return;const progress=clamp((now-start)/DURATION);pose(progress);
    if(renderer)renderer.render(scene,camera);
    if(progress<1)raf=requestAnimationFrame(draw);else{raf=0;complete();}
   };
+  raf=requestAnimationFrame(draw);
+ }
+ // Idle breathing for the profile screen (auds, Dec 11): a slow, tiny rise and fall so the recruit feels alive.
+ function breatheLoop(){
+  const start=performance.now(),base=rig.model.scale.y,head=rig.head.rotation.z;
+  const draw=now=>{if(!active||!rig)return;const t=(now-start)/1000,b=Math.sin(t*Math.PI*2/3.4);
+   rig.model.scale.y=base*(1+.014*b);rig.head.rotation.z=head+.015*Math.sin(t*Math.PI*2/3.4-.6);
+   if(renderer)renderer.render(scene,camera);raf=requestAnimationFrame(draw)};
   raf=requestAnimationFrame(draw);
  }
  function dispose(){if(disposed)return;stop();disposed=true;observer?.disconnect();stage.remove();}
