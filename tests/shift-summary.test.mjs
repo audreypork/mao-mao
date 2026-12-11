@@ -47,7 +47,7 @@ test('shift results use a visual goal with gentle copy and no shortfall line',()
 });
 
 test('the tally adds each drink line in turn, then takes off wages, with a click per line',()=>{
- assert.deepEqual(tallySteps({rows:[{name:'Latte',count:2,earned:12},{name:'Matcha',count:1,earned:10}],costs:5}).map(s=>[s.name,s.amount,s.total]),[['Latte × 2','$12',12],['Matcha × 1','$10',22],['Wages','−$5',17]]);
+ assert.deepEqual(tallySteps({rows:[{name:'Latte',count:2,earned:12},{name:'Matcha',count:1,earned:10}],costs:5}).map(s=>[s.name,s.amount,s.total]),[['Latte','$12',12],['Matcha','$10',22],['Wages','−$5',17]]);
  assert.deepEqual(tallyTimes([{},{},{},{},{},{},{cost:true}]),[220,305,390,475,725,810,1060]);
  const h=phoneHarness(createShiftSummary),ticks=[];let goals=0;
  try{

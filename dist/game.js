@@ -10,7 +10,7 @@ import {grantMachineRewards} from './machine-rewards.js?v=gift-check1';
 import {animateSteam} from './drink-steam.js?v=barista-handoff1';
 import {catPortrait,catReadingPortrait,ratPortrait,dirtyCupPortrait} from './cat-portrait.js?v=lesson-card5';
 import {setMugCat,startMugSteam} from './start-mug.js?v=mug1';
-import {createShiftSummary} from './shift-summary.js?v=tally5';
+import {createShiftSummary} from './shift-summary.js?v=receipt7';
 import {iceDispenserArt,deliverIceDispenser} from './ice-dispenser.js?v=gift-check1';
 import {bestShiftProfit,shiftProfit} from './progression.js?v=barista-handoff1';
 import {completedShifts} from './shifts.js?v=barista-handoff1';
@@ -51,6 +51,7 @@ import {createCloseupGlow} from './closeup-glow.js?v=lesson1';
 import {createLessonCard,lessonGoal,lessonCardModel} from './lesson-card.js?v=12';
 import {customerOrderArt} from './customer-order-art.js?v=barista-handoff1';
 import {orderDrinkPortrait} from './order-drink-portrait.js?v=order-bubble1';
+import {createOrderRail} from './order-rail.js?v=rail2';
 import {outputArt} from './station-output.js?v=barista-handoff1';
 import {createPhone} from './phone.js?v=free-counter1';
 import {createHiringCelebration,createStaffPose} from './hiring-celebration.js?v=sad-face1';
@@ -80,7 +81,7 @@ import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
 import {createStationCloseups} from './closeups.js?v=grind-dial2';
 import {isExitKey} from './closeup-x.js?v=x1';
-import {createCafeAudio} from './audio.js?v=tally-pop2';
+import {createCafeAudio} from './audio.js?v=stamp2';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=sad-face3';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=lesson-staff2';
 import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=no-overlap1';
@@ -312,7 +313,8 @@ new ResizeObserver(resize).observe(canvas);
 const raycaster=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.10),pointer=new THREE.Vector2();let drag=null;
 function floorPoint(clientX,clientY){const r=canvas.getBoundingClientRect();pointer.set((clientX-r.left)/r.width*2-1,-(clientY-r.top)/r.height*2+1);raycaster.setFromCamera(pointer,camera);const point=new THREE.Vector3();return raycaster.ray.intersectPlane(plane,point)}
 function pickPiece(clientX,clientY){floorPoint(clientX,clientY);return raycaster.intersectObjects([...furniture.values()].filter(m=>m.visible),true)[0]?.object.userData.pieceId}
-let kitchenDragLearned=!!savedGame;
+// Only round 0 shows the card, so a save loaded before the first shift (reload, Load) still teaches it.
+let kitchenDragLearned=(savedGame?.round?.number??0)>0;
 // Nothing already placed can be moved until every starter item is in; the "Move your counters" card unlocks it.
 function firstSetupLocked(){return round.number===0&&!round.setupPlacementComplete}
 const KITCHEN_TIP={goal:'Move your counters',text:'Drag them between shifts'};
@@ -418,16 +420,27 @@ function captureMouseLook(){
  // Prefer native capture; retain click-to-look when the browser rejects it.
  try{const request=canvas.requestPointerLock();request?.catch(()=>{if(mouseLook.pending)failMouseLook()})}catch{failMouseLook()}
 }
+// Mouse look: slower than before and eased. Mouse motion queues a turn that the camera catches up to over ~0.1s, which smooths out jittery mouse input without feeling floaty.
+const MOUSE_LOOK_SENSITIVITY=.0024,MOUSE_LOOK_CATCH_UP=22,lookPending={x:0,y:0};
+function queueLook(dx,dy){lookPending.x+=dx*MOUSE_LOOK_SENSITIVITY;lookPending.y+=dy*MOUSE_LOOK_SENSITIVITY}
+function tickLookSmoothing(dt){
+ if(!canMouseLook()){lookPending.x=lookPending.y=0;return}
+ if(!lookPending.x&&!lookPending.y)return;
+ const k=1-Math.exp(-dt*MOUSE_LOOK_CATCH_UP),x=lookPending.x*k,y=lookPending.y*k;
+ lookPending.x-=x;lookPending.y-=y;
+ if(Math.abs(lookPending.x)<1e-5&&Math.abs(lookPending.y)<1e-5){lookBy(x+lookPending.x,y+lookPending.y,1);lookPending.x=lookPending.y=0}else lookBy(x,y,1);
+}
 function lookBy(dx,dy,sensitivity=.0025){firstPerson.yaw-=dx*sensitivity;firstPerson.pitch=THREE.MathUtils.clamp(firstPerson.pitch-dy*sensitivity,-1.15,.8);player.angle=firstPerson.yaw+Math.PI}
 document.addEventListener('mousemove',e=>{
  if(!canMouseLook())return;
- if(mouseLook.active&&document.pointerLockElement===canvas){lookBy(e.movementX,e.movementY,.00375);return}
+ if(mouseLook.active&&document.pointerLockElement===canvas){queueLook(e.movementX,e.movementY);return}
  if(mouseLook.fallback&&e.target===canvas){
-  if(mouseLook.x!==null)lookBy(e.clientX-mouseLook.x,e.clientY-mouseLook.y,.00375);
+  if(mouseLook.x!==null)queueLook(e.clientX-mouseLook.x,e.clientY-mouseLook.y);
   mouseLook.x=e.clientX;mouseLook.y=e.clientY;
  }else if(mouseLook.fallback){mouseLook.x=mouseLook.y=null}
 });
 function tickCursorLook(dt){
+ tickLookSmoothing(dt);
  if(!mouseLook.fallback||!canMouseLook()||mouseLook.x===null)return;
  const r=canvas.getBoundingClientRect(),edge=32;
  const turn=(value,min,max)=>value<min+edge?-(1-(value-min)/edge):value>max-edge?1-(max-value)/edge:0;
@@ -770,6 +783,13 @@ function updateOrderBubble(bubble,person,model,{next=false,hidden=false}={}){
  const rect=canvas.getBoundingClientRect(),margin=bubble.offsetWidth/2+12;
  bubble.style.left=(rect.left+Math.max(margin,Math.min(rect.width-margin,(point.x+1)*rect.width/2)))+'px';bubble.style.top=(rect.top+Math.max(118,(1-point.y)*rect.height/2))+'px';
 }
+// auds: bottom-right ticket rail so you always know what to make now and next, even facing the kitchen.
+const orderRail=createOrderRail({drinkArt:orderDrinkArt,sound:kind=>cafeAudio.orderTicket(kind)});
+function updateOrderRail(){
+ const person=customers.people[customers.active],up=customers.upcoming,order=p=>p?.items??(p?.order?[p.order]:null);
+ const nowItems=person&&['arriving','waiting'].includes(person.phase)?order(person):null,mood=nowItems?customerMood(person):null,nextItems=order(up);
+ orderRail.update(nowItems?{person,items:nowItems,fill:mood.remaining/mood.patience,mood:mood.range}:null,nextItems?{person:up,items:nextItems}:null,{hidden:edit.active||!!phone?.active||!!shop?.active||!!catCustomisation?.active||!!pauseMenu?.active||!!shiftSummary?.active});
+}
 const angryBadges=customers.people.map(()=>{const el=document.createElement('div');el.className='customer-angry';el.textContent='😠';el.hidden=true;document.body.append(el);return el});
 let displayedMoney=0,payingCustomer=0;
 function updateMoney(){const badge=$('moneyGain');badge.hidden=edit.active||round.phase!=='playing';if(customers.money!==displayedMoney){const gain=customers.money-displayedMoney;displayedMoney=customers.money;payingCustomer=customers.paidBy;$('moneyAmount').textContent='$'+displayedMoney.toLocaleString('en-AU');badge.textContent='+$'+gain;badge.getAnimations().forEach(animation=>animation.cancel());badge.animate([{opacity:1,transform:'translate(-50%,-100%)'},{opacity:0,transform:'translate(-50%,calc(-100% - 24px))'}],{duration:1400,easing:'ease-out',fill:'forwards'});}const model=customerModels[payingCustomer].model,v=new THREE.Vector3(model.position.x,2.56,model.position.z).project(camera);if(inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1)){badge.hidden=true;return}badge.style.left=Math.max(90,Math.min(viewport.width-90,(v.x+1)*viewport.width/2))+'px';badge.style.top=(Math.max(65,(1-v.y)*innerHeight/2)-55)+'px';}
@@ -797,7 +817,7 @@ function updateStaff(dt){
  }
 }
 
-function updateCustomers(dt){if(round.phase!=='playing'){nextOrderBubble.hidden=true;customerModels.forEach(c=>c.model.visible=false);angryBadges.forEach(el=>el.hidden=true);$('customerOrder').hidden=true;return}
+function updateCustomers(dt){if(round.phase!=='playing'){orderRail.clear();nextOrderBubble.hidden=true;customerModels.forEach(c=>c.model.visible=false);angryBadges.forEach(el=>el.hidden=true);$('customerOrder').hidden=true;return}
  const firstQueued=customers.people.findIndex(p=>p.phase==='queued'),sipSpot=i=>[upgrades.gardenSeating?outdoor.minX+.70:-6.65,-1.8+i*.95];
  const routes=customers.people.map((p,i)=>customerRoute(p,i,{laneX:CUSTOMER_LANE_X,sipSpot}));
  // The next customer only steps up to the start spot once the one in front has walked clear of it.
@@ -811,6 +831,7 @@ function updateCustomers(dt){if(round.phase!=='playing'){nextOrderBubble.hidden=
  for(let i=0;i<angryBadges.length;i++){const el=angryBadges[i];el.hidden=edit.active||customers.people[i].phase!=='angry';if(!el.hidden){const model=customerModels[i].model,v=new THREE.Vector3(model.position.x,inFirstPerson()?2.05:2.68,model.position.z).project(camera);el.hidden=inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1);el.style.left=((v.x+1)*viewport.width/2)+'px';el.style.top=((1-v.y)*innerHeight/2)+'px'}}
  updateOrderBubble(orderBadge,customers.people[customers.active],customerModels[customers.active]?.model,{hidden:edit.active||customers.active<0});
  updateWrongOrder();
+ updateOrderRail();
  updatePatienceTip();}
 // auds: a wrong drink on the window makes the rat squeak and shake, and the wrong cup in the bubble gets a red outline (no text).
 const wrongWatch=createWrongOrderWatch(),wrongShow={index:-1,until:0,timer:0};
@@ -950,7 +971,7 @@ function initialiseMultiplayer(){
 
 function showShiftSummary(){clearInput();if(document.pointerLockElement)document.exitPointerLock();shiftSummary.show(round,customers)}
 // Unlocks are celebrated, placed, and only then followed by the Upgrades screen.
-shiftSummary=createShiftSummary({onOK:()=>{if(!matchaUnlock?.show(round))openUpgradeShop()},onTally:(step,kind)=>cafeAudio.tallyPop(step,kind),onGoal:()=>cafeAudio.goalDone(),createCelebration:options=>createHiringCelebration({...options,getSpecies:()=>'cat',portrait:person=>catPortrait(person.look,'cat')}),getPlayer:()=>({name:'You',look:catCustomisation.look})});
+shiftSummary=createShiftSummary({onOK:()=>{if(!matchaUnlock?.show(round))openUpgradeShop()},getCafeName:()=>cafeName,onTally:(step,kind)=>cafeAudio.tallyPop(step,kind),onGoal:()=>cafeAudio.goalDone(),createCelebration:options=>createHiringCelebration({...options,getSpecies:()=>'cat',portrait:person=>catPortrait(person.look,'cat')}),getPlayer:()=>({name:'You',look:catCustomisation.look})});
 matchaUnlock=createMatchaUnlock({ownsMachine:id=>!!countertops.machineUnlocks?.[id]||layout.some(p=>p.kind===id)||countertops.stations.some(m=>(m.type??m.id)===id),portrait:id=>upgradePortrait({id}),onCelebrate:()=>{clearInput();if(document.pointerLockElement)document.exitPointerLock();cafeAudio.purchase()},
  onDone:()=>afterUnlock({pendingItems:multiplayer?.role==='guest'?0:inventoryItems(layout,countertops).length,startPlacing:()=>{placementReturn.start();setArrange(true);updateInventory()},openUpgrades:openUpgradeShop})});
 phone=createPhone({savedState:savedGame?.phone,getState:()=>({round,money:customers.money,members:staffMembers(countertops),candidates:recruitCandidates(countertops,round),hiredThisShift:countertops.staff?.hiredRound===countertops.staff?.shortlistRound,recruitmentDone:countertops.staff?.hiredRound===countertops.staff?.shortlistRound||countertops.staff?.selectionRound===countertops.staff?.shortlistRound,stations:[...staffStations(countertops),...staffStations(countertops,'server'),...staffStations(countertops,'washer')],busy:!gameStarted||!!shiftSummary?.active||!!matchaUnlock?.active||placementReturn.pending||!!saveMenu?.active||(multiplayer?.role==='guest'&&!multiplayer.connected)||!!shop?.active||!!catCustomisation?.active||!!multiplayer?.active||!!pauseMenu?.active||stationCloseups.active}),portrait:person=>catPortrait(staffLook(person),staffSpecies(person)),onPause:()=>{clearInput();if(document.pointerLockElement)document.exitPointerLock()},onRing:()=>cafeAudio.phoneRing(),onStopRing:()=>cafeAudio.stopPhoneRing(),onSpeak:i=>cafeAudio.cloverSpeak(i),onStopSpeaking:()=>cafeAudio.stopCloverSpeech(),onJob:(id,machineId)=>planningCommand({command:'assign-barista',id,machineId}),onStartShift:()=>beginRound(true),onSkip:()=>planningCommand({command:'skip-recruitment'}),createProfilePose:options=>createStaffPose({...options,getLook:staffLook,portrait:person=>catPortrait(staffLook(person),staffSpecies(person))}),createCelebration:options=>createHiringCelebration({...options,getLook:staffLook,portrait:person=>catPortrait(staffLook(person),staffSpecies(person)),profile:false}),onHire:(candidateId,machineId)=>planningCommand({command:'hire-barista',candidateId,machineId}),onRemove:id=>planningCommand({command:'remove-staff',id}),onSitOut:(id,sittingOut)=>planningCommand({command:'sit-out-staff',id,sittingOut}),onDone:()=>planningCommand({command:'confirm-staff'})});
