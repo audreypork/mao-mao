@@ -10,8 +10,8 @@ export function firstMilkOrder(kitchen){
 export function milkLessonPaused(kitchen,customers){
  const lesson=kitchen.milkLesson;if(!lesson||lesson.complete)return false;
  const customer=customers.people[0];
- if(customer?.order==='latte'&&customer.phase==='waiting')lesson.started=true;
- if(lesson.started&&customer?.phase!=='waiting'){lesson.complete=true;return false}
+ if(customer?.order==='latte'&&['arriving','waiting'].includes(customer.phase))lesson.started=true;
+ if(lesson.started&&!['arriving','waiting'].includes(customer?.phase)){lesson.complete=true;return false}
  return !!lesson.started;
 }
 export function milkLessonHint(kitchen,{near=null,fridgeOpen=false,extraHeld=null}={}){

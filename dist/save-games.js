@@ -2,7 +2,7 @@ import {completedShifts} from './shifts.js?v=barista-handoff1';
 import {migrateFridgeSave} from './fridge.js?v=machine-rewards1';
 import {migrateMachines,validMachines} from './machines.js?v=machine-rewards1';
 import {restartRound} from './rounds.js?v=tester3';
-import {initialCustomers} from './customers.js?v=staff-access1';
+import {initialCustomers} from './customers.js?v=staff-access3';
 export const SAVE_SLOTS=3;
 const PREFIX='purr-game-v1-';
 const copy=value=>JSON.parse(JSON.stringify(value));

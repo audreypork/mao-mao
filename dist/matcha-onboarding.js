@@ -36,8 +36,8 @@ export function firstMatchaOrder(kitchen){
 export function matchaLessonPaused(kitchen,customers){
  const lesson=kitchen.matchaLesson;if(!lesson||lesson.complete)return false;
  const customer=customers.people[0];
- if(customer?.order===lessonDrink(lesson)&&customer.phase==='waiting')lesson.started=true;
- if(lesson.started&&customer?.phase!=='waiting'){lesson.complete=true;return false}
+ if(customer?.order===lessonDrink(lesson)&&['arriving','waiting'].includes(customer.phase))lesson.started=true;
+ if(lesson.started&&!['arriving','waiting'].includes(customer?.phase)){lesson.complete=true;return false}
  return !!lesson.started;
 }
 const matchaPreps=kitchen=>kitchen.machineVersion?kitchen.stations.filter(m=>m.type==='matcha').flatMap(m=>m.slots.map(s=>s.production)).filter(Boolean):[kitchen.matcha].filter(Boolean);
