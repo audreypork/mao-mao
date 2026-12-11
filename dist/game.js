@@ -38,7 +38,7 @@ let saveMenu=null,gameStarted=false,changingGame=false;
 import {isDrink,isHotDrink,drinkColor,drinkName} from './drinks.js?v=matcha-heart2';
 import {tickAutoMatcha} from './matcha.js?v=barista-handoff1';
 import {createWrongOrderWatch} from './wrong-order.js?v=3';
-import {matchaLessonHint,matchaLessonPaused} from './matcha-onboarding.js?v=6';
+import {matchaLessonHint,matchaLessonPaused} from './matcha-onboarding.js?v=dirty-later1';
 import {milkLessonHint,milkLessonPaused} from './milk-onboarding.js?v=get-coffee1';
 import {createPauseMenu,createAudioSliders,createKeyBindings} from './pause-menu.js?v=keys1';
 import {canonicalKey,keyText,keyFor,moveLabel,actionLabel,keyLabel,onKeysChange} from './controls.js?v=keys1';

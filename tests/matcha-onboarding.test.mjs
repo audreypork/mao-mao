@@ -44,13 +44,16 @@ test('matcha drinks arrive one per shift: matcha latte, then plain matcha, then 
  assert.equal(lessonGoal(s),'Make a plain matcha');
  s.held='matcha';assert.equal(matchaLessonHint(s).text,'Walk to Rat','plain matcha skips the milk');s.held=null;
  finishLesson(s,customers);assert.ok(menu().has('matcha')&&!menu().has('dirty-matcha-latte'));
- customers=initialCustomers(s,8);assert.equal(customers.people[0].order,'dirty-matcha-latte');tickCustomers(customers,s,1.7);matchaLessonPaused(s,customers);
+ // auds (Dec 11): no dirty matcha latte until the automatic whisk upgrade is bought.
+ assert.notEqual(initialCustomers(s,8).people[0].order,'dirty-matcha-latte');assert.ok(!menu().has('dirty-matcha-latte'));
+ s.upgrades.matchaAuto=true;
+ customers=initialCustomers(s,9);assert.equal(customers.people[0].order,'dirty-matcha-latte');tickCustomers(customers,s,1.7);matchaLessonPaused(s,customers);
  assert.equal(lessonGoal(s),'Make a dirty matcha latte');
  finishLesson(s,customers);assert.ok(menu().has('dirty-matcha-latte'));
- assert.equal(initialCustomers(s,9).people[0].order==='dirty-matcha-latte'&&!s.matchaLesson.complete,false,'no more matcha lessons');
+ assert.equal(initialCustomers(s,10).people[0].order==='dirty-matcha-latte'&&!s.matchaLesson.complete,false,'no more matcha lessons');
 });
 test('dirty matcha latte lesson: make the matcha latte, then add coffee at the coffee machine',()=>{
- const s=kitchen();s.upgrades.coffee=1;s.matchaLesson={drink:'matcha',complete:true,learned:['matcha-latte']};
+ const s=kitchen();s.upgrades.coffee=1;s.upgrades.matchaAuto=true;s.matchaLesson={drink:'matcha',complete:true,learned:['matcha-latte']};
  const customers=initialCustomers(s,8);assert.equal(customers.people[0].order,'dirty-matcha-latte');tickCustomers(customers,s,1.7);matchaLessonPaused(s,customers);
  s.held='matcha-latte';assert.deepEqual(matchaLessonHint(s),{target:'coffee',canInteract:true,text:'Walk to coffee machine'});
  assert.equal(matchaLessonHint(s,{near:'coffee'}).text,'Press F to add coffee');
