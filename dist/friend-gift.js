@@ -2,7 +2,6 @@ import {unlockedByProfit} from './progression.js?v=goals15';
 import {syncFridgeState} from './fridge.js?v=machine-rewards1';
 // Equipment unlocks use best completed-shift profit, independent of day count.
 export function fridgeGiftEligible(round){return !!round&&unlockedByProfit(round,'fridge')}
-export function canCallClover(round,unlocked=false){return ['ready','finished'].includes(round?.phase)&&(unlocked||fridgeGiftEligible(round))}
 // Host-authoritative and idempotent, including simultaneous co-op acceptance.
 export function deliverFriendFridge(layout,round,kitchen){
  if(layout.some(piece=>piece.kind==='fridge')){round.fridgeGiftClaimed=true;if(kitchen)syncFridgeState(kitchen,layout);return{ok:true,delivered:false}}
