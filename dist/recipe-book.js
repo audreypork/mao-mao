@@ -67,8 +67,8 @@ export function createRecipeBook({getKitchen,drinkPicture,stationPicture,drinkNa
    const name=document.createElement('span');name.textContent=entry.unlocked?drinkName(entry.kind):'???';
    if(!entry.unlocked)tile.setAttribute('aria-label','Not unlocked yet');
    tile.append(img,name);
-   // A just-unlocked drink: flips from ??? to the real cup with a confetti pop and a + (auds).
-   if(fresh.has(entry.kind)){const plus=document.createElement('i');plus.className='recipe-new';plus.setAttribute('aria-hidden','true');tile.append(plus);if(pop){const burst=document.createElement('b');burst.className='recipe-confetti';burst.setAttribute('aria-hidden','true');burst.innerHTML=Array.from({length:14},(_,i)=>`<i style="--a:${i*360/14}deg;--d:${48+(i*29)%34}px;--c:${['#e6b557','#d7806d','#85a76f','#89b8c0','#be94bd'][i%5]};--delay:${order*.6+.95}s"></i>`).join('');tile.style.setProperty('--delay',(order*.6+.6)+'s');{const real=name.textContent,wait=(order*.6+1.25)*1000;name.textContent='???';setTimeout(()=>{if(name.isConnected)name.textContent=real},matchMedia('(prefers-reduced-motion: reduce)').matches?0:wait)}order++;tile.append(burst)}}
+   // A just-unlocked drink: flips from ??? to the real cup with a confetti pop (auds: no +, it reads like an add button).
+   if(fresh.has(entry.kind)){if(pop){const burst=document.createElement('b');burst.className='recipe-confetti';burst.setAttribute('aria-hidden','true');burst.innerHTML=Array.from({length:14},(_,i)=>`<i style="--a:${i*360/14}deg;--d:${48+(i*29)%34}px;--c:${['#e6b557','#d7806d','#85a76f','#89b8c0','#be94bd'][i%5]};--delay:${order*.6+.95}s"></i>`).join('');tile.style.setProperty('--delay',(order*.6+.6)+'s');{const real=name.textContent,wait=(order*.6+1.25)*1000;name.textContent='???';setTimeout(()=>{if(name.isConnected)name.textContent=real},matchMedia('(prefers-reduced-motion: reduce)').matches?0:wait)}order++;tile.append(burst)}}
    tile.onclick=()=>show(entry.kind);return tile;
   }));
   const entry=entries.find(e=>e.kind===current);if(!entry)return;
