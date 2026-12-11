@@ -111,33 +111,47 @@ export function createHiringCelebration({parent,getLook=person=>person.look,getS
  return{play,stop,dispose};
 }
 
-const smooth=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 // 0 → 1 → 0 over length seconds, eased at both ends.
 const pulse=(t,length)=>t<0||t>length?0:Math.sin(Math.PI*t/length)**2;
 
-/** Profile idle for a recruit (auds picked "look around", Dec 11): a slow tail sway, an ear flick now and then,
- *  and every few seconds the head glances somewhere new (often toward the player) with a soft half-blink. */
+/** Profile idle for a recruit (auds picked "look around", Dec 11; "super robotic" → loosened Dec 12).
+ *  The head follows a springy target (eases out, slightly overshoots, settles) and never sits perfectly still;
+ *  glances are random in size and timing, the ears lag behind the head, the tail sway drifts in speed and size.
+ *  Soft half-blinks happen only as the head starts to move. Body and clothes never move.
+ *  auds (Dec 12): "5 times too fast", so all motion runs at PACE; blinks keep real speed. */
+const PACE=.22;
 export function createProfileIdle(rig,random=Math.random){
  const head=rig.head,tail=rig.tail,ears=(rig.ears??[]).filter(Boolean),setOpen=rig.setExpression?.setOpen;
- const base={hx:head.rotation.x,hy:head.rotation.y,hz:head.rotation.z,tz:tail.rotation.z,ty:tail.rotation.y,ears:ears.map(e=>e.rotation.x)};
- // Glance targets: [yaw, pitch]. Positive yaw turns the face back toward the camera.
- const looks=[[.32,.02],[0,0],[.18,-.08],[-.08,.03],[.3,.06],[0,0]];
- let time=0,from=[0,0],to=[0,0],moveAt=1.4,move=-1,look=0,blink=-1,flick=-1,flickAt=3+random()*3,flickEar=0;
- const BLINK=.38,MOVE=.7;
+ const base={hx:head.rotation.x,hy:head.rotation.y,hz:head.rotation.z,tz:tail.rotation.z,ty:tail.rotation.y,ex:ears.map(e=>e.rotation.x),ez:ears.map(e=>e.rotation.z)};
+ const spring=()=>({x:0,v:0,step(target,dt,k,d){this.v+=((target-this.x)*k-this.v*d)*dt;this.x+=this.v*dt;return this.x}});
+ const yaw=spring(),pitch=spring(),roll=spring(),earSwing=ears.map(()=>spring()),earLift=ears.map(()=>spring());
+ const seed=random()*100;let time=0,next=.8,goal=[.22,0,0],blink=-1,blinkLen=.4,second=-1,tailPhase=random()*6;
+ const between=(a,b)=>a+(b-a)*random();
+ function newGoal(){
+  // Mostly toward the player (positive yaw), sometimes a small look away; the head tilts a touch into the turn.
+  const big=random()<.6,y=big?between(-.12,.38):goal[0]+between(-.1,.1),p=big?between(-.09,.06):goal[1]+between(-.04,.04);
+  goal=[Math.max(-.14,Math.min(.4,y)),p,(y-goal[0])*.25+between(-.05,.05)];
+  if(big&&random()<.8){blink=0;blinkLen=between(.32,.46);second=random()<.2?blinkLen+.12:-1}
+  next=time+(big?between(2,4.6):between(.9,1.8));
+ }
  return{update(dt){
-  dt=Math.max(0,Math.min(dt,.1));time+=dt;
-  // Slow, uneven sway: a happy dog at rest, never a fast wag.
-  const sway=Math.sin(time*2.2)*.16+Math.sin(time*.8+1.1)*.07;
+  const real=Math.max(0,Math.min(dt,.05));dt=real*PACE;time+=dt;
+  if(time>=next)newGoal();
+  // A slow, never-quite-still drift on top of the glance target.
+  const t=time+seed,drift=[Math.sin(t*.53)*.025+Math.sin(t*1.31)*.01,Math.sin(t*.41+2)*.018,Math.sin(t*.37+4)*.03];
+  const hy=yaw.step(goal[0]+drift[0],dt,34,7.5),hx=pitch.step(goal[1]+drift[1],dt,30,7),hz=roll.step(goal[2]+drift[2],dt,22,6);
+  head.rotation.y=base.hy+hy;head.rotation.x=base.hx+hx;head.rotation.z=base.hz+hz;
+  // Floppy ears trail the head a moment, then settle.
+  ears.forEach((ear,i)=>{const side=i===0?-1:1;
+   ear.rotation.z=base.ez[i]+earSwing[i].step(-(yaw.v*.12+roll.v*.25)*side,dt,60,6);
+   ear.rotation.x=base.ex[i]+earLift[i].step(pitch.v*.2-Math.abs(yaw.v)*.04,dt,55,6)});
+  if(blink>=0){blink+=real;const p=blink/blinkLen;let open=p>=1?1:1-.9*Math.sin(Math.PI*p)**1.4;
+   if(second>0&&blink>second){const q=(blink-second)/.3;open=Math.min(open,q>=1?1:1-.7*Math.sin(Math.PI*q)**1.4);if(q>=1)second=-1}
+   setOpen?.(open);if(p>=1&&second<0){blink=-1;setOpen?.(1)}}
+  // Tail: a lazy sway whose speed and size wander, never a metronome.
+  const speed=2.1+Math.sin(t*.23)*.45;tailPhase+=dt*speed;
+  const size=.15+Math.sin(t*.17+1)*.05,sway=Math.sin(tailPhase)*size+Math.sin(tailPhase*.5+1.3)*.05;
   tail.rotation.z=base.tz+sway;tail.rotation.y=base.ty+sway*.4;
-  if(move<0&&time>=moveAt){move=0;from=to;look=(look+1)%looks.length;to=looks[look];blink=0}
-  let yaw=to[0],pitch=to[1];
-  if(move>=0){move+=dt;const k=smooth(move/MOVE);yaw=from[0]+(to[0]-from[0])*k;pitch=from[1]+(to[1]-from[1])*k;if(move>=MOVE){move=-1;moveAt=time+2.6+random()*2.2}}
-  head.rotation.y=base.hy+yaw;head.rotation.x=base.hx+pitch;
-  // Blink only while the head moves, and never fully shut: a stare-and-blink read as scary.
-  if(blink>=0){blink+=dt;const p=blink/BLINK;setOpen?.(p>=1?1:1-.88*Math.sin(Math.PI*p)**1.5);if(p>=1)blink=-1}
-  if(flick<0&&time>=flickAt){flick=0;flickEar=random()<.5?0:1}
-  if(flick>=0){flick+=dt;if(flick>.4){flick=-1;flickAt=time+4+random()*4}}
-  ears.forEach((ear,i)=>{ear.rotation.x=base.ears[i]-(i===flickEar?pulse(flick,.4)*.3:0)});
  }};
 }
 

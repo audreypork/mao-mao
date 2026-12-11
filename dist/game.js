@@ -56,7 +56,7 @@ import {orderDrinkPortrait} from './order-drink-portrait.js?v=order-bubble1';
 import {createOrderRail} from './order-rail.js?v=rail2';
 import {outputArt} from './station-output.js?v=barista-handoff1';
 import {createPhone} from './phone.js?v=polaroid1';
-import {createHiringCelebration,createStaffPose,renderPlayerPaw} from './hiring-celebration.js?v=idle2';
+import {createHiringCelebration,createStaffPose,renderPlayerPaw} from './hiring-celebration.js?v=idle3';
 let phone=null,machinePop=null;
 import {createMatchaUnlock} from './matcha-unlock.js?v=two-step1';
 let matchaUnlock=null,shiftSummary=null;
