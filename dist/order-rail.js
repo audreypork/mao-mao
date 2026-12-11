@@ -42,7 +42,7 @@ export function createOrderRail({drinkArt,sound=()=>{},parent=document.body}){
   let promoted=false,swingDelay=0;
   if((now?.person??null)!==(nowOrder?.person??null)){
    const nextRect=next?.el.getBoundingClientRect();
-   if(now){flyOff(now,animate);if(animate)sound('done');now=null;swingDelay=780}
+   if(now){flyOff(now,animate);if(animate)setTimeout(()=>sound('done'),330);now=null;swingDelay=780}
    if(nowOrder){
     if(next&&next.person===nowOrder.person){now=next;next=null;el.append(now.el);promote(now,nowOrder,animate,nextRect);promoted=true}
     else{now=ticket(nowOrder,'now');el.append(now.el);swingIn(now,NOW_TILT,swingDelay,animate);swingDelay+=200}
