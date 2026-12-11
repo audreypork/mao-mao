@@ -325,3 +325,9 @@
 .simple-catalogue .shop-card button.shop-upgrade:disabled{background:#efe2bd!important;color:#a08452!important}
 /* auds (Dec 11): the three HUD icons (settings, phone, upgrades) share one size and line weight */
 .money-controls :is(#openSettings,#openPhone,#openShop)>svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* auds (Dec 11): the phone (staff) lock badge sits on the corner exactly like the upgrade arrow, glyph centred */
+.money-controls #openPhone .phone-lock{top:-10px;right:-10px;bottom:auto;left:auto;width:28px;height:28px;padding:0;box-sizing:border-box;border-radius:50%;background:#efe5cf;color:#6d6a52;box-shadow:1px 3px 0 #4b3a2a1a;place-items:center}
+.money-controls #openPhone .phone-lock svg{display:block;width:16px;height:16px;margin:0;stroke:none;fill:none}
+.money-controls #openPhone .phone-lock .shackle{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.money-controls #openPhone .phone-lock .body{fill:currentColor}
+.money-controls #openPhone .phone-lock .hole{fill:#efe5cf}
