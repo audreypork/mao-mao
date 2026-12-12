@@ -11,7 +11,7 @@ test('first-person emotes reveal the cat and held cup, then restore the preferre
   const emotes=createEmotes(rig()),parent=()=>({add(item){item.parent=this}});
   const eyeCamera={...parent(),position:vector(),rotation:vector(),updateMatrixWorld(){}},actor=parent();
   const cup={userData:{held:true},position:vector(),rotation:vector()};
-  const context=vm.createContext({firstPerson:{enabled,yaw:.4,pitch:-.18},round:{phase:'playing'},edit:{active:false},emotes,mouseLook:{active:false},eyeCamera,overheadCamera:{},roomEnclosure:{},actor,shadow:{},document:{body:{classList:{toggle(){}}}},player:{x:1,z:2},cupModels:[cup]});
+  const context=vm.createContext({firstPerson:{enabled,yaw:.4,pitch:-.18},round:{phase:'playing'},edit:{active:false},emotes,mouseLook:{active:false},eyeCamera,overheadCamera:{},roomEnclosure:{},actor,shadow:{},document:{body:{classList:{toggle(){}}}},player:{x:1,z:2},cupModels:[cup],timeOfDay:{animating:false,target:'day'}});
   vm.runInContext(source.slice(source.indexOf('function inFirstPerson()'),source.indexOf('const view=')),context);
   const update=()=>vm.runInContext('updateViewMode()',context);
   update();emotes.start(kind);emotes.update(.9);update();

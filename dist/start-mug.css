@@ -26,3 +26,4 @@
 #roundPanel #startRound.ready-to-play:not(:disabled):not(:hover){animation:start-mug-wobble 2.4s ease-in-out infinite}
 @keyframes start-mug-wobble{0%,70%,100%{transform:rotate(-7deg)}78%{transform:rotate(-3deg) translateY(-4px)}86%{transform:rotate(-9deg)}93%{transform:rotate(-6deg)}}
 @media(prefers-reduced-motion:reduce){#roundPanel #startRound,.start-mug-cat{transition:none}#roundPanel #startRound.ready-to-play:not(:disabled){animation:none}}
+body.night-falling #roundPanel{opacity:0;transform:translateY(60px);pointer-events:none;transition:opacity .35s ease,transform .45s cubic-bezier(.5,0,.75,0)}
