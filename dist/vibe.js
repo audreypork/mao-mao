@@ -1,11 +1,10 @@
 // Café "vibe" pass (Dec 12): renders the scene to an offscreen buffer, then one fullscreen
 // shader adds soft contact shadows (depth AO), tone maps, and colour-grades it brighter and
-// juicier. Inspired by bright co-op party games; the café palette itself stays the same.
+// juicier (auds: B shadows, colour toned down so reds/blues don't go fluro). The palette stays the same.
 export const VIBE_PRESETS=Object.freeze({
  off:null,
- pop:{ao:0,aoRadius:0,saturation:1.04,vibrance:.55,contrast:1.12,lift:0,warmth:0,vignette:.1,shadowTint:[0,0,0]},
- soft:{ao:1,aoRadius:30,saturation:1.04,vibrance:.55,contrast:1.12,lift:0,warmth:0,vignette:.1,shadowTint:[-.015,-.005,.04]},
- sunny:{ao:1,aoRadius:30,saturation:1.04,vibrance:.55,contrast:1.1,lift:0,warmth:0,vignette:.1,shadowTint:[-.015,-.005,.04]}
+ gentle:{ao:1,aoRadius:30,saturation:1,vibrance:.22,contrast:1.06,lift:0,warmth:0,vignette:.08,shadowTint:[-.01,-.004,.025]},
+ subtle:{ao:1,aoRadius:30,saturation:1,vibrance:.1,contrast:1.04,lift:0,warmth:0,vignette:.06,shadowTint:[-.008,-.003,.02]}
 });
 
 const vertexShader=`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;

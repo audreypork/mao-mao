@@ -4,6 +4,7 @@ import {createExterminatorVisit,exterminatorDue,forgiveDebt,settleDebt,debtSella
 await fontsReady;
 import {settleTray,swapTrayDrinks,isTrayCup} from './tray.js?v=tray-strict1';
 import {createFrameGate} from './performance-budget.js?v=performance1';
+import {createVibe} from './vibe.js?v=vibe1';
 import {staffSpecies,staffRole} from './staff-roles.js?v=dog-staff1';
 import {staffLook} from './staff-outfit.js?v=staff-outfit1';
 import {COUNTER_TOP,COUNTER_CUP_Y,CABINET_HEIGHT,CABINET_CENTER,CHARACTER_RADIUS,CUSTOMER_LANE_X,clearOfFurniture} from './counter-dimensions.js?v=counter-height2';
@@ -122,6 +123,8 @@ const patienceTip=createPatienceTip({isSeen:()=>!needsGuidance(PATIENCE_TIP_KIND
 const onboardingCompletion=createOnboardingCompletion({notice:$('onboardingComplete'),clock:$('roundClock'),isSeen:()=>!needsGuidance('onboarding-complete'),markSeen:()=>finishGuidance('onboarding-complete')});
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'default'});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.25));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
+// Soft contact shadows + a gentle colour grade on the café view (auds, Dec 12).
+const vibe=createVibe({THREE,renderer,preset:'gentle'});
 const scene=new THREE.Scene();scene.background=new THREE.Color('#e6d3ba');scene.fog=new THREE.Fog('#e6d3ba',35,70);
 const overheadCamera=new THREE.OrthographicCamera(-10,10,10,-10,.1,100);
 const eyeCamera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.04,100);
@@ -344,7 +347,7 @@ resize();window.addEventListener('resize',resize);
 let viewShift=0;
 // auds (Dec 10): the room stays centred while the setup card is open, so the card reads as the thing to use.
 function updateViewShift(){const target=0;viewShift=document.body.classList.contains('inventory-arrival')||Math.abs(target-viewShift)<.5?target:viewShift+(target-viewShift)*.2;if(viewShift>0)overheadCamera.setViewOffset(viewport.width,viewport.height,viewShift,0,viewport.width,viewport.height);else if(overheadCamera.view?.enabled)overheadCamera.clearViewOffset()}
-function renderScene(){if(rendererSizePending){renderer.setSize(viewport.width,viewport.height,false);rendererSizePending=false}if(camera===overheadCamera)updateViewShift();renderer.render(scene,camera)}
+function renderScene(){if(rendererSizePending){renderer.setSize(viewport.width,viewport.height,false);rendererSizePending=false}if(camera===overheadCamera)updateViewShift();vibe.render(scene,camera)}
 new ResizeObserver(resize).observe(canvas);
 const raycaster=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.10),pointer=new THREE.Vector2();let drag=null;
 function floorPoint(clientX,clientY){const r=canvas.getBoundingClientRect();pointer.set((clientX-r.left)/r.width*2-1,-(clientY-r.top)/r.height*2+1);raycaster.setFromCamera(pointer,camera);const point=new THREE.Vector3();return raycaster.ray.intersectPlane(plane,point)}
