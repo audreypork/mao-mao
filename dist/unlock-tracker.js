@@ -1,6 +1,6 @@
 import {PROFIT_UNLOCKS} from './progression.js?v=goals200';
 // Top-centre "level" bar between shifts (auds, Dec 11): small circles for unlocks (a "?" until reached, a check once done),
-// tiny dots for goal-only shifts, a thin green bar for your best profit in one shift. Never shown during a shift.
+// tiny dots for goal-only shifts until reached (then a tick like every finished step), a thin green bar for your best profit in one shift. Never shown during a shift.
 export const TRACKER_STOPS=[
  {at:PROFIT_UNLOCKS.fridge,unlock:'fridge'},{at:30},{at:PROFIT_UNLOCKS.matcha,unlock:'matcha'},{at:75},
  {at:PROFIT_UNLOCKS.hiring,unlock:'hiring'},{at:PROFIT_UNLOCKS.ice,unlock:'ice'},{at:150,unlock:'mystery'},{at:200,unlock:'mystery'}
@@ -21,7 +21,7 @@ export function createUnlockTracker({stops=TRACKER_STOPS,doc=globalThis.document
   fill.style.width=(Math.max(0,pos)/(stops.length-1)*100)+'%';
   const states=statesAt(pos,stops);
   nodes.forEach(({node,dot},i)=>{const state=states[i];if(node.dataset.state===state)return;const popped=node.dataset.state&&state==='done';node.dataset.state=state;
-   dot.innerHTML=state==='done'&&stops[i].unlock?CHECK:stops[i].unlock?'?':'';
+   dot.innerHTML=state==='done'?CHECK:stops[i].unlock?'?':'';
    if(popped)node.animate?.([{transform:'scale(1)'},{transform:'scale(1.6)'},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.34,1.56,.64,1)'})});
   const next=stops.find((s,i)=>s.unlock&&i>pos+1e-6);root.setAttribute('aria-label',next?'Next unlock at $'+next.at:'Every unlock reached');
  };
