@@ -81,11 +81,11 @@ window.maoOpening={
 play.addEventListener('click',()=>{
   if(leaving||play.disabled||!window.maoOpening.onPlay)return;
   leaving=true;
+  const go=()=>{stopScene();screen.close();screen.hidden=true;window.maoOpening.onPlay()};
+  // The coffee-cup wipe (cup-wipe.js) carries the player from the menu into naming their café.
+  if(window.maoCupWipe){window.maoCupWipe(go,{at:'.cafe-naming-sign'});return}
   screen.classList.add('is-leaving');
-  setTimeout(()=>{
-    stopScene();screen.close();screen.hidden=true;
-    window.maoOpening.onPlay();
-  },matchMedia('(prefers-reduced-motion: reduce)').matches?0:350);
+  setTimeout(go,matchMedia('(prefers-reduced-motion: reduce)').matches?0:350);
 });
 retry.addEventListener('click',()=>location.reload());
 

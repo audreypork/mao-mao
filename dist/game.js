@@ -1,4 +1,5 @@
 import {applyCanvasFont,fontsReady} from './fonts.js?v=fonts1';
+import './cup-wipe.js?v=cup1';
 import {cash} from './money-format.js?v=ext1';
 import {createExterminatorVisit,exterminatorDue,forgiveDebt,settleDebt,debtSellables} from './exterminator.js?v=ext5';
 await fontsReady;
@@ -79,7 +80,7 @@ import {createMultiplayer} from './multiplayer.js?v=tray-cups1-solo1';
 import {MULTIPLAYER_ENABLED} from './features.js?v=solo1';
 import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease,recoverHeldItem} from './multiplayer-state.js?v=tray-cups1';
 import {useStation} from './station-actions.js?v=rat-cleanup1';
-import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser11';
+import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser12';
 let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
 import {createEmotes} from './emotes.js?v=flop-fix2';
 import {createIdle} from './idle.js?v=idle2';
@@ -97,9 +98,9 @@ import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=n
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=goals200';
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS,assignTray,settleTrayOwner} from './upgrades.js?v=tray2';
 import {createShop} from './shop.js?v=tray2';
-import {createCatCustomisation} from './cat-customisation.js?v=cat-customiser11';
-import {createCafeNaming,cleanCafeName} from './cafe-name.js?v=cafe-name13';
-let cafeName=cleanCafeName(savedGame?.cafeName).trim();const cafeNaming=createCafeNaming({onCancel:()=>{gameStarted=false;clearInput();window.maoOpening.show()}});
+import {createCatCustomisation} from './cat-customisation.js?v=cat-customiser12';
+import {createCafeNaming,cleanCafeName} from './cafe-name.js?v=cafe-name14';
+let cafeName=cleanCafeName(savedGame?.cafeName).trim();const cafeNaming=createCafeNaming({onCancel:()=>{gameStarted=false;clearInput();window.maoOpening.show()},catPoint:()=>catCustomisation?.catPoint()});
 let catCustomisation=null,touchControls=null;
 const upgrades={...initialUpgrades(),...savedGame?.upgrades};let shop=null,dashRemaining=0,dashCooldown=0,dashX=0,dashZ=0;
 const round=savedGame?.round??initialRound();round.target=earningsTarget(round.number||1);round.remaining=Math.min(90,round.remaining);

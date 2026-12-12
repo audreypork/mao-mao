@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {staffSpecies} from './staff-roles.js?v=dog-staff1';
 import {createCatBarista,createDogBarista} from './character-art.js?v=blink-open2';
-import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser11';
+import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser12';
 import {createCupShell} from './cup-model.js?v=mystery-cup1';
 import {createCupContents} from './cup-contents.js?v=barista-handoff1';
 

@@ -92,7 +92,7 @@ function createSign(host){
  return{draw,indexAt,nudge(){nudgeAt=performance.now()},dispose(){cancelAnimationFrame(frame);renderer.dispose();texture.dispose();for(const m of Object.values(mats))m.dispose();renderer.domElement.remove()}};
 }
 
-export function createCafeNaming({onCancel=null}={}){
+export function createCafeNaming({onCancel=null,catPoint}={}){
  const dialog=document.createElement('dialog');dialog.className='cafe-naming';dialog.setAttribute('aria-labelledby','cafe-naming-title');
  dialog.innerHTML='<h2 id="cafe-naming-title">Name your café</h2><label class="cafe-naming-sign"><span class="sr-only">Café name</span><div class="cafe-naming-scene" aria-hidden="true"></div><input type="text" autocomplete="off" spellcheck="false" maxlength="'+CAFE_NAME_LIMIT+'"></label><button type="button" class="cafe-naming-start">Start</button>';
  const input=dialog.querySelector('input'),start=dialog.querySelector('.cafe-naming-start'),host=dialog.querySelector('.cafe-naming-scene');
@@ -121,7 +121,7 @@ export function createCafeNaming({onCancel=null}={}){
     signArea.ondblclick=event=>{event.preventDefault();input.select();wake()};
     signArea.onclick=event=>event.preventDefault();
     fontsReady.then(refresh);refresh();input.focus();
-    const finish=()=>{if(!validCafeName(input.value)){sign?.nudge();input.focus({preventScroll:true});return}const name=cleanCafeName(input.value).trim();clearInterval(timer);document.removeEventListener('selectionchange',onSelection);close();resolve(name)};
+    const finish=()=>{if(!validCafeName(input.value)){sign?.nudge();input.focus({preventScroll:true});return}const name=cleanCafeName(input.value).trim();clearInterval(timer);document.removeEventListener('selectionchange',onSelection);start.disabled=true;const go=()=>{close();resolve(name)};if(window.maoCupWipe)window.maoCupWipe(go,{at:catPoint});else go()};
     // Esc leaves naming for the main menu; the café is not made yet, so nothing is lost.
     const close=()=>{clearInterval(timer);document.removeEventListener('selectionchange',onSelection);sign?.dispose();dialog.close();dialog.remove()};
     const cancel=event=>{event.preventDefault();if(!onCancel||!dialog.open)return;close();onCancel()};
