@@ -23,3 +23,13 @@ test('start transition stays snappy',()=>{
  const total=DAYLIGHT_TIMING.toNight+DAYLIGHT_TIMING.hold+DAYLIGHT_TIMING.toDay;
  assert.ok(total>=1500&&total<=2500,total);
 });
+
+test('the sun crosses the sky during a shift and the light dims only slightly',async()=>{
+ const {shiftDaylight,sunPath,SHIFT_DIMMING}=await import('../dist/daylight.js');
+ const start=shiftDaylight(0),end=shiftDaylight(1);
+ assert.ok(Math.abs(start.sunPos[0]-DAYLIGHT_PRESETS.day.sunPos[0])<.01&&Math.abs(start.sunPos[1]-DAYLIGHT_PRESETS.day.sunPos[1])<.01);
+ assert.ok(end.sunPos[0]<start.sunPos[0]-7,'sun moves right to left');
+ assert.ok(end.hemi<start.hemi&&end.hemi>DAYLIGHT_PRESETS.sunset.hemi);
+ assert.ok(SHIFT_DIMMING<=.4);
+ assert.deepEqual(sunPath(1).map(v=>+v.toFixed(3)),DAYLIGHT_PRESETS.sunset.sunPos,'path ends where the sunset sun sits');
+});

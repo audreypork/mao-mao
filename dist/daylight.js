@@ -1,7 +1,7 @@
 // Time of day for the café scene (auds, Dec 12): a finished shift turns the café to sunset,
 // and pressing Start dips quickly into night before the next shift opens in daylight.
 export const DAYLIGHT_PRESETS=Object.freeze({
- day:{background:'#e6d3ba',sky:'#fff5da',ground:'#9d7960',hemi:2.4,sun:'#fff2cf',sunPower:4,sunPos:[-3,12,7],fill:'#d5e5dc',fillPower:1.2,exposure:1.35,lamp:0,windowTint:'#ffffff',groundTint:'#e6d3ba'},
+ day:{background:'#e6d3ba',sky:'#fff5da',ground:'#9d7960',hemi:2.4,sun:'#fff2cf',sunPower:4,sunPos:[3,9.73,7],fill:'#d5e5dc',fillPower:1.2,exposure:1.35,lamp:0,windowTint:'#ffffff',groundTint:'#e6d3ba'},
  sunset:{background:'#efae86',sky:'#ffd0a0',ground:'#8d5f56',hemi:2.05,sun:'#ffa262',sunPower:4.2,sunPos:[-11,5,5],fill:'#c79fc6',fillPower:1.1,exposure:1.32,lamp:1.2,windowTint:'#ffb48c',groundTint:'#e6c2a2'},
  night:{background:'#161c36',sky:'#7c8bd0',ground:'#2a2438',hemi:.8,sun:'#9fb0ff',sunPower:.9,sunPos:[6,11,-4],fill:'#5c6cb0',fillPower:.4,exposure:1.0,lamp:7,windowTint:'#262d5c',groundTint:'#55526e'}
 });
@@ -16,6 +16,15 @@ export function mixDaylight(a,b,t){
  t=Math.max(0,Math.min(1,t));const out={};
  for(const key of Object.keys(a)){const from=a[key],to=b[key];out[key]=typeof from==='number'?lerp(from,to,t):Array.isArray(from)?from.map((v,i)=>lerp(v,to[i],t)):mixColor(from,to,t)}
  return out;
+}
+// During a shift the sun crosses the sky (shadows sweep from right to left) and the light
+// warms and dims a little, so the shift's end sunset feels like the end of the afternoon (auds, Dec 12).
+export const SHIFT_DIMMING=.3;
+export function sunPath(t){t=Math.max(0,Math.min(1,t));return[lerp(3,-11,t),5+5.5*Math.sin(Math.PI*(.33+.67*t)),lerp(7,5,t)]}
+export function shiftDaylight(progress){
+ progress=Math.max(0,Math.min(1,progress));
+ const p=mixDaylight(DAYLIGHT_PRESETS.day,DAYLIGHT_PRESETS.sunset,SHIFT_DIMMING*Math.pow(progress,1.4));
+ return{...p,sunPos:sunPath(progress*.8),lamp:0};
 }
 // Between shifts the café sits at sunset once at least one shift is done; the very first setup is daytime.
 export function restingDaylight(phase,shiftsDone){return phase!=='playing'&&shiftsDone>0?'sunset':'day'}
@@ -40,6 +49,8 @@ export function createDaylight({THREE,scene,renderer,hemi,sun,fill,lampAt,now=()
   // Where the light is heading (the mode it will settle on).
   get target(){return queue.at(-1)?.name??tween?.name??mode},
   set,update,
+  // Follow the shift clock while nothing else is animating (0 = shift start, 1 = shift end).
+  follow(progress){if(tween||mode!=='day')return;current=shiftDaylight(progress);apply(current)},
   // Unlit things (the sky behind the window) get tinted instead of lit.
   // The big backdrop floor outside the café shifts colour with the sky.
   ground(material){grounds.push(material);material.color.set(current.groundTint)},
