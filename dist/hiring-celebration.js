@@ -32,7 +32,9 @@ export function createHiringCelebration({parent,getLook=person=>person.look,getS
  function stop(){active=false;done=null;release();stage.hidden=true;stage.classList.remove('is-playing','is-settled','is-reduced');fallback.hidden=true;fallback.removeAttribute('src');}
  function resize(){
   if(!active||!renderer)return;
-  const rect=stage.getBoundingClientRect(),width=rect.width||300,height=rect.height||300;
+  // Layout size, not getBoundingClientRect: the phone is tilted in 3D and floats, so its on-screen box
+  // is a skewed, changing shape. Measuring that stretched the dog and shifted it between frames.
+  const width=stage.clientWidth||300,height=stage.clientHeight||300;
   renderer.setSize(width,height,false);camera.aspect=width/height;
   camera.position.set(0,1.2,Math.max(3.55,3.1/camera.aspect));camera.lookAt(0,.92,0);camera.updateProjectionMatrix();
   renderer.render(scene,camera);
@@ -86,8 +88,12 @@ export function createHiringCelebration({parent,getLook=person=>person.look,getS
   stage.setAttribute('aria-label',`${person.name||'Your new teammate'} in a full-body standing pose.`);
   stage.classList.add(reducedMotion?'is-reduced':'is-playing');
   try{setup(person,prop);rig?.setExpression(expression)}catch{release();fallbackPortrait(person)}
-  pose(reducedMotion?1:0,reducedMotion);if(renderer)renderer.render(scene,camera);
-  if(reducedMotion){complete();if(idle&&renderer)idleLoop();return;}
+  pose(reducedMotion?1:0,reducedMotion);
+  // Profile idle: put the dog in its idle stance before the first frame is drawn, so it doesn't
+  // appear facing front and then snap round a frame later (auds, Dec 12).
+  const idler=reducedMotion&&idle&&rig?startIdle():null;
+  if(renderer)renderer.render(scene,camera);
+  if(reducedMotion){complete();if(idler&&renderer)idleLoop(idler);return;}
   const start=performance.now();
   const draw=now=>{
    if(!active)return;const progress=clamp((now-start)/DURATION);pose(progress);
@@ -98,10 +104,9 @@ export function createHiringCelebration({parent,getLook=person=>person.look,getS
  }
  // Profile idle (auds, Dec 11): no breathing, nothing on the body or clothes moves.
  // A slow tail sway plus small head moves so the recruit never stares fixed in one direction.
- function idleLoop(){
+ function startIdle(){rig.model.rotation.y=-.5;const idle=createProfileIdle(rig);idle.update(0);return idle}
+ function idleLoop(idle){
   let last=performance.now();
-  rig.model.rotation.y=-.5;
-  const idle=createProfileIdle(rig);
   const draw=now=>{if(!active||!rig)return;const dt=(now-last)/1000;last=now;
    idle.update(dt);
    if(renderer)renderer.render(scene,camera);raf=requestAnimationFrame(draw)};
@@ -124,7 +129,8 @@ export function createProfileIdle(rig,random=Math.random){
  const head=rig.head,tail=rig.tail,ears=(rig.ears??[]).filter(Boolean),setOpen=rig.setExpression?.setOpen;
  const base={hx:head.rotation.x,hy:head.rotation.y,hz:head.rotation.z,tz:tail.rotation.z,ty:tail.rotation.y,ex:ears.map(e=>e.rotation.x),ez:ears.map(e=>e.rotation.z)};
  const spring=()=>({x:0,v:0,step(target,dt,k,d){this.v+=((target-this.x)*k-this.v*d)*dt;this.x+=this.v*dt;return this.x}});
- const yaw=spring(),pitch=spring(),roll=spring();pitch.x=-.065;const earSwing=ears.map(()=>spring()),earLift=ears.map(()=>spring());
+ // Start already looking at the first glance target, so the head doesn't swing in when the profile opens.
+ const yaw=spring(),pitch=spring(),roll=spring();yaw.x=.22;pitch.x=-.065;const earSwing=ears.map(()=>spring()),earLift=ears.map(()=>spring());
  const seed=random()*100;let time=0,next=.6*PACE,goal=[.22,-.065,0],blink=-1,blinkLen=.4,second=-1,tailPhase=random()*6;
  const between=(a,b)=>a+(b-a)*random();
  function newGoal(){
