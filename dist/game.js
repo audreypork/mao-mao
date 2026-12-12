@@ -2,7 +2,7 @@ import {applyCanvasFont,fontsReady} from './fonts.js?v=fonts1';
 import {cash} from './money-format.js?v=ext1';
 import {createExterminatorVisit,exterminatorDue,forgiveDebt,settleDebt,debtSellables} from './exterminator.js?v=ext5';
 await fontsReady;
-import {settleTray,swapTrayDrinks,isTrayCup} from './tray.js?v=tray-cups1';
+import {settleTray,swapTrayDrinks,isTrayCup} from './tray.js?v=tray-park1';
 import {createFrameGate} from './performance-budget.js?v=performance1';
 import {staffSpecies,staffRole} from './staff-roles.js?v=dog-staff1';
 import {staffLook} from './staff-outfit.js?v=staff-outfit1';
@@ -34,7 +34,7 @@ import {createOnboardingCompletion} from './onboarding-completion.js?v=barista-h
 import {startCoffeeLesson,coffeeLessonPaused,coffeeLessonHint} from './coffee-onboarding.js?v=rat-cleanup1';
 import {createCountertopSync} from './countertop-sync.js?v=soft1';
 import {disposeModel} from './scene-resources.js?v=barista-handoff1';
-import {createSaveStore,consumeGameLaunch,queueGameLaunch} from './save-games.js?v=hot-milk2';
+import {createSaveStore,consumeGameLaunch,queueGameLaunch} from './save-games.js?v=tray-park2';
 import {createSaveMenu} from './save-menu.js?v=save-when1';
 const saveStore=createSaveStore({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)});
 // The page reloads to load a save; note where the title music is so the next page carries on from there (opening-screen.js).
@@ -78,7 +78,7 @@ import {moveCharacter,clearOfPlayer,findPlayerSpawn} from './player-movement.js?
 import {createMultiplayer} from './multiplayer.js?v=tray-cups1-solo1';
 import {MULTIPLAYER_ENABLED} from './features.js?v=solo1';
 import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease,recoverHeldItem} from './multiplayer-state.js?v=tray-cups1';
-import {useStation} from './station-actions.js?v=hot-milk2';
+import {useStation} from './station-actions.js?v=tray-park2';
 import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser11';
 let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
 import {createEmotes} from './emotes.js?v=flop-fix2';
@@ -94,7 +94,7 @@ import {createCafeAudio} from './audio.js?v=ching1';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=blink-open2';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=hot-milk2';
 import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=no-overlap1';
-import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=goals200';
+import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=tray-park1';
 import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS,assignTray,settleTrayOwner} from './upgrades.js?v=tray2';
 import {createShop} from './shop.js?v=tray2';
 import {createCatCustomisation} from './cat-customisation.js?v=cat-customiser11';
@@ -559,11 +559,12 @@ function carriedLoad(held,spare=null){
 // The serving tray with up to two cups on it (the cat's, or a server dog's when you gave it the tray).
 function trayLoad(held,spare=null){
  const load=new THREE.Group();load.add(trayArt(THREE,{wood:mat('trayWood','#c98f5e',.7),rim:mat('trayRim','#a8724a',.7)}));
- for(const [i,kind] of [held,spare].filter(Boolean).entries()){const cup=carriedItem(mysteryLook(kind,true));cup.position.set(spare?(i? .24:-.24):0,.035,0);load.add(cup)}return load;
+ // Two cups: active on the left, spare on the right. One cup set aside with Swap sits on the right, left spot empty.
+ for(const [i,kind] of [held,spare].entries()){if(!kind)continue;const cup=carriedItem(mysteryLook(kind,true));cup.position.set(spare?(i? .24:-.24):0,.035,0);load.add(cup)}return load;
 }
 let renderedCupShape=null;
 function refreshCups(){
- settleTray(countertops);traySwap.hidden=!countertops.trayDrink;traySwap.setAttribute('aria-label','Swap cups ('+actionLabel('swap')+'). Holding '+drinkName(countertops.held)+', tray '+drinkName(countertops.trayDrink));
+ settleTray(countertops);traySwap.hidden=!(countertops.trayDrink||(upgrades.tray&&isTrayCup(countertops.held)));traySwap.setAttribute('aria-label','Swap cups ('+actionLabel('swap')+'). Holding '+drinkName(countertops.held)+', tray '+drinkName(countertops.trayDrink));
  const shape=cupVisualKey(countertops);
  if(shape===renderedCupShape)return;
  renderedCupShape=shape;
@@ -574,7 +575,7 @@ function refreshCups(){
  for(const [id,kind] of Object.entries(countertops.loose)){const c=carriedItem(kind);furniture.get(id).add(c);const service=layout.find(p=>p.id===id).kind==='order-counter';c.position.set(0,COUNTER_CUP_Y,service?-.375:0);c.traverse(m=>m.userData.looseCup=true);cupModels.push(c)}
  for(let i=0;i<countertops.returns.length;i++){const kind=countertops.returns[i],c=carriedItem(mysteryLook(kind));furniture.get('return-counter').add(c);c.position.set((i-1)*.42,COUNTER_CUP_Y,-.375);c.traverse(m=>m.userData.looseCup=true);cupModels.push(c)}
  renderMachineContents({kitchen:countertops,models:stationModels,art,milkJug,items:cupModels});
- if(countertops.held){const c=carriedLoad(countertops.held,countertops.trayDrink);actor.add(c);c.userData.held=true;c.position.set(0,.70,.40);cupModels.push(c)}
+ if(countertops.held||countertops.trayDrink){const c=carriedLoad(countertops.held,countertops.trayDrink);actor.add(c);c.userData.held=true;c.position.set(0,.70,.40);cupModels.push(c)}
 }
 // Cut both the stone top and cabinet shell so the water is genuinely recessed.
 function hollowCounterGeometry(width,height,depth,hole){const shape=new THREE.Shape();shape.moveTo(-width/2,-depth/2);shape.lineTo(width/2,-depth/2);shape.lineTo(width/2,depth/2);shape.lineTo(-width/2,depth/2);shape.closePath();const opening=new THREE.Path();opening.moveTo(-hole/2,-hole/2);opening.lineTo(-hole/2,hole/2);opening.lineTo(hole/2,hole/2);opening.lineTo(hole/2,-hole/2);opening.closePath();shape.holes.push(opening);const geometry=new THREE.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false});geometry.rotateX(-Math.PI/2);geometry.translate(0,-height/2,0);return geometry}
