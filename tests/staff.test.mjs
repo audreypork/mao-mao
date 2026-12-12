@@ -198,3 +198,8 @@ test('a dog switched off for the shift is not drawn in the kitchen',async()=>{
  startStaffShift(k,{money:100});assert.equal(staffInKitchen(bean),false);sitOutStaff(k,round,bean.id,false);assert.equal(staffInKitchen(bean),true);
  const game=(await import('node:fs')).readFileSync(new URL('../dist/game.js',import.meta.url),'utf8');assert.match(game,/for\(const person of team\)\{if\(!staffInKitchen\(person\)\)/);
 });
+test('you never bump into a dog switched off for the shift',async()=>{
+ const {staffCollisionPositions}=await import('../dist/staff.js');const {k,layout}=scene();hireBarista(k,round,100);const [bean]=staffMembers(k);confirmStaff(k,round,100);
+ assert.equal(staffCollisionPositions(k,layout,false).length,1);sitOutStaff(k,round,bean.id);
+ assert.equal(staffCollisionPositions(k,layout,false).length,0);startStaffShift(k,{money:100},layout);assert.equal(staffCollisionPositions(k,layout,true).length,0);
+});

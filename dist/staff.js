@@ -132,7 +132,7 @@ export function staffMachineFront(kitchen,layout,person,at){
 }
 export function staffWorldPositions(kitchen,layout,playing){
  const positions=[],used=[];
- for(const person of staffMembers(kitchen)){if(!person.present)continue;const at=playing&&person.motion?person.motion:staffPosition(kitchen,layout,{...person,machineId:person.displayMachineId??person.machineId},used);if(at){positions.push({...at,id:person.id});used.push(at)}}return positions;
+ for(const person of staffMembers(kitchen)){if(!staffInKitchen(person))continue;const at=playing&&person.motion?person.motion:staffPosition(kitchen,layout,{...person,machineId:person.displayMachineId??person.machineId},used);if(at){positions.push({...at,id:person.id});used.push(at)}}return positions;
 }
 export function staffCollisionPositions(kitchen,layout,playing){const positions=staffWorldPositions(kitchen,layout,playing);return positions.flatMap(at=>[at,...(playing?staffMachineFront(kitchen,layout,staffMembers(kitchen).find(p=>p.id===at.id),at):[])])}
 // Before a shift: each working dog must be able to stand at its station and walk to everything its job needs,
