@@ -8,7 +8,7 @@ export const DAYLIGHT_PRESETS=Object.freeze({
  night:{background:'#161c36',sky:'#7c8bd0',ground:'#2a2438',hemi:.8,sun:'#9fb0ff',sunPower:.9,sunPos:[0,12,2],fill:'#5c6cb0',fillPower:.4,exposure:1.0,lamp:7,windowTint:'#262d5c',groundTint:'#55526e'}
 });
 // Snappy: sunset settles behind the shift summary; Start goes dark in under a second, then morning comes up.
-export const DAYLIGHT_TIMING=Object.freeze({sunset:2200,toNight:750,hold:150,toDawn:450,toDay:1000});
+export const DAYLIGHT_TIMING=Object.freeze({sunset:2200,toNight:600,hold:0,toDawn:400,toDay:1000});
 
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 const lerp=(a,b,t)=>t>=1?b:a+(b-a)*t;
