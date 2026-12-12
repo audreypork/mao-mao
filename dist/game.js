@@ -21,8 +21,8 @@ import {deliverIceDispenser} from './ice-dispenser.js?v=gift-check1';
 import {iceDispenserArt} from './ice-dispenser-art.js?v=soft1';
 import {bestShiftProfit,shiftProfit} from './progression.js?v=goals200';
 import {completedShifts} from './shifts.js?v=barista-handoff1';
-import {createDaylight,restingDaylight,DAYLIGHT_TIMING} from './daylight.js?v=sunset4';
-import {cupWipe,clipboardWipe,ESPRESSO} from './cup-wipe.js?v=cup6';
+import {createDaylight,restingDaylight,DAYLIGHT_TIMING} from './daylight.js?v=sunset6';
+import {cupWipe,clipboardWipe,ESPRESSO,CUP_WIPE_TIMING} from './cup-wipe.js?v=cup6';
 import {closeRecruitment,staffAccessProblems,recruitCandidates,hireBarista,assignStaff,removeStaff,sitOutStaff,confirmStaff,staffMembers,staffInKitchen,staffStations,staffPosition,staffWorkArea,staffCollisionPositions,startStaffShift,endStaffShift,tickStaff} from './staff.js?v=hot-milk2';
 import {syncFridgeState} from './fridge.js?v=machine-rewards1';
 import {renderMachineContents,createMachineTimers} from './machine-render.js?v=milk-first1';
@@ -92,7 +92,7 @@ import * as THREE from 'three';
 import {gardenTree,gardenChair} from './garden-art.js?v=barista-handoff1';
 import {createStationCloseups} from './closeups.js?v=hot-milk2';
 import {isExitKey} from './closeup-x.js?v=x1';
-import {createCafeAudio} from './audio.js?v=clock1';
+import {createCafeAudio} from './audio.js?v=clock2';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=blink-open2';
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=hot-milk2';
 import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=no-overlap1';
@@ -811,7 +811,7 @@ function deliverFridgeWithoutCall(){if(multiplayer?.role==='guest')return;const 
 function beginRound(staffConfirmed=false){if(shiftSummary?.active||phone?.active||shop?.active||matchaUnlock?.active||exterminator?.active)return;if(visitExterminator())return;if(!kitchenReady(layout,countertops,round)){editMessage('Place or sell your new items before opening your café.');return}if(multiplayer?.role==='guest'||!!planning.vote)return;if(round.phase==='playing')return;if(purchasePlacement){editMessage('Place or sell this item first.');return;}settleTrayOwner(upgrades,staffMembers(countertops));const staffBlocked=staffAccessProblems(countertops,layout)[0];if(staffBlocked){editMessage(staffBlockedText(staffBlocked));updateRoundUI();return}if(bestShiftProfit(round)>=100&&staffConfirmed!==true){phone.prepareShift();return}if(nightFalling)return;if(!multiplayer?.connected&&!nightDone){nightFalling=true;document.body.classList.add('night-falling');if(edit.dragging)cancelPieceDrag();setArrange(false);clearInput();const back=timeOfDay.target;
 // Start: night, then the sun comes up from the east, and right as the dawn light lands (long shadows) the
 // coffee cup loads the shift in (auds, Dec 12: picked that exact moment in the clip; the rest of the sunrise was too long).
-cafeAudio.nightClock();timeOfDay.toNight().then(()=>{timeOfDay.toDay();setTimeout(()=>cupWipe(()=>{nightFalling=false;document.body.classList.remove('night-falling');nightDone=true;try{beginRound(true)}finally{nightDone=false}timeOfDay.set(round.phase==='playing'?'day':back);renderScene()},{color:ESPRESSO}),DAYLIGHT_TIMING.hold+DAYLIGHT_TIMING.toDawn+150)});return}if(edit.dragging)cancelPieceDrag();syncFurniture();setArrange(false);clearInput();if(multiplayer?.connected)placeRemotePlayer();const shiftCosts=startStaffShift(countertops,customers,layout);const money=customers.money;resetRoundCups(countertops);syncFridgeState(countertops,layout);Object.assign(customers,initialCustomers(countertops,nextRoundNumber(round)),{money});remotePlayer.held=null;remotePlayer.trayDrink=null;remoteLease=null;recoveredItems.length=0;refreshCups();setSharedShop(false);startRound(round,money,shiftCosts);startCoffeeLesson(countertops,round);refreshCups();cafeAudio.roundCue('start');updateRoundUI();canvas.focus();if(matchMedia('(pointer:fine)').matches)captureMouseLook()};
+cafeAudio.nightClock();timeOfDay.toNight().then(()=>{timeOfDay.toDay();setTimeout(()=>cupWipe(()=>{nightFalling=false;document.body.classList.remove('night-falling');nightDone=true;try{beginRound(true)}finally{nightDone=false}timeOfDay.set(round.phase==='playing'?'day':back);renderScene()},{color:ESPRESSO}),Math.max(0,DAYLIGHT_TIMING.hold+DAYLIGHT_TIMING.toDawn-CUP_WIPE_TIMING.dim))});return}if(edit.dragging)cancelPieceDrag();syncFurniture();setArrange(false);clearInput();if(multiplayer?.connected)placeRemotePlayer();const shiftCosts=startStaffShift(countertops,customers,layout);const money=customers.money;resetRoundCups(countertops);syncFridgeState(countertops,layout);Object.assign(customers,initialCustomers(countertops,nextRoundNumber(round)),{money});remotePlayer.held=null;remotePlayer.trayDrink=null;remoteLease=null;recoveredItems.length=0;refreshCups();setSharedShop(false);startRound(round,money,shiftCosts);startCoffeeLesson(countertops,round);refreshCups();cafeAudio.roundCue('start');updateRoundUI();canvas.focus();if(matchMedia('(pointer:fine)').matches)captureMouseLook()};
 $('startRound').onclick=beginRound;startMugSteam($('startRound'));
 function recipeTrainingPaused(){return round.phase==='playing'&&(coffeeLessonPaused(countertops,customers)||iceLessonPaused(countertops,customers)||milkLessonPaused(countertops,customers)||matchaLessonPaused(countertops,customers))}
 function onboardingPaused(){return round.phase==='playing'&&(stationCloseups.onboarding||!!(multiplayer?.role==='guest'?round.onboardingPaused:remoteLease?.onboarding))}
