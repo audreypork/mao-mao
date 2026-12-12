@@ -166,11 +166,13 @@ test('lone coffee staff never pre-steam milk for iced dirty matcha',()=>{
 // Production scenarios use the rare broad area; ordinary 3×3 limits have dedicated coverage.
 function hireBarista(k,round,money,id){recruitCandidates(k,round,()=>.999);return hireBase(k,round,money,id)}
 
-test('a hire sitting out costs nothing, stays off duty for one shift, then returns',()=>{
+test('a hire switched off costs nothing and stays off shift after shift until switched back on',()=>{
  const k=kitchen();hireBarista(k,round,100);const [person]=staffMembers(k);
  assert.equal(sitOutStaff(k,round,person.id).ok,true);assert.equal(confirmStaff(k,round,0).ok,true);
  const wallet={money:100};assert.equal(startStaffShift(k,wallet),0);assert.equal(person.onDuty,false);
- endStaffShift(k,wallet);assert.equal(person.sittingOut,undefined);assert.equal(staffMembers(k).length,1);
+ endStaffShift(k,wallet);assert.equal(person.sittingOut,true,'auds: off stays off next shift');assert.equal(staffMembers(k).length,1);
+ assert.equal(startStaffShift(k,wallet),0);assert.equal(person.onDuty,false);endStaffShift(k,wallet);assert.equal(person.sittingOut,true);
+ assert.equal(sitOutStaff(k,round,person.id,false).ok,true);assert.equal(person.sittingOut,undefined);
  assert.equal(sitOutStaff(k,{...round,phase:'playing'},person.id).ok,false);
 });
 
@@ -188,7 +190,7 @@ test('a dog sitting out frees their station for a new hire; switching back on ne
  assert.equal(hireBarista(k,r,100).ok,true,'sitting-out dog frees the station');const miso=staffMembers(k)[1];assert.equal(miso.machineId,station);
  const back=sitOutStaff(k,round,bean.id,false);assert.equal(back.ok,false);assert.match(back.message,new RegExp(miso.name));assert.equal(bean.sittingOut,true);
  assert.equal(confirmStaff(k,round,100).ok,true);const wallet={money:100};startStaffShift(k,wallet);assert.equal(bean.onDuty,false);assert.equal(miso.onDuty,true);
- endStaffShift(k,wallet);assert.equal(bean.sittingOut,true,'still benched next shift while their station is taken');
+ endStaffShift(k,wallet);assert.equal(bean.sittingOut,true,'still off next shift');
  k.stations.push(createMachine('coffee','coffee-9',{counter:'counter-3'}));
  assert.deepEqual(sitOutStaff(k,round,bean.id,false),{ok:true,moved:true});assert.equal(bean.machineId,'coffee-9');assert.equal(bean.sittingOut,undefined);
 });

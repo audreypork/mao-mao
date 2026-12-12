@@ -14,7 +14,7 @@ import {ingredients,RECIPES,addIngredient,isColdMilkCup} from './recipes.js?v=ba
 import {machineSlotState,machineView} from './machines.js?v=buy-another2';
 export const BARISTA_WAGE=15;
 export function baristaWage(person){const size=workerAreaSize(person),role=staffRole(person);return role==='washer'?5+(size-3)*2:role==='server'?10+(size-5)*5:size*5}
-// Staff sitting out the next shift stay on the team but cost nothing that shift.
+// Staff switched off stay on the team but cost nothing, and stay off shift after shift until switched back on (auds, Dec 12).
 export function totalStaffWages(team){return team.filter(person=>!person.sittingOut).reduce((total,person)=>total+baristaWage(person),0)}
 export const HIRING_TARGET=100;
 export function bestShiftEarnings(round){return bestShiftProfit(round)}
@@ -168,7 +168,7 @@ export function startStaffShift(kitchen,wallet,layout=[]){
  if(kitchen.staff)kitchen.staff.wagesDue=wages;
  return wages;
 }
-export function endStaffShift(kitchen,wallet=null){const due=kitchen.staff?.wagesDue??0;if(wallet)wallet.money-=due;if(kitchen.staff)kitchen.staff.wagesDue=0;for(const person of staffMembers(kitchen))if(person.sittingOut)returnFromSittingOut(kitchen,person);for(const person of staffMembers(kitchen)){person.onDuty=false;person.task=null;person.blocked=null;person.held=null;person.spare=null;person.moving=false;person.motion=null}}
+export function endStaffShift(kitchen,wallet=null){const due=kitchen.staff?.wagesDue??0;if(wallet)wallet.money-=due;if(kitchen.staff)kitchen.staff.wagesDue=0;for(const person of staffMembers(kitchen)){person.onDuty=false;person.task=null;person.blocked=null;person.held=null;person.spare=null;person.moving=false;person.motion=null}}
 // Movement and tasks are host-owned serialized state. No item moves until the
 // worker reaches it; the same physical inventory is shared with both players.
 const WALK_SPEED=2.3;
