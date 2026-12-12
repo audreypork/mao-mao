@@ -2,7 +2,7 @@
 // and pressing Start dips quickly into night before the next shift opens in daylight.
 export const DAYLIGHT_PRESETS=Object.freeze({
  day:{background:'#e6d3ba',sky:'#fff5da',ground:'#9d7960',hemi:2.4,sun:'#fff2cf',sunPower:4,sunPos:[3,9.73,7],fill:'#d5e5dc',fillPower:1.2,exposure:1.35,lamp:0,windowTint:'#ffffff',groundTint:'#e6d3ba'},
- sunset:{background:'#efae86',sky:'#ffd0a0',ground:'#8d5f56',hemi:2.05,sun:'#ffa262',sunPower:4.2,sunPos:[-11,5,5],fill:'#c79fc6',fillPower:1.1,exposure:1.32,lamp:1.2,windowTint:'#ffb48c',groundTint:'#e6c2a2'},
+ sunset:{background:'#ead2b8',sky:'#ffe2c2',ground:'#a08078',hemi:2.5,sun:'#ffc590',sunPower:4.3,sunPos:[-11,5,5],fill:'#cdb6d2',fillPower:1.2,exposure:1.4,lamp:1,windowTint:'#ffd2b4',groundTint:'#e6cdb4'},
  night:{background:'#161c36',sky:'#7c8bd0',ground:'#2a2438',hemi:.8,sun:'#9fb0ff',sunPower:.9,sunPos:[6,11,-4],fill:'#5c6cb0',fillPower:.4,exposure:1.0,lamp:7,windowTint:'#262d5c',groundTint:'#55526e'}
 });
 // Snappy: sunset settles behind the shift summary; Start goes dark in under a second, then morning comes up.
@@ -19,7 +19,7 @@ export function mixDaylight(a,b,t){
 }
 // During a shift the sun crosses the sky (shadows sweep from right to left) and the light
 // warms and dims a little, so the shift's end sunset feels like the end of the afternoon (auds, Dec 12).
-export const SHIFT_DIMMING=.3;
+export const SHIFT_DIMMING=.25;
 export function sunPath(t){t=Math.max(0,Math.min(1,t));return[lerp(3,-11,t),5+5.5*Math.sin(Math.PI*(.33+.67*t)),lerp(7,5,t)]}
 export function shiftDaylight(progress){
  progress=Math.max(0,Math.min(1,progress));
