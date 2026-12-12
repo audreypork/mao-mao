@@ -4,7 +4,7 @@ import {indexTrousers} from './index-trousers.js';
 // A seated pose for the shared barista/rat rig: an upright body, the bottom pushed back on the seat,
 // thighs flat forward and shins hanging straight down, so the legs make a clear L with the body.
 // The standing trousers are swapped for one continuous seated pair (no knee balls or seams).
-export const SEAT={thighY:.215,thighR:.102,legX:.122,kneeZ:.40,hemY:-.005,backZ:-.20};
+export const SEAT={thighY:.215,thighR:.102,legX:.122,hemZ:.42,backZ:-.20,armLength:1.22};
 // Height of the seat surface above the rat's own origin: the underside of its thighs.
 export const SEAT_CONTACT=SEAT.thighY-SEAT.thighR;
 
@@ -13,14 +13,13 @@ function smin(a,b,k){const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-
 function capsule(px,py,pz,ax,ay,az,bx,by,bz,r){const abx=bx-ax,aby=by-ay,abz=bz-az,apx=px-ax,apy=py-ay,apz=pz-az,t=Math.max(0,Math.min(1,(apx*abx+apy*aby+apz*abz)/(abx*abx+aby*aby+abz*abz)));return Math.hypot(apx-abx*t,apy-aby*t,apz-abz*t)-r}
 function roundBox(px,py,pz,cx,cy,cz,hx,hy,hz,r){const qx=Math.abs(px-cx)-hx+r,qy=Math.abs(py-cy)-hy+r,qz=Math.abs(pz-cz)-hz+r;return Math.hypot(Math.max(qx,0),Math.max(qy,0),Math.max(qz,0))+Math.min(Math.max(qx,qy,qz),0)-r}
 function field(x,y,z){
- const {thighY:ty,thighR:tr,legX:lx,kneeZ:kz,hemY}=SEAT;
+ const {thighY:ty,thighR:tr,legX:lx,hemZ}=SEAT;
  // Seat of the trousers: a soft block tucked up under the shirt, flat underneath where it rests on the chair.
  let d=roundBox(x,y,z,0,.27,-.03,.255,.135,.175,.10);
  for(const side of [-1,1]){
-  const sx=side*lx,thigh=capsule(x,y,z,sx,ty,-.02,sx,ty,kz,tr);
-  // A straight shin with a flat hem; slightly narrower than the thigh, like a trouser leg falling.
-  const shin=Math.max(capsule(x,y,z,sx,ty,kz,sx,hemY-.1,kz,tr*.94),hemY-y);
-  d=smin(d,smin(thigh,shin,.05),.06);
+  // One straight leg sticking out forward, no knee bend, with a flat hem at the front.
+  const sx=side*lx,leg=Math.max(capsule(x,y,z,sx,ty,-.02,sx,ty,hemZ+.1,tr),z-hemZ);
+  d=smin(d,leg,.06);
  }
  // A soft crease between the knees so the two legs read separately from the front.
  return d+.012*Math.exp(-((x/.03)**2))*THREE.MathUtils.smoothstep(z,.12,.30)*THREE.MathUtils.smoothstep(y,ty-.12,ty+.06);
@@ -53,15 +52,17 @@ export function setSeated(rig,seated){
  let state=rig.seatState;
  if(!state){
   const mesh=new THREE.Mesh(seatedTrouserGeometry(),trousers.material);mesh.castShadow=true;mesh.visible=false;trousers.parent.add(mesh);
-  state=rig.seatState={mesh,legs:[rig.limbs.leftLeg,rig.limbs.rightLeg].map(leg=>({leg,position:leg.position.clone()})),tail:rig.tail.rotation.clone(),seated:false};
+  state=rig.seatState={arms:[rig.limbs.leftArm,rig.limbs.rightArm].map(arm=>({arm,scale:arm.scale.clone()})),mesh,legs:[rig.limbs.leftLeg,rig.limbs.rightLeg].map(leg=>({leg,position:leg.position.clone()})),tail:rig.tail.rotation.clone(),seated:false};
  }
  if(state.seated===seated)return;state.seated=seated;
  trousers.visible=!seated;state.mesh.visible=seated;
  for(const [i,{leg,position}] of state.legs.entries()){
   leg.rotation.set(0,0,0);
-  // Shoes sit under the hem with their toes just past the knee.
-  if(seated)leg.position.set((i?1:-1)*SEAT.legX*1.04,SEAT.hemY+.135,SEAT.kneeZ-.035);else leg.position.copy(position);
+  // Shoes cap the end of each straight leg: soles face forward, toes point up.
+  if(seated){leg.rotation.x=-Math.PI/2+.22;leg.position.set((i?1:-1)*SEAT.legX,SEAT.thighY-.035,SEAT.hemZ-.115)}else leg.position.copy(position);
  }
+ // Longer arms while seated, so paws reach a mug on the table.
+ for(const {arm,scale} of state.arms){arm.scale.copy(scale);if(seated)arm.scale.y*=SEAT.armLength}
  // The tail slips out sideways over the seat edge instead of poking into the chair back.
  if(seated)rig.tail.rotation.set(.35,-1.05,-.25);else rig.tail.rotation.copy(state.tail);
 }

@@ -6,7 +6,7 @@ const ease=(value,target,dt,rate=8)=>value+(target-value)*(1-Math.exp(-rate*dt))
 // partner: 0 alone, 1 or -1 to take turns with the rat opposite. tableY is the table top in the rat's own space.
 export function createSeatedIdle(rig,{mug,tableY=.57,partner=0,seed=0}={}){
  const arms=[rig.limbs.leftArm,rig.limbs.rightArm],head=rig.head,headRest=head.rotation.clone(),headY=head.position.y;
- const rest={y:tableY+.005,z:.37},sipAt={y:.86,z:.33};
+ const rest={y:tableY+.005,z:.42},sipAt={y:.86,z:.33};
  let time=seed*3.1,sip=0,sipTimer=2+seed%3,sipping=false,expression='';
  const pose={arm:-1.1,lift:0,wave:0,nod:0,bob:0};
  const say=name=>{if(name!==expression){expression=name;rig.setExpression?.(name)}};
@@ -21,13 +21,14 @@ export function createSeatedIdle(rig,{mug,tableY=.57,partner=0,seed=0}={}){
   pose.lift=lift;
   pose.wave=ease(pose.wave,talking&&!sipping?1:0,dt,5);
   pose.nod=ease(pose.nod,!talking&&partner&&!sipping?1:0,dt,4);
-  const armAngle=-1.1-.74*lift;
+  const armAngle=-1.25-.6*lift;
   // Both paws cradle the mug; a talking rat lifts its outer paw and waves it with the chatter.
   arms.forEach((arm,i)=>{
    const gesture=i===1?pose.wave:0;
-   // The chatting paw lifts off the mug and bobs over the table, below the face.
+   // Paws tuck in to hug the mug (arms otherwise splay out); the chatting paw lifts off and bobs over the table.
+   const side=i?1:-1,hug=-side*(.66+.04*lift);
    arm.rotation.x=armAngle*(1-gesture)+gesture*(-1.3+.22*Math.sin(time*5.3));
-   arm.rotation.z=(i?1:-1)*(.08+.06*lift)+gesture*(.32+.1*Math.sin(time*3.7));
+   arm.rotation.z=hug*(1-gesture)+gesture*side*(-.15+.1*Math.sin(time*3.7));
   });
   mug.position.set(-.02*pose.wave,rest.y+(sipAt.y-rest.y)*lift,rest.z+(sipAt.z-rest.z)*lift);
   mug.rotation.set(-.55*Math.max(0,lift-.55)/.45,0,0);
