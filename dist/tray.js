@@ -14,9 +14,13 @@ export function swapTrayDrinks(state,upgrades=state.upgrades){
  if(!state.held&&state.trayDrink){state.held=state.trayDrink;state.trayDrink=null;state.trayParked=false;return true}
  return false;
 }
+// The left (held) cup is the one F works with (auds, Dec 12): F first tries to use or put down that cup here.
+// Only when it can't do anything at this spot does F pick the station's cup up onto the free right side.
 export function withTrayPickup(state,available,action){
  settleTray(state);
  if(!state.upgrades?.tray||state.trayDrink||!isTrayCup(state.held)||!available){const result=action();settleTray(state);return result}
+ const before=JSON.stringify(state),tried=action();
+ if(tried||JSON.stringify(state)!==before){settleTray(state);return tried}
  const first=state.held;state.held=null;
  try{const result=action();if(isTrayCup(state.held))state.trayDrink=first;else if(!state.held)state.held=first;return result}
  catch(error){if(!state.held)state.held=first;else state.trayDrink=first;throw error}

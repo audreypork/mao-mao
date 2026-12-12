@@ -2,7 +2,7 @@ import {applyCanvasFont,fontsReady} from './fonts.js?v=fonts1';
 import {cash} from './money-format.js?v=ext1';
 import {createExterminatorVisit,exterminatorDue,forgiveDebt,settleDebt,debtSellables} from './exterminator.js?v=ext5';
 await fontsReady;
-import {settleTray,swapTrayDrinks,isTrayCup} from './tray.js?v=tray-park1';
+import {settleTray,swapTrayDrinks,isTrayCup} from './tray.js?v=tray-left1';
 import {createFrameGate} from './performance-budget.js?v=performance1';
 import {staffSpecies,staffRole} from './staff-roles.js?v=dog-staff1';
 import {staffLook} from './staff-outfit.js?v=staff-outfit1';
@@ -79,7 +79,7 @@ import {moveCharacter,clearOfPlayer,findPlayerSpawn} from './player-movement.js?
 import {createMultiplayer} from './multiplayer.js?v=tray-cups1-solo1';
 import {MULTIPLAYER_ENABLED} from './features.js?v=solo1';
 import {stationKey,stationPatch,applyStationPatch,clone,validPose,makeLease,acceptsLease,recoverHeldItem} from './multiplayer-state.js?v=tray-cups1';
-import {useStation} from './station-actions.js?v=tray-park2';
+import {useStation} from './station-actions.js?v=tray-left1';
 import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser11';
 let multiplayer=null,localStationType=null,guestLease=null,remoteLease=null;
 import {createEmotes} from './emotes.js?v=flop-fix2';
@@ -564,8 +564,17 @@ function carriedLoad(held,spare=null){
 // The serving tray with up to two cups on it (the cat's, or a server dog's when you gave it the tray).
 function trayLoad(held,spare=null){
  const load=new THREE.Group();load.add(trayArt(THREE,{wood:mat('trayWood','#c98f5e',.7),rim:mat('trayRim','#a8724a',.7)}));
- // Two cups: active on the left, spare on the right. One cup set aside with Swap sits on the right, left spot empty.
- for(const [i,kind] of [held,spare].entries()){if(!kind)continue;const cup=carriedItem(mysteryLook(kind,true));cup.position.set(spare?(i? .24:-.24):0,.035,0);load.add(cup)}return load;
+ // The left spot is the action side (the cup F works with), marked by an up-arrow sticker the cup sits on (auds, Dec 12).
+ // A spare cup, or one set aside with Swap, sits on the right.
+ load.add(traySticker());
+ for(const [i,kind] of [held,spare].entries()){if(!kind)continue;const cup=carriedItem(mysteryLook(kind,true));cup.position.set(i? .24:-.24,.035,0);load.add(cup)}return load;
+}
+function traySticker(){
+ // Soft rounded triangle pointing forward (up the screen in first person), flat on the tray floor under the left cup.
+ const r=.025,pts=[[0,.15],[-.12,-.06],[.12,-.06]],shape=new THREE.Shape();
+ pts.forEach(([x,y],i)=>{const [px,py]=pts[(i+2)%3],[nx,ny]=pts[(i+1)%3],a=Math.hypot(px-x,py-y),b=Math.hypot(nx-x,ny-y),sx=x+(px-x)/a*r,sy=y+(py-y)/a*r,ex=x+(nx-x)/b*r,ey=y+(ny-y)/b*r;if(i)shape.lineTo(sx,sy);else shape.moveTo(sx,sy);shape.quadraticCurveTo(x,y,ex,ey)});
+ shape.closePath();const geometry=new THREE.ShapeGeometry(shape,6);geometry.rotateX(-Math.PI/2);
+ const sticker=new THREE.Mesh(geometry,mat('traySticker','#6f9a64',.85));sticker.position.set(-.24,.0345,0);return sticker;
 }
 let renderedCupShape=null;
 function refreshCups(){
