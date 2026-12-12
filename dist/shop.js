@@ -2,15 +2,15 @@ import {machineCatalogue,affordableUpgrades} from './machine-shop.js?v=reno-rb';
 import {cash} from './money-format.js?v=ext1';
 import {upgradeVoters} from './cooperation.js?v=counter-front1';
 import {catPortrait} from './cat-portrait.js?v=cat-customiser4';
-import {UPGRADES,upgradeStatus,catalogueItems,SHOP_SECTIONS,LOCKED_SHOP_SECTIONS,kitchenUnlocked,KITCHEN_LOCK_MESSAGE,upgradeLockReason} from './upgrades.js?v=reno-rb';
+import {UPGRADES,upgradeStatus,catalogueItems,SHOP_SECTIONS,LOCKED_SHOP_SECTIONS,kitchenUnlocked,KITCHEN_LOCK_MESSAGE,upgradeLockReason} from './upgrades.js?v=tray2';
 import {upgradePortrait} from './shop-art.js?v=soft1';
-export {catalogueItems} from './upgrades.js?v=reno-rb';
+export {catalogueItems} from './upgrades.js?v=tray2';
 export const CART_MINUS_SVG='<svg class="shop-cart-minus" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 6.5h1.8c.4 0 .8.3.9.7l1.5 7.3c.1.5.5.8 1 .8h7.1c.5 0 .9-.3 1-.8l1.1-4.3"/><path d="M4.6 9.4h7.4"/><circle cx="7.4" cy="19.3" r="1.5"/><circle cx="13.3" cy="19.3" r="1.5"/><circle class="badge" cx="18" cy="6" r="5"/><path class="minus" d="M15.6 6h4.8"/></svg>';
 const STAR_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.00,4.00 14.88,8.64 20.18,9.94 16.66,14.11 17.05,19.56 12.00,17.50 6.95,19.56 7.34,14.11 3.82,9.94 9.12,8.64"/></svg>';
-export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=>{},canBuy=()=>true,getRound=()=>0,getProfit=()=>0,getLayout=()=>[]}){
+export function createShop({tray=null,kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=>{},canBuy=()=>true,getRound=()=>0,getProfit=()=>0,getLayout=()=>[]}){
  const root=document.createElement('dialog');root.className='upgrade-shop simple-catalogue';root.setAttribute('aria-labelledby','shop-title');
  root.innerHTML='<header><div class="shop-heading"><h2 id="shop-title">Upgrades</h2></div><div class="shop-header-actions"><button class="btn btn-primary shop-buy" aria-haspopup="dialog"><svg class="shop-cart" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 4h2.2c.5 0 .9.3 1 .8L7.6 14c.1.6.6 1 1.2 1h8.6c.6 0 1-.4 1.2-.9l1.9-6.3c.2-.6-.3-1.3-1-1.3H6.3"/><circle cx="9.3" cy="19" r="1.6"/><circle cx="16.6" cy="19" r="1.6"/></svg>Buy</button><div class="money-badge" aria-label="Available money"><span class="coin-icon" aria-hidden="true">$</span><span class="shop-wallet-amount" role="status" aria-live="polite"></span></div></div></header><div class="shop-picker-shade" hidden></div><div class="shop-picker" role="dialog" aria-label="Buy" hidden><div class="shop-picker-items"></div></div><div class="shop-body"><nav aria-label="Upgrade sections"></nav><div class="shop-scroll" tabindex="0" aria-label="All upgrades"></div></div><footer><p class="shop-message" role="status"></p><button class="shop-continue">Done</button></footer>';
- document.body.append(root);let tab='Stations',vote=null,looks={},role='host';
+ document.body.append(root);let tab='Stations',vote=null,looks={},role='host';let trayListOpen=false,trayPick=null;
  const nav=root.querySelector('nav'),scroller=root.querySelector('.shop-scroll'),message=root.querySelector('.shop-message');
  // One Buy button for new things; the list below only shows what you own (one card per machine).
  const buyButton=root.querySelector('.shop-buy'),picker=root.querySelector('.shop-picker'),pickerShade=root.querySelector('.shop-picker-shade'),pickerItems=root.querySelector('.shop-picker-items');let buyable=[];
@@ -110,14 +110,46 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
    const votersForItem=upgradeVoters(vote,item.id);
    if(votersForItem.length){const voters=document.createElement('div');voters.className='shop-voters';for(const voter of votersForItem){const badge=document.createElement('span');badge.className='shop-voter';badge.title=(voter===role?'You':'Friend')+' voted for this upgrade';const avatar=document.createElement('img');avatar.alt=badge.title;try{avatar.src=catPortrait(looks[voter])}catch{avatar.alt=(voter===role?'Your':'Friend’s')+' cat vote';badge.textContent='🐱'}badge.append(avatar);voters.append(badge)}card.querySelector('.shop-portrait').append(voters);}
    if(!item.stack&&item.sellId&&item.sellPrice>0){const sell=document.createElement('button');sell.className='shop-sell-icon';sell.innerHTML=CART_MINUS_SVG;sell.title='Sell $'+item.sellPrice;sell.setAttribute('aria-label','Sell '+item.title.toLowerCase()+' for $'+item.sellPrice);sell.onclick=event=>confirmSell(card,item.title,item.sellPrice,()=>{const result=onBuy('machine:sell:'+item.sellId,event);render();message.textContent=result.ok?'':result.message});const actions=document.createElement('div');actions.className='shop-actions';button.replaceWith(actions);actions.append(sell,button)}
-   button.onclick=event=>{if(votersForItem.includes(role))return;const result=onBuy(item.id,event);render();message.textContent=result.ok?'':result.message};
+   button.onclick=event=>{if(votersForItem.includes(role))return;const result=onBuy(item.id,event);
+    // auds (Dec 12): buying the tray opens "who it's for" straight away, so you see a dog can have it.
+    if(item.id==='tray'&&result.ok&&tray){if(trayPick&&trayPick!=='player')tray.assign(trayPick);else trayListOpen=tray.owners().length>1;trayPick=null}
+    render();message.textContent=result.ok?'':result.message};
    if(item.nextDescription&&!item.maxed&&status!=='locked')previewOnHover(card,item,button,img);
+   // After the buy button is wired: the chip is a button too, so it must not be picked up as the card's button.
+   if(item.id==='tray'&&tray)trayOwnerPicker(card,status==='owned');
    if(item.stack)stackStepper(card,item,button);items.append(card);
   }
   }
   if(focusedSlot){const card=[...scroller.querySelectorAll('.shop-card')].find(card=>card.dataset.slot===focusedSlot);if(card){const button=card.querySelector('button');(button.disabled?card:button).focus({preventScroll:true})}}
   showTab();scroller.scrollTop=scrollTop;renderPicker();
  }
+ // Serving tray: a chip top right of the picture says who carries it (you by default); its list lets
+ // you hand it to a server dog. Before buying, picking someone just remembers the choice.
+ function trayOwnerPicker(card,owned){
+  const owners=tray.owners(),current=owned?tray.owner():trayPick??'player',me=owners.find(o=>o.id===current)??owners[0];
+  const face=(el,o)=>{el.style.backgroundImage='url("'+o.portrait+'")';el.classList.toggle('is-dog',o.id!=='player')};
+  const box=document.createElement('div');box.className='tray-owner';
+  // Not <button>s: every .shop-card button gets the hand-cut button shape.
+  const chip=document.createElement('div');chip.tabIndex=0;chip.setAttribute('role','button');chip.className='tray-owner-chip';chip.setAttribute('aria-haspopup','listbox');chip.setAttribute('aria-expanded',String(trayListOpen));chip.setAttribute('aria-label','Serving tray is for '+me.name+'. Choose who carries it');
+  chip.innerHTML='<i aria-hidden="true"></i><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>';face(chip.querySelector('i'),me);chip.querySelector('span').textContent=me.name;
+  const list=document.createElement('div');list.className='tray-owner-list';list.setAttribute('role','listbox');list.setAttribute('aria-label','Who carries the serving tray');list.hidden=!trayListOpen;
+  for(const o of owners){
+   const option=document.createElement('div');option.tabIndex=-1;option.setAttribute('role','option');option.setAttribute('aria-selected',String(o.id===me.id));
+   option.innerHTML='<i aria-hidden="true"></i><span></span>'+(o.role?'<small></small>':'');face(option.querySelector('i'),o);option.querySelector('span').textContent=o.name;if(o.role)option.querySelector('small').textContent=o.role;
+   option.onclick=()=>{trayListOpen=false;if(owned)tray.assign(o.id);else trayPick=o.id;render();root.querySelector('.tray-owner-chip')?.focus()};
+   list.append(option);
+  }
+  chip.onclick=()=>{trayListOpen=list.hidden;list.hidden=!trayListOpen;chip.setAttribute('aria-expanded',String(trayListOpen));if(trayListOpen)list.querySelector('[aria-selected="true"]')?.focus()};
+  list.addEventListener('keydown',e=>{
+   const options=[...list.children],at=options.indexOf(document.activeElement);
+   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();trayListOpen=false;list.hidden=true;chip.setAttribute('aria-expanded','false');chip.focus()}
+   else if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();options[(at+(e.key==='ArrowDown'?1:options.length-1))%options.length]?.focus()}
+  });
+  box.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button],[role=option]')){e.preventDefault();e.target.click()}});
+  box.append(chip,list);card.classList.add('has-tray-owner');card.querySelector('.shop-portrait').append(box);
+ }
+ // Clicking anywhere else closes the tray list.
+ root.addEventListener('pointerdown',e=>{if(!trayListOpen||e.target.closest('.tray-owner'))return;trayListOpen=false;const list=root.querySelector('.tray-owner-list');if(list){list.hidden=true;root.querySelector('.tray-owner-chip')?.setAttribute('aria-expanded','false')}});
  // Hovering Upgrade shows the next level: its machine in the picture and what it adds.
  function previewOnHover(card,item,button,img){
   const description=card.querySelector('.shop-description'),now={src:img.src};let next=null;
@@ -151,5 +183,5 @@ export function createShop({kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=
  }
  function close(reason='programmatic'){root.close();onClose(reason)}
  root.querySelector('.shop-continue').onclick=()=>close('done');root.addEventListener('cancel',e=>{e.preventDefault();close()});root.addEventListener('keydown',e=>{if(e.key!=='Escape'||!root.open)return;e.preventDefault();e.stopPropagation();if(!picker.hidden){showPicker(false);buyButton.focus();return}close()});
- return{get active(){return root.open},setVote(next,nextLooks={},nextRole='host'){vote=next;looks=nextLooks;role=nextRole;if(root.open)render()},setTab(next){if(next!==tab)jump(next)},open(){message.textContent='';render();root.showModal();jump(tab);nav.querySelector('[aria-current="location"]').focus()},close};
+ return{get active(){return root.open},setVote(next,nextLooks={},nextRole='host'){vote=next;looks=nextLooks;role=nextRole;if(root.open)render()},setTab(next){if(next!==tab)jump(next)},open(){trayListOpen=false;trayPick=null;message.textContent='';render();root.showModal();jump(tab);nav.querySelector('[aria-current="location"]').focus()},close};
 }

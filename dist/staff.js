@@ -1,11 +1,11 @@
 import {createRouteCache} from './performance-budget.js?v=performance1';
 import {staffRole} from './staff-roles.js';
-import {tickServer,tickWasher,canReachPiece} from './staff-service.js?v=earliest1';
+import {tickServer,tickWasher,canReachPiece} from './staff-service.js?v=tray2';
 import {preparationCustomers} from './order-queue.js?v=lesson-staff2';
 import {workerAreaSize,rollWorkerArea,squareWorkArea,inWorkArea} from './staff-area.js?v=recruit-rarity1';
 import {rollSpeed,rollSpecialty} from './recruit-rarity.js';
 import {canPassActors,CAT_CLEARANCE} from './player-movement.js?v=worker-counter-wages1';
-import {syncStaffOrders,canWorkDrink} from './staff-orders.js?v=lesson-staff2';
+import {syncStaffOrders,canWorkDrink} from './staff-orders.js?v=tray2';
 import {startAutoMilk} from './milk.js?v=ready-milk1';
 import {addMatchaMilk} from './matcha.js?v=milk-first1';
 import {GRID,centerOf,occupied,tileAt} from './layout.js?v=reno-rb';
@@ -71,7 +71,7 @@ export function hireBarista(kitchen,round,money=Infinity,candidateId=null,machin
 export function confirmStaff(kitchen,round,money){
  if(round.phase==='playing')return{ok:true};
  const members=staffMembers(kitchen);if(members.some(p=>!p.sittingOut&&!staffStations(kitchen,staffRole(p)).some(m=>m.id===p.machineId)))return{ok:false};
- for(const person of members){person.present=true;person.displayMachineId=person.machineId;person.scheduled=true;delete person.motion;delete person.task;person.held=null}return{ok:true};
+ for(const person of members){person.present=true;person.displayMachineId=person.machineId;person.scheduled=true;delete person.motion;delete person.task;person.held=null;person.spare=null}return{ok:true};
 }
 export function removeStaff(kitchen,round,id){
  if(round.phase==='playing')return{ok:false};
@@ -168,7 +168,7 @@ export function startStaffShift(kitchen,wallet,layout=[]){
  if(kitchen.staff)kitchen.staff.wagesDue=wages;
  return wages;
 }
-export function endStaffShift(kitchen,wallet=null){const due=kitchen.staff?.wagesDue??0;if(wallet)wallet.money-=due;if(kitchen.staff)kitchen.staff.wagesDue=0;for(const person of staffMembers(kitchen))if(person.sittingOut)returnFromSittingOut(kitchen,person);for(const person of staffMembers(kitchen)){person.onDuty=false;person.task=null;person.blocked=null;person.held=null;person.moving=false;person.motion=null}}
+export function endStaffShift(kitchen,wallet=null){const due=kitchen.staff?.wagesDue??0;if(wallet)wallet.money-=due;if(kitchen.staff)kitchen.staff.wagesDue=0;for(const person of staffMembers(kitchen))if(person.sittingOut)returnFromSittingOut(kitchen,person);for(const person of staffMembers(kitchen)){person.onDuty=false;person.task=null;person.blocked=null;person.held=null;person.spare=null;person.moving=false;person.motion=null}}
 // Movement and tasks are host-owned serialized state. No item moves until the
 // worker reaches it; the same physical inventory is shared with both players.
 const WALK_SPEED=2.3;
