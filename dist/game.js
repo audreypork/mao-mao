@@ -861,7 +861,7 @@ const staffRangeArt=createStaffRangeArt({scene,canvas,getCamera:()=>camera,getWo
 // auds (Dec 12): staff switched off for the shift chill on a bench outside the kitchen's right wall.
 const STAFF_BENCH_MAX=10;let staffBench=null,staffBenchKey='';
 function syncStaffBench(team,benched){const seats=Math.min(STAFF_BENCH_MAX,Math.max(3,benched.length)),key=team.length?[seats,GRID.columns,GRID.rows].join():'';if(key===staffBenchKey)return;staffBenchKey=key;if(staffBench){scene.remove(staffBench);disposeModel(staffBench,new Set(Object.values(mats)));staffBench=null}if(!key)return;staffBench=gardenBench(seats);staffBench.userData.seats=seats;const c=staffBenchCentre(seats);staffBench.position.set(c.x,0,c.z);staffBench.rotation.y=Math.PI/2;scene.add(staffBench)}
-function staffBenchCentre(seats){const frontZ=GRID.minZ+GRID.rows*GRID.size;return{x:GRID.minX+GRID.columns*GRID.size+WALL+1.05,z:Math.min(GRID.minZ+.7+seats*BENCH_SEAT_W/2,frontZ-.4-seats*BENCH_SEAT_W/2)}}
+function staffBenchCentre(seats){const frontZ=GRID.minZ+GRID.rows*GRID.size;return{x:GRID.minX+GRID.columns*GRID.size+WALL+1.3,z:Math.min(GRID.minZ+.7+seats*BENCH_SEAT_W/2,frontZ-.4-seats*BENCH_SEAT_W/2)}}
 function staffBenchSpot(i){const seats=staffBench.userData.seats,c=staffBenchCentre(seats);return{x:c.x+.06,z:c.z+(i-(seats-1)/2)*BENCH_SEAT_W,angle:Math.PI/2,seated:true}}
 function updateStaff(dt){
  const team=staffMembers(countertops),used=[],benched=team.filter(p=>p.present&&p.sittingOut);syncStaffBench(team,benched);

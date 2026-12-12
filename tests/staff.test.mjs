@@ -203,8 +203,3 @@ test('you never bump into a dog switched off for the shift',async()=>{
  assert.equal(staffCollisionPositions(k,layout,false).length,1);sitOutStaff(k,round,bean.id);
  assert.equal(staffCollisionPositions(k,layout,false).length,0);startStaffShift(k,{money:100},layout);assert.equal(staffCollisionPositions(k,layout,true).length,0);
 });
-test('you never bump into a dog switched off for the shift',async()=>{
- const {staffCollisionPositions}=await import('../dist/staff.js');const {k,layout}=scene();hireBarista(k,round,100);const [bean]=staffMembers(k);confirmStaff(k,round,100);
- assert.equal(staffCollisionPositions(k,layout,false).length,1);sitOutStaff(k,round,bean.id);
- assert.equal(staffCollisionPositions(k,layout,false).length,0);startStaffShift(k,{money:100},layout);assert.equal(staffCollisionPositions(k,layout,true).length,0);
-});
