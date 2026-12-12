@@ -6,7 +6,15 @@ const milkSpeed=state=>state.machine?machineSpeed(state.machine):state.upgrades?
 // Milk is always steamed automatically at the coffee machine (no manual steaming).
 export function freshMilk(){return{type:'regular',amount:0,temperature:20,texture:0,steamed:false,poured:0}}
 export function milkState(state){return state.milk??=(freshMilk())}
-export function milkCoffeeTarget(state){return coffeeSlots(state).map(key=>state[key]).find(brew=>brew&&!brew.manual&&brew.remaining<=0&&canAddIngredient(brew.drink??'coffee','milk')&&!containsIngredient(brew.drink,'ice'))}
+// auds (Dec 12): steamed milk goes into the cup it was steamed for (the dog's own latte), never into
+// another order's cup that happens to sit in the other slot (e.g. a dirty matcha base for an ICED order).
+export function milkCoffeeTarget(state){
+ const ok=brew=>brew&&!brew.manual&&brew.remaining<=0&&canAddIngredient(brew.drink??'coffee','milk')&&!containsIngredient(brew.drink,'ice')&&wantsHotMilk(state,brew);
+ const brews=coffeeSlots(state).map(key=>state[key]),token=state.milk?.targetToken;
+ return (token&&brews.find(brew=>ok(brew)&&brew.staffToken===token))||brews.find(ok);
+}
+// A cup a dog is making for an order only takes hot milk if that order is a hot milk drink.
+function wantsHotMilk(state,brew){const order=brew.drinkId&&state.staff?.drinks?.find(d=>d.id===brew.drinkId);if(!order)return true;const recipe=RECIPES[order.recipe];return !!recipe?.includes('milk')&&!recipe.includes('ice')&&(ingredients(brew.drink??'coffee')??[]).every(i=>recipe.includes(i))}
 export function canPourMilk(state){return !!milkCoffeeTarget(state)}
 // The fridge supplies a carton whenever the player has empty hands.
 export function takeFridgeMilk(state){
