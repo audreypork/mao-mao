@@ -1,6 +1,6 @@
 import {completeStaffDrink} from './staff-orders.js?v=hot-milk2';
 import {specialtyTip} from './staff.js?v=hot-milk2';
-import {recordDrinkSale} from './shift-summary.js?v=ching1';
+import {recordDrinkSale} from './shift-summary.js?v=wipe1';
 import {availableRecipes,recipeForCup,containsIngredient} from './recipes.js?v=barista-handoff1';
 import {fridgeAvailable} from './fridge.js?v=machine-rewards1';
 import {firstIceOrder} from './ice-onboarding.js?v=on-order1';

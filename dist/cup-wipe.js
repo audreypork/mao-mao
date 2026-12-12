@@ -2,7 +2,7 @@
 // (the order-bubble cup, steam and all). The screen dips to coffee brown, then a cup-shaped hole grows from
 // the middle showing the next screen, until it fills the screen.
 // Usage: await cupWipe(()=>{ close the old screen; open the new one });
-// Only at shift start (cup, black) and shift end (clipboard, into the summary), always centred (auds, Dec 12).
+// Only at shift start (cup, black) and Finish shift (clipboard, from the summary back to the café), always centred (auds, Dec 12).
 const svg=(box,body)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${body}</svg>`)}")`;
 // Each shape: its mask image, and how many times the farthest screen corner it must grow to cover the screen.
 export const WIPE_SHAPES=Object.freeze({

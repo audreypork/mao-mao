@@ -33,14 +33,15 @@ export function tallyTimes(steps){
 const JITTER=[[-3,-2.5],[3,2],[-2,-2],[4,2.5],[-3,-1.5],[2,2.5],[-4,-2],[3,1.5]];
 function stampLetters(target,text){target.replaceChildren();[...text].forEach((ch,i)=>{const letter=document.createElement('i');letter.textContent=ch;const [turn,lift]=JITTER[i%JITTER.length];letter.style.transform=`translateY(${lift}px) rotate(${turn}deg)`;target.append(letter)})}
 const easeOut=t=>1-Math.pow(1-t,3);
-export function createShiftSummary({onOK,createCelebration,getPlayer,onTally,onStamp,onGoal}={}){
+export function createShiftSummary({onOK,createCelebration,getPlayer,onTally,onStamp,onGoal,transition}={}){
  const dialog=document.createElement('dialog');dialog.className='shift-summary';dialog.setAttribute('aria-labelledby','shift-summary-title');
  dialog.innerHTML=`<div class="shift-hero"><div class="shift-stage" aria-hidden="true"></div><h2 id="shift-summary-title"></h2><div class="shift-goal"><div class="shift-goal-numbers"><strong></strong><span></span></div><div class="shift-goal-track" role="progressbar" aria-label="Shift goal"><span></span><i class="shift-goal-star">${STAR}</i></div></div></div><div class="shift-receipt-paper"><div class="shift-receipt"></div><p class="shift-receipt-total"><span class="stamp-word"></span><strong class="stamp-word"></strong></p></div><button type="button"></button>`;
  document.body.append(dialog);dialog.addEventListener('cancel',event=>event.preventDefault());
  let celebration=null,timers=[],frame=0;const reduced=()=>globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches??false;
  const stopTally=()=>{for(const id of timers)clearTimeout(id);timers=[];if(frame)globalThis.cancelAnimationFrame?.(frame);frame=0};
  const close=()=>{stopTally();dialog.close();celebration?.stop()};
- dialog.querySelector('button').onclick=()=>{close();onOK()};
+ // transition: the clipboard wipe from Finish shift back to the café (auds, Dec 13).
+ let leaving=false;dialog.querySelector('button').onclick=()=>{if(leaving)return;const go=()=>{leaving=false;close();onOK()};if(transition){leaving=true;transition(go)}else go()};
  return{close,get active(){return dialog.open},show(round,customers){
   if(dialog.open)return;stopTally();
   const receipt=shiftReceipt(round,customers),body=dialog.querySelector('.shift-receipt'),steps=tallySteps(receipt);body.replaceChildren();
