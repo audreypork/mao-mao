@@ -32,7 +32,7 @@ export function upgradeLockReason(u,item,bestProfit=0){
 }
 export function upgradeStatus(u,item,bestProfit=0){
  if(upgradeLockReason(u,item,bestProfit))return 'locked';
- if(item.flag)return u[item.flag]?'owned':'buy';
+ if(item.flag)return u[item.flag]||(item.id==='tray'&&u.trayOwner)?'owned':'buy';
  if(item.key)return u[item.key]>=item.level?'owned':u[item.key]!==item.level-1?'locked':'buy';
  if(item.id==='cups')return u.cups===5?'owned':'buy';
  if(item.id==='counter')return u.extraCounter?'owned':'buy';
@@ -68,3 +68,10 @@ export function catalogueItems(upgrades,tab){
   return [item];
  });
 }
+
+// auds (Dec 12): the serving tray you buy can be handed to a server dog from the Upgrades card.
+// upgrades.tray = you carry it; upgrades.trayOwner = the staff id carrying it instead.
+export const ownsTray=u=>!!(u?.tray||u?.trayOwner);
+export function assignTray(u,owner){if(!ownsTray(u))return false;if(!owner||owner==='player'){u.tray=true;u.trayOwner=null}else{u.tray=false;u.trayOwner=owner}return true}
+// A dog who left the team (or is no longer a server) hands the tray back to you.
+export function settleTrayOwner(u,members=[]){if(u?.trayOwner&&!members.some(p=>p.id===u.trayOwner&&p.role==='server')){u.trayOwner=null;u.tray=true;return true}return false}

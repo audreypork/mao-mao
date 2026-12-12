@@ -126,6 +126,8 @@ export function tickServer(ctx){
  const {person,kitchen,customers,drinks}=ctx;
  let ticket=drinks.find(d=>d.id===person.task?.drinkId);
  if(person.task&&!ticket)return recoverDrink(ctx);
+ // The second cup on the serving tray becomes the next delivery once the first is served.
+ if(!person.task&&!person.held&&person.spare){const spare=person.spare;person.spare=null;person.held=spare.cup;ticket=drinks.find(d=>d.id===spare.drinkId);if(!ticket)return recoverDrink(ctx);ticket.owner=person.id;person.task={phase:'finish',drinkId:ticket.id,recipe:ticket.recipe,service:true}}
  if(!person.task){
   if(person.held)return recoverDrink(ctx);
   let found=false,earlier=false;
@@ -145,10 +147,14 @@ export function tickServer(ctx){
  }
  const task=person.task;
  if(task.phase==='ferry')return ferry(ctx,ticket);
+ if(task.phase==='fetch2')return fetchSecond(ctx,task);
  if(task.phase==='fetch'){
   const source=drinkSource(ctx,ticket);if(!source){clearTask(ctx);return false}task.source=source;
   if(!go(ctx,source.counter,source.rotation,'Cannot reach finished drink'))return false;
-  if(!takeDrink(ctx,source,ticket)){clearTask(ctx);return false}task.phase='finish';return true;
+  if(!takeDrink(ctx,source,ticket)){clearTask(ctx);return false}task.phase='finish';
+  // auds (Dec 12): a server given the serving tray picks up a second ready drink on the same trip.
+  const second=hasTray(ctx)&&!person.spare&&secondDrink(ctx,ticket);if(second){second.drink.owner=person.id;task.second={drinkId:second.drink.id};task.phase='fetch2'}
+  return true;
  }
  if(!person.held){clearTask(ctx);return false}
  if(!serverCanFinish(person.held,ticket.recipe)){person.blocked='Drink still needs a barista';return false}
@@ -171,6 +177,26 @@ export function tickServer(ctx){
  if(!go(ctx,'order-counter',1,'Cannot reach serving counter'))return false;
  if(kitchen.servingBusy)return false;
  kitchen.loose['order-counter']=person.held;ticket.location='loose:order-counter';ticket.cup=person.held;person.held=null;clearTask(ctx);return true;
+}
+
+export const hasTray=ctx=>ctx.kitchen.upgrades?.trayOwner===ctx.person.id;
+// The next waiting order whose drink is ready to hand over as it is (no fridge or ice stop).
+function secondDrink(ctx,first){
+ const {customers,drinks}=ctx;if(ctx.icedOnly)return null;
+ for(const d of drinks){if(d===first||d.owner||d.location==='loose:order-counter'||customers.people[d.customerIndex]?.phase!=='waiting')continue;
+  const source=drinkSource(ctx,d);if(!source||missingIngredients(source.cup,d.recipe)?.length!==0||!route(ctx,source.counter,source.rotation))continue;
+  return{drink:d,source};
+ }
+ return null;
+}
+function fetchSecond(ctx,task){
+ const {person,drinks}=ctx,drink=drinks.find(d=>d.id===task.second?.drinkId),source=drink&&drink.owner===person.id&&drinkSource(ctx,drink);
+ const done=()=>{task.second=null;task.phase='finish';return true};
+ if(!source||!route(ctx,source.counter,source.rotation)){if(drink?.owner===person.id)drink.owner=null;return done()}
+ if(!go(ctx,source.counter,source.rotation,'Cannot reach finished drink'))return false;
+ const first=person.held;person.held=null;
+ if(!takeDrink(ctx,source,drink)){person.held=first;drink.owner=null;return done()}
+ person.spare={cup:person.held,drinkId:drink.id};person.held=first;return done();
 }
 
 // auds (Dec 11): keep every reachable cup holder topped up evenly: always restock the emptiest one,

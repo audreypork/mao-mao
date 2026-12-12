@@ -17,13 +17,15 @@ export function syncStaffOrders(k,customers,team,extraHeld){
  staff.drinks=live;const cups=[];
  for(const m of k.stations)if(['coffee','matcha'].includes(m.type))for(let i=0;i<m.slots.length;i++){const p=m.slots[i].production;if(p)cups.push({key:m.id+':'+i,cup:p.drink??m.type,p,machineId:m.id,ready:!!machineSlotState(m,i).output})}
  for(const p of team)if(p.role!=='washer'&&p.held&&p.held!=='milk')cups.push({key:'staff:'+p.id,cup:p.held,id:p.task?.drinkId,worker:p.id,ready:true});
+ // A server's second cup riding on the serving tray.
+ for(const p of team)if(p.spare?.cup)cups.push({key:'staff-tray:'+p.id,cup:p.spare.cup,id:p.spare.drinkId,worker:p.id,ready:true});
  for(const [key,cup] of [['player',k.held],['player-tray',k.trayDrink],['guest-tray',k.guestTrayDrink],['guest',extraHeld],...Object.entries(k.loose).map(([id,cup])=>['loose:'+id,cup])])if(ingredients(cup)?.length)cups.push({key,cup,ready:true});
  const claimed=new Set();
  for(const d of live){const old=d.location;d.location=null;d.cup=null;d.ready=false;d.machineId=null;
   let c=cups.find(c=>!claimed.has(c.key)&&(c.p?.drinkId===d.id||c.id===d.id))??cups.find(c=>!claimed.has(c.key)&&!c.p?.drinkId&&!c.id&&c.key===old&&compatible(c.cup,d.recipe));
   if(c?.worker&&!ingredients(c.cup)?.length)c=cups.find(other=>!claimed.has(other.key)&&!other.id&&!other.p?.drinkId&&ingredients(other.cup)?.length&&compatible(other.cup,d.recipe))??c;
   if(c)bind(d,c);
-  if(!team.some(p=>p.id===d.owner&&p.onDuty&&p.task?.drinkId===d.id))d.owner=null;
+  if(!team.some(p=>p.id===d.owner&&p.onDuty&&(p.task?.drinkId===d.id||p.task?.second?.drinkId===d.id||p.spare?.drinkId===d.id)))d.owner=null;
  }
  for(const c of cups){if(claimed.has(c.key)||c.id)continue;const d=live.find(d=>!d.location&&compatible(c.cup,d.recipe));if(d)bind(d,c)}
  function bind(d,c){claimed.add(c.key);d.location=c.key;d.cup=c.cup;d.ready=c.ready;d.machineId=c.machineId??null;if(c.p)c.p.drinkId=d.id}
