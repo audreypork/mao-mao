@@ -8,6 +8,7 @@ import {isDrink,chooseTemperature,hasMilk} from './drinks.js?v=matcha-heart2';
 import {firstMatchaOrder,matchaOnMenu} from './matcha-onboarding.js?v=milk-first2';
 import {firstMilkOrder} from './milk-onboarding.js?v=on-order1';
 import {DRINK_PRICES,recipeBonus} from './recipe-levels.js?v=levels1';
+import {earningsTarget} from './rounds.js?v=tray-park1';
 // Prices live with the recipe levels (recipe-levels.js); re-exported here for older callers.
 export {COFFEE_PRICE,DRINK_PRICES} from './recipe-levels.js?v=levels1';
 export const CUSTOMER_PATIENCE=45;
@@ -47,8 +48,10 @@ export function nextCustomer(customers,kitchen={},extraHeld=null,random=Math.ran
  const available=availableRecipes(kitchen),first=available.includes(proposed)?proposed:available[0]??null;
  const items=[first];
  for(let n=1;n<size;n++){
+  // auds (Dec 12): before the $200 shifts a group order never holds more than one dirty matcha, hot and iced counted together.
   const dirty=drink=>containsIngredient(drink,'coffee')&&containsIngredient(drink,'matcha');
-  const menu=availableRecipes(kitchen).filter(k=>!containsIngredient(k,'ice')&&matchaOnMenu(kitchen,k)&&!(customers.roundNumber===4&&items.some(dirty)&&dirty(k)));
+  const oneDirty=earningsTarget(customers.roundNumber??1)<200;
+  const menu=availableRecipes(kitchen).filter(k=>!containsIngredient(k,'ice')&&matchaOnMenu(kitchen,k)&&!(oneDirty&&items.some(dirty)&&dirty(k)));
   const drink=chooseTemperature(menu[Math.min(menu.length-1,Math.floor(random()*menu.length))],kitchen,random);items.push(drink);
  }
  return{phase:first?'arriving':'queued',elapsed:0,order:first,...(lesson&&first===proposed?{lesson:true}:{}),...(size>1?{items}:{}),totalItems:size,delivered:0,patience:CUSTOMER_PATIENCE};

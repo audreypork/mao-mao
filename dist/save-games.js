@@ -3,7 +3,7 @@ import {cash} from './money-format.js?v=ext1';
 import {migrateFridgeSave} from './fridge.js?v=machine-rewards1';
 import {migrateMachines,validMachines} from './machines.js?v=buy-another2';
 import {restartRound} from './rounds.js?v=tray-park1';
-import {initialCustomers} from './customers.js?v=hot-milk2';
+import {initialCustomers} from './customers.js?v=one-dirty1';
 export const SAVE_SLOTS=3;
 const PREFIX='purr-game-v1-';
 const copy=value=>JSON.parse(JSON.stringify(value));
