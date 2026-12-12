@@ -10,7 +10,8 @@ export function softCyl(THREE,r1,r2,h,r,segments=40){r=Math.min(r,r1*.6,r2*.6,h*
 // a joined side runs a little past its edge into the neighbour, so two touching counters read as one smooth surface
 // (the neighbour's flat top hides this slab's bevel) and only the outer edges and outer corners are rounded.
 export function softSlab(THREE,x0,x1,z0,z1,h,b,corner,joined={}){
- const ex=b*1.2,L=joined.left?x0-ex:x0+b,R=joined.right?x1+ex:x1-b,B=joined.back?z0-ex:z0+b,F=joined.front?z1+ex:z1-b;
+ // Joined caps end exactly on the shared edge: their bevels tuck under the neighbour, so no overlapping flat tops flicker as a seam.
+ const ex=0,L=joined.left?x0-ex:x0+b,R=joined.right?x1+ex:x1-b,B=joined.back?z0-ex:z0+b,F=joined.front?z1+ex:z1-b;
  const rad=(a,c)=>a&&c?Math.max(.001,Math.min(corner,(R-L)*.45,(F-B)*.45)):.001;
  // Corners in plan, going round: back-left, back-right, front-right, front-left. Shape y = -z.
  const bl=rad(!joined.left,!joined.back),br=rad(!joined.right,!joined.back),fr=rad(!joined.right,!joined.front),fl=rad(!joined.left,!joined.front);

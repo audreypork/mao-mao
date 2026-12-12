@@ -224,12 +224,15 @@ const gardenDoor=group(LEFT_WALL_X,GARDEN_DOOR.floor,GARDEN_DOOR.z1);
 function syncGardenDoor(){const open=!!(upgrades.gardenExpansion||upgrades.gardenSeating||upgrades.gardenTrees);gardenDoor.rotation.y=open?1.25:0;gardenDoor.userData.lock.visible=!open}
 // Every furniture piece occupies one square. Two drawers identify a counter module.
 // Soft rounded counters (like the station close-ups). syncCountertops calls reshape so joined sides stay flush and seamless.
-function buildCounter(){const g=group();g.userData.cabinet=box(1.46,CABINET_HEIGHT,1.40,counterPaint.main,0,CABINET_CENTER,0,g);g.userData.top=box(1.49,.13,1.49,M.cream,0,COUNTER_TOP-.065,0,g);softPart(1.32,.12,1.32,counterPaint.dark,0,.16,0,g,.03);
+function buildCounter(){const g=group();g.userData.cabinet=box(1.46,CABINET_HEIGHT,1.40,counterPaint.main,0,CABINET_CENTER,0,g);g.userData.top=box(1.49,.13,1.49,M.cream,0,COUNTER_TOP-.065,0,g);g.userData.base=softPart(1.32,.12,1.32,counterPaint.dark,0,.16,0,g,.03);
  for(const oldY of [.43,.79]){const ratio=CABINET_HEIGHT/.91,y=.105+(oldY-.105)*ratio;softPart(1.37,.33*ratio,.03,counterPaint.dark,0,y,.707,g,.025);softPart(1.31,.275*ratio,.03,counterPaint.main,0,y,.727,g,.025);softPart(.34,.045,.06,M.brass,0,y+.058*ratio,.751,g,.02)}
  g.userData.reshape=({left,right,back,front,joined})=>{const {top,cabinet}=g.userData;
   top.geometry.dispose();top.geometry=softSlab(THREE,-left,right,-back,front,.13,.035,.12,joined);top.position.set(0,top.position.y,0);top.scale.set(1,1,1);
-  const l=joined.left?left:.73,r=joined.right?right:.73,b=joined.back?back:.70,f=joined.front?front:.70;
-  cabinet.geometry.dispose();cabinet.geometry=softSlab(THREE,-l,r,-b,f,CABINET_HEIGHT,.03,.08,joined);cabinet.position.set(0,cabinet.position.y,0);cabinet.scale.set(1,1,1)};
+  // Same inset on every open side, so counters turned different ways still line up flush (auds, Dec 12: seam between cupboards).
+  const side=(j,v,inset)=>j?v:inset;
+  cabinet.geometry.dispose();cabinet.geometry=softSlab(THREE,-side(joined.left,left,.70),side(joined.right,right,.70),-side(joined.back,back,.70),side(joined.front,front,.70),CABINET_HEIGHT,.03,.08,joined);cabinet.position.set(0,cabinet.position.y,0);cabinet.scale.set(1,1,1);
+  // The dark plinth runs on under joined neighbours too, so there's no notch at the floor.
+  const {base}=g.userData;base.geometry.dispose();base.geometry=softSlab(THREE,-side(joined.left,left,.66),side(joined.right,right,.66),-side(joined.back,back,.66),side(joined.front,front,.66),.12,.03,.05,joined)};
  g.userData.reshape({left:.745,right:.745,back:.745,front:.745,joined:{}});
  return g;
 }
