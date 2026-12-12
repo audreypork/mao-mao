@@ -869,11 +869,25 @@ function makeCustomerModel(index){const rig=createBusinessMouseCustomer(index),m
 const staffRigs=new Map();
 const staffRangeArt=createStaffRangeArt({scene,canvas,getCamera:()=>camera,getWorkers:()=>[...staffRigs].filter(([,entry])=>entry.rig.model.visible).map(([id,entry])=>({id,model:entry.rig.model,name:staffMembers(countertops).find(p=>p.id===id)?.name})),getArea:id=>{const person=staffMembers(countertops).find(p=>p.id===id);return person?staffWorkArea(countertops,layout,person):null},getLayout:()=>layout,getOccluders:()=>[...furniture.values()].filter(m=>m.visible)});
 
+// auds (Dec 12): switching a dog off (or back on) makes them vanish (or appear) in a soft cream poof.
+const staffPoofs=[];const poofGeometry=new THREE.SphereGeometry(.2,16,12);
+function staffPoof(x,z){const puffs=[];for(let i=0;i<9;i++){const a=i/9*Math.PI*2+Math.random()*.4,m=new THREE.Mesh(poofGeometry,new THREE.MeshStandardMaterial({color:i%3?'#fffaf0':'#f3e8d2',roughness:1,transparent:true,depthWrite:false}));m.position.set(x,.35+Math.random()*.5,z);scene.add(m);puffs.push({m,dx:Math.cos(a)*(.55+Math.random()*.3),dz:Math.sin(a)*(.55+Math.random()*.3),dy:.25+Math.random()*.35,size:.7+Math.random()*.6})}staffPoofs.push({puffs,start:time})}
+function updateStaffPoofs(dt){for(let i=staffPoofs.length-1;i>=0;i--){const poof=staffPoofs[i],t=(time-poof.start)/.7;
+ if(t>=1){for(const {m} of poof.puffs){scene.remove(m);m.material.dispose()}staffPoofs.splice(i,1);continue}
+ const out=1-Math.pow(1-Math.min(1,t*1.6),3);for(const p of poof.puffs){p.m.position.x+=p.dx*dt*(1-out);p.m.position.z+=p.dz*dt*(1-out);p.m.position.y+=p.dy*dt;p.m.scale.setScalar(p.size*(.35+out*.9)*(1-Math.pow(t,3)*.6));p.m.material.opacity=1-Math.pow(t,1.6)}}}
 function updateStaff(dt){
+ updateStaffPoofs(dt);
  const team=staffMembers(countertops),used=[];
  for(const [id,entry] of staffRigs)if(!team.some(p=>p.id===id)){scene.remove(entry.rig.model);disposeModel(entry.rig.model,new Set(Object.values(mats)));entry.bubble?.remove();staffRigs.delete(id)}
- for(const person of team){if(!staffInKitchen(person)){const hidden=staffRigs.get(person.id);if(hidden){hidden.rig.model.visible=false;hidden.bubble.hidden=true}continue;}let entry=staffRigs.get(person.id);if(!entry){const rig=staffSpecies(person)==='cat'?createCatBarista():createDogBarista();applyCatLook(rig,staffLook(person));scene.add(rig.model);const bubble=document.createElement('div');bubble.className='staff-blocked-bubble';bubble.setAttribute('role','status');bubble.hidden=true;document.body.append(bubble);entry={rig,bubble,arrived:time};staffRigs.set(person.id,entry)}
- const at=round.phase==='playing'&&person.motion?person.motion:staffPosition(countertops,layout,{...person,machineId:person.displayMachineId??person.machineId},used);entry.rig.model.visible=!!at;if(!at){entry.bubble.hidden=true;continue}used.push(at);
+ for(const person of team){if(!staffInKitchen(person)){const hidden=staffRigs.get(person.id);if(hidden){hidden.bubble.hidden=true;
+  // Shrink away inside the poof, then stay hidden.
+  // Wait until the phone is put away, so you actually see them go.
+  if(hidden.vanished==null&&phone?.active)continue;
+  if(hidden.rig.model.visible&&hidden.vanished==null&&person.sittingOut){hidden.vanished=time;staffPoof(hidden.rig.model.position.x,hidden.rig.model.position.z)}
+  const t=hidden.vanished==null?1:(time-hidden.vanished)/.22;if(t<1)hidden.rig.model.scale.setScalar(Math.max(.01,1-t*t));else hidden.rig.model.visible=false}continue;}let entry=staffRigs.get(person.id);
+ if(entry?.vanished!=null&&phone?.active)continue; // switched back on: pop in once the phone is away
+ if(entry?.vanished!=null){entry.vanished=null;entry.arrived=time;entry.poofIn=true}if(!entry){const rig=staffSpecies(person)==='cat'?createCatBarista():createDogBarista();applyCatLook(rig,staffLook(person));scene.add(rig.model);const bubble=document.createElement('div');bubble.className='staff-blocked-bubble';bubble.setAttribute('role','status');bubble.hidden=true;document.body.append(bubble);entry={rig,bubble,arrived:time};staffRigs.set(person.id,entry)}
+ const at=round.phase==='playing'&&person.motion?person.motion:staffPosition(countertops,layout,{...person,machineId:person.displayMachineId??person.machineId},used);entry.rig.model.visible=!!at;if(!at){entry.bubble.hidden=true;continue}used.push(at);if(entry.poofIn){entry.poofIn=false;staffPoof(at.x,at.z)}
  const bubblePoint=new THREE.Vector3(at.x,2.2,at.z).project(camera);// Between shifts, a dog that can't reach part of its job says so over its head while you rearrange.
  const setupProblem=round.phase!=='playing'?cachedStaffAccessProblem().find(p=>p.id===person.id):null;if(round.phase!=='playing')person.blocked=setupProblem?.message??null;
  entry.bubble.hidden=!person.blocked||(round.phase!=='playing'?!setupProblem||!!shiftSummary?.active||!!shop?.active:edit.active)||!!phone?.active||bubblePoint.z>1||bubblePoint.z< -1||Math.abs(bubblePoint.x)>1||Math.abs(bubblePoint.y)>1;renderStaffBlockage(entry.bubble,person);entry.bubble.setAttribute('aria-label',person.name+': '+(person.blocked??''));entry.bubble.style.left=((bubblePoint.x+1)*viewport.width/2)+'px';entry.bubble.style.top=((1-bubblePoint.y)*innerHeight/2)+'px';
