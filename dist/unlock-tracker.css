@@ -1,6 +1,6 @@
 /* Unlock tracker (auds, Dec 11): no card, small circles, check when done, thin bar. Between shifts only.
    auds Dec 12: finished steps are soft and quiet (small dot in a darker shade of the background, no tick); what's still to reach stands out (dark brown). */
-.unlock-tracker{position:fixed;inset:auto;top:max(30px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:5;margin:0;padding:0;border:0;background:none;overflow:visible;pointer-events:none;font-family:var(--font-body);--stop:16px;--gap:34px;--label:#684833;--label-done:#92795e;--done:#c9b48f;--todo:#684833;--empty:#dfd4c1}
+.unlock-tracker{position:fixed;inset:auto;top:max(30px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:5;margin:0;padding:0;border:0;background:none;overflow:visible;pointer-events:none;font-family:var(--font-body);--stop:16px;--gap:34px;--label:#684833;--label-done:#92795e;--done:#c9b48f;--todo:#684833;--empty:var(--todo)}
 .unlock-tracker:not(:popover-open){display:block}
 body.round-playing .unlock-tracker:not(:popover-open),body.first-setup .unlock-tracker:not(:popover-open),body.inventory-open .unlock-tracker:not(:popover-open),body.shop-open .unlock-tracker:not(:popover-open){display:none}
 .unlock-tracker[hidden]:not(:popover-open){display:none}
