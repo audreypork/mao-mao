@@ -1,10 +1,10 @@
-import {withTrayPickup,isTrayCup} from './tray.js?v=tray-cups1';
+import {withTrayPickup,isTrayCup} from './tray.js?v=tray-park1';
 import {matchaSlot,machineView} from './machines.js?v=buy-another2';
 import {coffeeLessonHint} from './coffee-onboarding.js?v=rat-cleanup1';
 import {matchaLessonHint} from './matcha-onboarding.js?v=milk-first2';
 import {milkLessonHint} from './milk-onboarding.js?v=on-order1';
 import {iceDrink,isDrink} from './drinks.js?v=matcha-heart2';
-import {startAutoMilk,returnFridgeMilk,addFridgeMilk} from './milk.js?v=ready-milk1';
+import {startAutoMilk,returnFridgeMilk,addFridgeMilk} from './milk.js?v=hot-milk2';
 import {stationAt,interactCup} from './stations.js?v=milk-first1';
 // One synchronous transaction, shared by the host's and guest's action requests.
 // Returns the close-up to open, if manual work is needed.
