@@ -4,7 +4,7 @@ import {indexTrousers} from './index-trousers.js';
 // A seated pose for the shared barista/rat rig: an upright body, the bottom pushed back on the seat,
 // thighs flat forward and shins hanging straight down, so the legs make a clear L with the body.
 // The standing trousers are swapped for one continuous seated pair (no knee balls or seams).
-export const SEAT={thighY:.215,thighR:.102,legX:.122,hemZ:.42,backZ:-.20,armLength:1.22};
+export const SEAT={thighY:.215,thighR:.102,legX:.122,hemZ:.31,backZ:-.20,armLength:1.22};
 // Height of the seat surface above the rat's own origin: the underside of its thighs.
 export const SEAT_CONTACT=SEAT.thighY-SEAT.thighR;
 
@@ -52,14 +52,16 @@ export function setSeated(rig,seated){
  let state=rig.seatState;
  if(!state){
   const mesh=new THREE.Mesh(seatedTrouserGeometry(),trousers.material);mesh.castShadow=true;mesh.visible=false;trousers.parent.add(mesh);
-  state=rig.seatState={arms:[rig.limbs.leftArm,rig.limbs.rightArm].map(arm=>({arm,scale:arm.scale.clone()})),mesh,legs:[rig.limbs.leftLeg,rig.limbs.rightLeg].map(leg=>({leg,position:leg.position.clone()})),tail:rig.tail.rotation.clone(),seated:false};
+  // Seated shoes: one soft rounded boot capping each straight leg, toe tipped up, so foot and leg read as one piece.
+  const shoeMaterial=rig.limbs.leftLeg.children.find(m=>m.material)?.material;
+  const shoes=[-1,1].map(side=>{const shoe=new THREE.Mesh(new THREE.SphereGeometry(1,28,20),shoeMaterial);shoe.scale.set(.09,.108,.062);shoe.position.set(side*SEAT.legX,SEAT.thighY+.012,SEAT.hemZ+.03);shoe.rotation.x=-.18;shoe.castShadow=true;shoe.visible=false;mesh.add(shoe);return shoe});
+  state=rig.seatState={shoes,arms:[rig.limbs.leftArm,rig.limbs.rightArm].map(arm=>({arm,scale:arm.scale.clone()})),mesh,legs:[rig.limbs.leftLeg,rig.limbs.rightLeg].map(leg=>({leg,position:leg.position.clone()})),tail:rig.tail.rotation.clone(),seated:false};
  }
  if(state.seated===seated)return;state.seated=seated;
- trousers.visible=!seated;state.mesh.visible=seated;
+ trousers.visible=!seated;state.mesh.visible=seated;for(const shoe of state.shoes)shoe.visible=seated;
  for(const [i,{leg,position}] of state.legs.entries()){
   leg.rotation.set(0,0,0);
-  // Shoes cap the end of each straight leg: soles face forward, toes point up.
-  if(seated){leg.rotation.x=-Math.PI/2+.22;leg.position.set((i?1:-1)*SEAT.legX,SEAT.thighY-.035,SEAT.hemZ-.115)}else leg.position.copy(position);
+  leg.visible=!seated;leg.position.copy(position);
  }
  // Longer arms while seated, so paws reach a mug on the table.
  for(const {arm,scale} of state.arms){arm.scale.copy(scale);if(seated)arm.scale.y*=SEAT.armLength}
