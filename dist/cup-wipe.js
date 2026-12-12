@@ -2,7 +2,7 @@
 // (the order-bubble cup, steam and all). The screen dips to night, then a cup-shaped hole pops open in
 // the middle showing the next screen in colour, and zooms out until it fills the screen.
 // Usage: await cupWipe(()=>{ close the old screen; open the new one });
-// Only at shift start (cup, night) and shift end (clipboard, into the summary), always centred (auds, Dec 12).
+// Only at shift start (cup, after the sunrise) and shift end (clipboard, into the summary), always centred (auds, Dec 12).
 const svg=(box,body)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${body}</svg>`)}")`;
 // Each shape: its mask image, and how many times the farthest screen corner it must grow to cover the screen.
 export const WIPE_SHAPES=Object.freeze({
@@ -15,6 +15,8 @@ export const CUP_WIPE_TIMING=Object.freeze({dim:300,pop:200,hold:40,zoom:340});
 export const NIGHT='#161c36';
 // The clipboard's own shadow brown, for the end-of-shift wipe.
 export const BOARD='#84522f';
+// Dark coffee, for the shift-start wipe after the sunrise.
+export const ESPRESSO='#3b2418';
 
 const easeOutBack=t=>{const c=1.7;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
 const easeInCubic=t=>t*t*t;
