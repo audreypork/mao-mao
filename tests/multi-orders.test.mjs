@@ -94,3 +94,21 @@ test('$80-target orders contain at most two drinks and one dirty matcha, hot or 
   assert.equal(p.items[0],temperature<.35?'dirty-iced-matcha-latte':'dirty-matcha-latte');
  }
 });
+
+test('before the $200 shifts, 2 and 3 cup orders never hold more than one dirty matcha (hot or iced)',()=>{
+ const kitchen=initialStations();kitchen.fridgePlaced=true;kitchen.iceDispenserPlaced=true;kitchen.upgrades={...kitchen.upgrades,matchaAuto:true};kitchen.stations.push({id:'matcha',counter:'counter-2'});
+ kitchen.matchaLesson={learned:['matcha-latte','matcha','dirty-matcha-latte']};
+ const dirty=d=>d.startsWith('dirty-');
+ for(let round=1;round<=7;round++)for(const r of [.99,.6,.1])for(let ticket=1;ticket<=12;ticket++){
+  const c=initialCustomers(kitchen,round);c.nextOrder=ticket;
+  const p=nextCustomer(c,kitchen,null,()=>r);
+  if(p.items)assert(p.items.filter(dirty).length<=1,'round '+round+': '+p.items.join(', '));
+ }
+ // Randomised sweep over many seeds.
+ let seed=1;const rand=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ for(let round=5;round<=7;round++)for(let n=0;n<300;n++){
+  const c=initialCustomers(kitchen,round);c.nextOrder=n%6;
+  const p=nextCustomer(c,kitchen,null,rand);
+  if(p.items)assert(p.items.filter(dirty).length<=1,'round '+round+': '+p.items.join(', '));
+ }
+});
