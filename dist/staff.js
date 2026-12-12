@@ -1,6 +1,6 @@
 import {createRouteCache} from './performance-budget.js?v=performance1';
 import {staffRole} from './staff-roles.js';
-import {tickServer,tickWasher,canReachPiece} from './staff-service.js?v=earliest1';
+import {tickServer,tickWasher,canReachPiece} from './staff-service.js?v=fridge-side1';
 import {preparationCustomers} from './order-queue.js?v=lesson-staff2';
 import {workerAreaSize,rollWorkerArea,squareWorkArea,inWorkArea} from './staff-area.js?v=recruit-rarity1';
 import {rollSpeed,rollSpecialty} from './recruit-rarity.js';
@@ -227,6 +227,8 @@ function prepareRoutes(layout){let cache=routeCaches.get(layout);if(!cache){cach
 function workerPath(person,layout,target){if(!person.motion||!target)return null;const cache=routeCaches.get(layout)??prepareRoutes(layout);return cache.get(tileAt(person.motion.x,person.motion.z),target,person.workArea,()=>staffPath(layout,person.motion,target,person.workArea))}
 // auds (Dec 12): with several cup stations or fridges, a dog uses the one it can walk to soonest.
 // rank breaks ties first (higher wins, e.g. a cup that's further along), then the shorter walk wins.
+// auds (Dec 12): a dog standing right beside a fridge can use it; staff aren't limited to the square in front of its door.
+function fridgeSpots(layout){return layout.filter(p=>p.kind==='fridge'&&!p.stored).flatMap(piece=>[piece.rotation??0,0,1,2,3].filter((side,i,all)=>all.indexOf(side)===i).map(side=>({piece,side,at:approach(layout,piece,side)})).filter(s=>s.at))}
 function walkLength(from,path){let d=0,at=from;for(const p of path??[]){const c=p.x!=null?p:centerOf(p.column,p.row);d+=Math.hypot(c.x-at.x,c.z-at.z);at=c}return d}
 function nearestReachable(person,layout,items,targetOf,rank=()=>0){let best=null,bestRank=-Infinity,bestSteps=Infinity;
  for(const item of items){const path=workerPath(person,layout,targetOf(item));if(!path)continue;const r=rank(item),steps=walkLength(person.motion,path);if(r>bestRank||(r===bestRank&&steps<bestSteps)){best=item;bestRank=r;bestSteps=steps}}
@@ -434,11 +436,11 @@ function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,play
   if(!earlyMilk&&!machineSlotState(machine,task.slot).output)return false;
   if(!liveOrders.includes(task.recipe)||(!earlyMilk&&!hotMilkNeeded(task.recipe,p.drink))){finishTask(person,machine);return false}
   if(machine.type==='coffee'&&machine.milk?.amount>0&&(!machine.milk.targetRecipe||machine.milk.targetRecipe===task.recipe)&&(!machine.milk.targetToken||!machine.slots.some(s=>s.production?.staffToken===machine.milk.targetToken))){machine.milk.targetToken=task.token;task.phase='steam';return true}
-  const fridge=nearestReachable(person,layout,layout.filter(p=>p.kind==='fridge'&&!p.stored),p=>approach(layout,p));if(!fridge){const placed=layout.filter(p=>p.kind==='fridge'&&!p.stored);person.blocked=!placed.length?'Place a milk fridge':placed.every(p=>!inWorkArea(person.workArea,approach(layout,p)??{}))?'Milk fridge outside my work area':'Cannot reach milk fridge';return false;}
-  task.prepMilk=earlyMilk;task.fridge=fridge.id;task.phase='milk-fetch';return false;
+  const spot=nearestReachable(person,layout,fridgeSpots(layout),f=>f.at),fridge=spot?.piece;if(!fridge){const placed=layout.filter(p=>p.kind==='fridge'&&!p.stored);person.blocked=!placed.length?'Place a milk fridge':fridgeSpots(layout).every(f=>!inWorkArea(person.workArea,f.at))?'Milk fridge outside my work area':'Cannot reach milk fridge';return false;}
+  task.prepMilk=earlyMilk;task.fridge=fridge.id;task.fridgeSide=spot.side;task.phase='milk-fetch';return false;
  }
  if(task.phase==='milk-fetch'){
-  const fridge=layout.find(p=>p.id===task.fridge&&!p.stored),target=approach(layout,fridge);if(!target)return false;
+  const fridge=layout.find(p=>p.id===task.fridge&&!p.stored),target=approach(layout,fridge,task.fridgeSide);if(!target)return false;
   if(!walk(person,layout,target,dt,players))return false;facePiece(person,fridge);person.held='milk';task.phase='milk-deliver';return true;
  }
  if(task.phase==='milk-deliver'){

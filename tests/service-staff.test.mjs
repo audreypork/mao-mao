@@ -240,6 +240,17 @@ test('a barista takes cups from the closest cup station and milk from the closes
  assert.deepEqual([...sources],['cups-2']);
  assert.deepEqual([...fridges],['fridge-2']);
 });
+test('a barista standing beside a fridge can use it even when its door faces away',()=>{
+ // auds (Dec 12): the fridge was right next to the dog but its door faced the other way.
+ const s=scene('latte');s.layout=s.layout.filter(p=>p.id!=='fridge');
+ Object.assign(s.layout.find(p=>p.id==='cup-counter'),{column:1,row:2,rotation:1});s.k.stations.find(m=>m.id==='cups').rotation=1;
+ s.layout.push({id:'fridge-2',kind:'fridge',column:3,row:0,rotation:1});
+ const barista=hire(s,'barista');assert.equal(confirmStaff(s.k,round,200).ok,true);
+ assert.equal(staffAccessProblems(s.k,s.layout).find(p=>p.id===barista.id)?.message,undefined);
+ startStaffShift(s.k,{money:200},s.layout);let fetched=false;
+ for(let i=0;i<3000&&!s.k.loose['order-counter'];i++){forMachines(s.k,'coffee',v=>{tickCoffee(v,.05);tickAutoMilk(v,.05)});tickStaff(s.k,s.c,.05,[],null,s.layout);if(barista.task?.fridge==='fridge-2'&&barista.held==='milk')fetched=true;assert.notEqual(barista.blocked,'Cannot reach milk fridge')}
+ assert.ok(fetched,'barista fetched milk from the side of the fridge');
+});
 test('before a shift, a barista whose work area misses the cups or fridge is flagged',()=>{
  const s=scene();const barista=hire(s,'barista');assert.equal(confirmStaff(s.k,round,200).ok,true);
  const problem=()=>staffAccessProblems(s.k,s.layout).find(p=>p.id===barista.id)?.message;

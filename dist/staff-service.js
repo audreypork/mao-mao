@@ -8,8 +8,9 @@ function stationType(s){return s.type??s.id}
 function route(ctx,counter,rotation,anySide=false){
  const piece=ctx.layout.find(p=>p.id===counter&&!p.stored);if(!piece)return null;
  // The open-top bin is usable from every side, unlike a machine's working face.
+ // Staff can grab milk from a fridge from any open side too (auds, Dec 12).
  // A bare countertop is too: a drink can be set down from whichever side is open.
- const rotations=piece.kind==='bin'||anySide?[0,1,2,3]:[rotation];let best=null;
+ const rotations=piece.kind==='bin'||piece.kind==='fridge'||anySide?[0,1,2,3]:[rotation];let best=null;
  for(const side of rotations){const target=ctx.approach(ctx.layout,anySide?{...piece,rotation:side}:piece,side),path=target&&ctx.workerPath(ctx.person,ctx.layout,target);if(path&&(!best||path.length<best.length))best={piece,target,length:path.length}}
  if(best)return best;
  // Reach around an exposed front corner without walking through furniture.
