@@ -88,6 +88,7 @@ import {softBox,softCyl,softSlab} from './soft-shapes.js?v=soft1';
 import {tickAutoMilk,takeFridgeMilk} from './milk.js?v=ready-milk1';
 import * as THREE from 'three';
 import {gardenTree,gardenChair,gardenBench,BENCH_SEAT_W,BENCH_SEAT_Y} from './garden-art.js?v=staff-bench1';
+import {seatPoint} from './trouser-animation.js';
 import {createStationCloseups} from './closeups.js?v=soft1';
 import {isExitKey} from './closeup-x.js?v=x1';
 import {createCafeAudio} from './audio.js?v=ching1';
@@ -859,7 +860,7 @@ const staffRigs=new Map();
 const staffRangeArt=createStaffRangeArt({scene,canvas,getCamera:()=>camera,getWorkers:()=>[...staffRigs].filter(([id,entry])=>entry.rig.model.visible&&!staffMembers(countertops).find(p=>p.id===id)?.sittingOut).map(([id,entry])=>({id,model:entry.rig.model,name:staffMembers(countertops).find(p=>p.id===id)?.name})),getArea:id=>{const person=staffMembers(countertops).find(p=>p.id===id);return person?staffWorkArea(countertops,layout,person):null},getLayout:()=>layout,getOccluders:()=>[...furniture.values()].filter(m=>m.visible)});
 
 // auds (Dec 12): staff switched off for the shift chill on a bench outside the kitchen's right wall.
-const STAFF_BENCH_MAX=10,STAFF_BENCH_GROUND=-.62; // outside the room the bench stands on the café's ground, not at floor height
+const STAFF_BENCH_MAX=10,STAFF_BENCH_GROUND=-.62,STAFF_HIP_Y=.30,STAFF_KNEE_Y=.17,STAFF_SHIN=2.2,STAFF_FOOT_Y=.08; // outside the room the bench stands on the café's ground, not at floor height
 let staffBench=null,staffBenchKey='';
 function syncStaffBench(team,benched){const seats=Math.min(STAFF_BENCH_MAX,Math.max(3,benched.length)),key=team.length?[seats,GRID.columns,GRID.rows].join():'';if(key===staffBenchKey)return;staffBenchKey=key;if(staffBench){scene.remove(staffBench);disposeModel(staffBench,new Set(Object.values(mats)));staffBench=null}if(!key)return;staffBench=gardenBench(seats);staffBench.userData.seats=seats;const c=staffBenchCentre(seats);staffBench.position.set(c.x,STAFF_BENCH_GROUND,c.z);staffBench.rotation.y=Math.PI/2;scene.add(staffBench)}
 function staffBenchCentre(seats){const frontZ=GRID.minZ+GRID.rows*GRID.size;return{x:GRID.minX+GRID.columns*GRID.size+WALL+1.3,z:Math.min(GRID.minZ+.7+seats*BENCH_SEAT_W/2,frontZ-.4-seats*BENCH_SEAT_W/2)}}
@@ -872,12 +873,16 @@ function updateStaff(dt){
  const bubblePoint=new THREE.Vector3(at.x,2.2,at.z).project(camera);// Between shifts, a dog that can't reach part of its job says so over its head while you rearrange.
  const setupProblem=round.phase!=='playing'?cachedStaffAccessProblem().find(p=>p.id===person.id):null;if(round.phase!=='playing')person.blocked=setupProblem?.message??null;
  entry.bubble.hidden=!person.blocked||(round.phase!=='playing'?!setupProblem||!!shiftSummary?.active||!!shop?.active:edit.active)||!!phone?.active||bubblePoint.z>1||bubblePoint.z< -1||Math.abs(bubblePoint.x)>1||Math.abs(bubblePoint.y)>1;renderStaffBlockage(entry.bubble,person);entry.bubble.setAttribute('aria-label',person.name+': '+(person.blocked??''));entry.bubble.style.left=((bubblePoint.x+1)*viewport.width/2)+'px';entry.bubble.style.top=((1-bubblePoint.y)*innerHeight/2)+'px';
- const progress=Math.min(1,(time-entry.arrived)/.35);entry.rig.model.scale.setScalar(Math.max(.01,1-Math.pow(1-progress,3)));entry.rig.model.position.set(at.x,(at.seated?STAFF_BENCH_GROUND+BENCH_SEAT_Y-.31:.10)+Math.sin(progress*Math.PI)*.18,at.z);entry.rig.model.rotation.y=at.angle;
+ const progress=Math.min(1,(time-entry.arrived)/.35);entry.rig.model.scale.setScalar(Math.max(.01,1-Math.pow(1-progress,3)));entry.rig.model.position.set(at.x,(at.seated?STAFF_BENCH_GROUND+BENCH_SEAT_Y-STAFF_HIP_Y+.09:.10)+Math.sin(progress*Math.PI)*.18,at.z);entry.rig.model.rotation.y=at.angle;
  const working=round.phase==='playing'&&person.onDuty,gait=working&&person.moving?Math.sin(time*12):0,carrying=working&&!!person.held;
- // Seated: hips sit on the seat's front edge and the legs dangle over it, kicking lazily.
- for(const leg of [entry.rig.limbs.leftLeg,entry.rig.limbs.rightLeg]){leg.userData.baseY??=leg.position.y;leg.userData.baseZ??=leg.position.z;leg.position.y=at.seated?.31:leg.userData.baseY;leg.position.z=at.seated?.15:leg.userData.baseZ}
- // Each dog swings its legs slowly, out of step with its neighbours and with its own other leg (auds: not robotic).
- const swing=(o)=>Math.sin(time*.9+seat*2.3+o)*.13+Math.sin(time*.37+seat*1.1+o*.6)*.07;entry.rig.limbs.leftLeg.rotation.x=at.seated?-.25+swing(0):gait*.5;entry.rig.limbs.rightLeg.rotation.x=at.seated?-.25+swing(2.1):-gait*.5;entry.rig.body.position.y=Math.abs(gait)*.04;
+ // Seated: an L, thighs along the seat and shins hanging over its front edge, swinging slowly and out of step (auds, Dec 12).
+ const swing=o=>Math.sin(time*.9+seat*2.3+o)*.16+Math.sin(time*.37+seat*1.1+o*.6)*.08;
+ [[entry.rig.limbs.leftLeg,0,gait*.5],[entry.rig.limbs.rightLeg,2.1,-gait*.5]].forEach(([leg,o,walk])=>{leg.userData.baseY??=leg.position.y;leg.userData.baseZ??=leg.position.z;
+  if(!at.seated){leg.userData.seat=null;leg.position.y=leg.userData.baseY;leg.position.z=leg.userData.baseZ;leg.rotation.x=walk;return}
+  const pose={hip:-Math.PI/2,knee:Math.PI/2+swing(o),H:STAFF_HIP_Y,K:STAFF_KNEE_Y,shin:STAFF_SHIN};leg.userData.seat=pose;
+  // The shoes ride with the shin: move the leg group so its sole point (body height FOOT_Y) lands where the shin ends.
+  const a=pose.hip+pose.knee,[fy,fz]=seatPoint(STAFF_FOOT_Y,leg.userData.baseZ,pose,true),dy=STAFF_FOOT_Y-leg.userData.baseY;leg.position.y=fy-dy*Math.cos(a);leg.position.z=fz-dy*Math.sin(a);leg.rotation.x=a});
+ entry.rig.body.position.y=Math.abs(gait)*.04;
  entry.rig.limbs.leftArm.rotation.x=carrying?-.7:-gait*.4;entry.rig.limbs.rightArm.rotation.x=carrying?-.7:gait*.4;
  entry.rig.update(dt);
  // On the bench they use the recruit profile's slow look-around idle (head, ears, blinks, tail).
