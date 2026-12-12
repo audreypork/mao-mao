@@ -66,3 +66,14 @@ test('tray collects two dirty cups from returns and washes them without losing e
  useStation(k,target('counter-6'));assert.equal(k.held,'dirty');assert.equal(k.trayDrink,null);assert.equal(k.stations.find(s=>s.type==='sink').slots[0].production,'dirty');
  useStation(k,target('spare-counter'));assert.equal(k.held,null);assert.equal(k.loose['spare-counter'],'dirty');
 });
+test('swap with one cup sets it aside so a second thing can be picked up, and swaps back',async()=>{
+ const {settleTray}=await import('../dist/tray.js');
+ const k=kitchen();k.held='latte';k.loose={a:'coffee'};
+ assert.equal(swapTrayDrinks(k),true);assert.equal(k.held,null);assert.equal(k.trayDrink,'latte');assert.equal(k.trayParked,true);
+ settleTray(k);assert.equal(k.held,null,'stays set aside until swapped back');
+ useStation(k,target('b'));assert.equal(k.held,null);assert.equal(k.trayDrink,'latte');
+ useStation(k,target('a'));assert.equal(k.held,'coffee');assert.equal(k.trayDrink,'latte');assert.equal(k.trayParked,false);
+ const k2=kitchen();k2.held='latte';swapTrayDrinks(k2);assert.equal(swapTrayDrinks(k2),true);assert.equal(k2.held,'latte');assert.equal(k2.trayDrink,null);assert.equal(k2.trayParked,false);
+ const k3=kitchen(false);k3.held='latte';assert.equal(swapTrayDrinks(k3),false);assert.equal(k3.held,'latte');
+ const k4=kitchen();k4.held='latte';swapTrayDrinks(k4);resetRoundCups(k4);assert.equal(k4.trayParked,false);assert.equal(k4.trayDrink,null);
+});
