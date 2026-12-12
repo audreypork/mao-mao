@@ -211,7 +211,7 @@ function createBarista(dog,business=null){const fur='#eea34b',stripe='#cd8038',a
   const cuff=32*cols*6;armGeometry.addGroup(0,cuff,0);armGeometry.addGroup(cuff,indices.length-cuff,1);
   const armMesh=new THREE.Mesh(armGeometry,[material('#414242'),material(fur)]);armMesh.castShadow=true;arm.add(armMesh);arm.userData.straighten=amount=>{armMesh.morphTargetInfluences[0]=amount};
  }
- const jeans=group(body),trousers=new THREE.Mesh(continuousTrouserGeometry(),material('#416c91'));trousers.castShadow=true;jeans.add(trousers);const updateTrousers=animateTrousers(trousers,r.limbs);
+ const jeans=group(body),trousers=new THREE.Mesh(continuousTrouserGeometry(),material('#416c91'));trousers.castShadow=true;jeans.add(trousers);r.trousers=trousers;const updateTrousers=animateTrousers(trousers,r.limbs);
  const shirtDetails=group(body);
 
  if(!business){

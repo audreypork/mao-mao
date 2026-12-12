@@ -1,4 +1,4 @@
-import {withTrayPickup,isTrayCup} from './tray.js?v=tray-park1';
+import {withTrayPickup,isTrayCup} from './tray.js?v=tray-strict1';
 import {matchaSlot,machineView} from './machines.js?v=buy-another2';
 import {coffeeLessonHint} from './coffee-onboarding.js?v=rat-cleanup1';
 import {matchaLessonHint} from './matcha-onboarding.js?v=milk-first2';

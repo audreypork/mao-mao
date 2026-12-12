@@ -14,10 +14,6 @@ export function swapTrayDrinks(state,upgrades=state.upgrades){
  if(!state.held&&state.trayDrink){state.held=state.trayDrink;state.trayDrink=null;state.trayParked=false;return true}
  return false;
 }
-export function withTrayPickup(state,available,action){
- settleTray(state);
- if(!state.upgrades?.tray||state.trayDrink||!isTrayCup(state.held)||!available){const result=action();settleTray(state);return result}
- const first=state.held;state.held=null;
- try{const result=action();if(isTrayCup(state.held))state.trayDrink=first;else if(!state.held)state.held=first;return result}
- catch(error){if(!state.held)state.held=first;else state.trayDrink=first;throw error}
-}
+// The left (held) cup is always the one F works with (auds, Dec 12): F uses or puts down that cup, never grabs onto
+// the right side by itself. To carry a second item: Q moves the cup to the right, then F picks up into the free left spot.
+export function withTrayPickup(state,available,action){settleTray(state);const result=action();settleTray(state);return result}
