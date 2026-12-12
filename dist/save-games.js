@@ -10,7 +10,7 @@ const copy=value=>JSON.parse(JSON.stringify(value));
 export function validGame(s){
  if(!s||typeof s!=='object'||!s.round||!s.customers||!s.kitchen||!s.upgrades||!s.player||!s.look)return false;
  if(!['ready','playing','finished'].includes(s.round.phase)||!Number.isInteger(s.round.number)||s.round.number<0||!Number.isFinite(s.round.remaining)||s.round.remaining<0)return false;
- if(!Number.isFinite(s.customers.money)||!Array.isArray(s.customers.people)||s.customers.people.length!==4)return false;
+ if(!Number.isFinite(s.customers.money)||!Array.isArray(s.customers.people)||s.customers.people.length<4||s.customers.people.length>16)return false;
  if(!Array.isArray(s.layout)||s.layout.length<1||s.layout.length>40||!Array.isArray(s.kitchen.stations)||!s.kitchen.loose||!Array.isArray(s.kitchen.returns))return false;
  if(!['x','z','angle'].every(k=>Number.isFinite(s.player[k])))return false;
  if(!s.layout.every(p=>p&&typeof p.id==='string'&&['counter','order-counter','return-counter','bin','fridge','ice-dispenser'].includes(p.kind)&&Number.isFinite(p.column)&&Number.isFinite(p.row)&&Number.isFinite(p.rotation)))return false;

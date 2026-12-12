@@ -18,6 +18,15 @@ export function customerDifficulty(roundNumber=1){return [
 ][Math.max(0,Math.min(4,roundNumber-1))]}
 export function customerMood(person){const patience=person.patience??CUSTOMER_PATIENCE,remaining=Math.max(0,patience-(person.phase==='waiting'?person.elapsed:0));const range=remaining>patience*2/3?'happy':remaining>patience/3?'neutral':remaining>0?'unhappy':'angry';return{remaining,patience,range,price:range==='happy'?6:range==='neutral'?5:range==='unhappy'?4:0}}
 export const RETURN_CAPACITY=3;
+export const BASE_CUSTOMER_SPOTS=4,MAX_CUSTOMER_SPOTS=16;
+// Rats in the garden live in fixed spots (customers.people). A rat waiting to hand back a mug holds its
+// spot, so when the hatch is full and nobody empties it they could fill every spot. Always keep one spot
+// free for the next customer, growing the list past 4 when needed and shrinking it back once the line clears.
+export function fitCustomerSpots(customers,trim=true){
+ const people=customers.people,queued=()=>people.filter(p=>p.phase==='queued').length;
+ while(trim&&people.length>BASE_CUSTOMER_SPOTS&&people.at(-1).phase==='queued'&&queued()>1)people.pop();
+ if(!queued()&&people.length<MAX_CUSTOMER_SPOTS)people.push({phase:'queued',elapsed:0,order:'coffee'});
+}
 export function chooseCustomerOrder(kitchen={},extraHeld=null,random=Math.random){
  const menu=availableRecipes(kitchen).filter(k=>['coffee','latte'].includes(k));
  const milkAvailable=fridgeAvailable(kitchen);
@@ -66,7 +75,11 @@ export function tickCustomers(customers,kitchen,dt,extraHeld=null,freezePatience
   else if(p.phase==='angry'&&(p.returned??0)<(p.delivered??0)){if(kitchen.returns.length<RETURN_CAPACITY){kitchen.returns.push('dirty');p.returned=(p.returned??0)+1;changed=true}}
   else if((p.phase==='leaving'||p.phase==='angry')&&p.elapsed>=1.7){p.phase='queued';p.elapsed=0}
  }
+ if(customers.active<0&&!customers.people.some(p=>p.phase==='queued'))fitCustomerSpots(customers,false); // a new spot takes index people.length, the same index the lined-up next rat was prepared under
  if(customers.active<0){const next=customers.people.findIndex(p=>p.phase==='queued');if(next>=0){customers.active=next;customers.people[next]=customers.upcoming??nextCustomer(customers,kitchen,extraHeld);customers.people[next].phase='arriving';customers.people[next].elapsed=0;customers.upcoming=null}}
+ // auds (Dec 12): rats stuck holding a mug at a full hatch must never stop new customers coming.
+ // Keep one free spot for the next rat; extra spots are only added or dropped while no next rat is lined up.
+ if(!customers.upcoming)fitCustomerSpots(customers);
  if(!customers.upcoming&&customers.active>=0){customers.upcoming=nextCustomer(customers,kitchen,extraHeld);customers.upcoming.phase='queued';customers.upcoming.elapsed=0}
  return changed;
 }
