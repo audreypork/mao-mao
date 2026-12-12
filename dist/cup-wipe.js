@@ -48,8 +48,8 @@ export function cupWipe(swap,{color=NIGHT,timing=CUP_WIPE_TIMING,reducedMotion,s
    if(reduce){await tween(150,t=>el.style.opacity=t);await swap?.();raise();await tween(150,t=>el.style.opacity=1-t);return}
    await tween(timing.dim,t=>el.style.opacity=easeInOut(t));
    await swap?.();
-   // Give the new screen a frame to draw before it shows through the cup.
-   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));raise();
+   // Straight back on top, so a dialog the swap opened never flashes over the dark; then give the new screen a frame to draw.
+   raise();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
    const far=Math.hypot(innerWidth,innerHeight)/2;
    const big=far*cover;el.style.pointerEvents='none';
    // One smooth grow from a dot to the full screen: no pop, no pause (auds).
