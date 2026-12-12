@@ -5,7 +5,7 @@ import {canonicalKey} from './controls.js?v=keys2';
 import {createCloseupGlow} from './closeup-glow.js?v=glow1';
 import {milkCarton} from './milk-art.js?v=soft1';
 import {softBox} from './soft-shapes.js?v=soft1';
-import {takeFridgeMilk} from './milk.js?v=ready-milk1';
+import {takeFridgeMilk} from './milk.js?v=hot-milk1';
 // Fridge close-up: open the door and click the milk to pick it up.
 // Milk is always steamed automatically at the coffee machine, so there is no manual steaming close-up.
 export function createMilkCloseup({state,refresh,clearInput,focusGame,onFridgeDoor=()=>{}}){
