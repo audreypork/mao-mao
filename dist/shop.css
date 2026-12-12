@@ -361,8 +361,7 @@
 /* The 3rd of a machine waits for the 2nd: faded picture, locked button. */
 .simple-catalogue .shop-card.is-queued .shop-portrait img{opacity:.4;filter:grayscale(.6)}
 .simple-catalogue .shop-card.is-queued h3,.simple-catalogue .shop-card.is-queued .shop-description{opacity:.6}
-/* A soft divider under Upgrade: what you own above, things to buy below (auds asked for it). */
-.simple-catalogue nav #shop-tab-yours{margin-bottom:24px;overflow:visible}
-.simple-catalogue nav #shop-tab-yours::after{content:'';position:absolute;left:14px;right:14px;bottom:-14px;height:2px;border-radius:1px;background:#dfe6d1;pointer-events:none}
+/* No line (auds): a little extra space under Yours separates what you own from things to buy. */
+.simple-catalogue nav #shop-tab-yours{margin-bottom:18px}
 /* Grandstander sits high but lowercase descenders made the labels look low in the pill: centre them optically. */
 .simple-catalogue nav button{padding:11px 18px 10px}
