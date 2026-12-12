@@ -10,7 +10,7 @@ const STAR_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.
 export function createShop({tray=null,kitchen=null,upgrades,wallet,onBuy,onClose,onTab=()=>{},canBuy=()=>true,getRound=()=>0,getProfit=()=>0,getLayout=()=>[]}){
  const root=document.createElement('dialog');root.className='upgrade-shop simple-catalogue';root.setAttribute('aria-labelledby','shop-title');
  root.innerHTML='<header><div class="shop-heading"><h2 id="shop-title">Purrchases</h2></div><div class="shop-header-actions"><div class="money-badge" aria-label="Available money"><span class="coin-icon" aria-hidden="true">$</span><span class="shop-wallet-amount" role="status" aria-live="polite"></span></div></div></header><div class="shop-body"><nav aria-label="Upgrade sections"></nav><div class="shop-scroll" tabindex="0" aria-label="All upgrades"></div></div><footer><p class="shop-message" role="status"></p><button class="shop-continue">Done</button></footer>';
- document.body.append(root);let tab='Upgrade',vote=null,looks={},role='host';let trayListOpen=false,trayPick=null;
+ document.body.append(root);let tab='Yours',vote=null,looks={},role='host';let trayListOpen=false,trayPick=null;
  const nav=root.querySelector('nav'),scroller=root.querySelector('.shop-scroll'),message=root.querySelector('.shop-message');
  const sectionLockReason=name=>LOCKED_SHOP_SECTIONS.includes(name)?'Not available yet':name==='Garden'&&!upgrades.kitchenExpansion?'Requires kitchen renovation':null;
  const sectionId=name=>'shop-section-'+name.toLowerCase();
@@ -20,7 +20,7 @@ export function createShop({tray=null,kitchen=null,upgrades,wallet,onBuy,onClose
    button.title=reason??'';button.setAttribute('aria-label',name+(locked?' — '+reason:''));
    button.querySelector('.section-lock').hidden=!locked;
    // auds: a bouncing yellow arrow on the tab that has an upgrade you can afford.
-   const ready=!locked&&!!kitchen&&affordableUpgrades(kitchen,wallet.money,getRound(),getProfit(),getLayout()).length>0&&name==='Upgrade';button.querySelector('.upgrade-arrow').hidden=!ready;
+   const ready=!locked&&!!kitchen&&affordableUpgrades(kitchen,wallet.money,getRound(),getProfit(),getLayout()).length>0&&name==='Yours';button.querySelector('.upgrade-arrow').hidden=!ready;
   }
  }
  function showTab(){for(const section of scroller.children)section.hidden=section.dataset.section!==tab}
@@ -42,13 +42,13 @@ export function createShop({tray=null,kitchen=null,upgrades,wallet,onBuy,onClose
   else if(e.key==='Home')next=0;else if(e.key==='End')next=buttons.length-1;else return;
   e.preventDefault();buttons[next].click();buttons[next].focus();
  });
- // auds (Dec 12): Upgrade = what you own (level up or sell). Kitchen = everything new to buy, in groups,
+ // auds (Dec 12): Yours = what you own (level up or sell). Kitchen = everything new to buy, in groups,
  // each card with its own "Buy $X". Coffee machines, sinks and matcha stations are their own entries up to 3.
  const isOwned=item=>item.ownedMachine||['owned','equipped','equip'].includes(item.machine?'buy':upgradeStatus(upgrades,item,getProfit()));
  function sectionGroups(name){
-  if(!kitchen)return [[null,catalogueItems(upgrades,name==='Upgrade'?'Stations':name)]];
+  if(!kitchen)return [[null,catalogueItems(upgrades,name==='Yours'?'Stations':name)]];
   const all=machineCatalogue(kitchen,getRound(),getProfit(),getLayout()),tray=UPGRADES.find(item=>item.id==='tray'),hasTray=ownsTray(upgrades);
-  if(name==='Upgrade'){
+  if(name==='Yours'){
    const owned=all.filter(item=>item.ownedMachine&&!item.stack),count={},seen={},order=[];
    for(const item of owned){count[item.title]=(count[item.title]??0)+1;if(!order.includes(item.title))order.push(item.title)}
    // Same kind side by side, numbered when you have more than one: Coffee machine 1, Coffee machine 2.

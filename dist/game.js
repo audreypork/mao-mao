@@ -703,7 +703,7 @@ if(room&&!purchasePlacement&&!edit.dragging){const rect=canvas.getBoundingClient
 // The first setup is a clipboard to-do list: placed tools stay listed with a tick, and the board
 // lingers for a moment once the last one is in so the player sees the list finished.
 let setupListDoneUntil=0;const SETUP_LIST_LINGER=1100;
-const planning={open:false,doneRound:savedGame?.doneRound??0,tab:'Upgrade',vote:null,revision:0,purchase:null};
+const planning={open:false,doneRound:savedGame?.doneRound??0,tab:'Yours',vote:null,revision:0,purchase:null};
 let syncingPlanning=false,lastPlanningRevision=-1,purchaseSerial=0,lastPurchaseSerial=0;
 function submitKitchenEdit(edit){
  if(round.phase==='playing')return false;
