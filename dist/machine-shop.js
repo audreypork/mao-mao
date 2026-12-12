@@ -2,7 +2,9 @@ import {syncFridgeState} from './fridge.js?v=machine-rewards1';
 import {createMachine,slotCount,bindMachineAliases} from './machines.js?v=buy-another2';
 const names={coffee:'Coffee machine',matcha:'Matcha station',sink:'Sink',cups:'Cup holder',counter:'Counter',bin:'Bin',fridge:'Fridge','ice-dispenser':'Ice dispenser'};
 const fixtures=['fridge','ice-dispenser','counter','bin'];
-const about={bin:'Throw away waste',fridge:'Keeps milk cold','ice-dispenser':'Ice for cold drinks',counter:'Work surface',cups:'5 clean cups'};
+export const MACHINE_CAP={coffee:3,sink:3,matcha:3};
+export const machineName=type=>names[type];
+const about={coffee:'Makes coffee',sink:'Washes cups',matcha:'Whisks matcha',bin:'Throw away waste',fridge:'Keeps milk cold','ice-dispenser':'Ice for cold drinks',counter:'Work surface',cups:'5 clean cups'};
 // auds: the matcha station arrives with enough cash to automate it straight away. Make players earn it first:
 // the first matcha upgrade unlocks after selling a few matcha drinks by hand (counted on the kitchen, so saves keep it).
 export const MATCHA_UPGRADE_SALES=5;
@@ -14,6 +16,8 @@ export function machineCatalogue(kitchen,roundNumber=null,bestProfit=0,layout=[]
  for(const type of Object.keys(names)){
   if(type==='matcha'&&!kitchen.upgrades?.matcha&&!kitchen.machineUnlocks?.matcha)continue;
   if(['fridge','ice-dispenser'].includes(type)&&!kitchen.machineUnlocks?.[type]&&!layout.some(p=>p.kind===type))continue;
+  // auds (Dec 12): at most three coffee machines, sinks and matcha stations.
+  if(MACHINE_CAP[type]&&kitchen.stations.filter(m=>(m.type??m.id)===type).length>=MACHINE_CAP[type])continue;
   items.push({id:'machine:new:'+type,title:names[type],description:type==='cups'?(kitchen.upgrades?.cups??3)+' clean cups':about[type]??'Manual, one slot',another:!fixtures.includes(type)&&kitchen.stations.some(m=>(m.type??m.id)===type),price:type==='counter'?100:30,tab:'Stations',art:artFor(type),machine:true});
  }
  const verb={coffee:'Brew',sink:'Wash',matcha:'Whisk'},thing={coffee:'coffees',sink:'cups',matcha:'matchas'};

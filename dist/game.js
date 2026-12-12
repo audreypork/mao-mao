@@ -26,7 +26,7 @@ import {closeRecruitment,staffAccessProblems,recruitCandidates,hireBarista,assig
 import {syncFridgeState} from './fridge.js?v=machine-rewards1';
 import {renderMachineContents,createMachineTimers} from './machine-render.js?v=milk-first1';
 import {migrateMachines,bindMachineAliases,machineView,forMachines} from './machines.js?v=buy-another3';
-import {purchaseMachine,canAddMachine,resaleValue,machineCatalogue,affordableUpgrades} from './machine-shop.js?v=reno-rb';
+import {purchaseMachine,canAddMachine,resaleValue,machineCatalogue,affordableUpgrades} from './machine-shop.js?v=shop-tabs1';
 import {createMachinePopover} from './machine-pop.js?v=pop9';
 import {iceLessonHint,iceLessonPaused} from './ice-onboarding.js?v=on-order1';
 import {nearbyDrinkFixture} from './fridge-interaction.js?v=barista-handoff1';
@@ -72,7 +72,7 @@ import {createTouchControls} from './touch.js?v=barista-handoff1';
 import {inventoryItems,kitchenReady} from './inventory.js?v=place-sell1';
 import {trayArt} from './tray-art.js?v=on-brand6';
 import {createPlacementReturn,afterUnlock,roomFor,noRoomMessage} from './placement-return.js?v=place-first1';
-import {upgradePortrait} from './shop-art.js?v=soft1';
+import {upgradePortrait} from './shop-art.js?v=shop-tabs1';
 import {applyKitchenEdit,moveUpgradeVote,agreedUpgrade} from './cooperation.js?v=counter-front1';
 import {cupVisualKey} from './network-performance.js?v=milk-first1';
 import {moveCharacter,clearOfPlayer,findPlayerSpawn} from './player-movement.js?v=worker-counter-wages1';
@@ -96,8 +96,8 @@ import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './c
 import {initialCustomers,tickCustomers,customerMood,CUSTOMER_PATIENCE} from './customers.js?v=hot-milk2';
 import {customerRoute,avoidCustomers,CUSTOMER_GAP} from './customer-paths.js?v=no-overlap1';
 import {earningsTarget,nextRoundNumber,restartRound,roundDuration,initialRound,startRound,tickRound,resetRoundCups} from './rounds.js?v=tray-park1';
-import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS,assignTray,settleTrayOwner} from './upgrades.js?v=tray2';
-import {createShop} from './shop.js?v=tray2';
+import {initialUpgrades,purchaseUpgrade,SHOP_SECTIONS,assignTray,settleTrayOwner} from './upgrades.js?v=shop-tabs1';
+import {createShop} from './shop.js?v=shop-tabs1';
 import {createCatCustomisation} from './cat-customisation.js?v=cat-customiser11';
 import {createCafeNaming,cleanCafeName} from './cafe-name.js?v=cafe-name13';
 let cafeName=cleanCafeName(savedGame?.cafeName).trim();const cafeNaming=createCafeNaming({onCancel:()=>{gameStarted=false;clearInput();window.maoOpening.show()}});
@@ -703,7 +703,7 @@ if(room&&!purchasePlacement&&!edit.dragging){const rect=canvas.getBoundingClient
 // The first setup is a clipboard to-do list: placed tools stay listed with a tick, and the board
 // lingers for a moment once the last one is in so the player sees the list finished.
 let setupListDoneUntil=0;const SETUP_LIST_LINGER=1100;
-const planning={open:false,doneRound:savedGame?.doneRound??0,tab:'Stations',vote:null,revision:0,purchase:null};
+const planning={open:false,doneRound:savedGame?.doneRound??0,tab:'Upgrade',vote:null,revision:0,purchase:null};
 let syncingPlanning=false,lastPlanningRevision=-1,purchaseSerial=0,lastPurchaseSerial=0;
 function submitKitchenEdit(edit){
  if(round.phase==='playing')return false;

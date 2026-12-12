@@ -37,7 +37,7 @@ export function upgradePortrait(item){
  else if(item.id==='garden-trees'){for(const x of [-.6,.6]){const t=gardenTree();t.position.x=x;model.add(t)}}
  else if(item.id==='garden-seating'){for(const x of [-.48,.48]){const chair=gardenChair();chair.position.x=x;model.add(chair)}}
  else if(item.id==='kitchen-expand'||item.id==='garden-expand'){
-  const garden=item.id==='garden-expand';for(let x=0;x<4;x++)for(let z=0;z<3;z++)box(.48,.10,.48,mat('tile'+x+z,garden?(x<2?'#9db372':'#668571'):(x<2?'#f5e9cb':'#cba66a')),(x-1.5)*.5,0,(z-1)*.5,model);
+  const garden=item.id==='garden-expand';for(let x=0;x<4;x++)for(let z=0;z<3;z++)box(.48,.10,.48,mat('tile'+x+z,garden?(x<2?'#9db372':'#668571'):(x<3&&z<2?'#f5e9cb':'#cba66a')),(x-1.5)*.5,0,(z-1)*.5,model);
   if(garden){const t=gardenTree();t.scale.setScalar(.45);t.position.set(-.7,.05,-.35);model.add(t)}else{box(2,.6,.06,M.cream,0,.30,-.76,model);box(.06,.6,1.5,M.cream,-1,.30,0,model)}
  }else if(item.id.startsWith('coffee')){
   const level=item.level??(item.id==='coffee2'?2:item.id==='coffee0'?0:1),machine=art.station('coffee');art.setLevel(machine,level);machine.position.y=.05;model.add(machine);cup(-.12,.27,.20);if(level>=2)cup(.22,.27,.20);

@@ -1,4 +1,4 @@
-export const SHOP_SECTIONS=['Stations','Kitchen','Garden','Automations','Locations'];
+export const SHOP_SECTIONS=['Upgrade','Kitchen','Garden','Automations','Locations'];
 export const LOCKED_SHOP_SECTIONS=['Automations','Locations'];
 export const KITCHEN_LOCK_MESSAGE='kitchen expansion is locked until matcha is purchased and the fridge is unlocked';
 export const kitchenUnlocked=u=>!!u.matcha&&!!u.fridge;
