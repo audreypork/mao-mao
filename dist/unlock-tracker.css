@@ -1,19 +1,18 @@
 /* Unlock tracker (auds, Dec 11): no card, small circles, check when done, thin bar. Between shifts only. */
-.unlock-tracker{position:fixed;inset:auto;top:max(30px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:5;margin:0;padding:0;border:0;background:none;overflow:visible;pointer-events:none;font-family:var(--font-body);--stop:20px;--gap:34px;--label:#8a8f74;--label-done:#4a8a32;--done:#76c24a;--empty:#e4d9c2}
+.unlock-tracker{position:fixed;inset:auto;top:max(30px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:5;margin:0;padding:0;border:0;background:none;overflow:visible;pointer-events:none;font-family:var(--font-body);--stop:16px;--gap:34px;--label:#7d6b5b;--label-done:#4b6548;--done:#6aa858;--empty:#d9c7a8}
 .unlock-tracker:not(:popover-open){display:block}
 body.round-playing .unlock-tracker:not(:popover-open),body.first-setup .unlock-tracker:not(:popover-open),body.inventory-open .unlock-tracker:not(:popover-open),body.shop-open .unlock-tracker:not(:popover-open){display:none}
 .unlock-tracker[hidden]:not(:popover-open){display:none}
 .unlock-row{position:relative;display:flex;align-items:flex-start;gap:var(--gap)}
-.unlock-track{position:absolute;left:calc(var(--stop)/2);right:calc(var(--stop)/2);top:calc(var(--stop)/2 - 2.5px);height:5px;border-radius:99px;background:var(--empty)}
+.unlock-track{position:absolute;left:calc(var(--stop)/2);right:calc(var(--stop)/2);top:calc(var(--stop)/2 - 1.5px);height:3px;border-radius:99px;background:var(--empty)}
 .unlock-track span{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--done)}
 .unlock-stop{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;width:var(--stop)}
-.unlock-stop i{display:grid;place-items:center;box-sizing:border-box;width:var(--stop);height:var(--stop);padding-top:2px;border-radius:50%;background:var(--empty);color:#9a8e74;font:600 13px/1 var(--font-heading);font-style:normal;letter-spacing:-.05em;transition:background .2s,color .2s}
+.unlock-stop i{display:grid;place-items:center;box-sizing:border-box;width:var(--stop);height:var(--stop);padding-top:2px;border-radius:50%;background:var(--empty);color:#7d6b5b;font:600 11px/1 var(--font-heading);font-style:normal;letter-spacing:-.05em;transition:background .2s,color .2s}
 .unlock-stop i svg{width:62%;height:62%;margin-top:-2px;fill:none;stroke:#fffaf0;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
 .unlock-stop[data-state=done] i{background:var(--done)}
 .unlock-stop.is-post:not([data-state=done]) i{transform:scale(.45)}
 .unlock-stop small{margin-top:6px;font:600 12px/1 var(--font-body);letter-spacing:-.03em;color:var(--label);white-space:nowrap}
 .unlock-stop[data-state=done] small{color:var(--label-done)}
-.unlock-stop.is-post:not([data-state=done]) small{opacity:.75}
 /* Over the end-of-shift card: lifted into the top layer, light labels on the dimmed café. */
 .unlock-tracker:popover-open{position:fixed;top:var(--over-card-top,120px);--label:#f1e9d8;--label-done:#fffaf0;--empty:#efe6d3}
 @media(prefers-reduced-motion:reduce){.unlock-stop i{transition:none}}
