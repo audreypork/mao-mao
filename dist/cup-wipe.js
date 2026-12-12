@@ -1,13 +1,13 @@
 // Screen-change transition (auds, Dec 12): like a star wipe, but the shape is the game's own coffee cup
-// (the order-bubble cup, steam and all). The screen dips to black, then a cup-shaped hole grows from
+// (the order-bubble cup, steam and all). The screen dips to coffee brown, then a cup-shaped hole grows from
 // the middle showing the next screen, until it fills the screen.
 // Usage: await cupWipe(()=>{ close the old screen; open the new one });
 // Only at shift start (cup, black) and shift end (clipboard, into the summary), always centred (auds, Dec 12).
 const svg=(box,body)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${body}</svg>`)}")`;
 // Each shape: its mask image, and how many times the farthest screen corner it must grow to cover the screen.
 export const WIPE_SHAPES=Object.freeze({
- // The order-bubble cup, steam and handle: rounded top corners, handle on the side at mid-height (auds).
- cup:{url:svg('-4 1 37 37','<g fill="none" stroke="#000" stroke-linecap="round"><path d="M11 7c-3-3 3-3 0-6M18 7c-3-3 3-3 0-6" stroke-width="1.8"/><path d="M22.5 14.5h3a4 4 0 0 1 0 8h-3" stroke-width="3"/></g><path d="M8 11h13a3 3 0 0 1 3 3v7a7 7 0 0 1-7 7h-5a7 7 0 0 1-7-7v-7a3 3 0 0 1 3-3z"/>'),cover:5.4},
+ // The order-bubble cup: rounded top corners, handle on the side at mid-height, no steam (auds).
+ cup:{url:svg('-2.5 1 37 37','<path d="M22.5 14.5h3a4 4 0 0 1 0 8h-3" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"/><path d="M8 11h13a3 3 0 0 1 3 3v7a7 7 0 0 1-7 7h-5a7 7 0 0 1-7-7v-7a3 3 0 0 1 3-3z"/>'),cover:5.4},
  // The setup / pause clipboard: board with the metal clip on top (its slot left open).
  clipboard:{url:svg('-25 2 150 150','<path d="M14 20h72a14 14 0 0 1 14 14v100a14 14 0 0 1-14 14H14A14 14 0 0 1 0 134V34a14 14 0 0 1 14-14zM33 6h34a9 9 0 0 1 9 9v18a10 10 0 0 1-10 10H34a10 10 0 0 1-10-10V15a9 9 0 0 1 9-9zM43 12a4 4 0 0 0 0 8h14a4 4 0 0 0 0-8z"/>'),cover:3.2},
 });
@@ -15,7 +15,7 @@ export const CUP_WIPE_TIMING=Object.freeze({dim:220,grow:480});
 export const NIGHT='#161c36';
 // The clipboard's own shadow brown, for the end-of-shift wipe.
 export const BOARD='#84522f';
-// Dark coffee, for the shift-start wipe after the sunrise.
+// Dark coffee brown, for the shift-start wipe (auds picked the brown).
 export const ESPRESSO='#3b2418';
 
 const easeInCubic=t=>t*t*t;
