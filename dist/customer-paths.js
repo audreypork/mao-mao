@@ -4,7 +4,8 @@
 // hatch, two rats waiting to hand back mugs) is solved by stepping aside, away from the wall.
 export const CUSTOMER_GAP=.62;        // centre-to-centre distance two rats keep (2 x body radius + a little air)
 export const CUSTOMER_LOOKAHEAD=.75;  // start side-stepping this far before two rats would touch
-export const EXIT_LANE_OFFSET=1.0;    // the leaving lane sits this far out from the arrival lane
+export const EXIT_LANE_OFFSET=1.0;
+export const RETURN_ROW=3;             // rats waiting at the hatch stand three to a row    // the leaving lane sits this far out from the arrival lane
 const RETURN_Z=1.55,ENTRY_Z=3.42,ARRIVE_S=1.7,SIP_S=1.2,RETURN_S=1.3,LEAVE_S=1.7;
 
 function along(points,t){
@@ -48,7 +49,8 @@ export function avoidCustomers(routes,offsets,dt,maxX=Infinity){
  const placed=[],targets=routes.map(()=>[0,0]);
  // Rats waiting to hand back a mug line up behind each other instead of stacking on the hatch.
  const returners=order.filter(i=>routes[i].phase==='returning').sort((a,b)=>routes[b].elapsed-routes[a].elapsed||a-b); // first come, first served
- returners.forEach((i,k)=>{targets[i][1]=k*CUSTOMER_GAP});
+ // Three to a row along the wall; a longer line starts a new row further out so it never reaches the start spot.
+ returners.forEach((i,k)=>{targets[i][0]=-Math.floor(k/RETURN_ROW)*CUSTOMER_GAP;targets[i][1]=(k%RETURN_ROW)*CUSTOMER_GAP});
  for(const i of order){
   const r=routes[i],here=[r.pos[0]+targets[i][0],r.pos[1]+targets[i][1]];
   let x=here[0];

@@ -849,12 +849,17 @@ function updateOrderRail(){
  const nowItems=person&&['arriving','waiting'].includes(person.phase)?order(person):null,mood=nowItems?customerMood(person):null,nextItems=order(up);
  orderRail.update(nowItems?{person,items:nowItems,fill:mood.remaining/mood.patience,mood:mood.range}:null,nextItems?{person:up,items:nextItems}:null,{hidden:edit.active||!!phone?.active||!!shop?.active||!!catCustomisation?.active||!!pauseMenu?.active||!!shiftSummary?.active});
 }
-const angryBadges=customers.people.map(()=>{const el=document.createElement('div');el.className='customer-angry';el.textContent='😠';el.hidden=true;document.body.append(el);return el});
+const angryBadges=[];
+function angryBadge(){const el=document.createElement('div');el.className='customer-angry';el.textContent='😠';el.hidden=true;document.body.append(el);return el}
 let displayedMoney=0,payingCustomer=0;
 function updateMoney(){$('moneyAmount').classList.toggle('is-debt',customers.money<0);const badge=$('moneyGain');badge.hidden=edit.active||round.phase!=='playing';if(customers.money!==displayedMoney){const gain=customers.money-displayedMoney;displayedMoney=customers.money;payingCustomer=customers.paidBy;$('moneyAmount').textContent=cash(displayedMoney);badge.textContent=(gain<0?'−$':'+$')+Math.abs(gain);badge.getAnimations().forEach(animation=>animation.cancel());badge.animate([{opacity:1,transform:'translate(-50%,-100%)'},{opacity:0,transform:'translate(-50%,calc(-100% - 24px))'}],{duration:1400,easing:'ease-out',fill:'forwards'});}const model=customerModels[payingCustomer].model,v=new THREE.Vector3(model.position.x,2.56,model.position.z).project(camera);if(inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1)){badge.hidden=true;return}badge.style.left=Math.max(90,Math.min(viewport.width-90,(v.x+1)*viewport.width/2))+'px';badge.style.top=(Math.max(65,(1-v.y)*innerHeight/2)-55)+'px';}
 
-const customerOffsets=[0,1,2,3].map(()=>[0,0]);
-const customerModels=[0,1,2,3].map(index=>{const rig=createBusinessMouseCustomer(index),model=rig.model;scene.add(model);const drink=art.cup(false,true);model.add(drink);drink.position.set(0,.68,.40);drink.visible=false;const dirt=createCupDirt(THREE);dirt.visible=false;drink.add(dirt);return{model,drink,dirt,limbs:rig.limbs,update:rig.update}});
+const customerOffsets=[];
+const customerModels=[];
+// The garden can hold more than 4 rats when some are lined up at a full returns hatch (customers.js fitCustomerSpots).
+function ensureCustomerModels(count){while(customerModels.length<count){customerModels.push(makeCustomerModel(customerModels.length));customerOffsets.push([0,0]);angryBadges.push(angryBadge())}}
+ensureCustomerModels(customers.people.length);
+function makeCustomerModel(index){const rig=createBusinessMouseCustomer(index),model=rig.model;scene.add(model);const drink=art.cup(false,true);model.add(drink);drink.position.set(0,.68,.40);drink.visible=false;const dirt=createCupDirt(THREE);dirt.visible=false;drink.add(dirt);return{model,drink,dirt,limbs:rig.limbs,update:rig.update}}
 const staffRigs=new Map();
 const staffRangeArt=createStaffRangeArt({scene,canvas,getCamera:()=>camera,getWorkers:()=>[...staffRigs].filter(([,entry])=>entry.rig.model.visible).map(([id,entry])=>({id,model:entry.rig.model,name:staffMembers(countertops).find(p=>p.id===id)?.name})),getArea:id=>{const person=staffMembers(countertops).find(p=>p.id===id);return person?staffWorkArea(countertops,layout,person):null},getLayout:()=>layout,getOccluders:()=>[...furniture.values()].filter(m=>m.visible)});
 
@@ -879,17 +884,19 @@ function updateStaff(dt){
 }
 
 function updateCustomers(dt){if(round.phase!=='playing'){orderRail.clear();nextOrderBubble.hidden=true;customerModels.forEach(c=>c.model.visible=false);angryBadges.forEach(el=>el.hidden=true);$('customerOrder').hidden=true;return}
+ ensureCustomerModels(customers.people.length);
  const firstQueued=customers.people.findIndex(p=>p.phase==='queued'),sipSpot=i=>[upgrades.gardenSeating?outdoor.minX+.70:-6.65,-1.8+i*.95];
  const routes=customers.people.map((p,i)=>customerRoute(p,i,{laneX:CUSTOMER_LANE_X,sipSpot}));
  // The next customer only steps up to the start spot once the one in front has walked clear of it.
  const startClear=routes.every((r,i)=>r.phase!=='arriving'||Math.hypot(customerModels[i].model.position.x-CUSTOMER_LANE_X,customerModels[i].model.position.z-routes[firstQueued]?.pos[1])>=CUSTOMER_GAP+.2);
  const shown=routes.map((r,i)=>!edit.active&&(r.phase!=='queued'||(i===firstQueued&&(startClear||customerModels[i].model.visible))));
- const spots=avoidCustomers(routes.map((r,i)=>shown[i]?r:null),customerOffsets,dt,CUSTOMER_LANE_X);
- for(let i=0;i<customerModels.length;i++){const customer=customerModels[i],p=customers.people[i],route=routes[i],spot=spots[i]??route.pos,before=customer.model.position,step=[spot[0]-before.x,spot[1]-before.z],stepping=customer.model.visible&&shown[i]&&Math.hypot(...step)>Math.max(.0015,dt*.25),moving=route.moving||stepping,dir=Math.hypot(...step)>1e-4?step:route.dir;
+ const spots=avoidCustomers(routes.map((r,i)=>shown[i]?r:null),customerOffsets.slice(0,routes.length),dt,CUSTOMER_LANE_X);
+ for(let i=customers.people.length;i<customerModels.length;i++){customerModels[i].model.visible=false;angryBadges[i].hidden=true}
+ for(let i=0;i<customers.people.length;i++){const customer=customerModels[i],p=customers.people[i],route=routes[i],spot=spots[i]??route.pos,before=customer.model.position,step=[spot[0]-before.x,spot[1]-before.z],stepping=customer.model.visible&&shown[i]&&Math.hypot(...step)>Math.max(.0015,dt*.25),moving=route.moving||stepping,dir=Math.hypot(...step)>1e-4?step:route.dir;
  customer.model.visible=shown[i];
  customer.model.position.set(spot[0],.10,spot[1]);customer.model.rotation.y=moving&&Math.hypot(...dir)>1e-6?Math.atan2(dir[0],dir[1]):Math.PI/2;customer.model.children[0].position.y=moving?Math.abs(Math.sin(time*11))*.035:0;const seated=upgrades.gardenSeating&&p.phase==='drinking';customer.limbs.leftLeg.rotation.x=seated?-Math.PI/2:moving?Math.sin(time*11)*.40:0;customer.limbs.rightLeg.rotation.x=seated?-Math.PI/2:moving?-Math.sin(time*11)*.40:0;customer.model.position.y=seated?.164:.10;const holding=['walking','drinking','returning'].includes(p.phase);customer.drink.visible=holding;const empty=p.phase==='returning';const contents=customer.drink.userData.cupContents;contents.setCup(p.order);contents.visible=!empty&&contents.children.length>0;customer.dirt.visible=empty;customer.drink.traverse(m=>{if(m.userData.steam)m.visible=!empty&&isHotDrink(p.order)});customer.drink.position.y=.68+(p.phase==='drinking'?Math.sin(p.elapsed*7)*.035:0);customer.limbs.leftArm.rotation.x=holding?-1.1:0;customer.limbs.rightArm.rotation.x=holding?-1.1:0;customer.update(dt);}
  updateOrderBubble(nextOrderBubble,customers.upcoming,customerModels[customers.people.findIndex(p=>p.phase==='queued')]?.model,{next:true,hidden:edit.active||stationCloseups.active||!!phone?.active||!!shop?.active||catCustomisation.active});
- for(let i=0;i<angryBadges.length;i++){const el=angryBadges[i];el.hidden=edit.active||customers.people[i].phase!=='angry';if(!el.hidden){const model=customerModels[i].model,v=new THREE.Vector3(model.position.x,inFirstPerson()?2.05:2.68,model.position.z).project(camera);el.hidden=inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1);el.style.left=((v.x+1)*viewport.width/2)+'px';el.style.top=((1-v.y)*innerHeight/2)+'px'}}
+ for(let i=0;i<customers.people.length;i++){const el=angryBadges[i];el.hidden=edit.active||customers.people[i].phase!=='angry';if(!el.hidden){const model=customerModels[i].model,v=new THREE.Vector3(model.position.x,inFirstPerson()?2.05:2.68,model.position.z).project(camera);el.hidden=inFirstPerson()&&(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1);el.style.left=((v.x+1)*viewport.width/2)+'px';el.style.top=((1-v.y)*innerHeight/2)+'px'}}
  updateOrderBubble(orderBadge,customers.people[customers.active],customerModels[customers.active]?.model,{hidden:edit.active||customers.active<0});
  updateWrongOrder();
  updateOrderRail();

@@ -60,8 +60,10 @@ test('partial-order timeout returns delivered cups without resetting patience or
  assert.equal(person.elapsed,20);assert.equal(customerMood(person).remaining,25);
  tickCustomers(customers,kitchen,25);assert.equal(person.phase,'angry');assert.equal(customers.money,5);
  kitchen.returns=['dirty','dirty','dirty'];tickCustomers(customers,kitchen,2);assert.equal(person.phase,'angry');
+ // The next rat doesn't wait for the angry one to hand its mug back (auds, Dec 12).
+ assert.ok(customers.people.some(p=>p!==person&&['arriving','waiting'].includes(p.phase)));
  kitchen.returns.pop();tickCustomers(customers,kitchen,0);assert.equal(person.returned,1);assert.equal(kitchen.returns.length,3);
- tickCustomers(customers,kitchen,0);assert.equal(customers.served,0);assert.equal(customers.people[0].phase,'arriving');
+ tickCustomers(customers,kitchen,2);assert.equal(customers.served,0);assert.equal(person.phase,'queued');
 });
 
 test('stocked milk and installed matcha cannot generate triples before the $100-target stage',()=>{
