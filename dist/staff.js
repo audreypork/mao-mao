@@ -5,8 +5,8 @@ import {preparationCustomers} from './order-queue.js?v=lesson-staff2';
 import {workerAreaSize,rollWorkerArea,squareWorkArea,inWorkArea} from './staff-area.js?v=recruit-rarity1';
 import {rollSpeed,rollSpecialty} from './recruit-rarity.js';
 import {canPassActors,CAT_CLEARANCE} from './player-movement.js?v=worker-counter-wages1';
-import {syncStaffOrders,canWorkDrink} from './staff-orders.js?v=tray2';
-import {startAutoMilk} from './milk.js?v=ready-milk1';
+import {syncStaffOrders,canWorkDrink,milkFits} from './staff-orders.js?v=hot-milk2';
+import {startAutoMilk} from './milk.js?v=hot-milk2';
 import {addMatchaMilk} from './matcha.js?v=milk-first1';
 import {GRID,centerOf,occupied,tileAt} from './layout.js?v=reno-rb';
 import {bestShiftProfit} from './progression.js?v=goals200';
@@ -14,7 +14,7 @@ import {ingredients,RECIPES,addIngredient,isColdMilkCup} from './recipes.js?v=ba
 import {machineSlotState,machineView} from './machines.js?v=buy-another2';
 export const BARISTA_WAGE=15;
 export function baristaWage(person){const size=workerAreaSize(person),role=staffRole(person);return role==='washer'?5+(size-3)*2:role==='server'?10+(size-5)*5:size*5}
-// Staff sitting out the next shift stay on the team but cost nothing that shift.
+// Staff switched off stay on the team but cost nothing, and stay off shift after shift until switched back on (auds, Dec 12).
 export function totalStaffWages(team){return team.filter(person=>!person.sittingOut).reduce((total,person)=>total+baristaWage(person),0)}
 export const HIRING_TARGET=100;
 export function bestShiftEarnings(round){return bestShiftProfit(round)}
@@ -168,7 +168,7 @@ export function startStaffShift(kitchen,wallet,layout=[]){
  if(kitchen.staff)kitchen.staff.wagesDue=wages;
  return wages;
 }
-export function endStaffShift(kitchen,wallet=null){const due=kitchen.staff?.wagesDue??0;if(wallet)wallet.money-=due;if(kitchen.staff)kitchen.staff.wagesDue=0;for(const person of staffMembers(kitchen))if(person.sittingOut)returnFromSittingOut(kitchen,person);for(const person of staffMembers(kitchen)){person.onDuty=false;person.task=null;person.blocked=null;person.held=null;person.spare=null;person.moving=false;person.motion=null}}
+export function endStaffShift(kitchen,wallet=null){const due=kitchen.staff?.wagesDue??0;if(wallet)wallet.money-=due;if(kitchen.staff)kitchen.staff.wagesDue=0;for(const person of staffMembers(kitchen)){person.onDuty=false;person.task=null;person.blocked=null;person.held=null;person.spare=null;person.moving=false;person.motion=null}}
 // Movement and tasks are host-owned serialized state. No item moves until the
 // worker reaches it; the same physical inventory is shared with both players.
 const WALK_SPEED=2.3;
@@ -305,7 +305,7 @@ function waitingOrders(customers){return preparationCustomers(customers).flatMap
 // is that order's. Another dog never takes it for its own drink; it starts a fresh cup or works on something else.
 function sources(kitchen,recipe,job,lockedIds,ticket=null){
  const taken=new Set((kitchen.staff?.drinks??[]).filter(d=>d.id!==ticket?.id&&d.location).map(d=>d.location));
- const list=[],valid=cup=>{const parts=ingredients(cup);return parts&&(!isColdMilkCup(cup)||RECIPES[recipe].includes('ice'))&&!parts.includes(job)&&parts.every(i=>RECIPES[recipe].includes(i))};
+ const list=[],valid=cup=>{const parts=ingredients(cup);return parts&&milkFits(cup,recipe)&&!parts.includes(job)&&parts.every(i=>RECIPES[recipe].includes(i))};
  for(const machine of kitchen.stations){if(!machine.counter||lockedIds.includes(machine.id))continue;
   if((machine.type??machine.id)==='cups'&&machine.cups>0&&valid('clean'))list.push({kind:'holder',id:machine.id,counter:machine.counter,rotation:machine.rotation,cup:'clean'});
   // auds (Dec 11): clean cups come only from the cup station; the washer restocks it from the sink.
@@ -382,7 +382,7 @@ function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,play
  person.workArea=staffWorkArea(kitchen,layout,person);
  const liveOrders=waitingOrders(customers);let task=person.task;
  // A player may supply the order while the worker is fetching its cup.
- if(task&&['fetch','deliver'].includes(task.phase)&&machine?.slots.some(s=>{const p=s.production,parts=ingredients(p?.drink??(p?machine.type:null));return p&&p.drinkId===task.drinkId&&!p.staffOwner&&parts&&(!isColdMilkCup(p.drink)||RECIPES[task.recipe].includes('ice'))&&parts.every(i=>RECIPES[task.recipe].includes(i))})){
+ if(task&&['fetch','deliver'].includes(task.phase)&&machine?.slots.some(s=>{const p=s.production,parts=ingredients(p?.drink??(p?machine.type:null));return p&&p.drinkId===task.drinkId&&!p.staffOwner&&parts&&milkFits(p.drink,task.recipe)&&parts.every(i=>RECIPES[task.recipe].includes(i))})){
   if(person.held)task.phase='return';else finishTask(person,machine);
  }
 
@@ -404,7 +404,7 @@ function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,play
   for(let index=0;index<machine.slots.length;index++){
    const p=machine.slots[index].production;if(!p||p.staffOwner||p.drinkId!==ticket?.id)continue;
    const drink=p.drink??machine.type,parts=ingredients(drink);
-   const recipe=[ticket.recipe].find(r=>parts&&(!isColdMilkCup(drink)||RECIPES[r].includes('ice'))&&parts.every(i=>RECIPES[r].includes(i))&&(!machineSlotState(machine,index).output||hotMilkNeeded(r,drink)||prepDirtyMilk(kitchen,machine,r,drink)));
+   const recipe=[ticket.recipe].find(r=>parts&&milkFits(drink,r)&&parts.every(i=>RECIPES[r].includes(i))&&(!machineSlotState(machine,index).output||hotMilkNeeded(r,drink)||prepDirtyMilk(kitchen,machine,r,drink)));
    if(recipe){if(!walk(person,layout,home,dt,players))return false;claimProduction(person,machine,index,recipe,ticket.id);return true}
   }
   if(!machine.slots.some(s=>!s.production)){person.blocked='Machine full';return false;}
