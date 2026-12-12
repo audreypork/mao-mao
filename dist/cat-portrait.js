@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {createCatBarista,createDogBarista,createBusinessMouseCustomer} from './character-art.js?v=blink-open2';
 import {createCupShell,createCupDirt} from './cup-model.js?v=mystery-cup1';
-import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser12';
+import {applyCatLook,cleanLook} from './cat-customisation.js?v=cat-customiser11';
 const cache=new Map();let renderer;
 export function catPortrait(value,species='cat'){
  const look=cleanLook(value),key=species+JSON.stringify(look);if(cache.has(key))return cache.get(key);
