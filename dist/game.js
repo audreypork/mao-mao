@@ -4,6 +4,7 @@ import {createExterminatorVisit,exterminatorDue,forgiveDebt,settleDebt,debtSella
 await fontsReady;
 import {settleTray,swapTrayDrinks,isTrayCup} from './tray.js?v=tray-strict1';
 import {createFrameGate} from './performance-budget.js?v=performance1';
+import {createVibe} from './vibe.js?v=vibe1';
 import {staffSpecies,staffRole} from './staff-roles.js?v=dog-staff1';
 import {staffLook} from './staff-outfit.js?v=staff-outfit1';
 import {COUNTER_TOP,COUNTER_CUP_Y,CABINET_HEIGHT,CABINET_CENTER,CHARACTER_RADIUS,CUSTOMER_LANE_X,clearOfFurniture} from './counter-dimensions.js?v=counter-height2';
@@ -123,6 +124,8 @@ const patienceTip=createPatienceTip({isSeen:()=>!needsGuidance(PATIENCE_TIP_KIND
 const onboardingCompletion=createOnboardingCompletion({notice:$('onboardingComplete'),clock:$('roundClock'),isSeen:()=>!needsGuidance('onboarding-complete'),markSeen:()=>finishGuidance('onboarding-complete')});
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'default'});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.25));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
+// Soft contact shadows + a gentle colour grade on the café view (auds, Dec 12).
+const vibe=createVibe({THREE,renderer,preset:'gentle'});
 const scene=new THREE.Scene();scene.background=new THREE.Color('#e6d3ba');scene.fog=new THREE.Fog('#e6d3ba',35,70);
 const overheadCamera=new THREE.OrthographicCamera(-10,10,10,-10,.1,100);
 const eyeCamera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.04,100);
@@ -222,12 +225,15 @@ const gardenDoor=group(LEFT_WALL_X,GARDEN_DOOR.floor,GARDEN_DOOR.z1);
 function syncGardenDoor(){const open=!!(upgrades.gardenExpansion||upgrades.gardenSeating||upgrades.gardenTrees);gardenDoor.rotation.y=open?1.25:0;gardenDoor.userData.lock.visible=!open}
 // Every furniture piece occupies one square. Two drawers identify a counter module.
 // Soft rounded counters (like the station close-ups). syncCountertops calls reshape so joined sides stay flush and seamless.
-function buildCounter(){const g=group();g.userData.cabinet=box(1.46,CABINET_HEIGHT,1.40,counterPaint.main,0,CABINET_CENTER,0,g);g.userData.top=box(1.49,.13,1.49,M.cream,0,COUNTER_TOP-.065,0,g);softPart(1.32,.12,1.32,counterPaint.dark,0,.16,0,g,.03);
+function buildCounter(){const g=group();g.userData.cabinet=box(1.46,CABINET_HEIGHT,1.40,counterPaint.main,0,CABINET_CENTER,0,g);g.userData.top=box(1.49,.13,1.49,M.cream,0,COUNTER_TOP-.065,0,g);g.userData.base=softPart(1.32,.12,1.32,counterPaint.dark,0,.16,0,g,.03);
  for(const oldY of [.43,.79]){const ratio=CABINET_HEIGHT/.91,y=.105+(oldY-.105)*ratio;softPart(1.37,.33*ratio,.03,counterPaint.dark,0,y,.707,g,.025);softPart(1.31,.275*ratio,.03,counterPaint.main,0,y,.727,g,.025);softPart(.34,.045,.06,M.brass,0,y+.058*ratio,.751,g,.02)}
  g.userData.reshape=({left,right,back,front,joined})=>{const {top,cabinet}=g.userData;
   top.geometry.dispose();top.geometry=softSlab(THREE,-left,right,-back,front,.13,.035,.12,joined);top.position.set(0,top.position.y,0);top.scale.set(1,1,1);
-  const l=joined.left?left:.73,r=joined.right?right:.73,b=joined.back?back:.70,f=joined.front?front:.70;
-  cabinet.geometry.dispose();cabinet.geometry=softSlab(THREE,-l,r,-b,f,CABINET_HEIGHT,.03,.08,joined);cabinet.position.set(0,cabinet.position.y,0);cabinet.scale.set(1,1,1)};
+  // Same inset on every open side, so counters turned different ways still line up flush (auds, Dec 12: seam between cupboards).
+  const side=(j,v,inset)=>j?v:inset;
+  cabinet.geometry.dispose();cabinet.geometry=softSlab(THREE,-side(joined.left,left,.70),side(joined.right,right,.70),-side(joined.back,back,.70),side(joined.front,front,.70),CABINET_HEIGHT,.03,.08,joined);cabinet.position.set(0,cabinet.position.y,0);cabinet.scale.set(1,1,1);
+  // The dark plinth runs on under joined neighbours too, so there's no notch at the floor.
+  const {base}=g.userData;base.geometry.dispose();base.geometry=softSlab(THREE,-side(joined.left,left,.66),side(joined.right,right,.66),-side(joined.back,back,.66),side(joined.front,front,.66),.12,.03,.05,joined)};
  g.userData.reshape({left:.745,right:.745,back:.745,front:.745,joined:{}});
  return g;
 }
@@ -345,7 +351,7 @@ resize();window.addEventListener('resize',resize);
 let viewShift=0;
 // auds (Dec 10): the room stays centred while the setup card is open, so the card reads as the thing to use.
 function updateViewShift(){const target=0;viewShift=document.body.classList.contains('inventory-arrival')||Math.abs(target-viewShift)<.5?target:viewShift+(target-viewShift)*.2;if(viewShift>0)overheadCamera.setViewOffset(viewport.width,viewport.height,viewShift,0,viewport.width,viewport.height);else if(overheadCamera.view?.enabled)overheadCamera.clearViewOffset()}
-function renderScene(){if(rendererSizePending){renderer.setSize(viewport.width,viewport.height,false);rendererSizePending=false}if(camera===overheadCamera)updateViewShift();renderer.render(scene,camera)}
+function renderScene(){if(rendererSizePending){renderer.setSize(viewport.width,viewport.height,false);rendererSizePending=false}if(camera===overheadCamera)updateViewShift();vibe.render(scene,camera)}
 new ResizeObserver(resize).observe(canvas);
 const raycaster=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.10),pointer=new THREE.Vector2();let drag=null;
 function floorPoint(clientX,clientY){const r=canvas.getBoundingClientRect();pointer.set((clientX-r.left)/r.width*2-1,-(clientY-r.top)/r.height*2+1);raycaster.setFromCamera(pointer,camera);const point=new THREE.Vector3();return raycaster.ray.intersectPlane(plane,point)}

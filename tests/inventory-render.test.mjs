@@ -10,7 +10,7 @@ test('inventory resizing keeps the previous image until the next draw',()=>{
  const context=vm.createContext({
   canvas:{getBoundingClientRect:()=>rect},viewport:{width:900,height:600},
   overheadCamera:{updateProjectionMatrix(){}},eyeCamera:{updateProjectionMatrix(){}},
-  upgrades:{},view:{target:{},zoom:1},updateCamera(){},scene:{},camera:{},
+  upgrades:{},view:{target:{},zoom:1},updateCamera(){},scene:{},camera:{},vibe:{render:()=>events.push(['draw'])},
   renderer:{setSize:(w,h)=>events.push(['clear',w,h]),render:()=>events.push(['draw'])},
   window:{addEventListener(){}},
  });
