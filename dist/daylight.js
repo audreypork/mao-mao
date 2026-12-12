@@ -3,10 +3,12 @@
 export const DAYLIGHT_PRESETS=Object.freeze({
  day:{background:'#e6d3ba',sky:'#fff5da',ground:'#9d7960',hemi:2.4,sun:'#fff2cf',sunPower:4,sunPos:[3,9.73,7],fill:'#d5e5dc',fillPower:1.2,exposure:1.35,lamp:0,windowTint:'#ffffff',groundTint:'#e6d3ba'},
  sunset:{background:'#ead2b8',sky:'#ffe2c2',ground:'#a08078',hemi:2.5,sun:'#ffc590',sunPower:4.3,sunPos:[-11,5,5],fill:'#cdb6d2',fillPower:1.2,exposure:1.4,lamp:1,windowTint:'#ffd2b4',groundTint:'#e6cdb4'},
- night:{background:'#161c36',sky:'#7c8bd0',ground:'#2a2438',hemi:.8,sun:'#9fb0ff',sunPower:.9,sunPos:[6,11,-4],fill:'#5c6cb0',fillPower:.4,exposure:1.0,lamp:7,windowTint:'#262d5c',groundTint:'#55526e'}
+ // Sunrise in the east (right): long shadows to the left that shorten as the sun climbs.
+ dawn:{background:'#e9d6c4',sky:'#ffe6d0',ground:'#9a7f80',hemi:2.1,sun:'#ffd3a8',sunPower:3.8,sunPos:[12,3.2,6],fill:'#c8c8e0',fillPower:1.1,exposure:1.3,lamp:.5,windowTint:'#ffdcc6',groundTint:'#e3d0c0'},
+ night:{background:'#161c36',sky:'#7c8bd0',ground:'#2a2438',hemi:.8,sun:'#9fb0ff',sunPower:.9,sunPos:[0,12,2],fill:'#5c6cb0',fillPower:.4,exposure:1.0,lamp:7,windowTint:'#262d5c',groundTint:'#55526e'}
 });
 // Snappy: sunset settles behind the shift summary; Start goes dark in under a second, then morning comes up.
-export const DAYLIGHT_TIMING=Object.freeze({sunset:2200,toNight:750,hold:200,toDay:1000});
+export const DAYLIGHT_TIMING=Object.freeze({sunset:2200,toNight:750,hold:150,toDawn:450,toDay:1000});
 
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 const lerp=(a,b,t)=>t>=1?b:a+(b-a)*t;
@@ -57,6 +59,6 @@ export function createDaylight({THREE,scene,renderer,hemi,sun,fill,lampAt,now=()
   tint(material){tinted.push(material);material.color.set(current.windowTint)},
   toSunset:()=>mode==='sunset'&&!tween?Promise.resolve():go('sunset',DAYLIGHT_TIMING.sunset),
   toNight:()=>go('night',DAYLIGHT_TIMING.toNight),
-  toDay:()=>go('day',DAYLIGHT_TIMING.toDay,DAYLIGHT_TIMING.hold),
+  toDay:()=>{go('dawn',DAYLIGHT_TIMING.toDawn,DAYLIGHT_TIMING.hold);return go('day',DAYLIGHT_TIMING.toDay)},
  };
 }

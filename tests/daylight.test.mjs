@@ -20,7 +20,7 @@ test('mixing day to night blends colours, numbers and the sun position',()=>{
 });
 
 test('start transition stays snappy',()=>{
- const total=DAYLIGHT_TIMING.toNight+DAYLIGHT_TIMING.hold+DAYLIGHT_TIMING.toDay;
+ const total=DAYLIGHT_TIMING.toNight+DAYLIGHT_TIMING.hold+DAYLIGHT_TIMING.toDawn+DAYLIGHT_TIMING.toDay;
  assert.ok(total>=1500&&total<=2500,total);
 });
 
@@ -32,4 +32,10 @@ test('the sun crosses the sky during a shift and the light dims only slightly',a
  assert.notEqual(end.background,start.background,'light warms toward sunset');
  assert.ok(SHIFT_DIMMING<=.4);
  assert.deepEqual(sunPath(1).map(v=>+v.toFixed(3)),DAYLIGHT_PRESETS.sunset.sunPos,'path ends where the sunset sun sits');
+});
+
+test('morning rises in the east: dawn sun sits low on the opposite side from the sunset sun',()=>{
+ const {sunset,dawn,day}=DAYLIGHT_PRESETS;
+ assert.ok(sunset.sunPos[0]<0&&dawn.sunPos[0]>0,'west at sunset, east at dawn');
+ assert.ok(dawn.sunPos[1]<day.sunPos[1],'dawn sun is low');
 });
