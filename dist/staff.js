@@ -225,6 +225,12 @@ export function staffLegClear(layout,a,b,bounds=null){const start=tileAt(a.x,a.z
 const routeCaches=new WeakMap();
 function prepareRoutes(layout){let cache=routeCaches.get(layout);if(!cache){cache=createRouteCache();routeCaches.set(layout,cache)}cache.prepare(layout,GRID.columns,GRID.rows);return cache}
 function workerPath(person,layout,target){if(!person.motion||!target)return null;const cache=routeCaches.get(layout)??prepareRoutes(layout);return cache.get(tileAt(person.motion.x,person.motion.z),target,person.workArea,()=>staffPath(layout,person.motion,target,person.workArea))}
+// auds (Dec 12): with several cup stations or fridges, a dog uses the one it can walk to soonest.
+// rank breaks ties first (higher wins, e.g. a cup that's further along), then the shorter walk wins.
+function walkLength(from,path){let d=0,at=from;for(const p of path??[]){const c=p.x!=null?p:centerOf(p.column,p.row);d+=Math.hypot(c.x-at.x,c.z-at.z);at=c}return d}
+function nearestReachable(person,layout,items,targetOf,rank=()=>0){let best=null,bestRank=-Infinity,bestSteps=Infinity;
+ for(const item of items){const path=workerPath(person,layout,targetOf(item));if(!path)continue;const r=rank(item),steps=walkLength(person.motion,path);if(r>bestRank||(r===bestRank&&steps<bestSteps)){best=item;bestRank=r;bestSteps=steps}}
+;return best}
 function unreachableTask(person){if(staffRole(person)!=='barista')return person.task?.destinationLabel??'Cannot reach work area';const phase=person.task?.phase;return phase==='fetch'||phase==='plan'?"Can't reach cups!":phase==='milk-fetch'?'Cannot reach milk fridge':phase==='return'?'No reachable space to put this down':'Cannot reach machine'}
 // Other staff, set per worker by tickStaff. Staff never walk into each other. When one worker
 // is held up by another, the one in the way (or, if they block each other, the lower role and
@@ -403,7 +409,7 @@ function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,play
   }
   if(!machine.slots.some(s=>!s.production)){person.blocked='Machine full';return false;}
   const orders=ticket?[ticket.recipe]:[];
-  for(const recipe of orders){const source=sources(kitchen,recipe,machine.type,lockedIds,ticket).find(s=>workerPath(person,layout,approach(layout,layout.find(p=>p.id===s.counter),s.rotation)));
+  for(const recipe of orders){const source=nearestReachable(person,layout,sources(kitchen,recipe,machine.type,lockedIds,ticket),s=>approach(layout,layout.find(p=>p.id===s.counter),s.rotation),s=>ingredients(s.cup).length);
    if(source&&workerPath(person,layout,home)){person.task={recipe,drinkId:ticket.id,job:machine.type,phase:'fetch',source};break}}
   if(person.task.phase==='plan'){const shot=ticket&&sources(kitchen,ticket.recipe,machine.type,lockedIds,ticket).some(s=>s.kind==='machine');person.blocked=shot?"Can't reach the coffee shot!":kitchen.stations.some(m=>m.type==='sink'&&m.slots?.some(s=>s.production==='dirty'))?'Waiting for clean cups':"Can't reach cups!"}
   return false;
@@ -428,9 +434,7 @@ function workStation(kitchen,customers,person,dt,lockedIds,extraHeld,layout,play
   if(!earlyMilk&&!machineSlotState(machine,task.slot).output)return false;
   if(!liveOrders.includes(task.recipe)||(!earlyMilk&&!hotMilkNeeded(task.recipe,p.drink))){finishTask(person,machine);return false}
   if(machine.type==='coffee'&&machine.milk?.amount>0&&(!machine.milk.targetRecipe||machine.milk.targetRecipe===task.recipe)&&(!machine.milk.targetToken||!machine.slots.some(s=>s.production?.staffToken===machine.milk.targetToken))){machine.milk.targetToken=task.token;task.phase='steam';return true}
-  const here=person.motion,far=p=>{const a=approach(layout,p);if(!a||!here)return 0;const c=centerOf(a.column,a.row);return Math.hypot(c.x-here.x,c.z-here.z)};
-  // Any placed fridge will do (extra ones are fridge-N): go to the nearest one this dog can walk to.
-  const fridge=layout.filter(p=>p.kind==='fridge'&&!p.stored).sort((a,b)=>far(a)-far(b)).find(p=>workerPath(person,layout,approach(layout,p)));if(!fridge){const placed=layout.filter(p=>p.kind==='fridge'&&!p.stored);person.blocked=!placed.length?'Place a milk fridge':placed.every(p=>!inWorkArea(person.workArea,approach(layout,p)??{}))?'Milk fridge outside my work area':'Cannot reach milk fridge';return false;}
+  const fridge=nearestReachable(person,layout,layout.filter(p=>p.kind==='fridge'&&!p.stored),p=>approach(layout,p));if(!fridge){const placed=layout.filter(p=>p.kind==='fridge'&&!p.stored);person.blocked=!placed.length?'Place a milk fridge':placed.every(p=>!inWorkArea(person.workArea,approach(layout,p)??{}))?'Milk fridge outside my work area':'Cannot reach milk fridge';return false;}
   task.prepMilk=earlyMilk;task.fridge=fridge.id;task.phase='milk-fetch';return false;
  }
  if(task.phase==='milk-fetch'){
